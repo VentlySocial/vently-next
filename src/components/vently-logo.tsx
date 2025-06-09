@@ -1,0 +1,32 @@
+export function VentlyLogo({ size = 45 }: { size?: number }) {
+  const svgPaths = {
+    ventlyLogo:
+      'M20.0409 22.2611C16.2781 22.2611 13.8241 8.51882 13.8241 1.40225C13.1697 0.884187 11.2393 -0.119221 8.75256 0.0116581C5.64417 0.175257 0 1.23866 0 7.61902C0 14.6538 7.52556 32.9769 20.0409 32.9769C32.5562 32.9769 40.0818 14.6538 40.0818 7.61902C40.0818 1.23866 34.4376 0.175257 31.3292 0.0116581C28.8425 -0.119221 26.9121 0.884187 26.2577 1.40225C26.2577 8.51882 23.8037 22.2611 20.0409 22.2611Z',
+  };
+
+  return (
+    <div className={`relative shrink-0 size-[${size}px]`}>
+      <div className='h-[32.977px] left-[2.209px] top-[5.714px] w-[40.082px]'>
+        <svg
+          className='block size-full'
+          fill='none'
+          preserveAspectRatio='none'
+          viewBox='0 0 41 33'>
+          <path d={svgPaths.ventlyLogo} fill='url(#paint0_linear_1_6071)' />
+          <defs>
+            <linearGradient
+              gradientUnits='userSpaceOnUse'
+              id='paint0_linear_1_6071'
+              x1='12.5971'
+              x2='32.5542'
+              y1='34.1221'
+              y2='-0.246973'>
+              <stop stopColor='#A546E1' />
+              <stop offset='1' stopColor='#EA007A' />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  );
+}
