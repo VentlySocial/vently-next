@@ -13,9 +13,9 @@ export class TicketSaleRepository extends BaseRepository<TicketSale, UpdateTicke
      * @param contactId - The ID of the contact to find ticket sales by
      * @returns The ticket sales found
      */
-    async findByContact(contactId: mongoose.Types.ObjectId): Promise<TicketSale[]> {
+    async findByUser(userId: mongoose.Types.ObjectId): Promise<TicketSale[]> {
         await this.ensureConnection();
-        const query = { contact_id: contactId };
+        const query = { user_id: userId };
         return this.find(query);
     }
 

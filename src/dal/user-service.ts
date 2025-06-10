@@ -1,17 +1,17 @@
 import { UserRepository, userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
-import { User, UpdateUser } from '@/infrastructure/mongodb/models/user';
-import { normalizePhoneNumber } from '@/lib/phoneNumber';
+import mongoose from 'mongoose';
+import { User, UserStatus, UpdateUser } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError, ValidationError } from './base-service';
-import { communityService } from './index';
-import { Community } from '@/infrastructure/mongodb/models/community';
+import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
+import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
 
 export class UserService extends BaseService<User, UpdateUser, UserRepository> {
 
     constructor() {
         super(User, userRepository);
         this.cleanCreate = async (createUsers: User[]): Promise<User[]> => {
-            // Validate all createUsers first and collect all validation errors
+
             const errors: ValidationError[] = [];
             
             const cleanedUsers = createUsers.map((createUser, index) => {
@@ -21,33 +21,60 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
                 createUser.name.last_name = createUser.name.last_name?.trim() || "";
 
                 //Validate phone number
-                if (createUser.phone_number) {
+                if (!createUser.phone_number) {
+                    errors.push(new ValidationError(`User at index ${index} has no phone number`));
+                } else {
                     try {
                         createUser.phone_number = normalizePhoneNumber(createUser.phone_number);
                     } catch (error) {
                         if (error instanceof Error && error.message === 'Invalid phone number') {
-                        errors.push(new ValidationError(`User at index ${index} has an invalid phone number`));
-                    } else {
-                        throw error;
+                            errors.push(new ValidationError(`User at index ${index} has an invalid phone number`));
+                        } else {
+                            throw error;
                         }
                     }
-                } else {
-                    errors.push(new ValidationError(`User at index ${index} has no phone number`));
                 }
 
                 //Validate image url
                 createUser.image_url = createUser.image_url?.trim() || null;
 
+                //Validate is assigned
+                if (!createUser.community_id) {
+                    errors.push(new ValidationError(`User at index ${index} has no associated community id`));
+                }
 
+                //Validate status
+                if (!createUser.status) {
+                    errors.push(new ValidationError(`User at index ${index} has no status`));
+                } else {
+                    if (!Object.values(UserStatus).includes(createUser.status)) {
+                        errors.push(new ValidationError(`User at index ${index} has an invalid status`));
+                    }
+                }
                 return createUser;
             });
 
             // Validate existence of referenced mongoDB documents
             try {
-                await Promise.all(cleanedUsers.map(async (user, index) => {
-                    const missingCommunityIds = await communityRepository.missingIds(user.communities);
+                await Promise.all(cleanedUsers.map(async (cleanCreateUser, index) => {
+                    //Check if the input mongoose.Types.ObjectId exists in the database
+                    try {
+                    const missingCommunityIds = await communityRepository.missingIds([cleanCreateUser.community_id]);
                     if (missingCommunityIds.length > 0) {
-                        errors.push(new ValidationError(`User at index ${index} has communities with ids ${missingCommunityIds.join(', ')} which do not exist`));
+                        errors.push(new ValidationError(`User at index ${index} has an invalid community ids of ${missingCommunityIds.join(', ')}`));
+                    }
+                } catch (error) {
+                    errors.push(new ValidationError(`Failed to validate communities for user ${cleanCreateUser._id}: ${error instanceof Error ? error.message : 'Unknown error'}`));
+                }
+                if (cleanCreateUser.purchases) {
+                    try {
+                        const missingSalesIds = await ticketSaleRepository.missingIds(cleanCreateUser.purchases);
+                        if (missingSalesIds.length > 0) {
+                            errors.push(new ValidationError(`User at index ${index} has an invalid sales ids of ${missingSalesIds.join(', ')}`));
+                        }
+                    } catch (error) {
+                        errors.push(new ValidationError(`Failed to validate sales for user ${cleanCreateUser._id}: ${error instanceof Error ? error.message : 'Unknown error'}`));
+                    }
                     }
                 }));
             } catch (error) {
@@ -57,8 +84,6 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
                     errors.push(new ValidationError('Failed to validate communities: Unknown error'));
                 }
             }
-            
-            // If any validation errors occurred, throw a combined error
             if (errors.length > 0) {
                 const errorMessages = errors.map(e => e.message).join(';\n');
                 throw new ValidationError(`Validation failed: ${errorMessages}`);
@@ -66,11 +91,21 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
             
             return cleanedUsers;
         }
-        
-        this.cleanUpdate = async (updateUsers: UpdateUser[]): Promise<UpdateUser[]> => {
+
+        this.cleanUpdate = async (updateUsers: UpdateUser[]): Promise<UpdateUser[]> => {    
             const errors: ValidationError[] = [];
             const cleanedUpdateUsers = updateUsers.map(updateUser => {
-                // If we are updating the name, we want to validate it
+                if (updateUser.phone_number) {
+                    try {
+                        updateUser.phone_number = normalizePhoneNumber(updateUser.phone_number);
+                    } catch (error) {
+                        if (error instanceof Error && error.message === 'Invalid phone number') {
+                            errors.push(new ValidationError('UpdateUser with id ' + updateUser._id + ' has an invalid phone number'));
+                        } else {
+                            throw error;
+                        }
+                    }
+                }
                 if (updateUser.name) {
                     if (updateUser.name.first_name) {
                         updateUser.name.first_name = updateUser.name.first_name.trim();
@@ -79,72 +114,34 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
                         updateUser.name.last_name = updateUser.name.last_name.trim();
                     }
                 }
-
-                // if (updateUser.status) {
-                //     if (updateUser.status === UserStatus.INACTIVE) {
-                //         updateUser.phone_number = null;
-                //     } else if ('phone_number' in updateUser && updateUser.phone_number === null) {
-                //         errors.push(new ValidationError(`UpdateUser with id ${updateUser._id} cannot be active without a phone number`));
-                //     }
-                // } else if ('phone_number' in updateUser && updateUser.phone_number === null) {
-                //     errors.push(new ValidationError(`UpdateUser with id ${updateUser._id} cannot be active without a phone number`));
-                // }
-
-                
-
-                // If we are updating the phone number, we want to validate it
-                if (updateUser.phone_number) {
-                    try {
-                        updateUser.phone_number = normalizePhoneNumber(updateUser.phone_number);
-                    } catch (error) {
-                        if (error instanceof Error && error.message === 'Invalid phone number') {
-                            errors.push(new ValidationError(`UpdateUser with id ${updateUser._id} has an invalid phone number`));
-                        } else {
-                            throw error;
-                        }
-                    }
-                }
-
-                // If we are updating the image url, we want to validate it
                 if ('image_url' in updateUser) {
                     updateUser.image_url = updateUser.image_url?.trim() || null;
                 }
-
+                // if (updateUser.status) {
+                //     if (!Object.values(UserStatus).includes(updateUser.status)) {
+                //         errors.push(new ValidationError('User with id ' + updateUser._id + ' has an invalid status'));
+                //     }
+                // }
                 return updateUser;
             });
-
-            try {
-                await Promise.all(cleanedUpdateUsers.map(async (user) => {
-                    if (user.communities) {
-                        try {
-                            const missingCommunityIds = await communityRepository.missingIds(user.communities);
-                            if (missingCommunityIds.length > 0) {
-                                errors.push(new ValidationError(
-                                    `User with id ${user._id} has communities with ids ${missingCommunityIds.join(', ')} which do not exist`
-                                ));
-                            }
-                        } catch (error) {
-                            errors.push(new ValidationError(
-                                `Failed to validate communities for user ${user._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
-                            ));
-                        }
-                    }
-                }));
-            } catch (error) {
-                if (error instanceof Error) {
-                    errors.push(new ValidationError(`Failed to validate communities: ${error.message}`));
-                } else {
-                    errors.push(new ValidationError('Failed to validate communities: Unknown error'));
-                }
-            }
 
             if (errors.length > 0) {
                 const errorMessages = errors.map(e => e.message).join(';\n');
                 throw new ValidationError(`Validation failed: ${errorMessages}`);
             }
-            
-            return cleanedUpdateUsers;
+
+            return Promise.resolve(cleanedUpdateUsers);
         }
+    }
+    
+    /**
+     * Get user by name
+     * @param name - The name of the user to get
+     * @returns The user
+     */
+    async getUsersByName(communityId: string, name: string): Promise<User[]> {
+        const users = await this.repository.findByName({_id: new mongoose.Types.ObjectId(communityId)}, name);
+        return users;
     }
 
     /**
@@ -152,44 +149,64 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param phoneNumber - The phone number of the user to get
      * @returns The user profile
      */
-    public async getUsersByPhoneNumber(phoneNumber: string): Promise<User[]> {
-        const users = await this.repository.findByPhoneNumber(normalizePhoneNumber(phoneNumber));
+    public async getUsersByPhoneNumber(communityId: string, phoneNumber: string): Promise<User[]> {
+        const users = await this.repository.findByPhoneNumber(new mongoose.Types.ObjectId(communityId), normalizePhoneNumber(phoneNumber));
         return users;
     }
-    
+
     /**
-     * Add user to community    
-     * @param userId - The id of the user to add
-     * @param communityId - The id of the community to add the user to
-     * @returns The updated user
-     * TODO: add call to community service to update community's admin lis or call this function in community service
+     * Get users by community
+     * @param communityIds - The IDs of the communities to get users from
+     * @returns The users found
      */
-    async addUsersToCommunity(userIds: string[], communityId: string): Promise<{community: Community, users: User[]}> {
-        const result = await communityService.addUsersAsAdmin(communityId, userIds);
-        return result;
+    async getUsersByCommunity(communityIds: string[]): Promise<User[]> {
+        const users = await userRepository.findByCommunity(communityIds.map(id => new mongoose.Types.ObjectId(id)));
+        return users;
     }
 
     /**
-     * Add user to community
-     * @param userId - The id of the user to add
-     * @param communityId - The id of the community to add the user to
+     * Add a purchase to a user
+     * @param userId - The ID of the user to update
+     * @param purchaseId - The ID of the purchase to add
      * @returns The updated user
      */
-    async removeUsersFromCommunity(userIds: string[], communityId: string): Promise<{community: Community, users: User[]}> {
-        const result = await communityService.removeUsersAsAdmin(communityId, userIds);
-        return result;
+    async addPurchase(userId: string, purchaseIds: string[]): Promise<User> {
+        const user = await userRepository.findById(new mongoose.Types.ObjectId(userId));
+        if (!user) {
+            throw new Error('User not found');
+        }
+        user.purchases.push(...purchaseIds.map(id => new mongoose.Types.ObjectId(id)));
+        await user.save();
+        return user;
     }
 
-    // async setUserStatus(userId: string, status: UserStatus): Promise<User> {
+    /**
+     * Update the last active date of a user
+     * @param userId - The ID of the user to update
+     * @returns The updated user
+     */
+    async updateLastActive(userId: string): Promise<User> {
+        const user = await userRepository.findById(new mongoose.Types.ObjectId(userId));
+        if (!user) {
+            throw new Error('User not found');
+        }
+        user.last_active = new Date();
+        await user.save();
+        return user;
+    }
+
+    // /**
+    //  * Set the status of a user
+    //  * @param id - The id of the user to set the status of
+    //  * @param status - The status to set the user to
+    //  * @returns The updated user
+    //  */
+    // async setUserStatus(id: string, status: UserStatus): Promise<User> {
     //     const updateUser: UpdateUser = {
-    //         _id: toMongooseId(userId),
+    //         _id: toMongooseId(id),
     //         status: status
     //     }
-    //     if (status === UserStatus.INACTIVE) {
-    //         updateUser.phone_number = null;
-    //     }
-    //     const user = await this.updateItems([updateUser]);
-    //     return user[0];
+    //     const user
     // }
 
     /**
@@ -200,5 +217,4 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
     async deleteItem(id: string): Promise<User> {
         throw new ServiceError(`Users cannot be deleted. Change the status instead by the ${id}.`);
     }
-        
 }

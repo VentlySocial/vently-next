@@ -2,10 +2,10 @@ import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '@/i
 import mongoose from 'mongoose';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketSale, TicketSaleStatus, UpdateTicketSale } from '@/infrastructure/mongodb/models/ticket-sale';
-import { contactRepository } from '@/infrastructure/mongodb/repositories/contact-repository';
+import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
-import { eventService, contactService } from './index';
-import { toMongooseId } from '@/infrastructure/mongodb/models/mongooseId';
+import { eventService, userService } from './index';
+import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale, TicketSaleRepository> {
 
@@ -36,9 +36,9 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
                 return ticketSale;
             });
 
-            // Group by event and contact more efficiently
+            // Group by event and user more efficiently
             const eventTicketCounts = new Map<mongoose.Types.ObjectId, Map<string, number>>();
-            const contactTickets = new Map<mongoose.Types.ObjectId, TicketSale[]>();
+            const userTickets = new Map<mongoose.Types.ObjectId, TicketSale[]>();
             
             for (const ticketSale of cleanedTicketSales) {
                 // Group by event and ticket tier
@@ -47,17 +47,17 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
                 eventTiers.set(ticketSale.ticket_tier_id, currentCount + 1);
                 eventTicketCounts.set(ticketSale.event_id, eventTiers);
                 
-                // Group by contact
-                const contactTicketsList = contactTickets.get(ticketSale.contact_id) ?? [];
-                contactTicketsList.push(ticketSale);
-                contactTickets.set(ticketSale.contact_id, contactTicketsList);
+                // Group by user
+                const userTicketsList = userTickets.get(ticketSale.user_id) ?? [];
+                userTicketsList.push(ticketSale);
+                userTickets.set(ticketSale.user_id, userTicketsList);
             }
 
             try {
-                // Validate events and contacts in parallel
-                const [events, missingContactIds] = await Promise.all([
+                // Validate events and users in parallel
+                const [events, missingUserIds] = await Promise.all([
                     eventRepository.findByIds(Array.from(eventTicketCounts.keys())),
-                    contactRepository.missingIds(Array.from(contactTickets.keys()))
+                    userRepository.missingIds(Array.from(userTickets.keys()))
                 ]);
 
                 // Check for missing events
@@ -67,9 +67,9 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
                     errors.push(new ValidationError(`Events with ids ${missingEventIds.join(', ')} not found`));
                 }
 
-                // Check for missing contacts
-                if (missingContactIds.length > 0) {
-                    errors.push(new ValidationError(`Contacts with ids ${missingContactIds.join(', ')} not found`));
+                // Check for missing users
+                if (missingUserIds.length > 0) {
+                    errors.push(new ValidationError(`Users with ids ${missingUserIds.join(', ')} not found`));
                 }
 
                 // Validate ticket tiers and availability
@@ -102,18 +102,18 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
         }
 
         this.postCreate = async (createdTicketSales: TicketSale[]): Promise<TicketSale[]> => {
-            //Add the ticket sale to the event and contact
-            // Group by event and contact more efficiently
+            //Add the ticket sale to the event and user
+            // Group by event and user more efficiently
 
-            const contactTickets = new Map<string, TicketSale[]>();
+            const userTickets = new Map<string, TicketSale[]>();
             const eventTickets = new Map<string, TicketSale[]>();
 
             
             for (const ticketSale of createdTicketSales) {
-                // Group by contact
-                const contactTicketsList = contactTickets.get(ticketSale.contact_id.toString()) ?? [];
-                contactTicketsList.push(ticketSale);
-                contactTickets.set(ticketSale.contact_id.toString(), contactTicketsList);
+                // Group by user
+                const userTicketsList = userTickets.get(ticketSale.user_id.toString()) ?? [];
+                userTicketsList.push(ticketSale);
+                userTickets.set(ticketSale.user_id.toString(), userTicketsList);
 
                 const eventTicketsList = eventTickets.get(ticketSale.event_id.toString()) ?? [];
                 eventTicketsList.push(ticketSale);
@@ -124,10 +124,10 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
 
                 const queries = [];
                 // First, prepare all the operations without executing them
-                const contactOperations = Array.from(contactTickets.entries()).map(([contactId, ticketSales]) => 
-                    contactService.addPurchase(contactId.toString(), ticketSales.map(ticketSale => ticketSale.id.toString()))
+                const userOperations = Array.from(userTickets.entries()).map(([userId, ticketSales]) => 
+                    userService.addPurchase(userId.toString(), ticketSales.map(ticketSale => ticketSale.id.toString()))
                 );
-                queries.push(...contactOperations);
+                queries.push(...userOperations);
                 const eventOperations = Array.from(eventTickets.entries()).map(([eventId, ticketSales]) => 
                     eventService.addTicketSales(eventId.toString(), ticketSales)
                 );
@@ -171,12 +171,12 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
     }
 
     /**
-     * Get all ticket sales for a contact
-     * @param contactId - The ID of the contact to get ticket sales for
+     * Get all ticket sales for a user
+     * @param userId - The ID of the user to get ticket sales for
      * @returns The ticket sales found
      */
-    async getContactPurchases(contactId: string): Promise<TicketSale[]> {
-        return ticketSaleRepository.findByContact(new mongoose.Types.ObjectId(contactId));
+    async getUserPurchases(userId: string): Promise<TicketSale[]> {
+        return ticketSaleRepository.findByUser(new mongoose.Types.ObjectId(userId));
     }
 
     /**

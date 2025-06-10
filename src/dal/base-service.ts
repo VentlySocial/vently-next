@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { BaseRepository } from "@/infrastructure/mongodb/repositories/base-repository";
-import { toMongooseId } from '@/infrastructure/mongodb/models/mongooseId';
+import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 
 // Define service error types

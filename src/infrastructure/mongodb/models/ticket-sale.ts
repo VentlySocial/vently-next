@@ -19,11 +19,12 @@ export interface TicketTier {
       duration: number;
       timezone: string;
   };
+  //TODO: add coupon logic
 }
 
 export interface Sale {
   ticket_sale_id: mongoose.Types.ObjectId;
-  contact_id: mongoose.Types.ObjectId;
+  user_id: mongoose.Types.ObjectId;
   status: TicketSaleStatus;
   ticket_tier_id: string;
 }
@@ -36,7 +37,7 @@ export enum TicketSaleStatus {
 }
 
 export interface TicketSale extends Document {
-  contact_id: mongoose.Types.ObjectId;
+  user_id: mongoose.Types.ObjectId;
   event_id: mongoose.Types.ObjectId;
   //May want to track community_id here as well?
   //we track the sale id in the contact and well as the event, so may be redundant
@@ -52,9 +53,9 @@ export interface TicketSale extends Document {
 }
 
 const ticketSaleSchema = new Schema<TicketSale>({
-  contact_id: {
+  user_id: {
     type: Schema.Types.ObjectId,
-    ref: 'Contact',
+    ref: 'User',
     required: true,
   },
   event_id: {
@@ -107,7 +108,7 @@ const ticketSaleSchema = new Schema<TicketSale>({
 
 // Add indexes
 // Sort by the Event ID and contact
-ticketSaleSchema.index({ event_id: -1, ticket_tier_id: 1, contact_id: 1 });
+ticketSaleSchema.index({ event_id: -1, ticket_tier_id: 1, user_id: 1 });
 // Sort by the event ID and by status
 ticketSaleSchema.index({ event_id: 1, status: 1 });
 // Sort by contact ID
@@ -115,4 +116,4 @@ ticketSaleSchema.index({ event_id: 1, status: 1 });
 // Create and export the model
 export const TicketSale = createModel<TicketSale, mongoose.Model<TicketSale>>('TicketSale', ticketSaleSchema); 
 
-export type UpdateTicketSale = {_id: mongoose.Types.ObjectId} & Partial<Omit<TicketSale, 'contact_id' | 'event_id' | 'ticket_tier_id' | 'purchase_info' | 'price' | '_id'>>
+export type UpdateTicketSale = {_id: mongoose.Types.ObjectId} & Partial<Omit<TicketSale, 'user_id' | 'event_id' | 'ticket_tier_id' | 'purchase_info' | 'price' | '_id'>>

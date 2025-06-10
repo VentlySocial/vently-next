@@ -6,7 +6,7 @@ import { testServices } from './test-services';
 const command = process.argv[2];
 
 if (!command) {
-    console.log('Usage: npx ts-node -P tsconfig.json run.ts [test|mock]');
+    console.log('Usage: npx ts-node -P tsconfig.json run.ts [test|mock|services]');
     process.exit(1);
 }
 

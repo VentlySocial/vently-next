@@ -6,10 +6,10 @@ import { TicketTier, Sale } from '@/infrastructure/mongodb/models/ticket-sale';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
-import { contactRepository } from '@/infrastructure/mongodb/repositories/contact-repository';
+import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
 import { TicketSale } from '@/infrastructure/mongodb/models/ticket-sale';
 import { v4 as uuidv4 } from 'uuid';
-import { toMongooseId } from '@/infrastructure/mongodb/models/mongooseId';
+import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 export class EventService extends BaseService<Event, UpdateEvent, EventRepository> {
 
     constructor() {
@@ -124,15 +124,15 @@ export class EventService extends BaseService<Event, UpdateEvent, EventRepositor
                             ));
                         }
                         try {
-                            const missingContactIds = await contactRepository.missingIds([sale.contact_id]);
-                            if (missingContactIds.length > 0) {
+                            const missingUserIds = await userRepository.missingIds([sale.user_id]);
+                            if (missingUserIds.length > 0) {
                                 errors.push(new ValidationError(
-                                    `Sale with id ${sale.ticket_sale_id} has an invalid contact id ${sale.contact_id}`
+                                    `Sale with id ${sale.ticket_sale_id} has an invalid user id ${sale.user_id}`
                                 ));
                             }
                         } catch (error) {
                             errors.push(new ValidationError(
-                                `Failed to validate contact for event ${event._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
+                                `Failed to validate user for event ${event._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                             ));
                         }
                     }));
@@ -392,7 +392,7 @@ export class EventService extends BaseService<Event, UpdateEvent, EventRepositor
         const event = await eventRepository.findById(new mongoose.Types.ObjectId(eventId));
         event!.sales.push(...ticketSales.map(sale => ({
             ticket_sale_id: sale._id,
-            contact_id: sale.contact_id,
+            user_id: sale.user_id,
             status: sale.status,
             ticket_tier_id: sale.ticket_tier_id
         } as Sale)));

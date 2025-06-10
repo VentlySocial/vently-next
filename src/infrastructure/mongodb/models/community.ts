@@ -56,7 +56,7 @@ const communitySchema = new Schema<Community>({
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         required: true,
-        ref: 'User',
+        ref: 'Host',
     },
     location: {
         address: {
@@ -110,7 +110,7 @@ const communitySchema = new Schema<Community>({
     admins: {
         type: [mongoose.Schema.Types.ObjectId],
         required: true,
-        ref: 'User',
+        ref: 'Host',
     },
     status: {
         type: String,

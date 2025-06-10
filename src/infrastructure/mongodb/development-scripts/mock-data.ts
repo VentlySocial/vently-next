@@ -1,6 +1,6 @@
-import { User, Community, Event, TicketSale, Contact, EventStatus, ContactStatus, TicketSaleStatus } from '@/infrastructure/mongodb/models/index';
-import { DomainType, CommunityStatus } from '@/infrastructure/mongodb/models/community';
-import { userService, communityService, eventService, contactService, ticketSaleService } from '@/dal/index';
+import { Host, Community, Event, TicketSale, User, EventStatus, UserStatus, TicketSaleStatus } from '../models/index';
+import { DomainType, CommunityStatus } from '../models/community';
+import { hostService, communityService, eventService, userService, ticketSaleService } from '../../../dal/index';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '../mongo-db-connection';
 import { v4 } from 'uuid';
@@ -12,17 +12,17 @@ export async function createMockData() {
         
         // Clear existing data
         await Promise.all([
-            User.deleteMany({}),
+            Host.deleteMany({}),
             Community.deleteMany({}),
             Event.deleteMany({}),
             TicketSale.deleteMany({}),
-            Contact.deleteMany({})
+            User.deleteMany({})
         ]);
         
         console.log('Cleared existing data');
 
         // Create mock users
-        const users = await userService.createItems([
+        const hosts = await hostService.createItems([
             {
                 phone_number: '+16505564141',
                 name: {
@@ -41,13 +41,13 @@ export async function createMockData() {
                 date_created: Date.now(),
                 communities: [] // Will be populated after community creation
             }
-        ] as unknown as User[]);
-        console.log('Created mock users', users);
+        ] as unknown as Host[]);
+        console.log('Created mock hosts', hosts);
 
         const communities = await communityService.createItems([
             {
                 name: 'Vently',
-                owner: users[0]._id,    
+                owner: hosts[0]._id,    
                 location: {
                     address: '478 Dymond Ct',
                     city: 'Palo Alto',
@@ -69,8 +69,8 @@ export async function createMockData() {
         ] as unknown as Community[]);
         console.log('Created mock communities', communities);
 
-        const updatedUsers = await userService.getItems();
-        console.log('Updated users', updatedUsers);
+        const updatedHosts = await hostService.getItems();
+        console.log('Updated hosts', updatedHosts);
 
         // Create mock events
         const events = await eventService.createItems([
@@ -209,8 +209,8 @@ export async function createMockData() {
         console.log('Created mock events', events);
         console.log('Events ticket tiers', events.map(event => event.ticket_tiers));
 
-        // Create mock contacts
-        const contacts = await contactService.createItems([
+        // Create mock users
+        const users = await userService.createItems([
             {
                 phone_number: '+16505564141',
                 name: {
@@ -218,7 +218,7 @@ export async function createMockData() {
                     last_name: 'Hamacheck'
                 },
                 community_id: communities[0]._id as mongoose.Types.ObjectId,
-                status: ContactStatus.ACTIVE
+                status: UserStatus.ACTIVE
             },
             {
                 phone_number: '+16692049364',
@@ -227,17 +227,17 @@ export async function createMockData() {
                     last_name: 'Lee'
                 },
                 community_id: communities[0]._id as mongoose.Types.ObjectId,
-                status: ContactStatus.ACTIVE
+                status: UserStatus.ACTIVE
             }
-        ] as unknown as Contact[]);
-        console.log('Created mock contacts', contacts);
+        ] as unknown as User[]);
+        console.log('Created mock users', users);
 
 
         // Create mock ticket sales
         const ticketSales = await ticketSaleService.createItems([
             {
                 event_id: events[0]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[0]._id as mongoose.Types.ObjectId,
+                user_id: users[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[0].id,
                 purchase_info: {
@@ -247,7 +247,7 @@ export async function createMockData() {
                 price: 49900,
             },{
                 event_id: events[0]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[0]._id as mongoose.Types.ObjectId,
+                user_id: users[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[0].id,
                 purchase_info: {
@@ -257,7 +257,7 @@ export async function createMockData() {
                 price: 49900,
             },{
                 event_id: events[0]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[0]._id as mongoose.Types.ObjectId,
+                user_id: users[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[1].id,
                 purchase_info: {
@@ -267,7 +267,7 @@ export async function createMockData() {
                 price: 19900,
             },{
                 event_id: events[0]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[1]._id as mongoose.Types.ObjectId,
+                user_id: users[1]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[1].id,
                 purchase_info: {
@@ -277,7 +277,7 @@ export async function createMockData() {
                 price: 19900,
             },{
                 event_id: events[1]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[1]._id as mongoose.Types.ObjectId,
+                user_id: users[1]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[0].id,
                 purchase_info: {
@@ -287,7 +287,7 @@ export async function createMockData() {
                 price: 49900,
             },{
                 event_id: events[1]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[0]._id as mongoose.Types.ObjectId,
+                user_id: users[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[0].id,
                 purchase_info: {
@@ -297,7 +297,7 @@ export async function createMockData() {
                 price: 49900,
             },{
                 event_id: events[1]._id as mongoose.Types.ObjectId,
-                contact_id: contacts[1]._id as mongoose.Types.ObjectId,
+                user_id: users[1]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[1].id,
                 purchase_info: {
@@ -311,8 +311,8 @@ export async function createMockData() {
         const newEvents = await eventService.getItems();
         console.log('New events', newEvents);
         console.log("New event Ticket Tiers", newEvents.map(event => event.ticket_tiers));
-        const newContacts = await contactService.getItems();
-        console.log('New contacts', newContacts);
+        const newUsers = await userService.getItems();
+        console.log('New users', newUsers);
 
         await eventService.addEventTicketTiers((newEvents[0]._id as mongoose.Types.ObjectId).toString(), [{
             id: v4(),
@@ -334,7 +334,7 @@ export async function createMockData() {
         const newTicketSales = await ticketSaleService.createItems([
             {
                 event_id: newEvents2[0]._id as mongoose.Types.ObjectId,
-                contact_id: newContacts[0]._id as mongoose.Types.ObjectId,
+                user_id: newUsers[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: newEvents2[0].ticket_tiers[2].id,
                 purchase_info: {
@@ -345,7 +345,7 @@ export async function createMockData() {
             },    
             {
                 event_id: newEvents2[2]._id as mongoose.Types.ObjectId,
-                contact_id: newContacts[0]._id as mongoose.Types.ObjectId,
+                user_id: newUsers[0]._id as mongoose.Types.ObjectId,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: newEvents2[2].ticket_tiers[0].id,
                 purchase_info: {

@@ -2,13 +2,13 @@ import { connectToDatabase } from '../mongo-db-connection';
 import mongoose from 'mongoose';
 
 // Import all models
-export * from './contact';
+export * from './user';
 export * from './event';
 export * from './ticket-sale'; 
 export * from './community';
-export * from './user';
+export * from './host';
 export * from './location';
-export * from './mongooseId';
+export * from '../utils/mongooseId';
 
 // Initialize database and collections
 export async function initializeDatabase() {

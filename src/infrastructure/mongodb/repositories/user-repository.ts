@@ -1,8 +1,6 @@
+import mongoose from 'mongoose';
 import { User, UpdateUser } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { Community } from '@/infrastructure/mongodb/models/community';
-import { communityRepository } from './community-repository';
-import { toMongooseId } from '@/infrastructure/mongodb/models/mongooseId';
 
 export class UserRepository extends BaseRepository<User, UpdateUser> {
     constructor() {
@@ -11,40 +9,28 @@ export class UserRepository extends BaseRepository<User, UpdateUser> {
 
     //READ OPERATIONS
     /**
-     * Find a user by phone number
-     * @param phoneNumber - The phone number of the user to find
-     * @returns The user found
+     * Find contacts by phone number
+     * @param phoneNumber - The phone number to find contacts by        
+     * @returns The contact found
      */
-    async findByPhoneNumber(phoneNumber: string): Promise<User[]> {
+    async findByPhoneNumber(communityId: mongoose.Types.ObjectId, phoneNumber: string): Promise<User[]> {
         await this.ensureConnection();
-        return this.find({phone_number: phoneNumber});
-    }
-    
-    /**
-     * Find all users in a community
-     * @param communityId - The ID of the community to find users in
-     * @returns The users found
-     */
-    async findByCommunity(communityId: string): Promise<User[]> {
-        await this.ensureConnection();
-        return this.find({communities: {$in: [communityId]}});
+        return this.find({ community_id: communityId, phone_number: phoneNumber });
     }
 
     /**
-     * Find all communities a user is an admin of
-     * @param userId - The ID of the user to find communities for
-     * @returns The communities found
+     * Find contacts by community
+     * @param communityIds - The IDs of the communities to search for
+     * @param sorted - Whether to sort the results by last_active
+     * @returns The contacts found
      */
-    async findCommunitiesByAdmin(userId: string): Promise<Community[]> {
+    async findByCommunity(communityIds: mongoose.Types.ObjectId[], sorted: boolean = false): Promise<User[]> {
         await this.ensureConnection();
-        const user = await this.findById(toMongooseId(userId));
-        if (!user) {
-            throw new Error('User not found');
-        }
-        const communities = await communityRepository.findByIds(user.communities);
-        return communities;
+        const query = { community_id: { $in: communityIds } };
+        const options = sorted ? { sort: { last_active: -1 } } : {};
+        return this.find(query, options);
     }
 }
 
 // Export a singleton instance
-export const userRepository = new UserRepository();
+export const userRepository = new UserRepository(); 
