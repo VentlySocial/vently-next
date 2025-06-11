@@ -1,5 +1,4 @@
 import { EventCard } from "@/components/event-card";
-// import DbEventNames from "./test/db-event-names";
 
 const upcomingEvents = [
   {
@@ -117,7 +116,6 @@ export function EventsGrid({ activeTab }: EventsGridProps) {
 
   return (
     <div className="space-y-6 w-full max-w-[1232px]">
-      {/* <DbEventNames/> */}
       {Array.from({ length: Math.ceil(events.length / 4) }).map((_, rowIndex) => (
         <div key={rowIndex} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {events.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (

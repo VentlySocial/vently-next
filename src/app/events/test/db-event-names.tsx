@@ -1,13 +1,12 @@
-import { eventService } from "@/dal";
+import { getEventsAction } from "../server-actions/get-events"
 
 export default async function DbEventNames() {
 
-    const data = await eventService.getItems()
-    console.log(data)
+    const events = await getEventsAction()
 
     return (
         <div>
-            {data.map((event) => 
+            {events.map((event) => 
                 <div key={event.id}>
                     <div>{event.name}</div>
                 </div>)

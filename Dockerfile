@@ -22,6 +22,7 @@ COPY . .
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 
+# Remove MONGODB_URI from build args - it will be set at runtime only
 RUN npm run build
 
 FROM base AS run
