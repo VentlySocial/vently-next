@@ -23,6 +23,10 @@ interface Config {
       enabled: boolean;
       bypassAuth: boolean;
       userId: string;
+    },
+    googleMaps: {
+      apiKey: string;
+      mapsApiKey: string;
     }
   }
   
@@ -50,7 +54,13 @@ interface Config {
       enabled: process.env.DEBUGENABLED === 'true',
       bypassAuth: process.env.BYPASS_AUTH === 'true',
       userId: process.env.USER_ID || '',
+    },
+    googleMaps: {
+      apiKey: process.env.GOOGLE_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
+      mapsApiKey: process.env.GOOGLE_MAPS_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
     }
   };
   
   export { config }; 
+
+  
