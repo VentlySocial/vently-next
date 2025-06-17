@@ -1,10 +1,10 @@
-import { Host, UpdateHost } from '@/infrastructure/mongodb/models/host';
+import { Host, HostDocument, UpdateHost } from '@/infrastructure/mongodb/models/host';
 import { BaseRepository } from './base-repository';
-import { Community } from '@/infrastructure/mongodb/models/community';
+import { CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { communityRepository } from './community-repository';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
-export class HostRepository extends BaseRepository<Host, UpdateHost> {
+export class HostRepository extends BaseRepository<HostDocument, UpdateHost> {
     constructor() {
         super(Host);
     }
@@ -15,7 +15,7 @@ export class HostRepository extends BaseRepository<Host, UpdateHost> {
      * @param phoneNumber - The phone number of the user to find
      * @returns The user found
      */
-    async findByPhoneNumber(phoneNumber: string): Promise<Host[]> {
+    async findByPhoneNumber(phoneNumber: string): Promise<HostDocument[]> {
         await this.ensureConnection();
         return this.find({phone_number: phoneNumber});
     }
@@ -25,7 +25,7 @@ export class HostRepository extends BaseRepository<Host, UpdateHost> {
      * @param communityId - The ID of the community to find users in
      * @returns The users found
      */
-    async findByCommunity(communityId: string): Promise<Host[]> {
+    async findByCommunity(communityId: string): Promise<HostDocument[]> {
         await this.ensureConnection();
         return this.find({communities: {$in: [communityId]}});
     }
@@ -35,7 +35,7 @@ export class HostRepository extends BaseRepository<Host, UpdateHost> {
      * @param userId - The ID of the user to find communities for
      * @returns The communities found
      */
-    async findCommunitiesByAdmin(hostId: string): Promise<Community[]> {
+    async findCommunitiesByAdmin(hostId: string): Promise<CommunityDocument[]> {
         await this.ensureConnection();
         const host = await this.findById(toMongooseId(hostId));
         if (!host) {

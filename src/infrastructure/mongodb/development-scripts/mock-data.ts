@@ -1,6 +1,7 @@
-import { Host, Community, Event, TicketSale, User, EventStatus, UserStatus, TicketSaleStatus } from '../models/index';
-import { DomainType, CommunityStatus } from '../models/community';
-import { hostService, communityService, eventService, userService, ticketSaleService } from '../../../dal/index';
+import { User, Community, Event, TicketSale, EventStatus, TicketSaleStatus, Host, UserStatus, HostDocument, EventDocument, UserDocument } from '../models';
+import { DomainType, CommunityStatus, CommunityDocument } from '../models/community';
+import { TicketSaleDocument } from '../models/ticket-sale';
+import { userService, communityService, eventService, ticketSaleService, hostService } from '../../../dal/index';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '../mongo-db-connection';
 import { v4 } from 'uuid';
@@ -21,7 +22,7 @@ export async function createMockData() {
         
         console.log('Cleared existing data');
 
-        // Create mock users
+        // Create mock hosts
         const hosts = await hostService.createItems([
             {
                 phone_number: '+16505564141',
@@ -41,7 +42,7 @@ export async function createMockData() {
                 date_created: Date.now(),
                 communities: [] // Will be populated after community creation
             }
-        ] as unknown as Host[]);
+        ] as unknown as HostDocument[]);
         console.log('Created mock hosts', hosts);
 
         const communities = await communityService.createItems([
@@ -66,7 +67,7 @@ export async function createMockData() {
                 admins: [],
                 status: CommunityStatus.ACTIVE
             }
-        ] as unknown as Community[]);
+        ] as unknown as CommunityDocument[]);
         console.log('Created mock communities', communities);
 
         const updatedHosts = await hostService.getItems();
@@ -205,7 +206,7 @@ export async function createMockData() {
                 sales: []
             },
 
-        ] as unknown as Event[]);
+        ] as unknown as EventDocument[]);
         console.log('Created mock events', events);
         console.log('Events ticket tiers', events.map(event => event.ticket_tiers));
 
@@ -229,7 +230,7 @@ export async function createMockData() {
                 community_id: communities[0]._id as mongoose.Types.ObjectId,
                 status: UserStatus.ACTIVE
             }
-        ] as unknown as User[]);
+        ] as unknown as UserDocument[]);
         console.log('Created mock users', users);
 
 
@@ -306,7 +307,7 @@ export async function createMockData() {
                 },
                 price: 19900,
             },
-        ] as unknown as TicketSale[]);
+        ] as unknown as TicketSaleDocument[]);
         console.log('Created mock ticket sales', ticketSales);
         const newEvents = await eventService.getItems();
         console.log('New events', newEvents);
@@ -355,7 +356,7 @@ export async function createMockData() {
                 price: 5999,
             },
 
-        ] as unknown as TicketSale[])
+        ] as unknown as TicketSaleDocument[]);
         console.log('Created mock ticket sales', newTicketSales);
         const finalEvents = await eventService.getItems();
         console.log("finalEvents", finalEvents);

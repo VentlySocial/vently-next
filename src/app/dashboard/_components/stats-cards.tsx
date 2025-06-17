@@ -8,7 +8,7 @@ interface StatCardProps {
   icon?: React.ReactNode;
 }
 
-function StatCard({ title, value, change, icon }: StatCardProps) {
+function StatCard({ title, value, change }: StatCardProps) {
   const isPositive = change.startsWith('+');
   
   return (
@@ -28,7 +28,7 @@ function StatCard({ title, value, change, icon }: StatCardProps) {
 
 export function StatsCards() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-[1232px] w-full">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-[1232px] w-full">
       <StatCard
         title="Revenue"
         value="$13,634"

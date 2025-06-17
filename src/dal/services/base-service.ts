@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { BaseRepository } from "@/infrastructure/mongodb/repositories/base-repository";
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
+import { BaseDTO } from '../dto/base-dto';
 
 
 // Define service error types
@@ -28,6 +29,7 @@ export class ValidationError extends ServiceError {
 export abstract class BaseService<
     T extends mongoose.Document,
     U extends Partial<T>,
+    D extends BaseDTO,
     R extends BaseRepository<T, U>
 > {
     protected model: mongoose.Model<T>;
@@ -37,6 +39,8 @@ export abstract class BaseService<
     protected cleanUpdate: (item: U[]) => Promise<U[]>;
     protected postUpdate: (item: T[]) => Promise<T[]>;
     protected preDelete: (item: T) => Promise<T>;
+    protected toDTO: (item: T) => D;
+    protected toDocument: (item: D) => T;
 
     constructor(model: mongoose.Model<T>, repository: R) {
         this.model = model;
@@ -55,6 +59,13 @@ export abstract class BaseService<
         }
         this.preDelete = (item: T) => {
             return Promise.resolve(item);
+        }
+        //TODO: fix this
+        this.toDTO = (item: T) => {
+            return item as unknown as D;
+        }
+        this.toDocument = (item: D) => {
+            return item as unknown as T;
         }
     }
 

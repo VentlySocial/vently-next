@@ -2,10 +2,8 @@
 
 import * as React from "react"
 
-import { cn } from "@/lib/utils"
 import { Loader } from "@googlemaps/js-api-loader";
-import { useEffect, useRef, useState } from "react";
-import { MapPin } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 
 // Add type declarations for Google Maps

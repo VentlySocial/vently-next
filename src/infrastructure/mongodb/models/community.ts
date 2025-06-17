@@ -15,7 +15,7 @@ export enum CommunityStatus {
     INACTIVE = 'inactive',
 }
 
-export interface Community extends Document {
+export interface CommunityDocument extends Document {
     name: string;
     image_url: string | null;
     //TODO: add back after MVP
@@ -41,7 +41,7 @@ export interface Community extends Document {
     status: CommunityStatus;
 }
 
-const communitySchema = new Schema<Community>({
+const communitySchema = new Schema<CommunityDocument>({
     name: {
         type: String,
         required: true,
@@ -131,6 +131,6 @@ communitySchema.index({ name: 'text' });
 // db.neighborhoods.createIndex({ geometry: "2dsphere" })
 
 
-export const Community = createModel<Community, mongoose.Model<Community>>('Community', communitySchema);
+export const Community = createModel<CommunityDocument, mongoose.Model<CommunityDocument>>('Community', communitySchema);
 
-export type UpdateCommunity = {_id: mongoose.Types.ObjectId} & Partial<Omit<Community, 'date_created' | '_id' | 'status'>>
+export type UpdateCommunity = {_id: mongoose.Types.ObjectId} & Partial<Omit<CommunityDocument, 'date_created' | '_id' | 'status'>>

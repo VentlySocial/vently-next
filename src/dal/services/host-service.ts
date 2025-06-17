@@ -1,16 +1,16 @@
 import { HostRepository, hostRepository } from '@/infrastructure/mongodb/repositories/host-repository';
-import { Host, UpdateHost } from '@/infrastructure/mongodb/models/host';
+import { Host, HostDocument, UpdateHost } from '@/infrastructure/mongodb/models/host';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { BaseService, ServiceError, ValidationError } from './base-service';
-import { communityService } from './index';
-import { Community } from '@/infrastructure/mongodb/models/community';
+import { communityService } from '../index';
+import { CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
 
-export class HostService extends BaseService<Host, UpdateHost, HostRepository> {
+export class HostService extends BaseService<HostDocument, UpdateHost, HostRepository> {
 
     constructor() {
         super(Host, hostRepository);
-        this.cleanCreate = async (createHosts: Host[]): Promise<Host[]> => {
+        this.cleanCreate = async (createHosts: HostDocument[]): Promise<HostDocument[]> => {
             // Validate all createHosts first and collect all validation errors
             const errors: ValidationError[] = [];
             
@@ -152,7 +152,7 @@ export class HostService extends BaseService<Host, UpdateHost, HostRepository> {
      * @param phoneNumber - The phone number of the host to get
      * @returns The host profile
      */
-    public async getHostsByPhoneNumber(phoneNumber: string): Promise<Host[]> {
+    public async getHostsByPhoneNumber(phoneNumber: string): Promise<HostDocument[]> {
         const hosts = await this.repository.findByPhoneNumber(normalizePhoneNumber(phoneNumber));
         return hosts;
     }
@@ -164,7 +164,7 @@ export class HostService extends BaseService<Host, UpdateHost, HostRepository> {
      * @returns The updated community and hosts
      * TODO: add call to community service to update community's admin lis or call this function in community service
      */
-    async addHostsToCommunity(hostIds: string[], communityId: string): Promise<{community: Community, hosts: Host[]}> {
+    async addHostsToCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDocument, hosts: HostDocument[]}> {
         const result = await communityService.addHostsAsAdmin(communityId, hostIds);
         return result;
     }
@@ -175,7 +175,7 @@ export class HostService extends BaseService<Host, UpdateHost, HostRepository> {
      * @param communityId - The id of the community to remove the hosts from
      * @returns The updated community and hosts
      */
-    async removeHostsFromCommunity(hostIds: string[], communityId: string): Promise<{community: Community, hosts: Host[]}> {
+    async removeHostsFromCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDocument, hosts: HostDocument[]}> {
         const result = await communityService.removeHostsAsAdmin(communityId, hostIds);
         return result;
     }
@@ -197,7 +197,7 @@ export class HostService extends BaseService<Host, UpdateHost, HostRepository> {
      * @param id - The id of the host to delete
      * @returns The deleted host
      */
-    async deleteItem(id: string): Promise<Host> {
+    async deleteItem(id: string): Promise<HostDocument> {
         throw new ServiceError(`Hosts cannot be deleted. Change the status instead by the ${id}.`);
     }
         

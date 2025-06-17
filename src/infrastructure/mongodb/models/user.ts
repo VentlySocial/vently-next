@@ -8,7 +8,7 @@ export enum UserStatus {
     DELETED = 'deleted',
 }
 
-export interface User extends Document {
+export interface UserDocument extends Document {
     phone_number: string;
     name: {
         first_name: string;
@@ -20,13 +20,13 @@ export interface User extends Document {
     date_created: number;
     last_active: Date;
     purchases: mongoose.Types.ObjectId[];
-    //The source of the contact, e.g. "website", "email", "phone", "social media", etc.
+    //The source of the user, e.g. "website", "email", "phone", "social media", etc.
     //add back later or just add data to a spreadsheet for Gargi/Nick
     // source: string;
     status: UserStatus;
 }
 
-const userSchema = new Schema<User>({
+const userSchema = new Schema<UserDocument>({
     phone_number: {
         type: String,
         required: true,
@@ -100,6 +100,6 @@ userSchema.pre('save', function(next) {
 });
 
 //Create and export the model
-export const User = createModel<User, mongoose.Model<User>>('User', userSchema);
+export const User = createModel<UserDocument, mongoose.Model<UserDocument>>('User', userSchema);
 
-export type UpdateUser = {_id: mongoose.Types.ObjectId} & Partial<Omit<User, 'community_id' | 'date_created' | 'last_active' | 'purchases' | '_id' | 'status'>>
+export type UpdateUser = {_id: mongoose.Types.ObjectId} & Partial<Omit<UserDocument, 'community_id' | 'date_created' | 'last_active' | 'purchases' | '_id' | 'status'>>

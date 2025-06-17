@@ -1,7 +1,11 @@
 import mongoose from 'mongoose';
+import { connectToDevDatabase } from './dev-db-connection';
 
 export async function testDatabase() {
     try {
+        // Connect to database
+        await connectToDevDatabase();
+        
         // Get all collections
         const collections = Object.keys(mongoose.connection.collections);
         console.log('Available collections:', collections);

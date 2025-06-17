@@ -1,17 +1,17 @@
 import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '@/infrastructure/mongodb/repositories/index';
 import mongoose from 'mongoose';
 import { BaseService, ServiceError, ValidationError } from './base-service';
-import { TicketSale, TicketSaleStatus, UpdateTicketSale } from '@/infrastructure/mongodb/models/ticket-sale';
+import { TicketSale, TicketSaleStatus, UpdateTicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
-import { eventService, userService } from './index';
+import { eventService, userService } from '../index';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
-export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale, TicketSaleRepository> {
+export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTicketSale, TicketSaleRepository> {
 
     constructor() {
         super(TicketSale, ticketSaleRepository);
-        this.cleanCreate = async (createTicketSales: TicketSale[]): Promise<TicketSale[]> => {
+        this.cleanCreate = async (createTicketSales: TicketSaleDocument[]): Promise<TicketSaleDocument[]> => {
             const errors: ValidationError[] = [];
             
             // Initial validation and cleaning
@@ -38,7 +38,7 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
 
             // Group by event and user more efficiently
             const eventTicketCounts = new Map<mongoose.Types.ObjectId, Map<string, number>>();
-            const userTickets = new Map<mongoose.Types.ObjectId, TicketSale[]>();
+            const userTickets = new Map<mongoose.Types.ObjectId, TicketSaleDocument[]>();
             
             for (const ticketSale of cleanedTicketSales) {
                 // Group by event and ticket tier
@@ -101,12 +101,12 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
             return cleanedTicketSales;
         }
 
-        this.postCreate = async (createdTicketSales: TicketSale[]): Promise<TicketSale[]> => {
+        this.postCreate = async (createdTicketSales: TicketSaleDocument[]): Promise<TicketSaleDocument[]> => {
             //Add the ticket sale to the event and user
             // Group by event and user more efficiently
 
-            const userTickets = new Map<string, TicketSale[]>();
-            const eventTickets = new Map<string, TicketSale[]>();
+            const userTickets = new Map<string, TicketSaleDocument[]>();
+            const eventTickets = new Map<string, TicketSaleDocument[]>();
 
             
             for (const ticketSale of createdTicketSales) {
@@ -166,7 +166,7 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
      * @param eventId - The ID of the event to get ticket sales for
      * @returns The ticket sales found
      */
-    async getEventTicketSales(eventId: string): Promise<TicketSale[]> {
+    async getEventTicketSales(eventId: string): Promise<TicketSaleDocument[]> {
         return ticketSaleRepository.findByEvent(new mongoose.Types.ObjectId(eventId));
     }
 
@@ -175,7 +175,7 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
      * @param userId - The ID of the user to get ticket sales for
      * @returns The ticket sales found
      */
-    async getUserPurchases(userId: string): Promise<TicketSale[]> {
+    async getUserPurchases(userId: string): Promise<TicketSaleDocument[]> {
         return ticketSaleRepository.findByUser(new mongoose.Types.ObjectId(userId));
     }
 
@@ -185,7 +185,7 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
      * @param status - The status to set the ticket sale to
      * @returns The updated ticket sale
      */
-    async setTicketSaleStatus(id: string, status: TicketSaleStatus): Promise<TicketSale> {
+    async setTicketSaleStatus(id: string, status: TicketSaleStatus): Promise<TicketSaleDocument> {
         const ticketSale = await this.updateItems([{_id: toMongooseId(id), status}]);
         return ticketSale[0];
     }
@@ -195,7 +195,7 @@ export class TicketSaleService extends BaseService<TicketSale, UpdateTicketSale,
      * @param id - The id of the ticket sale to delete
      * @returns The deleted ticket sale
      */
-    async deleteItem(id: string): Promise<TicketSale> {
+    async deleteItem(id: string): Promise<TicketSaleDocument> {
         throw new ServiceError(`Ticket sales cannot be deleted. Change the status instead by the ${id}.`);
     }
 }

@@ -8,7 +8,7 @@ export enum HostStatus {
 }
 
 // Interface for the User document (what's stored in MongoDB)
-export interface Host extends Document {
+export interface HostDocument extends Document {
   //TODO: make nullable when deactivation is allowed
   phone_number: string;
   name: {
@@ -22,7 +22,7 @@ export interface Host extends Document {
   status: HostStatus;
 }
 
-const hostSchema = new Schema<Host>({
+const hostSchema = new Schema<HostDocument>({
   phone_number: {
     type: String,
     required: true,
@@ -86,6 +86,6 @@ hostSchema.pre('save', function() {
 // Create and export the model
 // Using type assertion to properly type the model with both instance and static methods
 // Change to insantiated mongoose.Model<User> if any methods are added to the model
-export const Host = createModel<Host, mongoose.Model<Host>>('Host', hostSchema); 
+export const Host = createModel<HostDocument, mongoose.Model<HostDocument>>('Host', hostSchema); 
 
-export type UpdateHost = {_id: mongoose.Types.ObjectId} & Partial<Omit<Host, 'date_created' | '_id' | 'status'>>
+export type UpdateHost = {_id: mongoose.Types.ObjectId} & Partial<Omit<HostDocument, 'date_created' | '_id' | 'status'>>

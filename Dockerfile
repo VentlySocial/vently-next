@@ -11,6 +11,7 @@ WORKDIR /app
 FROM base AS dependencies
 
 COPY package.json package-lock.json ./
+RUN npm install -g npm@11.4.2
 RUN npm ci
 
 FROM base AS build

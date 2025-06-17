@@ -1,12 +1,12 @@
-import { config } from '../../configs/config';
+import { devConfig } from './development-scripts/dev-config';
 
 export const mongodbConfig = {
-  uri: config.mongodb.uri,
+  uri: devConfig.mongodb.uri,
   options: {
     bufferCommands: false,
   },
   auth: {
-    username: config.mongodb.username,
-    password: config.mongodb.password,
+    username: devConfig.mongodb.username,
+    password: devConfig.mongodb.password,
   },
 }; 

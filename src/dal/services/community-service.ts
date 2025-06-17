@@ -1,17 +1,17 @@
-import { Community, UpdateCommunity } from '@/infrastructure/mongodb/models/community';
+import { Community, CommunityDocument, UpdateCommunity } from '@/infrastructure/mongodb/models/community';
 import { CommunityRepository, communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
 import mongoose from 'mongoose';
 import { BaseService, NotFoundError, ServiceError, ValidationError } from './base-service';
 import { hostRepository } from '@/infrastructure/mongodb/repositories/host-repository';
-import { Host } from '@/infrastructure/mongodb/models/host';
+import { HostDocument } from '@/infrastructure/mongodb/models/host';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
 
-export class CommunityService extends BaseService<Community, UpdateCommunity, CommunityRepository> {
+export class CommunityService extends BaseService<CommunityDocument, UpdateCommunity, CommunityRepository> {
 
     constructor() {
         super(Community, communityRepository);
-        this.cleanCreate = async (communities: Community[]): Promise<Community[]> => {
+        this.cleanCreate = async (communities: CommunityDocument[]): Promise<CommunityDocument[]> => {
             //Validate all items first and collect all validation errors
             const errors: ValidationError[] = [];
 
@@ -200,7 +200,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
             return cleanedUpdateCommunities;
         }
 
-        this.postCreate = async (communities: Community[]): Promise<Community[]> => {
+        this.postCreate = async (communities: CommunityDocument[]): Promise<CommunityDocument[]> => {
             const updates: {_id: mongoose.Types.ObjectId, communities: mongoose.Types.ObjectId[]}[] = []
             for (const community of communities) {
                 const communityAdmins = await this.getCommunityAdmins(community.id);
@@ -226,7 +226,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param name - The name of the communities to get
      * @returns The communities found
      */
-    async getCommunitiesByName(name: string): Promise<Community[]> {
+    async getCommunitiesByName(name: string): Promise<CommunityDocument[]> {
         const communities = await communityRepository.findByName({}, name);
         return communities;
     }
@@ -236,7 +236,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param ownerId - The id of the owner to get communities by
      * @returns The communities found
      */
-    async getCommunitiesByOwner(ownerId: string): Promise<Community[]> {
+    async getCommunitiesByOwner(ownerId: string): Promise<CommunityDocument[]> {
         const communities = await communityRepository.findByOwner(new mongoose.Types.ObjectId(ownerId));
         return communities;
     }
@@ -247,7 +247,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param communityId - The id of the community to get admins of
      * @returns The admins of the community
      */
-    async getCommunityAdmins(communityId: string): Promise<Host[]> {
+    async getCommunityAdmins(communityId: string): Promise<HostDocument[]> {
         const adminIds = await communityRepository.getAdmins(new mongoose.Types.ObjectId(communityId));
         if (!adminIds) {
             throw new NotFoundError('Community', communityId);
@@ -269,7 +269,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param hostIds - The ids of the hosts to add
      * @returns The updated community and hosts
      */
-    async addHostsAsAdmin(communityId: string, hostIds: string[]): Promise<{ community: Community, hosts: Host[] }> {
+    async addHostsAsAdmin(communityId: string, hostIds: string[]): Promise<{ community: CommunityDocument, hosts: HostDocument[] }> {
         // Convert IDs once
         const communityObjectId = new mongoose.Types.ObjectId(communityId);
         const hostObjectIds = hostIds.map(id => new mongoose.Types.ObjectId(id));
@@ -313,7 +313,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param adminId - The id of the admin to remove
      * @returns The community with the admin removed
      */
-    async removeHostsAsAdmin(communityId: string, hostIds: string[]): Promise<{ community: Community, hosts: Host[] }> {
+    async removeHostsAsAdmin(communityId: string, hostIds: string[]): Promise<{ community: CommunityDocument, hosts: HostDocument[] }> {
         // Convert IDs once
         const communityObjectId = new mongoose.Types.ObjectId(communityId);
         const hostObjectIds = hostIds.map(id => new mongoose.Types.ObjectId(id));
@@ -361,7 +361,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param hostId - The id of the host to get communities by
      * @returns The communities found
      */
-    async getHostCommunities(hostId: string): Promise<Community[]> {
+    async getHostCommunities(hostId: string): Promise<CommunityDocument[]> {
         const host = await hostRepository.findById(new mongoose.Types.ObjectId(hostId));
         if (!host) {
             throw new NotFoundError('Host', hostId);
@@ -390,7 +390,7 @@ export class CommunityService extends BaseService<Community, UpdateCommunity, Co
      * @param id - The id of the community to delete
      * @returns The deleted community
      */
-    async deleteItem(id: string): Promise<Community> {
+    async deleteItem(id: string): Promise<CommunityDocument> {
         throw new ServiceError(`Communities cannot be deleted. Change the status instead by the ${id}.`);
     }
 

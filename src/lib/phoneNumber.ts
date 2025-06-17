@@ -1,4 +1,4 @@
-import { ValidationError } from '@/dal/base-service';
+import { ValidationError } from '@/dal/services/base-service';
 
 export const normalizePhoneNumber = (phoneNumber: string): string => {
     // Implement the normalization logic here

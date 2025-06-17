@@ -12,7 +12,7 @@ export enum EventStatus {
   PUBLISHED = 'published',
 }
 
-export interface Event extends Document {
+export interface EventDocument extends Document {
   community_id: mongoose.Types.ObjectId;
   name: string;
   image_url: string | null;
@@ -29,7 +29,7 @@ export interface Event extends Document {
   sales: Sale[];
 }
 
-const eventSchema = new Schema<Event>({
+const eventSchema = new Schema<EventDocument>({
   community_id: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
@@ -174,10 +174,10 @@ const eventSchema = new Schema<Event>({
       required: true,
       ref: 'TicketSale',
     },
-    contact_id: {
+    user_id: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
-      ref: 'Contact',
+      ref: 'User',
     },
     status: {
       type: String,
@@ -218,8 +218,8 @@ eventSchema.index({
 });
 
 // Create and export the model
-export const Event = createModel<Event, mongoose.Model<Event>>('Event', eventSchema); 
+export const Event = createModel<EventDocument, mongoose.Model<EventDocument>>('Event', eventSchema); 
 
 export type UpdateEvent = {
   _id: mongoose.Types.ObjectId;
-} & Partial<Omit<Event, 'community_id' | 'sales' | '_id' | 'ticket_tiers'>>
+} & Partial<Omit<EventDocument, 'community_id' | 'sales' | '_id' | 'ticket_tiers'>>

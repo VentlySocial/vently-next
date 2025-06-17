@@ -36,11 +36,11 @@ export enum TicketSaleStatus {
   REFUNDED = 'refunded',
 }
 
-export interface TicketSale extends Document {
+export interface TicketSaleDocument extends Document {
   user_id: mongoose.Types.ObjectId;
   event_id: mongoose.Types.ObjectId;
   //May want to track community_id here as well?
-  //we track the sale id in the contact and well as the event, so may be redundant
+  //we track the sale id in the user and well as the event, so may be redundant
   //since those are already linked to a community
   ticket_tier_id: string;
   purchase_info: {
@@ -52,7 +52,7 @@ export interface TicketSale extends Document {
   status: TicketSaleStatus;
 }
 
-const ticketSaleSchema = new Schema<TicketSale>({
+const ticketSaleSchema = new Schema<TicketSaleDocument>({
   user_id: {
     type: Schema.Types.ObjectId,
     ref: 'User',
@@ -107,13 +107,13 @@ const ticketSaleSchema = new Schema<TicketSale>({
 });
 
 // Add indexes
-// Sort by the Event ID and contact
+// Sort by the Event ID and user
 ticketSaleSchema.index({ event_id: -1, ticket_tier_id: 1, user_id: 1 });
 // Sort by the event ID and by status
 ticketSaleSchema.index({ event_id: 1, status: 1 });
-// Sort by contact ID
+// Sort by user ID
 
 // Create and export the model
-export const TicketSale = createModel<TicketSale, mongoose.Model<TicketSale>>('TicketSale', ticketSaleSchema); 
+export const TicketSale = createModel<TicketSaleDocument, mongoose.Model<TicketSaleDocument>>('TicketSale', ticketSaleSchema); 
 
-export type UpdateTicketSale = {_id: mongoose.Types.ObjectId} & Partial<Omit<TicketSale, 'user_id' | 'event_id' | 'ticket_tier_id' | 'purchase_info' | 'price' | '_id'>>
+export type UpdateTicketSale = {_id: mongoose.Types.ObjectId} & Partial<Omit<TicketSaleDocument, 'user_id' | 'event_id' | 'ticket_tier_id' | 'purchase_info' | 'price' | '_id'>>

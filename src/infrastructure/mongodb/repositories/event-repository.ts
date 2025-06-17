@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import { Event, UpdateEvent } from '@/infrastructure/mongodb/models/event';
+import { Event, EventDocument, UpdateEvent } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-export class EventRepository extends BaseRepository<Event, UpdateEvent> {
+export class EventRepository extends BaseRepository<EventDocument, UpdateEvent> {
     constructor() {
         super(Event);
     }
@@ -12,7 +12,7 @@ export class EventRepository extends BaseRepository<Event, UpdateEvent> {
      * @param communityId - The ID of the community to find events by
      * @returns The events found
      */
-    async findByCommunity(communityId: mongoose.Types.ObjectId): Promise<Event[]> {
+    async findByCommunity(communityId: mongoose.Types.ObjectId): Promise<EventDocument[]> {
         await this.ensureConnection();
         const query = { community: communityId };
         return this.find(query);
@@ -24,7 +24,7 @@ export class EventRepository extends BaseRepository<Event, UpdateEvent> {
      * @param communityId - The optional ID of the community to find the event by
      * @returns The events found
      */
-    async findByNameOrDescription(searchText: string, communityId?: mongoose.Types.ObjectId): Promise<Event[]> {
+    async findByNameOrDescription(searchText: string, communityId?: mongoose.Types.ObjectId): Promise<EventDocument[]> {
         await this.ensureConnection();
         
         // Create the base query with regex search on both name and description

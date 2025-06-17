@@ -1,16 +1,16 @@
 import { UserRepository, userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
 import mongoose from 'mongoose';
-import { User, UserStatus, UpdateUser } from '@/infrastructure/mongodb/models/user';
+import { User, UserStatus, UpdateUser, UserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
 import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
 
-export class UserService extends BaseService<User, UpdateUser, UserRepository> {
+export class UserService extends BaseService<UserDocument, UpdateUser, UserRepository> {
 
     constructor() {
         super(User, userRepository);
-        this.cleanCreate = async (createUsers: User[]): Promise<User[]> => {
+        this.cleanCreate = async (createUsers: UserDocument[]): Promise<UserDocument[]> => {
 
             const errors: ValidationError[] = [];
             
@@ -139,7 +139,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param name - The name of the user to get
      * @returns The user
      */
-    async getUsersByName(communityId: string, name: string): Promise<User[]> {
+    async getUsersByName(communityId: string, name: string): Promise<UserDocument[]> {
         const users = await this.repository.findByName({_id: new mongoose.Types.ObjectId(communityId)}, name);
         return users;
     }
@@ -149,7 +149,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param phoneNumber - The phone number of the user to get
      * @returns The user profile
      */
-    public async getUsersByPhoneNumber(communityId: string, phoneNumber: string): Promise<User[]> {
+    public async getUsersByPhoneNumber(communityId: string, phoneNumber: string): Promise<UserDocument[]> {
         const users = await this.repository.findByPhoneNumber(new mongoose.Types.ObjectId(communityId), normalizePhoneNumber(phoneNumber));
         return users;
     }
@@ -159,7 +159,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param communityIds - The IDs of the communities to get users from
      * @returns The users found
      */
-    async getUsersByCommunity(communityIds: string[]): Promise<User[]> {
+    async getUsersByCommunity(communityIds: string[]): Promise<UserDocument[]> {
         const users = await userRepository.findByCommunity(communityIds.map(id => new mongoose.Types.ObjectId(id)));
         return users;
     }
@@ -170,7 +170,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param purchaseId - The ID of the purchase to add
      * @returns The updated user
      */
-    async addPurchase(userId: string, purchaseIds: string[]): Promise<User> {
+    async addPurchase(userId: string, purchaseIds: string[]): Promise<UserDocument> {
         const user = await userRepository.findById(new mongoose.Types.ObjectId(userId));
         if (!user) {
             throw new Error('User not found');
@@ -185,7 +185,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param userId - The ID of the user to update
      * @returns The updated user
      */
-    async updateLastActive(userId: string): Promise<User> {
+    async updateLastActive(userId: string): Promise<UserDocument> {
         const user = await userRepository.findById(new mongoose.Types.ObjectId(userId));
         if (!user) {
             throw new Error('User not found');
@@ -214,7 +214,7 @@ export class UserService extends BaseService<User, UpdateUser, UserRepository> {
      * @param id - The id of the user to delete
      * @returns The deleted user
      */
-    async deleteItem(id: string): Promise<User> {
+    async deleteItem(id: string): Promise<UserDocument> {
         throw new ServiceError(`Users cannot be deleted. Change the status instead by the ${id}.`);
     }
 }

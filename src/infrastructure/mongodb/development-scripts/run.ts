@@ -1,19 +1,21 @@
 import mongoose from 'mongoose';
 import { testDatabase } from './test-db';
 import { createMockData } from './mock-data';
-import { initializeDatabase } from '../models';
 import { testServices } from './test-services';
+import { connectToDatabase } from '../mongo-db-connection';
+
 const command = process.argv[2];
 
 if (!command) {
-    console.log('Usage: npx ts-node -r tsconfig-paths/register -P ./tsconfig.json run.ts [test|mock|services]');
+    console.log('Usage: npx ts-node -P ./tsconfig.json run.ts [test|mock|services]');
     process.exit(1);
 }
 
 async function main() {
     try {
-        // Initialize database connection once and wait for it to be fully established
-        await initializeDatabase();
+        await connectToDatabase();
+        // Initialize database connection
+        console.log("Database initialized");
         
         // Wait for connection to be ready
         if (mongoose.connection.readyState !== 1) {
@@ -30,10 +32,10 @@ async function main() {
 
         switch (command) {
             case 'test':
+                console.log("Testing database...");
                 await testDatabase();
                 break;
             case 'mock':
-                //create mock data in sequence
                 console.log('Creating mock data...');
                 await createMockData();
                 break;
@@ -44,7 +46,7 @@ async function main() {
                 await testServices();
                 break;
             default:
-                console.log('Unknown command. Use "test" or "mock"');
+                console.log('Unknown command. Use "test", "mock", or "services"');
                 process.exit(1);
         }
     } catch (error) {

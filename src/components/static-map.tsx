@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 interface StaticMapProps {
   lat: number;
@@ -15,7 +16,7 @@ export default function StaticMap({
 
   return (
     <div className='relative w-full h-[200px] rounded-lg overflow-hidden'>
-      <img src={mapsUrl} alt='Map' className='w-full h-full object-cover' />
+      <Image src={mapsUrl} alt='Map' className='w-full h-full object-cover' />
     </div>
   );
 }

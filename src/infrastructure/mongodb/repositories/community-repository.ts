@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
-import { Community, UpdateCommunity } from '@/infrastructure/mongodb/models/community';
+import { Community, CommunityDocument, UpdateCommunity } from '@/infrastructure/mongodb/models/community';
 import { BaseRepository } from './base-repository';
 
 
 
-export class CommunityRepository extends BaseRepository<Community, UpdateCommunity> {
+export class CommunityRepository extends BaseRepository<CommunityDocument, UpdateCommunity> {
     constructor() {
         super(Community);
     }
@@ -14,7 +14,7 @@ export class CommunityRepository extends BaseRepository<Community, UpdateCommuni
      * @param ownerId - The ID of the creator to find communities by
      * @returns The communities found
      */
-    async findByOwner(ownerId: mongoose.Types.ObjectId): Promise<Community[]> {
+    async findByOwner(ownerId: mongoose.Types.ObjectId): Promise<CommunityDocument[]> {
         await this.ensureConnection();
         return this.find({ owner: ownerId });
     }
