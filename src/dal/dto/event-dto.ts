@@ -1,5 +1,6 @@
 import { BaseDTO } from "./base-dto";
 import { TicketTierDTO, TicketSaleStatus } from "./ticket-sale-dto";
+import { LineupDTO } from "./lineup-dto";
 
 export enum EventStatus {
     UNKNOWN = 'unknown',
@@ -32,6 +33,7 @@ export interface EventDTO extends BaseDTO {
     status: EventStatus;
     location: LocationDTO;
     ticket_tiers: TicketTierDTO[];
+    lineup: LineupDTO[];
     sales: SaleDTO[];
 }
 
@@ -42,6 +44,6 @@ export interface SaleDTO {
     ticket_tier_id: string;
 }
 
-export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'community_id' | 'sales' | 'ticket_tiers'>> {
+export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'community_id' | 'sales' | 'ticket_tiers' | 'lineup'>> {
     id: string;
 }

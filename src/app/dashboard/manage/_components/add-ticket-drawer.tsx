@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";   
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VentlyButton } from "@/components/vently-button";
 import {
   Sheet,
   SheetContent,
@@ -24,9 +24,9 @@ import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function AddTicketDrawer({ children }: { children: React.ReactNode }) {
-  const [isPaid, setIsPaid] = useState(true);
-  const [hasQuantity, setHasQuantity] = useState(true);
-  const [hasSalesWindow, setHasSalesWindow] = useState(true);
+  const [isPaid, setIsPaid] = useState(false);
+  const [hasQuantity, setHasQuantity] = useState(false);
+  const [hasSalesWindow, setHasSalesWindow] = useState(false);
 
   return (
     <Sheet>
@@ -127,9 +127,9 @@ export default function AddTicketDrawer({ children }: { children: React.ReactNod
           </div>
         </ScrollArea>
         <SheetFooter className="px-6 py-4 border-t">
-          <Button type="submit" className="w-full">
+          <VentlyButton type="submit" className="w-full">
             Create Ticket
-          </Button>
+          </VentlyButton>
         </SheetFooter>
       </SheetContent>
     </Sheet>

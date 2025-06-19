@@ -1,6 +1,6 @@
 
 import EventDetailsCard from './event-details-card';
-import { EventStatus } from '@/dal/dto/event-dto';
+import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
 import {
   Tabs,
   TabsContent,
@@ -11,40 +11,27 @@ import { TicketsTable } from './tickets-table';
 import { LineupTable } from './lineup-table';
 import { PromoCodesTable } from './promo-codes-table';
 
-interface EventDetailsProps {
-  name?: string;
-  date?: string;
-  time?: string;
-  venue?: string;
-  location?: string;
-  description?: string;
-  imageUrl?: string;
-}
-
-export function EventDetailsTab({
-  name = 'DTE X 30 years of Sonic Groove: Adam X, Mike Parker, Annika Wolfe',
-  imageUrl = '/mock/1.jpg',
-}: EventDetailsProps) {
+export function EventDetailsTab({evt}: {evt: EventDTO}) {
   return (
     <div className='flex flex-col gap-4 w-full mt-6'>
       <EventDetailsCard
-        name={name}
-        image_url={imageUrl}
-        description='This is a sample event description'
+        name={evt.name}
+        image_url={evt.image_url}
+        description={evt.description}
         event_times={{
-          start_date: new Date(),
-          end_date: new Date(),
-          timezone: 'UTC',
+          start_date: evt.event_times.start_date,
+          end_date: evt.event_times.end_date,
+          timezone: evt.event_times.timezone,
         }}
-        status={EventStatus.PENDING}
+        status={evt.status}
         location={{
-          address: '123 Main St',
-          city: 'New York',
-          state: 'NY',
-          zip_code: '10001',
+          address: evt.location.address,
+          city: evt.location.city,
+          state: evt.location.state,
+          zip_code: evt.location.zip_code,
           coordinates: {
-            latitude: 40.7128,
-            longitude: -74.006,
+            latitude: evt.location.coordinates.latitude,
+            longitude: evt.location.coordinates.longitude,
           },
         }}
       />
@@ -57,10 +44,10 @@ export function EventDetailsTab({
           <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger>
         </TabsList>
         <TabsContent value='tickets'>
-          <TicketsTable />
+          <TicketsTable tickets={evt.ticket_tiers} />
         </TabsContent>
         <TabsContent value='lineup'>
-          <LineupTable />
+          <LineupTable items={evt.lineup} />
         </TabsContent>
         <TabsContent value='promo-codes'>
           <PromoCodesTable />

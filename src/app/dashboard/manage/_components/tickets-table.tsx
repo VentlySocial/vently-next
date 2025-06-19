@@ -1,36 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import AddTicketDrawer from './add-ticket-drawer';
-
-interface Ticket {
-  id: string;
-  name: string;
-  price: number;
-  currency: string;
-  sold: number;
-  total: number;
-}
-
-const tickets: Ticket[] = [
-  {
-    id: '1',
-    name: 'Early Bird',
-    price: 65,
-    currency: 'USD',
-    sold: 23,
-    total: 25,
-  },
-  { id: '2', name: 'GA', price: 50, currency: 'USD', sold: 120, total: 250 },
-  { id: '3', name: 'VIP', price: 85, currency: 'USD', sold: 0, total: 100 },
-  {
-    id: '4',
-    name: 'Bottle Service',
-    price: 850,
-    currency: 'USD',
-    sold: 0,
-    total: 10,
-  },
-];
+import { TicketDTO } from '@/dal/dto/ticket-dto';
 
 function formatCurrency(amount: number, currency: string) {
   return amount.toLocaleString('en-US', {
@@ -41,7 +12,7 @@ function formatCurrency(amount: number, currency: string) {
   });
 }
 
-export function TicketsTable() {
+export function TicketsTable({tickets}: {tickets: TicketDTO[]}) {
   return (
     <div className='w-full border-t-1 border-neutral-800 p-6'>
       <div className='flex items-center justify-between mb-6'>
@@ -68,7 +39,7 @@ export function TicketsTable() {
                 {ticket.name}
               </span>
               <span className='text-xs text-neutral-400 font-mono'>
-                {formatCurrency(ticket.price, ticket.currency)}
+                {formatCurrency(ticket.price, "USD")}
               </span>
             </div>
             <div className='flex items-center gap-4'>

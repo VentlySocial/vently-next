@@ -5,6 +5,7 @@ import { TicketTier, Sale } from './ticket-sale';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
 import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
 import { TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
+import { LineupDTO } from '@/dal/dto/lineup-dto';
 
 export interface EventDocument extends Document {
   community_id: mongoose.Types.ObjectId;
@@ -21,7 +22,36 @@ export interface EventDocument extends Document {
   location: Location;
   ticket_tiers: TicketTier[];
   sales: Sale[];
+  lineup: LineupDTO[];
 }
+
+const lineupItemSchema = new Schema<LineupDTO>({
+  id: {
+    type: String,
+    required: true,
+    default: () => uuidv4(),
+    validate: {
+      validator: (v: string) => uuidValidate(v),
+      message: 'ID must be made with v4 from uuid',
+    },
+  },
+  name: {
+    type: String,
+    required: true,
+  },
+  imageUrl: {
+    type: String,
+    required: true,
+  },
+  set_time: {
+    type: Date,
+    required: false,
+  },
+  set_duration: {
+    type: Number,
+    required: false,
+  }
+}, { _id: false });
 
 const eventSchema = new Schema<EventDocument>({
   community_id: {
@@ -102,7 +132,7 @@ const eventSchema = new Schema<EventDocument>({
         required: true,
         default: () => uuidv4(),
         validate: {
-          validator: (v: string) => { uuidValidate(v) },
+          validator: (v: string) => uuidValidate(v),
           message: 'ID must be made with v4 from uuid',
         },
       },
@@ -183,6 +213,11 @@ const eventSchema = new Schema<EventDocument>({
       required: true,
     },
   }],
+  lineup: {
+    type: [lineupItemSchema],
+    default: [],
+    required: false,
+  }
 }, {
   timestamps: true,
 });
@@ -211,6 +246,16 @@ eventSchema.index({
   }
 });
 
+// to ensure lineup.id uniqueness while allowing for empty lineup array
+eventSchema.index({ 
+  'lineup.id': 1 
+}, { 
+  unique: true,
+  partialFilterExpression: { 
+    'lineup': { $exists: true, $ne: [] }
+  }
+});
+
 
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
   return {
@@ -229,6 +274,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
         coordinates: event.location.coordinates,
       },
       ticket_tiers: event.ticket_tiers,
+      lineup: event.lineup,
       sales: event.sales.map(sale => ({
           ticket_sale_id: sale.ticket_sale_id.toString(),
           user_id: sale.user_id.toString(),
