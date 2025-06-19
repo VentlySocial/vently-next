@@ -1,10 +1,11 @@
-import mongoose from 'mongoose';
-import { User, UserDocument, UpdateUser } from '@/infrastructure/mongodb/models/user';
+import { User, UserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
+import { UserDTO, UpdateUserDTO, UserDocumentToDTO } from '@/dal/dto/user-dto';
+import { toMongooseId } from '../utils/mongooseId';
 
-export class UserRepository extends BaseRepository<UserDocument, UpdateUser> {
+export class UserRepository extends BaseRepository<UserDocument, UserDTO, UpdateUserDTO, typeof UserDocumentToDTO> {
     constructor() {
-        super(User);
+        super(User, UserDocumentToDTO);
     }
 
     //READ OPERATIONS
@@ -13,9 +14,9 @@ export class UserRepository extends BaseRepository<UserDocument, UpdateUser> {
      * @param phoneNumber - The phone number to find users by        
      * @returns The user found
      */
-    async findByPhoneNumber(communityId: mongoose.Types.ObjectId, phoneNumber: string): Promise<UserDocument[]> {
+    async findByPhoneNumber(communityId: string, phoneNumber: string): Promise<UserDTO[]> {
         await this.ensureConnection();
-        return this.find({ community_id: communityId, phone_number: phoneNumber });
+        return this.find({ community_id: toMongooseId(communityId), phone_number: phoneNumber });
     }
 
     /**
@@ -24,9 +25,9 @@ export class UserRepository extends BaseRepository<UserDocument, UpdateUser> {
      * @param sorted - Whether to sort the results by last_active
      * @returns The users found
      */
-    async findByCommunity(communityIds: mongoose.Types.ObjectId[], sorted: boolean = false): Promise<UserDocument[]> {
+    async findByCommunity(communityIds: string[], sorted: boolean = false): Promise<UserDTO[]> {
         await this.ensureConnection();
-        const query = { community_id: { $in: communityIds } };
+        const query = { community_id: { $in: communityIds.map(id => toMongooseId(id)) } };
         const options = sorted ? { sort: { last_active: -1 } } : {};
         return this.find(query, options);
     }

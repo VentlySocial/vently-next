@@ -25,16 +25,6 @@ export interface CommunityDocument extends Document {
     //TODO: add back after MVP
     // category: string;
     location: Location;
-    domain: {
-        domain: string;
-        domain_type: DomainType;
-        //TODO: add back when we have a better idea
-        // purchase_details: {
-        //     expiration_date: Date;
-        //     registrar: string;
-        //     id: string;
-        // };
-    };
     //Date created in milliseconds since epoch, since it is for record keeping
     date_created: number;
     admins: mongoose.Types.ObjectId[];
@@ -86,22 +76,6 @@ const communitySchema = new Schema<CommunityDocument>({
             },
         },
     },
-    domain: {
-        domain: {
-            type: String,
-            required: true,
-        },
-        domain_type: {
-            type: String,
-            required: true,
-            enum: DomainType,
-        },
-        //TODO: add back when we have a better idea
-        // purchase_details: {
-        //     expiration_date: Date,
-        //     registrar: String,
-        // },
-    },
     date_created: {
         type: Number,
         required: true,
@@ -132,5 +106,3 @@ communitySchema.index({ name: 'text' });
 
 
 export const Community = createModel<CommunityDocument, mongoose.Model<CommunityDocument>>('Community', communitySchema);
-
-export type UpdateCommunity = {_id: mongoose.Types.ObjectId} & Partial<Omit<CommunityDocument, 'date_created' | '_id' | 'status'>>

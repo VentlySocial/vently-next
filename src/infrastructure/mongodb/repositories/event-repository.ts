@@ -1,9 +1,11 @@
-import mongoose from 'mongoose';
-import { Event, EventDocument, UpdateEvent } from '@/infrastructure/mongodb/models/event';
+import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-export class EventRepository extends BaseRepository<EventDocument, UpdateEvent> {
+import { EventDTO, UpdateEventDTO, EventDocumentToDTO } from '@/dal/dto/event-dto';
+import { toMongooseId } from '../utils/mongooseId';
+
+export class EventRepository extends BaseRepository<EventDocument, EventDTO, UpdateEventDTO, typeof EventDocumentToDTO> {
     constructor() {
-        super(Event);
+        super(Event, EventDocumentToDTO);
     }
 
     //READ OPERATIONS
@@ -12,9 +14,9 @@ export class EventRepository extends BaseRepository<EventDocument, UpdateEvent> 
      * @param communityId - The ID of the community to find events by
      * @returns The events found
      */
-    async findByCommunity(communityId: mongoose.Types.ObjectId): Promise<EventDocument[]> {
+    async findByCommunity(communityId: string): Promise<EventDTO[]> {
         await this.ensureConnection();
-        const query = { community: communityId };
+        const query = { community: toMongooseId(communityId) };
         return this.find(query);
     }
 
@@ -24,7 +26,7 @@ export class EventRepository extends BaseRepository<EventDocument, UpdateEvent> 
      * @param communityId - The optional ID of the community to find the event by
      * @returns The events found
      */
-    async findByNameOrDescription(searchText: string, communityId?: mongoose.Types.ObjectId): Promise<EventDocument[]> {
+    async findByNameOrDescription(searchText: string, communityId?: string): Promise<EventDTO[]> {
         await this.ensureConnection();
         
         // Create the base query with regex search on both name and description
@@ -37,7 +39,7 @@ export class EventRepository extends BaseRepository<EventDocument, UpdateEvent> 
         
         // Add community filter if provided
         const query = communityId 
-            ? { ...textSearchQuery, community: communityId }
+            ? { ...textSearchQuery, community: toMongooseId(communityId) }
             : textSearchQuery;
         
         return this.find(query);

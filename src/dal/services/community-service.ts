@@ -6,12 +6,13 @@ import { hostRepository } from '@/infrastructure/mongodb/repositories/host-repos
 import { HostDocument } from '@/infrastructure/mongodb/models/host';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
+import { CommunityDTO, UpdateCommunityDTO, CommunityDocumentToDTO } from '@/dal/dto/community-dto';
 
-export class CommunityService extends BaseService<CommunityDocument, UpdateCommunity, CommunityRepository> {
+export class CommunityService extends BaseService<CommunityDTO, UpdateCommunityDTO, CommunityDocument, CommunityRepository> {
 
     constructor() {
-        super(Community, communityRepository);
-        this.cleanCreate = async (communities: CommunityDocument[]): Promise<CommunityDocument[]> => {
+        super(Community, communityRepository, CommunityDocumentToDTO);
+        this.cleanCreate = async (communities: CommunityDTO[]): Promise<CommunityDTO[]> => {
             //Validate all items first and collect all validation errors
             const errors: ValidationError[] = [];
 
@@ -38,7 +39,6 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
                 }
 
                 //Format community Domain
-                community.domain.domain = community.domain.domain.trim();
                 return community;
             });
 
@@ -47,12 +47,12 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
                 await Promise.all(cleanedCommunities.map(async (community, index) => {
                     try {
                         //should catch if an owner doesn't exist since we add the owner to the admins array
-                        const missingIds = await hostRepository.missingIds(community.admins);
+                        const missingIds = await hostRepository.missingIds(community.admins.map(id => toMongooseId(id)));
                         if (missingIds.length > 0) {
                             errors.push(new ValidationError(`Community at index ${index} has admins with ids ${missingIds.join(', ')} which are not hosts`));
                         }
                     } catch (error) {
-                        errors.push(new ValidationError(`Failed to validate admins for community ${community._id}: ${error instanceof Error ? error.message : 'Unknown error'}`));
+                        errors.push(new ValidationError(`Failed to validate admins for community ${community.id}: ${error instanceof Error ? error.message : 'Unknown error'}`));
                         }
                     }
                 ));
@@ -72,7 +72,7 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
             return cleanedCommunities;
         }
 
-        this.cleanUpdate = async (items: UpdateCommunity[]): Promise<UpdateCommunity[]> => {
+        this.cleanUpdate = async (items: UpdateCommunityDTO[]): Promise<UpdateCommunityDTO[]> => {
             const errors: ValidationError[] = [];
 
             const cleanedUpdateCommunities = items.map(updateCommunity => {
@@ -97,34 +97,29 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
                     }
                     if (updateCommunity.location.coordinates) {
                         if (!isValidCoordinate(updateCommunity.location.coordinates.latitude, updateCommunity.location.coordinates.longitude)) {
-                            errors.push(new ValidationError('Community with id ' + updateCommunity._id + ' has invalid coordinates'));
+                            errors.push(new ValidationError('Community with id ' + updateCommunity.id + ' has invalid coordinates'));
                         }
                     }
                 }
-                if (updateCommunity.domain) {
-                    if (updateCommunity.domain.domain) {
-                        updateCommunity.domain.domain = updateCommunity.domain.domain.trim();
-                    }
-                }
                 if (updateCommunity.admins && updateCommunity.admins.length <= 0) {
-                    errors.push(new ValidationError('Community with id ' + updateCommunity._id + ' has no admins. Need to have the owner as an admin'));
+                    errors.push(new ValidationError('Community with id ' + updateCommunity.id + ' has no admins. Need to have the owner as an admin'));
                 }
                 return updateCommunity;
             });
 
             await Promise.all(cleanedUpdateCommunities.map(async (updateCommunity) => {
                 // Check if community exists
-                const currentCommunity = await communityRepository.findById(updateCommunity._id as mongoose.Types.ObjectId);
+                const currentCommunity = await communityRepository.findById(toMongooseId(updateCommunity.id));
                 if (!currentCommunity) {
-                    errors.push(new ValidationError('Community with id ' + updateCommunity._id + ' does not exist'));
+                    errors.push(new ValidationError('Community with id ' + updateCommunity.id + ' does not exist'));
                     return;
                 }
 
                 // Check if new owner exists (if being updated)
                 if (updateCommunity.owner) {
-                    const missingIds = await hostRepository.missingIds([updateCommunity.owner]);
+                    const missingIds = await hostRepository.missingIds([toMongooseId(updateCommunity.owner)]);
                     if (missingIds.length > 0) {
-                        errors.push(new ValidationError('Community with id ' + updateCommunity._id + ' sets owner to a Host that does not exist'));
+                        errors.push(new ValidationError('Community with id ' + updateCommunity.id + ' sets owner to a Host that does not exist'));
                     }
                 }
 
@@ -135,16 +130,16 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
                         if (!updateCommunity.admins.includes(updateCommunity.owner)) {
                             updateCommunity.admins.push(updateCommunity.owner);
                         }
-                    } else if (!updateCommunity.admins.includes(currentCommunity.owner)) {
-                        updateCommunity.admins.push(currentCommunity.owner);
+                    } else if (!updateCommunity.admins.includes(currentCommunity.owner.toString())) {
+                        updateCommunity.admins.push(currentCommunity.owner.toString());
                     }
                     
                     // Validate all admin IDs exist
-                    const missingIds = await hostRepository.missingIds(updateCommunity.admins);
+                    const missingIds = await hostRepository.missingIds(updateCommunity.admins.map(id => toMongooseId(id)));
                     if (missingIds.length > 0) {
-                        errors.push(new ValidationError('Community with id ' + updateCommunity._id + ' has admins with ids ' + missingIds.join(', ') + ' which do not exist'));
+                        errors.push(new ValidationError('Community with id ' + updateCommunity.id + ' has admins with ids ' + missingIds.join(', ') + ' which do not exist'));
                     }
-                    updateCommunity.admins = Array.from(new Set(updateCommunity.admins.map(id => id.toString()))).map(id => toMongooseId(id));
+                    updateCommunity.admins = Array.from(new Set(updateCommunity.admins));
                 }
             }));
 
@@ -156,17 +151,17 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
             // Update hosts' communities arrays based on admin changes
             await Promise.all(cleanedUpdateCommunities.map(async (updateCommunity) => {
                 if (updateCommunity.admins) {
-                    const currentCommunity = await communityRepository.findById(updateCommunity._id as mongoose.Types.ObjectId);
+                    const currentCommunity = await communityRepository.findById(toMongooseId(updateCommunity.id));
                     if (!currentCommunity) return; // Skip if community not found (shouldn't happen due to earlier validation)
 
                     // Find admins being removed (in old but not in new)
                     const removedAdmins = currentCommunity.admins.filter(
-                        oldAdminId => !updateCommunity.admins!.includes(oldAdminId)
+                        oldAdminId => !updateCommunity.admins!.includes(oldAdminId.toString())
                     );
 
                     // Find admins being added (in new but not in old)
                     const addedAdmins = updateCommunity.admins.filter(
-                        newAdminId => !currentCommunity.admins.includes(newAdminId)
+                        newAdminId => !currentCommunity.admins.includes(newAdminId.toString())
                     );
 
                     // Update hosts' communities arrays
@@ -174,10 +169,10 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
 
                     // Remove community from removed admins
                     if (removedAdmins.length > 0) {
-                        const removedHosts = await hostRepository.findByIds(removedAdmins);
+                        const removedHosts = await hostRepository.findByIds(removedAdmins.map(id => id.toString()));
                         updates.push(...removedHosts.map(host => ({
-                            _id: toMongooseId(host.id),
-                            communities: host.communities.filter(id => id.toString() !== updateCommunity._id.toString())
+                            id: host.id,
+                            communities: host.communities.filter(id => id.toString() !== updateCommunity.id)
                         })));
                     }
 
@@ -185,8 +180,8 @@ export class CommunityService extends BaseService<CommunityDocument, UpdateCommu
                     if (addedAdmins.length > 0) {
                         const addedHosts = await hostRepository.findByIds(addedAdmins);
                         updates.push(...addedHosts.map(host => ({
-                            _id: toMongooseId(host.id),
-                            communities: Array.from(new Set([...host.communities, updateCommunity._id]))
+                            id: host.id,
+                            communities: Array.from(new Set([...host.communities, toMongooseId(updateCommunity.id)]))
                         })));
                     }
 

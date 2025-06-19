@@ -87,5 +87,3 @@ hostSchema.pre('save', function() {
 // Using type assertion to properly type the model with both instance and static methods
 // Change to insantiated mongoose.Model<User> if any methods are added to the model
 export const Host = createModel<HostDocument, mongoose.Model<HostDocument>>('Host', hostSchema); 
-
-export type UpdateHost = {_id: mongoose.Types.ObjectId} & Partial<Omit<HostDocument, 'date_created' | '_id' | 'status'>>

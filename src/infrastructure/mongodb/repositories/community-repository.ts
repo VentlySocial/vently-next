@@ -1,12 +1,12 @@
-import mongoose from 'mongoose';
-import { Community, CommunityDocument, UpdateCommunity } from '@/infrastructure/mongodb/models/community';
+import { Community, CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { BaseRepository } from './base-repository';
+import { CommunityDTO, UpdateCommunityDTO, CommunityDocumentToDTO } from '@/dal/dto/community-dto';
+import { toMongooseId } from '../utils/mongooseId';
 
 
-
-export class CommunityRepository extends BaseRepository<CommunityDocument, UpdateCommunity> {
+export class CommunityRepository extends BaseRepository<CommunityDocument, CommunityDTO, UpdateCommunityDTO, typeof CommunityDocumentToDTO> {
     constructor() {
-        super(Community);
+        super(Community, CommunityDocumentToDTO);
     }
 
     /**
@@ -14,9 +14,9 @@ export class CommunityRepository extends BaseRepository<CommunityDocument, Updat
      * @param ownerId - The ID of the creator to find communities by
      * @returns The communities found
      */
-    async findByOwner(ownerId: mongoose.Types.ObjectId): Promise<CommunityDocument[]> {
+    async findByOwner(ownerId: string): Promise<CommunityDTO[]> {
         await this.ensureConnection();
-        return this.find({ owner: ownerId });
+        return this.find({ owner: toMongooseId(ownerId) });
     }
 
     /**
@@ -24,7 +24,7 @@ export class CommunityRepository extends BaseRepository<CommunityDocument, Updat
      * @param communityId - The ID of the community to find admins of
      * @returns The admins of the community
      */
-    async getAdmins(communityId: mongoose.Types.ObjectId): Promise<mongoose.Types.ObjectId[] | null> {
+    async getAdmins(communityId: string): Promise<string[] | null> {
         await this.ensureConnection();
         const community = await this.findById(communityId);
         if (!community) return null;

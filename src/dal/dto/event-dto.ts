@@ -21,6 +21,10 @@ export interface EventDTO extends BaseDTO {
     sales: Sale[];
 }
 
+export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'community_id' | 'sales' | 'ticket_tiers'>> {
+    id: string;
+}
+
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     return {
         id: event.id,

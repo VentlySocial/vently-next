@@ -1,10 +1,11 @@
-import mongoose from 'mongoose';
-import { TicketSale, TicketSaleDocument, UpdateTicketSale } from '@/infrastructure/mongodb/models/ticket-sale';
+import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { BaseRepository } from './base-repository';
+import { TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleDocumentToDTO } from '@/dal/dto/ticket-sale-dto';
+import { toMongooseId } from '../utils/mongooseId';
 
-export class TicketSaleRepository extends BaseRepository<TicketSaleDocument, UpdateTicketSale> {
+export class TicketSaleRepository extends BaseRepository<TicketSaleDocument, TicketSaleDTO, UpdateTicketSaleDTO, typeof TicketSaleDocumentToDTO> {
     constructor() {
-        super(TicketSale);
+        super(TicketSale, TicketSaleDocumentToDTO);
     }
 
     //READ OPERATIONS
@@ -13,9 +14,9 @@ export class TicketSaleRepository extends BaseRepository<TicketSaleDocument, Upd
      * @param userId - The ID of the user to find ticket sales by
      * @returns The ticket sales found
      */
-    async findByUser(userId: mongoose.Types.ObjectId): Promise<TicketSaleDocument[]> {
+    async findByUser(userId: string): Promise<TicketSaleDTO[]> {
         await this.ensureConnection();
-        const query = { user_id: userId };
+        const query = { user_id: toMongooseId(userId) };
         return this.find(query);
     }
 
@@ -24,9 +25,9 @@ export class TicketSaleRepository extends BaseRepository<TicketSaleDocument, Upd
      * @param eventId - The ID of the event to find ticket sales by
      * @returns The ticket sales found
      */
-    async findByEvent(eventId: mongoose.Types.ObjectId): Promise<TicketSaleDocument[]> {
+    async findByEvent(eventId: string): Promise<TicketSaleDTO[]> {
         await this.ensureConnection();
-        const query = { event_id: eventId };
+        const query = { event_id: toMongooseId(eventId) };
         return this.find(query);
     }
 }

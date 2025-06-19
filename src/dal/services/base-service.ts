@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { BaseRepository } from "@/infrastructure/mongodb/repositories/base-repository";
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
-import { BaseDTO } from '../dto/base-dto';
+import { BaseDTO, UpdateBaseDTO } from '../dto/base-dto';
 
 
 // Define service error types
@@ -27,28 +27,27 @@ export class ValidationError extends ServiceError {
 }
 
 export abstract class BaseService<
+    B extends BaseDTO,
+    W extends UpdateBaseDTO,
     T extends mongoose.Document,
-    U extends Partial<T>,
-    D extends BaseDTO,
-    R extends BaseRepository<T, U>
+    R extends BaseRepository<T, B, W>
 > {
     protected model: mongoose.Model<T>;
     protected repository: R;
-    protected cleanCreate: (item: T[]) => Promise<T[]>;
+    protected cleanCreate: (item: B[]) => Promise<B[]>;
     protected postCreate: (item: T[]) => Promise<T[]>;
-    protected cleanUpdate: (item: U[]) => Promise<U[]>;
+    protected cleanUpdate: (item: W[]) => Promise<W[]>;
     protected postUpdate: (item: T[]) => Promise<T[]>;
-    protected preDelete: (item: T) => Promise<T>;
-    protected toDTO: (item: T) => D;
-    protected toDocument: (item: D) => T;
+    protected preDelete: (item: B) => Promise<B>;
+    protected toDTO: (item: T) => B;
 
-    constructor(model: mongoose.Model<T>, repository: R) {
+    constructor(model: mongoose.Model<T>, repository: R, toDTO: (item: T) => B) {
         this.model = model;
         this.repository = repository;
-        this.cleanCreate = (items: T[]) => {
+        this.cleanCreate = (items: B[]) => {
             return Promise.resolve(items);
         }
-        this.cleanUpdate = async (items: U[]) => {
+        this.cleanUpdate = async (items: W[]) => {
             return Promise.resolve(items);
         }
         this.postCreate = (items: T[]) =>  {
@@ -57,16 +56,11 @@ export abstract class BaseService<
         this.postUpdate = (items: T[]) => {
             return Promise.resolve(items);
         }
-        this.preDelete = (item: T) => {
+        this.preDelete = (item: B) => {
             return Promise.resolve(item);
         }
-        //TODO: fix this
-        this.toDTO = (item: T) => {
-            return item as unknown as D;
-        }
-        this.toDocument = (item: D) => {
-            return item as unknown as T;
-        }
+        //TODO: fix this    
+        this.toDTO = toDTO;
     }
 
     /**
@@ -74,11 +68,11 @@ export abstract class BaseService<
      * @param item - The item to create
      * @returns The created item
      */
-    async createItems(items: T[]) {
+    async createItems(items: B[]) {
         const cleanedItems = await this.cleanCreate(items);
         const createdItems = await this.repository.createMany(cleanedItems);
         const postCreatedItems = await this.postCreate(createdItems);
-        return postCreatedItems;
+        return postCreatedItems.map(item => this.toDTO(item));
     }
 
     /**
@@ -112,8 +106,9 @@ export abstract class BaseService<
     /**
      * get all items in the collection
      */
-    async getItems(): Promise<T[]> {
-        return await this.repository.find({});
+    async getItems(): Promise<B[]> {
+        const items = await this.repository.find({});
+        return items.map(item => this.toDTO(item));
     }
 
     //retrieve most recent by mongo, update the item, then save
@@ -123,16 +118,16 @@ export abstract class BaseService<
      * @param items - The items to update
      * @returns The updated items
      */
-    async updateItems(items: U[]) {
+    async updateItems(items: W[]) {
 
 
         //Check that each updateItem has an id and exists in the database
         items.forEach(item => {
-            if (!item._id) {
+            if (!item.id) {
                 throw new ValidationError(`${this.model.modelName} id is required`);
             }
         });
-        const missingIds = await this.repository.missingIds(items.map(item => toMongooseId(item._id!.toString())));
+        const missingIds = await this.repository.missingIds(items.map(item => toMongooseId(item.id!)));
         if (missingIds.length > 0) {
             throw new NotFoundError(this.model.modelName, missingIds.join(', '));
         }

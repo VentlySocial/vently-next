@@ -1,12 +1,13 @@
-import { Host, HostDocument, UpdateHost } from '@/infrastructure/mongodb/models/host';
+import { Host, HostDocument } from '@/infrastructure/mongodb/models/host';
 import { BaseRepository } from './base-repository';
-import { CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { communityRepository } from './community-repository';
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
+import { HostDTO, UpdateHostDTO, HostDocumentToDTO } from '@/dal/dto/host-dto';
+import { CommunityDTO } from '@/dal/dto/community-dto';
+import { toMongooseId } from '../utils/mongooseId';
 
-export class HostRepository extends BaseRepository<HostDocument, UpdateHost> {
+export class HostRepository extends BaseRepository<HostDocument, HostDTO, UpdateHostDTO, typeof HostDocumentToDTO> {
     constructor() {
-        super(Host);
+        super(Host, HostDocumentToDTO);
     }
 
     //READ OPERATIONS
@@ -15,7 +16,7 @@ export class HostRepository extends BaseRepository<HostDocument, UpdateHost> {
      * @param phoneNumber - The phone number of the user to find
      * @returns The user found
      */
-    async findByPhoneNumber(phoneNumber: string): Promise<HostDocument[]> {
+    async findByPhoneNumber(phoneNumber: string): Promise<HostDTO[]> {
         await this.ensureConnection();
         return this.find({phone_number: phoneNumber});
     }
@@ -25,9 +26,9 @@ export class HostRepository extends BaseRepository<HostDocument, UpdateHost> {
      * @param communityId - The ID of the community to find users in
      * @returns The users found
      */
-    async findByCommunity(communityId: string): Promise<HostDocument[]> {
+    async findByCommunity(communityId: string): Promise<HostDTO[]> {
         await this.ensureConnection();
-        return this.find({communities: {$in: [communityId]}});
+        return this.find({communities: {$in: [toMongooseId(communityId)]}});
     }
 
     /**
@@ -35,9 +36,9 @@ export class HostRepository extends BaseRepository<HostDocument, UpdateHost> {
      * @param userId - The ID of the user to find communities for
      * @returns The communities found
      */
-    async findCommunitiesByAdmin(hostId: string): Promise<CommunityDocument[]> {
+    async findCommunitiesByAdmin(hostId: string): Promise<CommunityDTO[]> {
         await this.ensureConnection();
-        const host = await this.findById(toMongooseId(hostId));
+        const host = await this.findById(hostId);
         if (!host) {
             throw new Error('Host not found');
         }

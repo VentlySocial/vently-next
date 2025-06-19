@@ -219,7 +219,3 @@ eventSchema.index({
 
 // Create and export the model
 export const Event = createModel<EventDocument, mongoose.Model<EventDocument>>('Event', eventSchema); 
-
-export type UpdateEvent = {
-  _id: mongoose.Types.ObjectId;
-} & Partial<Omit<EventDocument, 'community_id' | 'sales' | '_id' | 'ticket_tiers'>>

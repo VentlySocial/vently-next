@@ -115,5 +115,3 @@ ticketSaleSchema.index({ event_id: 1, status: 1 });
 
 // Create and export the model
 export const TicketSale = createModel<TicketSaleDocument, mongoose.Model<TicketSaleDocument>>('TicketSale', ticketSaleSchema); 
-
-export type UpdateTicketSale = {_id: mongoose.Types.ObjectId} & Partial<Omit<TicketSaleDocument, 'user_id' | 'event_id' | 'ticket_tier_id' | 'purchase_info' | 'price' | '_id'>>

@@ -101,5 +101,3 @@ userSchema.pre('save', function(next) {
 
 //Create and export the model
 export const User = createModel<UserDocument, mongoose.Model<UserDocument>>('User', userSchema);
-
-export type UpdateUser = {_id: mongoose.Types.ObjectId} & Partial<Omit<UserDocument, 'community_id' | 'date_created' | 'last_active' | 'purchases' | '_id' | 'status'>>
