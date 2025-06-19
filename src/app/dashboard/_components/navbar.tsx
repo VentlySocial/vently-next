@@ -2,25 +2,26 @@ import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserMenu } from "./user-menu";
-import {
-  Avatar,
-  AvatarFallback,
-} from "../../../components/ui/avatar";
-import { VentlyLogo } from "../../../components/vently-logo";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { VentlyLogo } from "@/components/vently-logo";
+import { cn } from "@/lib/utils";
 
-
-
-function NavItem({
-  children,
-  active = false,
-}: {
+interface NavItemProps {
   children: React.ReactNode;
   active?: boolean;
-}) {
+}
+
+function NavItem({ children, active = false }: NavItemProps) {
   return (
     <Button
       variant={active ? "secondary" : "ghost"}
-      className={`h-9 ${active ? "bg-zinc-800 text-neutral-50" : "text-neutral-400 hover:text-neutral-50"}`}
+      className={cn(
+        "nav-button",
+        {
+          "nav-button--active": active,
+          "nav-button--inactive": !active,
+        }
+      )}
     >
       {children}
     </Button>
@@ -29,18 +30,18 @@ function NavItem({
 
 export function Navbar() {
   return (
-    <div className="bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]">
+    <div className="bg-background border-b border-border shadow-sm">
       <div className="w-full px-2">
         <div className="flex items-center justify-between h-20">
           <VentlyLogo />
 
           {/* Navigation */}
-          <div className="bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1">
-              <NavItem active>Events</NavItem>
-              <NavItem>Marketing</NavItem>
-              <NavItem>Analytics</NavItem>
-              <NavItem>Settings</NavItem>
-            </div>
+          <div className="bg-muted/30 rounded-xl px-1.5 py-1 flex items-center gap-1">
+            <NavItem active>Events</NavItem>
+            <NavItem>Marketing</NavItem>
+            <NavItem>Analytics</NavItem>
+            <NavItem>Settings</NavItem>
+          </div>
 
           <div className="flex items-center gap-4">
             {/* Notifications */}
@@ -51,7 +52,7 @@ export function Navbar() {
                 className="size-9 rounded-lg"
               >
                 <Bell
-                  className="size-[22px] text-neutral-50"
+                  className="size-[22px] text-foreground"
                   strokeWidth={1.33}
                 />
               </Button>
@@ -61,12 +62,11 @@ export function Navbar() {
             </div>
 
             {/* Avatar */}
-           <UserMenu>
-            <Avatar className="size-10 cursor-pointer">
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
-           </UserMenu>
-            
+            <UserMenu>
+              <Avatar className="size-10 cursor-pointer">
+                <AvatarFallback>U</AvatarFallback>
+              </Avatar>
+            </UserMenu>
           </div>
         </div>
       </div>
