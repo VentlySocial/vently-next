@@ -3,6 +3,7 @@ import 'server-only'
 import { SignJWT, jwtVerify } from 'jose'
 import { config } from '@/configs/config'
 import { cookies } from 'next/headers'
+import { hostService } from '@/dal'
 
 export type SessionPayload = {
     phoneNumber: string
@@ -35,17 +36,24 @@ async function decrypt(session: string | undefined = '') {
 export async function getSession() {
 
     if (config.debug.bypassAuth) {
+
+        const hosts = await hostService.getHostsByPhoneNumber('+16505564141')
+        if (hosts.length === 0) {
+            return null
+        }
+        const host = hosts[0]
+
         return {
-            phoneNumber: '1234567890',
-            userId: '1',
-            roles: ['admin'],
-            communityId: '1'
+            phoneNumber: host.phone_number,
+            userId: host.id,
+            roles: ["admin"],
+            communityId: host.communities[0]
         }
     }
 
     const session = (await cookies()).get(config.auth.cookieName)?.value
     if (session) {
-        return await decrypt(session)
+        return await decrypt(session) as SessionPayload | null
     }
     return null
 }

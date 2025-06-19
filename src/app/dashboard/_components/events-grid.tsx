@@ -262,9 +262,10 @@ const draftEvents = [
 
 interface EventsGridProps {
   activeTab: string;
+  events: EventDTO[];
 }
 
-export function EventsGrid({ activeTab }: EventsGridProps) {
+export function EventsGrid({ activeTab, events }: EventsGridProps) {
   const events = activeTab === 'Upcoming' ? upcomingEvents : activeTab === 'Drafts' ? draftEvents : activeTab === 'Past' ? pastEvents : [];
 
   if (events.length === 0) {

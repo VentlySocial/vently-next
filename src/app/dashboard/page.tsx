@@ -1,23 +1,18 @@
-'use client';
+import { getSession } from '@/lib/session';
+import DashboardContainer from './_components/dashboard-container';
+import { redirect } from 'next/navigation';
+import { eventService } from '@/dal';
 
-import { EventsMenubar } from './_components/events-menubar';
-import { StatsCards } from './_components/stats-cards';
-import { EventsGrid } from './_components/events-grid';
-import { useState } from 'react';
+export default async function DashboardPage() {
 
-export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState('Upcoming');
+  const session = await getSession()
+  if (!session) {
+    redirect('/login')
+  }
+
+  const events = await eventService.getCommunityEvents(session.communityId)
 
   return (
-    <div className='w-full space-y-6'>
-      <div className='w-full space-y-6 hidden md:block'>
-        <StatsCards />
-      </div>
-
-      <div className='w-full max-w-[1232px] space-y-6'>
-        <EventsMenubar activeTab={activeTab} onTabChange={setActiveTab} />
-        <EventsGrid activeTab={activeTab} />
-      </div>
-    </div>
+   <DashboardContainer events={events} />
   );
 }
