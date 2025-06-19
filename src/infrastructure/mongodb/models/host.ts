@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
+import { HostDTO, HostStatusDTO } from '@/dal/dto/host-dto';
 
 export enum HostStatus {
   UNKNOWN = 'unknown',
@@ -82,6 +83,18 @@ hostSchema.pre('save', function() {
         this.date_created = Date.now()
     }
 });
+
+export const HostDocumentToDTO = (host: HostDocument): HostDTO => {
+  return {
+      id: host.id,
+      phone_number: host.phone_number,
+      name: host.name,
+      image_url: host.image_url,
+      date_created: host.date_created,
+      communities: host.communities.map((community) => community.toString()),
+      status: host.status as unknown as HostStatusDTO,
+  }
+}
 
 // Create and export the model
 // Using type assertion to properly type the model with both instance and static methods

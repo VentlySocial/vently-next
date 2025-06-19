@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
+import { TicketSaleDTO, TicketSaleStatusDTO } from '@/dal/dto/ticket-sale-dto';
 
 export interface TicketTier {
   id: string;
@@ -112,6 +113,19 @@ ticketSaleSchema.index({ event_id: -1, ticket_tier_id: 1, user_id: 1 });
 // Sort by the event ID and by status
 ticketSaleSchema.index({ event_id: 1, status: 1 });
 // Sort by user ID
+
+
+export const TicketSaleDocumentToDTO = (ticketSale: TicketSaleDocument): TicketSaleDTO => {
+  return {
+      id: ticketSale.id,
+      user_id: ticketSale.user_id.toString(),
+      event_id: ticketSale.event_id.toString(),
+      ticket_tier_id: ticketSale.ticket_tier_id,
+      status: ticketSale.status as unknown as TicketSaleStatusDTO,
+      purchase_info: ticketSale.purchase_info,
+      price: ticketSale.price,
+  }
+}
 
 // Create and export the model
 export const TicketSale = createModel<TicketSaleDocument, mongoose.Model<TicketSaleDocument>>('TicketSale', ticketSaleSchema); 

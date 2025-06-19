@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
 import { Location } from './location';
+import { CommunityDTO, CommunityStatusDTO } from '@/dal/dto/community-dto';
 
 export enum DomainType {
     UNKNOWN = 'unknown',
@@ -104,5 +105,17 @@ communitySchema.index({ name: 'text' });
 // db.restaurants.createIndex({ location: "2dsphere" })
 // db.neighborhoods.createIndex({ geometry: "2dsphere" })
 
+export const CommunityDocumentToDTO = (community: CommunityDocument): CommunityDTO => {
+    return {
+        id: community.id,
+        name: community.name,
+        image_url: community.image_url,
+        owner: community.owner.toString(),
+        location: community.location,
+        date_created: community.date_created,
+        admins: community.admins.map((admin) => admin.toString()),
+        status: community.status as unknown as CommunityStatusDTO,
+    }
+}
 
 export const Community = createModel<CommunityDocument, mongoose.Model<CommunityDocument>>('Community', communitySchema);

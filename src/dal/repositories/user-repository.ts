@@ -1,7 +1,8 @@
 import { User, UserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { UserDTO, UpdateUserDTO, UserDocumentToDTO } from '@/dal/dto/user-dto';
+import { UserDTO, UpdateUserDTO } from '@/dal/dto/user-dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { UserDocumentToDTO } from '@/infrastructure/mongodb/models/user';
 
 export class UserRepository extends BaseRepository<UserDocument, UserDTO, UpdateUserDTO, typeof UserDocumentToDTO> {
     constructor() {

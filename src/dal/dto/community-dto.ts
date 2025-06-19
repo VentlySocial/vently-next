@@ -1,30 +1,23 @@
 import { BaseDTO } from "./base-dto";
-import { CommunityDocument, CommunityStatus } from "@/infrastructure/mongodb/models/community";
-import { Location } from "@/infrastructure/mongodb/models/location";
+import { LocationDTO } from "./event-dto";
+
+export enum CommunityStatusDTO {
+    UNKNOWN = 'unknown',
+    ACTIVE = 'active',
+    PENDING = 'pending',
+    INACTIVE = 'inactive',
+}
 
 export interface CommunityDTO extends BaseDTO {
     name: string;
     image_url: string | null;
     owner: string;
-    location: Location;
+    location: LocationDTO;
     date_created: number;
     admins: string[];
-    status: CommunityStatus;
+    status: CommunityStatusDTO;
 }
 
 export interface UpdateCommunityDTO extends Partial<Omit<CommunityDTO, 'id' | 'status'>> {
     id: string;
-}
-
-export const CommunityDocumentToDTO = (community: CommunityDocument): CommunityDTO => {
-    return {
-        id: community.id,
-        name: community.name,
-        image_url: community.image_url,
-        owner: community.owner.toString(),
-        location: community.location,
-        date_created: community.date_created,
-        admins: community.admins.map((admin) => admin.toString()),
-        status: community.status,
-    }
 }

@@ -7,8 +7,9 @@ import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
 import { userRepository } from '../repositories/user-repository';
 import { v4 as uuidv4 } from 'uuid';
-import { EventDTO, UpdateEventDTO, EventDocumentToDTO, SaleDTO } from '../dto/event-dto';
+import { EventDTO, UpdateEventDTO, SaleDTO, EventStatusDTO } from '../dto/event-dto';
 import { TicketSaleDTO } from '../dto/ticket-sale-dto';
+import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
 
 
 export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDocument, (doc: EventDocument) => EventDTO, EventRepository> {
@@ -423,7 +424,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
     async setEventStatus(id: string, status: EventStatus): Promise<EventDTO> {
         const updateEvent: UpdateEventDTO = {
             id: id,
-            status: status
+            status: status as unknown as EventStatusDTO
         }
         const event = await this.updateItems([updateEvent]);
         return event[0];

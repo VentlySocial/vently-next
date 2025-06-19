@@ -4,6 +4,8 @@ import { TicketSaleStatus } from './ticket-sale';
 import { Location } from './location';
 import { TicketTier, Sale } from './ticket-sale';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
+import { EventDTO, EventStatusDTO } from '@/dal/dto/event-dto';
+import { TicketSaleStatusDTO } from '@/dal/dto/ticket-sale-dto';
 
 export enum EventStatus {
   //if unitialized, we can default to unknown
@@ -216,6 +218,33 @@ eventSchema.index({
     'ticket_tiers': { $exists: true, $ne: [] }  // Only apply when ticket_tiers exists and is not empty
   }
 });
+
+
+export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
+  return {
+      id: event.id,
+      community_id: event.community_id.toString(),
+      name: event.name,
+      image_url: event.image_url,
+      description: event.description,
+      event_times: event.event_times,
+      status: event.status as unknown as EventStatusDTO,
+      location: {
+        address: event.location.address,
+        city: event.location.city,
+        state: event.location.state,
+        zip_code: event.location.zip_code,
+        coordinates: event.location.coordinates,
+      },
+      ticket_tiers: event.ticket_tiers,
+      sales: event.sales.map(sale => ({
+          ticket_sale_id: sale.ticket_sale_id.toString(),
+          user_id: sale.user_id.toString(),
+          status: sale.status as unknown as TicketSaleStatusDTO,
+          ticket_tier_id: sale.ticket_tier_id,
+      })),
+  };
+};
 
 // Create and export the model
 export const Event = createModel<EventDocument, mongoose.Model<EventDocument>>('Event', eventSchema); 

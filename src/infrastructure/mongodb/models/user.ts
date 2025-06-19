@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
+import { UserDTO, UserStatusDTO } from '@/dal/dto/user-dto';
 
 export enum UserStatus {
     UNKNOWN = 'unknown',
@@ -98,6 +99,20 @@ userSchema.pre('save', function(next) {
     }
     next();
 });
+
+export const UserDocumentToDTO = (user: UserDocument): UserDTO => {
+    return {
+        id: user.id,
+        phone_number: user.phone_number,
+        name: user.name,
+        image_url: user.image_url,
+        community_id: user.community_id.toString(),
+        date_created: user.date_created,
+        last_active: user.last_active,
+        purchases: user.purchases.map((purchase) => purchase.toString()),
+        status: user.status as unknown as UserStatusDTO,
+    }
+}
 
 //Create and export the model
 export const User = createModel<UserDocument, mongoose.Model<UserDocument>>('User', userSchema);

@@ -1,5 +1,11 @@
-import { HostDocument, HostStatus } from "@/infrastructure/mongodb/models/host";
 import { BaseDTO } from "./base-dto";
+
+export enum HostStatusDTO {
+    UNKNOWN = 'unknown',
+    ACTIVE = 'active',
+    PENDING = 'pending',
+    INACTIVE = 'inactive',
+}
 
 export interface HostDTO extends BaseDTO {
     phone_number: string;
@@ -10,7 +16,7 @@ export interface HostDTO extends BaseDTO {
     image_url: string | null;
     date_created: number;
     communities: string[];
-    status: HostStatus;
+    status: HostStatusDTO;
 }
 
 export interface UpdateHostDTO extends Partial<Omit<HostDTO, 'date_created' | 'name'>> {
@@ -21,14 +27,3 @@ export interface UpdateHostDTO extends Partial<Omit<HostDTO, 'date_created' | 'n
     }>;
 }
 
-export const HostDocumentToDTO = (host: HostDocument): HostDTO => {
-    return {
-        id: host.id,
-        phone_number: host.phone_number,
-        name: host.name,
-        image_url: host.image_url,
-        date_created: host.date_created,
-        communities: host.communities.map((community) => community.toString()),
-        status: host.status,
-    }
-}
