@@ -1,11 +1,10 @@
-import { HostRepository, hostRepository } from '@/infrastructure/mongodb/repositories/host-repository';
+import { HostRepository, hostRepository } from '../repositories/host-repository';
 import { Host, HostDocument } from '@/infrastructure/mongodb/models/host';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { communityService } from '../index';
-import { CommunityDocument } from '@/infrastructure/mongodb/models/community';
-import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
-import { HostDTO, UpdateHostDTO, HostDocumentToDTO } from '../dto/host-dto';
+import { communityRepository } from '../repositories/community-repository';
+import { HostDTO, UpdateHostDTO, HostDocumentToDTO } from '../dto/host-dto';    
 import { CommunityDTO } from '../dto/community-dto';
 
 export class HostService extends BaseService<HostDTO, UpdateHostDTO, HostDocument, (doc: HostDocument) => HostDTO, HostRepository> {

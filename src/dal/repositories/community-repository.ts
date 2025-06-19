@@ -1,7 +1,7 @@
 import { Community, CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { BaseRepository } from './base-repository';
 import { CommunityDTO, UpdateCommunityDTO, CommunityDocumentToDTO } from '@/dal/dto/community-dto';
-import { toMongooseId } from '../utils/mongooseId';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 
 export class CommunityRepository extends BaseRepository<CommunityDocument, CommunityDTO, UpdateCommunityDTO, typeof CommunityDocumentToDTO> {

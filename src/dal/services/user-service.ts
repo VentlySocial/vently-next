@@ -1,10 +1,9 @@
-import { UserRepository, userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
-import mongoose from 'mongoose';
+import { UserRepository, userRepository } from '../repositories/user-repository';
 import { User, UserStatus, UserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, NotFoundError, ServiceError, ValidationError } from './base-service';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
-import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
-import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
+import { communityRepository } from '../repositories/community-repository';
+import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
 import { UpdateUserDTO, UserDTO, UserDocumentToDTO } from '../dto/user-dto';
 
 export class UserService extends BaseService<UserDTO, UpdateUserDTO, UserDocument, (doc: UserDocument) => UserDTO, UserRepository> {

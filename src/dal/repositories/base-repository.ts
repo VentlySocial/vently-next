@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import { connectToDatabase } from '../mongo-db-connection';
+import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { BaseDTO, UpdateBaseDTO } from '@/dal/dto/base-dto';
-import { toMongooseId } from '../utils/mongooseId';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export type SearchSortSpecification = {
     [key: string]: 1 | -1 | { $meta: string };

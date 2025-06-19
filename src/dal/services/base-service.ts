@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
-import { BaseRepository } from "@/infrastructure/mongodb/repositories/base-repository";
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
+import { BaseRepository } from "../repositories/base-repository";
 import { BaseDTO, UpdateBaseDTO } from '../dto/base-dto';
 
 

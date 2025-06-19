@@ -3,7 +3,7 @@ import { BaseRepository } from './base-repository';
 import { communityRepository } from './community-repository';
 import { HostDTO, UpdateHostDTO, HostDocumentToDTO } from '@/dal/dto/host-dto';
 import { CommunityDTO } from '@/dal/dto/community-dto';
-import { toMongooseId } from '../utils/mongooseId';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export class HostRepository extends BaseRepository<HostDocument, HostDTO, UpdateHostDTO, typeof HostDocumentToDTO> {
     constructor() {

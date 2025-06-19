@@ -1,11 +1,11 @@
-import { EventRepository, eventRepository } from '@/infrastructure/mongodb/repositories/event-repository';
+import { EventRepository, eventRepository } from '../repositories/event-repository';
 import { Event, EventStatus, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketTier } from '@/infrastructure/mongodb/models/ticket-sale';
-import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
+import { communityRepository } from '../repositories/community-repository';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
-import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
-import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
+import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
+import { userRepository } from '../repositories/user-repository';
 import { v4 as uuidv4 } from 'uuid';
 import { EventDTO, UpdateEventDTO, EventDocumentToDTO, SaleDTO } from '../dto/event-dto';
 import { TicketSaleDTO } from '../dto/ticket-sale-dto';

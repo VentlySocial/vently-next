@@ -1,4 +1,4 @@
-import { devConfig } from './development-scripts/dev-config';
+import { devConfig } from '../../dal/development-scripts/dev-config';
 
 export const mongodbConfig = {
   uri: devConfig.mongodb.uri,

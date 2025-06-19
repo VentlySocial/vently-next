@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { testDatabase } from './test-db';
 import { createMockData } from './mock-data';
 import { testServices } from './test-services';
-import { connectToDatabase } from '../mongo-db-connection';
+import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 
 const command = process.argv[2];
 

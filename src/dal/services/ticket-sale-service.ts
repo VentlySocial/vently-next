@@ -1,11 +1,9 @@
-import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '@/infrastructure/mongodb/repositories/index';
-import mongoose from 'mongoose';
+import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '../repositories/index';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketSale, TicketSaleStatus, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
-import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
+import { userRepository } from '../repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
 import { eventService, userService } from '../index';
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 import { TicketSaleDocumentToDTO, TicketSaleDTO, UpdateTicketSaleDTO } from '../dto/ticket-sale-dto';
 
 export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleDocument, (doc: TicketSaleDocument) => TicketSaleDTO, TicketSaleRepository> {

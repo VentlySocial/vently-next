@@ -1,6 +1,5 @@
-import { communityService, hostService, eventService, ticketSaleService, userService } from "../../../dal/index";
-import { connectToDatabase } from "../mongo-db-connection";
-import mongoose from "mongoose";
+import { communityService, hostService, eventService, ticketSaleService, userService } from "../index";
+import { connectToDatabase } from "../../infrastructure/mongodb/mongo-db-connection";
 
 
 export async function testServices() {
@@ -24,8 +23,8 @@ export async function testServices() {
         console.log('Users:', users);
 
         const updatedCommunities = await communityService.updateItems([{
-            _id: communities[0]._id as mongoose.Types.ObjectId,
-            admins: [...communities[0].admins, users[1]._id as mongoose.Types.ObjectId]
+            id: communities[0].id,
+            admins: [...communities[0].admins, users[1].id]
         }]);
         console.log('Updated Communities:', updatedCommunities);
         

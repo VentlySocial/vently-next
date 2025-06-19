@@ -1,7 +1,7 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
 import { EventDTO, UpdateEventDTO, EventDocumentToDTO } from '@/dal/dto/event-dto';
-import { toMongooseId } from '../utils/mongooseId';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, UpdateEventDTO, typeof EventDocumentToDTO> {
     constructor() {

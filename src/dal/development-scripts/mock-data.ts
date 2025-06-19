@@ -1,10 +1,13 @@
-import { User, Community, Event, TicketSale, EventStatus, TicketSaleStatus, Host, UserStatus, HostDocument, EventDocument, UserDocument } from '../models';
-import { DomainType, CommunityStatus, CommunityDocument } from '../models/community';
-import { TicketSaleDocument } from '../models/ticket-sale';
-import { userService, communityService, eventService, ticketSaleService, hostService } from '../../../dal/index';
-import mongoose from 'mongoose';
-import { connectToDatabase } from '../mongo-db-connection';
+import { User, Community, Event, TicketSale, EventStatus, TicketSaleStatus, Host, UserStatus } from '../../infrastructure/mongodb/models';
+import { DomainType, CommunityStatus } from '../../infrastructure/mongodb/models/community';
+import { userService, communityService, eventService, ticketSaleService, hostService } from '../index';
+import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { v4 } from 'uuid';
+import { HostDTO } from '@/dal/dto/host-dto';
+import { CommunityDTO } from '@/dal/dto/community-dto';
+import { EventDTO } from '@/dal/dto/event-dto';
+import { UserDTO } from '@/dal/dto/user-dto';
+import { TicketSaleDTO } from '@/dal/dto/ticket-sale-dto';
 
 export async function createMockData() {
     try {
@@ -42,13 +45,13 @@ export async function createMockData() {
                 date_created: Date.now(),
                 communities: [] // Will be populated after community creation
             }
-        ] as unknown as HostDocument[]);
+        ] as unknown as HostDTO[]);
         console.log('Created mock hosts', hosts);
 
         const communities = await communityService.createItems([
             {
                 name: 'Vently',
-                owner: hosts[0]._id,    
+                owner: hosts[0].id,    
                 location: {
                     address: '478 Dymond Ct',
                     city: 'Palo Alto',
@@ -67,7 +70,7 @@ export async function createMockData() {
                 admins: [],
                 status: CommunityStatus.ACTIVE
             }
-        ] as unknown as CommunityDocument[]);
+        ] as unknown as CommunityDTO[]);
         console.log('Created mock communities', communities);
 
         const updatedHosts = await hostService.getItems();
@@ -76,7 +79,7 @@ export async function createMockData() {
         // Create mock events
         const events = await eventService.createItems([
             {
-                community_id: communities[0]._id as mongoose.Types.ObjectId,
+                community_id: communities[0].id,
                 name: 'Tech Conference 2024',
                 image_url: null,
                 description: 'Annual technology conference',
@@ -129,7 +132,7 @@ export async function createMockData() {
                 sales: []
             },
             {
-                community_id: communities[0]._id as mongoose.Types.ObjectId,
+                community_id: communities[0].id,
                 name: 'Tech Conference 2025',
                 image_url: null,
                 description: 'Annual technology conference 2',
@@ -182,7 +185,7 @@ export async function createMockData() {
                 sales: []
             },            
             {
-                community_id: communities[0]._id as mongoose.Types.ObjectId,
+                community_id: communities[0].id,
                 name: 'Tech Conference 2026',
                 image_url: null,
                 description: 'Annual technology conference 3',
@@ -206,7 +209,7 @@ export async function createMockData() {
                 sales: []
             },
 
-        ] as unknown as EventDocument[]);
+        ] as unknown as EventDTO[]);
         console.log('Created mock events', events);
         console.log('Events ticket tiers', events.map(event => event.ticket_tiers));
 
@@ -218,7 +221,7 @@ export async function createMockData() {
                     first_name: 'Brian',
                     last_name: 'Hamacheck'
                 },
-                community_id: communities[0]._id as mongoose.Types.ObjectId,
+                community_id: communities[0].id,
                 status: UserStatus.ACTIVE
             },
             {
@@ -227,18 +230,18 @@ export async function createMockData() {
                     first_name: 'Aaron',
                     last_name: 'Lee'
                 },
-                community_id: communities[0]._id as mongoose.Types.ObjectId,
+                community_id: communities[0].id,
                 status: UserStatus.ACTIVE
             }
-        ] as unknown as UserDocument[]);
+        ] as unknown as UserDTO[]);
         console.log('Created mock users', users);
 
 
         // Create mock ticket sales
         const ticketSales = await ticketSaleService.createItems([
             {
-                event_id: events[0]._id as mongoose.Types.ObjectId,
-                user_id: users[0]._id as mongoose.Types.ObjectId,
+                event_id: events[0].id,
+                user_id: users[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[0].id,
                 purchase_info: {
@@ -247,8 +250,8 @@ export async function createMockData() {
                 },
                 price: 49900,
             },{
-                event_id: events[0]._id as mongoose.Types.ObjectId,
-                user_id: users[0]._id as mongoose.Types.ObjectId,
+                event_id: events[0].id,
+                user_id: users[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[0].id,
                 purchase_info: {
@@ -257,8 +260,8 @@ export async function createMockData() {
                 },
                 price: 49900,
             },{
-                event_id: events[0]._id as mongoose.Types.ObjectId,
-                user_id: users[0]._id as mongoose.Types.ObjectId,
+                event_id: events[0].id,
+                user_id: users[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[1].id,
                 purchase_info: {
@@ -267,8 +270,8 @@ export async function createMockData() {
                 },
                 price: 19900,
             },{
-                event_id: events[0]._id as mongoose.Types.ObjectId,
-                user_id: users[1]._id as mongoose.Types.ObjectId,
+                event_id: events[0].id,
+                user_id: users[1].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[0].ticket_tiers[1].id,
                 purchase_info: {
@@ -277,8 +280,8 @@ export async function createMockData() {
                 },
                 price: 19900,
             },{
-                event_id: events[1]._id as mongoose.Types.ObjectId,
-                user_id: users[1]._id as mongoose.Types.ObjectId,
+                event_id: events[1].id,
+                user_id: users[1].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[0].id,
                 purchase_info: {
@@ -287,8 +290,8 @@ export async function createMockData() {
                 },
                 price: 49900,
             },{
-                event_id: events[1]._id as mongoose.Types.ObjectId,
-                user_id: users[0]._id as mongoose.Types.ObjectId,
+                event_id: events[1].id,
+                user_id: users[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[0].id,
                 purchase_info: {
@@ -297,8 +300,8 @@ export async function createMockData() {
                 },
                 price: 49900,
             },{
-                event_id: events[1]._id as mongoose.Types.ObjectId,
-                user_id: users[1]._id as mongoose.Types.ObjectId,
+                event_id: events[1].id,
+                user_id: users[1].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: events[1].ticket_tiers[1].id,
                 purchase_info: {
@@ -307,7 +310,7 @@ export async function createMockData() {
                 },
                 price: 19900,
             },
-        ] as unknown as TicketSaleDocument[]);
+        ] as unknown as TicketSaleDTO[]);
         console.log('Created mock ticket sales', ticketSales);
         const newEvents = await eventService.getItems();
         console.log('New events', newEvents);
@@ -315,7 +318,7 @@ export async function createMockData() {
         const newUsers = await userService.getItems();
         console.log('New users', newUsers);
 
-        await eventService.addEventTicketTiers((newEvents[0]._id as mongoose.Types.ObjectId).toString(), [{
+        await eventService.addEventTicketTiers(newEvents[0].id, [{
             id: v4(),
             name: 'Another Ticket Tier',
             description: '',
@@ -334,8 +337,8 @@ export async function createMockData() {
         const newEvents2 = await eventService.getItems();
         const newTicketSales = await ticketSaleService.createItems([
             {
-                event_id: newEvents2[0]._id as mongoose.Types.ObjectId,
-                user_id: newUsers[0]._id as mongoose.Types.ObjectId,
+                event_id: newEvents2[0].id,
+                user_id: newUsers[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: newEvents2[0].ticket_tiers[2].id,
                 purchase_info: {
@@ -345,8 +348,8 @@ export async function createMockData() {
                 price: 5999,
             },    
             {
-                event_id: newEvents2[2]._id as mongoose.Types.ObjectId,
-                user_id: newUsers[0]._id as mongoose.Types.ObjectId,
+                event_id: newEvents2[2].id,
+                user_id: newUsers[0].id,
                 status: TicketSaleStatus.ACTIVE,
                 ticket_tier_id: newEvents2[2].ticket_tiers[0].id,
                 purchase_info: {
@@ -356,7 +359,7 @@ export async function createMockData() {
                 price: 5999,
             },
 
-        ] as unknown as TicketSaleDocument[]);
+        ] as unknown as TicketSaleDTO[]);
         console.log('Created mock ticket sales', newTicketSales);
         const finalEvents = await eventService.getItems();
         console.log("finalEvents", finalEvents);

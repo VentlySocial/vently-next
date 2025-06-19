@@ -1,10 +1,7 @@
 import { Community, CommunityDocument } from '@/infrastructure/mongodb/models/community';
-import { CommunityRepository, communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
-import mongoose from 'mongoose';
+import { CommunityRepository, communityRepository } from '../repositories/community-repository';
 import { BaseService, NotFoundError, ServiceError, ValidationError } from './base-service';
-import { hostRepository } from '@/infrastructure/mongodb/repositories/host-repository';
-import { HostDocument } from '@/infrastructure/mongodb/models/host';
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
+import { hostRepository } from '../repositories/host-repository';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { CommunityDTO, UpdateCommunityDTO, CommunityDocumentToDTO } from '@/dal/dto/community-dto';
 import { HostDTO, UpdateHostDTO } from '@/dal/dto/host-dto';

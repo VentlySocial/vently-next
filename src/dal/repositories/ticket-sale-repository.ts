@@ -1,7 +1,7 @@
 import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { BaseRepository } from './base-repository';
 import { TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleDocumentToDTO } from '@/dal/dto/ticket-sale-dto';
-import { toMongooseId } from '../utils/mongooseId';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export class TicketSaleRepository extends BaseRepository<TicketSaleDocument, TicketSaleDTO, UpdateTicketSaleDTO, typeof TicketSaleDocumentToDTO> {
     constructor() {
