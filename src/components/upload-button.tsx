@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Upload } from "lucide-react";
 import { Input } from "./ui/input";
 
 interface UploadButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

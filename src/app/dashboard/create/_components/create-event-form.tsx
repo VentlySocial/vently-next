@@ -1,7 +1,7 @@
 'use client';
 
 import { Input } from '@/components/ui/input';
-import { ArrowRightIcon, Calendar, Globe, MapIcon } from 'lucide-react';
+import { ArrowRightIcon, Calendar, MapIcon } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { TimezonePicker } from '@/components/timezone-picker';
 import { Clock, MapPin, TextIcon } from 'lucide-react';
