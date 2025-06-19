@@ -3,7 +3,6 @@ import 'server-only'
 import { SignJWT, jwtVerify } from 'jose'
 import { config } from '@/configs/config'
 import { cookies } from 'next/headers'
-import { hostService } from '@/dal'
 
 export type SessionPayload = {
     phoneNumber: string
@@ -35,7 +34,8 @@ async function decrypt(session: string | undefined = '') {
 
 export async function getSession() {
 
-    if (config.debug.bypassAuth) {
+    if (config.debug.bypassAuth && process.env.NODE_ENV === 'production') {
+        const { hostService } = await import('@/dal/services')
 
         const hosts = await hostService.getHostsByPhoneNumber('+16505564141')
         if (hosts.length === 0) {

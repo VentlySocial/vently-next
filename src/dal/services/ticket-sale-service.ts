@@ -3,7 +3,7 @@ import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { userRepository } from '../repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
-import { eventService, userService } from '../index';
+import { eventService, userService } from './index';
 import { TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleStatus } from '../dto/ticket-sale-dto';
 import { TicketSaleDocumentToDTO } from '@/infrastructure/mongodb/models/ticket-sale';
 

@@ -1,4 +1,5 @@
 import { EventCard } from "@/components/event-card";
+import { EventDTO } from "@/dal/dto/event-dto";
 
 const pastEvents = [
   {
@@ -266,7 +267,6 @@ interface EventsGridProps {
 }
 
 export function EventsGrid({ activeTab, events }: EventsGridProps) {
-  const events = activeTab === 'Upcoming' ? upcomingEvents : activeTab === 'Drafts' ? draftEvents : activeTab === 'Past' ? pastEvents : [];
 
   if (events.length === 0) {
     return (

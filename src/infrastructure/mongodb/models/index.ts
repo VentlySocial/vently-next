@@ -32,12 +32,22 @@ export function createModel<T, M extends mongoose.Model<T>>(
     schema: mongoose.Schema<T>, 
     collectionName?: string
 ): M {
-    return (mongoose.models[modelName] as M) || 
+
+   /*  if (!mongoose.models) {
+        console.log('No models found, creating new models')
         mongoose.model<T, M>(
             modelName, 
             schema, 
             collectionName // If provided, this overrides the default pluralization
         );
+    }
+
+    return (mongoose?.models?.[modelName] as M) || 
+        mongoose.model<T, M>(
+            modelName, 
+            schema, 
+            collectionName // If provided, this overrides the default pluralization
+        ); */
 }
 
 {/**

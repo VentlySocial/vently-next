@@ -1,6 +1,6 @@
 'use server'
 
-import { eventService } from "@/dal"
+import { eventService } from "@/dal/services"
 
 export async function createEvent(formData: FormData) {
     const events = await eventService.getItems();
