@@ -1,29 +1,31 @@
 import { HostRepository, hostRepository } from '@/infrastructure/mongodb/repositories/host-repository';
-import { Host, HostDocument, UpdateHost } from '@/infrastructure/mongodb/models/host';
+import { Host, HostDocument } from '@/infrastructure/mongodb/models/host';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { communityService } from '../index';
 import { CommunityDocument } from '@/infrastructure/mongodb/models/community';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
+import { HostDTO, UpdateHostDTO, HostDocumentToDTO } from '../dto/host-dto';
+import { CommunityDTO } from '../dto/community-dto';
 
-export class HostService extends BaseService<HostDocument, UpdateHost, HostRepository> {
+export class HostService extends BaseService<HostDTO, UpdateHostDTO, HostDocument, (doc: HostDocument) => HostDTO, HostRepository> {
 
     constructor() {
-        super(Host, hostRepository);
-        this.cleanCreate = async (createHosts: HostDocument[]): Promise<HostDocument[]> => {
+        super(Host, hostRepository, HostDocumentToDTO);
+        this.cleanCreate = async (createHosts: HostDTO[]): Promise<HostDTO[]> => {
             // Validate all createHosts first and collect all validation errors
             const errors: ValidationError[] = [];
             
-            const cleanedHosts = createHosts.map((createHost, index) => {
+            const cleanedHosts = createHosts.map((createHostDTO, index) => {
 
                 //Validate name
-                createHost.name.first_name = createHost.name.first_name?.trim() || "";
-                createHost.name.last_name = createHost.name.last_name?.trim() || "";
+                createHostDTO.name.first_name = createHostDTO.name.first_name?.trim() || "";
+                createHostDTO.name.last_name = createHostDTO.name.last_name?.trim() || "";
 
                 //Validate phone number
-                if (createHost.phone_number) {
+                if (createHostDTO.phone_number) {
                     try {
-                        createHost.phone_number = normalizePhoneNumber(createHost.phone_number);
+                        createHostDTO.phone_number = normalizePhoneNumber(createHostDTO.phone_number);
                     } catch (error) {
                         if (error instanceof Error && error.message === 'Invalid phone number') {
                         errors.push(new ValidationError(`Host at index ${index} has an invalid phone number`));
@@ -36,16 +38,16 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
                 }
 
                 //Validate image url
-                createHost.image_url = createHost.image_url?.trim() || null;
+                createHostDTO.image_url = createHostDTO.image_url?.trim() || null;
 
 
-                return createHost;
+                return createHostDTO;
             });
 
             // Validate existence of referenced mongoDB documents
             try {
-                await Promise.all(cleanedHosts.map(async (host, index) => {
-                    const missingCommunityIds = await communityRepository.missingIds(host.communities);
+                await Promise.all(cleanedHosts.map(async (hostDTO, index) => {
+                    const missingCommunityIds = await communityRepository.missingIds(hostDTO.communities);
                     if (missingCommunityIds.length > 0) {
                         errors.push(new ValidationError(`Host at index ${index} has communities with ids ${missingCommunityIds.join(', ')} which do not exist`));
                     }
@@ -67,16 +69,16 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
             return cleanedHosts;
         }
         
-        this.cleanUpdate = async (updateHosts: UpdateHost[]): Promise<UpdateHost[]> => {
+        this.cleanUpdate = async (updateHosts: UpdateHostDTO[]): Promise<UpdateHostDTO[]> => {
             const errors: ValidationError[] = [];
-            const cleanedUpdateHosts = updateHosts.map(updateHost => {
+            const cleanedUpdateHosts = updateHosts.map(updateHostDTO => {
                 // If we are updating the name, we want to validate it
-                if (updateHost.name) {
-                    if (updateHost.name.first_name) {
-                        updateHost.name.first_name = updateHost.name.first_name.trim();
+                if (updateHostDTO.name) {
+                    if (updateHostDTO.name.first_name) {
+                        updateHostDTO.name.first_name = updateHostDTO.name.first_name.trim();
                     }
-                    if (updateHost.name.last_name) {
-                        updateHost.name.last_name = updateHost.name.last_name.trim();
+                    if (updateHostDTO.name.last_name) {
+                        updateHostDTO.name.last_name = updateHostDTO.name.last_name.trim();
                     }
                 }
 
@@ -93,12 +95,12 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
                 
 
                 // If we are updating the phone number, we want to validate it
-                if (updateHost.phone_number) {
+                if (updateHostDTO.phone_number) {
                     try {
-                        updateHost.phone_number = normalizePhoneNumber(updateHost.phone_number);
+                        updateHostDTO.phone_number = normalizePhoneNumber(updateHostDTO.phone_number);
                     } catch (error) {
                         if (error instanceof Error && error.message === 'Invalid phone number') {
-                            errors.push(new ValidationError(`UpdateHost with id ${updateHost._id} has an invalid phone number`));
+                            errors.push(new ValidationError(`UpdateHost with id ${updateHostDTO.id} has an invalid phone number`));
                         } else {
                             throw error;
                         }
@@ -106,26 +108,26 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
                 }
 
                 // If we are updating the image url, we want to validate it
-                if ('image_url' in updateHost) {
-                    updateHost.image_url = updateHost.image_url?.trim() || null;
+                if ('image_url' in updateHostDTO) {
+                    updateHostDTO.image_url = updateHostDTO.image_url?.trim() || null;
                 }
 
-                return updateHost;
+                return updateHostDTO;
             });
 
             try {
-                await Promise.all(cleanedUpdateHosts.map(async (host) => {
-                    if (host.communities) {
+                await Promise.all(cleanedUpdateHosts.map(async (hostDTO) => {
+                    if (hostDTO.communities) {
                         try {
-                            const missingCommunityIds = await communityRepository.missingIds(host.communities);
+                            const missingCommunityIds = await communityRepository.missingIds(hostDTO.communities);
                             if (missingCommunityIds.length > 0) {
                                 errors.push(new ValidationError(
-                                    `Host with id ${host._id} has communities with ids ${missingCommunityIds.join(', ')} which do not exist`
+                                    `Host with id ${hostDTO.id} has communities with ids ${missingCommunityIds.join(', ')} which do not exist`
                                 ));
                             }
                         } catch (error) {
                             errors.push(new ValidationError(
-                                `Failed to validate communities for host ${host._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
+                                `Failed to validate communities for host ${hostDTO.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                             ));
                         }
                     }
@@ -152,7 +154,7 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
      * @param phoneNumber - The phone number of the host to get
      * @returns The host profile
      */
-    public async getHostsByPhoneNumber(phoneNumber: string): Promise<HostDocument[]> {
+    public async getHostsByPhoneNumber(phoneNumber: string): Promise<HostDTO[]> {
         const hosts = await this.repository.findByPhoneNumber(normalizePhoneNumber(phoneNumber));
         return hosts;
     }
@@ -164,7 +166,7 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
      * @returns The updated community and hosts
      * TODO: add call to community service to update community's admin lis or call this function in community service
      */
-    async addHostsToCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDocument, hosts: HostDocument[]}> {
+    async addHostsToCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDTO, hosts: HostDTO[]}> {
         const result = await communityService.addHostsAsAdmin(communityId, hostIds);
         return result;
     }
@@ -175,7 +177,7 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
      * @param communityId - The id of the community to remove the hosts from
      * @returns The updated community and hosts
      */
-    async removeHostsFromCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDocument, hosts: HostDocument[]}> {
+    async removeHostsFromCommunity(hostIds: string[], communityId: string): Promise<{community: CommunityDTO, hosts: HostDTO[]}> {
         const result = await communityService.removeHostsAsAdmin(communityId, hostIds);
         return result;
     }
@@ -197,7 +199,7 @@ export class HostService extends BaseService<HostDocument, UpdateHost, HostRepos
      * @param id - The id of the host to delete
      * @returns The deleted host
      */
-    async deleteItem(id: string): Promise<HostDocument> {
+    async deleteItem(id: string): Promise<HostDTO> {
         throw new ServiceError(`Hosts cannot be deleted. Change the status instead by the ${id}.`);
     }
         

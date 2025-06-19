@@ -1,24 +1,22 @@
 import { EventRepository, eventRepository } from '@/infrastructure/mongodb/repositories/event-repository';
-import mongoose from 'mongoose';
-import { UpdateEvent, Event, EventStatus, EventDocument } from '@/infrastructure/mongodb/models/event';
+import { Event, EventStatus, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError, ValidationError } from './base-service';
-import { TicketTier, Sale } from '@/infrastructure/mongodb/models/ticket-sale';
+import { TicketTier } from '@/infrastructure/mongodb/models/ticket-sale';
 import { communityRepository } from '@/infrastructure/mongodb/repositories/community-repository';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { ticketSaleRepository } from '@/infrastructure/mongodb/repositories/ticket-sale-repository';
 import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
-import { TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { v4 as uuidv4 } from 'uuid';
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
-import { EventDTO } from '../dto/event-dto';
+import { EventDTO, UpdateEventDTO, EventDocumentToDTO, SaleDTO } from '../dto/event-dto';
+import { TicketSaleDTO } from '../dto/ticket-sale-dto';
 
 
-export class EventService extends BaseService<EventDocument, UpdateEvent, EventDTO, EventRepository> {
+export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDocument, (doc: EventDocument) => EventDTO, EventRepository> {
 
     constructor() {
-        super(Event, eventRepository);
+        super(Event, eventRepository, EventDocumentToDTO);
 
-        this.cleanCreate = async (createEvents: EventDocument[]): Promise<EventDocument[]> => {
+        this.cleanCreate = async (createEvents: EventDTO[]): Promise<EventDTO[]> => {
             const errors: ValidationError[] = [];
 
             const cleanedEvents = createEvents.map((createEvent, index) => {
@@ -110,7 +108,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
                         }
                     } catch (error) {
                         errors.push(new ValidationError(
-                            `Failed to validate community for event ${event._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
+                            `Failed to validate community for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                         ));
                     }
                     await Promise.all(event.sales.map(async (sale) => {
@@ -123,7 +121,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
                             }
                         } catch (error) {
                             errors.push(new ValidationError(
-                                `Failed to validate sale for event ${event._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
+                                `Failed to validate sale for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                             ));
                         }
                         try {
@@ -135,7 +133,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
                             }
                         } catch (error) {
                             errors.push(new ValidationError(
-                                `Failed to validate user for event ${event._id}: ${error instanceof Error ? error.message : 'Unknown error'}`
+                                `Failed to validate user for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                             ));
                         }
                     }));
@@ -154,7 +152,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
             return cleanedEvents;
         }
 
-        this.cleanUpdate = async (updateEvents: UpdateEvent[]): Promise<UpdateEvent[]> => {
+        this.cleanUpdate = async (updateEvents: UpdateEventDTO[]): Promise<UpdateEventDTO[]> => {
             const errors: ValidationError[] = [];
 
             const cleanedUpdateEvents = updateEvents.map((updateEvent, index) => {
@@ -210,7 +208,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @returns The event found
      */
     async findByText(searchText: string, communityId?: string) {
-        return eventRepository.findByNameOrDescription(searchText, communityId ? new mongoose.Types.ObjectId(communityId) : undefined);
+        return eventRepository.findByNameOrDescription(searchText, communityId);
     }
 
     /**
@@ -218,8 +216,8 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param communityId - The ID of the community to get events for
      * @returns The events found
      */
-    async getCommunityEvents(communityId: string): Promise<EventDocument[]> {
-        return eventRepository.findByCommunity(new mongoose.Types.ObjectId(communityId));
+    async getCommunityEvents(communityId: string): Promise<EventDTO[]> {
+        return eventRepository.findByCommunity(communityId);
     }
 
     /**
@@ -228,11 +226,11 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param ticketTier - The new ticket tier for the event
      * @returns The updated event
      */
-    async addEventTicketTiers(eventId: string, ticketTiers: TicketTier[]): Promise<EventDocument | null> {
+    async addEventTicketTiers(eventId: string, ticketTiers: TicketTier[]): Promise<EventDTO | null> {
 
         const errors: ValidationError[] = [];
 
-        const event = await eventRepository.findById(new mongoose.Types.ObjectId(eventId));
+        const event = await eventRepository.findById(eventId);
         if (!event) {
             throw new Error(`Event ${eventId} not found`);
         }
@@ -281,10 +279,10 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
         }
 
         event.ticket_tiers.push(...ticketTiers);
-        const updatedEvent = await eventRepository.updateById(event._id as mongoose.Types.ObjectId, {
-            _id: event._id,
+        const updatedEvent = await eventRepository.updateById(event.id, {
+            id: event.id,
             ticket_tiers: event.ticket_tiers
-        } as UpdateEvent);
+        } as UpdateEventDTO);
 
         return updatedEvent;
     }
@@ -295,8 +293,8 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param ticketTierIds - The IDs of the ticket tiers to remove
      * @returns The updated event
      */
-    async removeEventTicketTiers(eventId: string, ticketTierIds: string[]): Promise<EventDocument | null> {
-        const event = await eventRepository.findById(new mongoose.Types.ObjectId(eventId));
+    async removeEventTicketTiers(eventId: string, ticketTierIds: string[]): Promise<EventDTO | null> {
+        const event = await eventRepository.findById(eventId);
         if (!event) {
             throw new Error(`Event ${eventId} not found`);
         }
@@ -310,10 +308,10 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
             throw new ValidationError(`Validation failed: ${errors.map(e => e.message).join(';\n')}`);
         }
         event.ticket_tiers = event.ticket_tiers.filter(tier => !ticketTierIds.includes(tier.id));
-        await eventRepository.updateById(event._id as mongoose.Types.ObjectId, {
-            _id: event._id,
+        await eventRepository.updateById(event.id, {
+            id: event.id,
             ticket_tiers: event.ticket_tiers
-        } as UpdateEvent);
+        } as UpdateEventDTO);
         return event;
     }
 
@@ -324,9 +322,9 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param ticketTier - The updated ticket tier
      * @returns The updated event
      */
-    async updateEventTicketTier(eventId: string, ticketTierId: string, ticketTier: TicketTier): Promise<EventDocument> {
+    async updateEventTicketTier(eventId: string, ticketTierId: string, ticketTier: TicketTier): Promise<EventDTO> {
         const errors: ValidationError[] = [];
-        const event = await eventRepository.findById(new mongoose.Types.ObjectId(eventId));
+        const event = await eventRepository.findById(eventId);
         if (!event) {
             throw new ValidationError(`Event ${eventId} not found`);
         }
@@ -376,10 +374,10 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
         }
 
 
-        const updatedEvent = await this.repository.updateById(event._id as mongoose.Types.ObjectId, {
-            _id: event._id,
+        const updatedEvent = await this.repository.updateById(event.id, {
+            id: event.id,
             ticket_tiers: [updateTier, ...otherTicketTiers]
-        } as UpdateEvent);
+        } as UpdateEventDTO);
         if (!updatedEvent) {
             throw new ValidationError(`Failed to update event ${eventId}`);
         }
@@ -391,14 +389,17 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param ticketSales - The ticket sales to add to the event
      * @returns The updated event
      */
-    async addTicketSales(eventId: string, ticketSales: TicketSaleDocument[]): Promise<EventDocument> {
-        const event = await eventRepository.findById(new mongoose.Types.ObjectId(eventId));
+    async addTicketSales(eventId: string, ticketSales: TicketSaleDTO[]): Promise<EventDTO> {
+        const event = await eventRepository.findById(eventId);
+        if (!event) {
+            throw new Error(`Event ${eventId} not found`);
+        }
         event!.sales.push(...ticketSales.map(sale => ({
-            ticket_sale_id: sale._id,
-            user_id: sale.user_id,
+            ticket_sale_id: sale.id.toString(),
+            user_id: sale.user_id.toString(),
             status: sale.status,
             ticket_tier_id: sale.ticket_tier_id
-        } as Sale)));
+        } as SaleDTO)));
         ticketSales.forEach(sale => {
             const ticketTier = event!.ticket_tiers.find(tier => tier.id === sale.ticket_tier_id);
             if (ticketTier!.number_remaining !== null) {
@@ -406,7 +407,10 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
             }
             ticketTier!.sold += 1;
         });
-        await event!.save();
+        await eventRepository.updateById(event.id, {
+            id: event.id,
+            sales: event.sales
+        } as UpdateEventDTO);
         return event!;
     }
 
@@ -416,9 +420,9 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param status - The status to set the event to
      * @returns The updated event
      */
-    async setEventStatus(id: string, status: EventStatus): Promise<EventDocument> {
-        const updateEvent: UpdateEvent = {
-            _id: toMongooseId(id),
+    async setEventStatus(id: string, status: EventStatus): Promise<EventDTO> {
+        const updateEvent: UpdateEventDTO = {
+            id: id,
             status: status
         }
         const event = await this.updateItems([updateEvent]);
@@ -431,7 +435,7 @@ export class EventService extends BaseService<EventDocument, UpdateEvent, EventD
      * @param id - The id of the event to delete
      * @returns The deleted event
      */
-    async deleteItem(id: string): Promise<EventDocument> {
+    async deleteItem(id: string): Promise<EventDTO> {
         throw new ServiceError(`Events cannot be deleted. Change the status instead by the ${id}.`);
     }
 }

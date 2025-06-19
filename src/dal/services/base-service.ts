@@ -30,14 +30,15 @@ export abstract class BaseService<
     B extends BaseDTO,
     W extends UpdateBaseDTO,
     T extends mongoose.Document,
-    R extends BaseRepository<T, B, W>
+    F extends (doc: T) => B,
+    R extends BaseRepository<T, B, W, F>
 > {
     protected model: mongoose.Model<T>;
     protected repository: R;
     protected cleanCreate: (item: B[]) => Promise<B[]>;
-    protected postCreate: (item: T[]) => Promise<T[]>;
+    protected postCreate: (item: B[]) => Promise<B[]>;
     protected cleanUpdate: (item: W[]) => Promise<W[]>;
-    protected postUpdate: (item: T[]) => Promise<T[]>;
+    protected postUpdate: (item: B[]) => Promise<B[]>;
     protected preDelete: (item: B) => Promise<B>;
     protected toDTO: (item: T) => B;
 
@@ -50,10 +51,10 @@ export abstract class BaseService<
         this.cleanUpdate = async (items: W[]) => {
             return Promise.resolve(items);
         }
-        this.postCreate = (items: T[]) =>  {
+        this.postCreate = (items: B[]) =>  {
             return Promise.resolve(items);
         }
-        this.postUpdate = (items: T[]) => {
+        this.postUpdate = (items: B[]) => {
             return Promise.resolve(items);
         }
         this.preDelete = (item: B) => {
@@ -72,7 +73,7 @@ export abstract class BaseService<
         const cleanedItems = await this.cleanCreate(items);
         const createdItems = await this.repository.createMany(cleanedItems);
         const postCreatedItems = await this.postCreate(createdItems);
-        return postCreatedItems.map(item => this.toDTO(item));
+        return postCreatedItems;
     }
 
     /**
@@ -81,7 +82,7 @@ export abstract class BaseService<
      * @returns The item found
      */
     async getItemById(id: string) {
-        const item = await this.repository.findById(toMongooseId(id));
+        const item = await this.repository.findById(id);
         if (!item) {
             throw new NotFoundError(this.model.modelName, id);
         }
@@ -94,8 +95,8 @@ export abstract class BaseService<
      * @returns The items found
      */
     async getItemsByIds(ids: string[]) {
-        const items = await this.repository.findByIds(ids.map(toMongooseId));
-        const foundIds = new Set(items.map(item => item._id!.toString()));
+        const items = await this.repository.findByIds(ids);
+        const foundIds = new Set(items.map(item => item.id));
         const missingIds = ids.filter(id => !foundIds.has(id));
         if (missingIds.length > 0) {
             throw new NotFoundError(this.model.modelName, missingIds.join(', '));
@@ -108,7 +109,7 @@ export abstract class BaseService<
      */
     async getItems(): Promise<B[]> {
         const items = await this.repository.find({});
-        return items.map(item => this.toDTO(item));
+        return items;
     }
 
     //retrieve most recent by mongo, update the item, then save
@@ -127,7 +128,7 @@ export abstract class BaseService<
                 throw new ValidationError(`${this.model.modelName} id is required`);
             }
         });
-        const missingIds = await this.repository.missingIds(items.map(item => toMongooseId(item.id!)));
+        const missingIds = await this.repository.missingIds(items.map(item => item.id!));
         if (missingIds.length > 0) {
             throw new NotFoundError(this.model.modelName, missingIds.join(', '));
         }
@@ -136,10 +137,7 @@ export abstract class BaseService<
         const cleanedItems = await this.cleanUpdate(items);
 
         //Update the items
-        const updatedItems = await this.repository.updateManyById(cleanedItems.map(item => ({
-            _id: toMongooseId(item.id!),
-            ...item
-        })));
+        const updatedItems = await this.repository.updateManyById(cleanedItems);
 
         //Post update the items
         this.postUpdate(updatedItems.updatedDocuments);
@@ -154,7 +152,7 @@ export abstract class BaseService<
     async deleteItem(id: string) {
         try {
             await this.getItemById(id);
-            const deletedItem = await this.repository.deleteById(toMongooseId(id));
+            const deletedItem = await this.repository.deleteById(id);
             if (!deletedItem) {
                 throw new NotFoundError(this.model.modelName, id);
             }

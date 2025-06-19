@@ -1,6 +1,5 @@
 import { EventStatus } from "@/infrastructure/mongodb/models/event";
-import { TicketTier } from "@/infrastructure/mongodb/models/ticket-sale";
-import { Sale } from "@/infrastructure/mongodb/models/ticket-sale";
+import { TicketSaleStatus, TicketTier } from "@/infrastructure/mongodb/models/ticket-sale";
 import { Location } from "@/infrastructure/mongodb/models/location";
 import { EventDocument } from "@/infrastructure/mongodb/models/event";
 import { BaseDTO } from "./base-dto";
@@ -18,7 +17,15 @@ export interface EventDTO extends BaseDTO {
     status: EventStatus;
     location: Location;
     ticket_tiers: TicketTier[];
-    sales: Sale[];
+    sales: SaleDTO[];
+}
+
+
+export interface SaleDTO {
+    ticket_sale_id: string;
+    user_id: string;
+    status: TicketSaleStatus;
+    ticket_tier_id: string;
 }
 
 export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'community_id' | 'sales' | 'ticket_tiers'>> {
@@ -36,6 +43,11 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
         status: event.status,
         location: event.location,
         ticket_tiers: event.ticket_tiers,
-        sales: event.sales,
+        sales: event.sales.map(sale => ({
+            ticket_sale_id: sale.ticket_sale_id.toString(),
+            user_id: sale.user_id.toString(),
+            status: sale.status,
+            ticket_tier_id: sale.ticket_tier_id,
+        })),
     };
 };

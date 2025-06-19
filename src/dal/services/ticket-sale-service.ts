@@ -1,56 +1,57 @@
 import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '@/infrastructure/mongodb/repositories/index';
 import mongoose from 'mongoose';
 import { BaseService, ServiceError, ValidationError } from './base-service';
-import { TicketSale, TicketSaleStatus, UpdateTicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
+import { TicketSale, TicketSaleStatus, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { userRepository } from '@/infrastructure/mongodb/repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
 import { eventService, userService } from '../index';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
+import { TicketSaleDocumentToDTO, TicketSaleDTO, UpdateTicketSaleDTO } from '../dto/ticket-sale-dto';
 
-export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTicketSale, TicketSaleRepository> {
+export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleDocument, (doc: TicketSaleDocument) => TicketSaleDTO, TicketSaleRepository> {
 
     constructor() {
-        super(TicketSale, ticketSaleRepository);
-        this.cleanCreate = async (createTicketSales: TicketSaleDocument[]): Promise<TicketSaleDocument[]> => {
+        super(TicketSale, ticketSaleRepository, TicketSaleDocumentToDTO);
+        this.cleanCreate = async (createTicketSales: TicketSaleDTO[]): Promise<TicketSaleDTO[]> => {
             const errors: ValidationError[] = [];
             
             // Initial validation and cleaning
-            const cleanedTicketSales = createTicketSales.map((ticketSale, index) => {
+            const cleanedTicketSales = createTicketSales.map((ticketSaleDTO, index) => {
                 // Trim and validate ticket tier id
-                ticketSale.ticket_tier_id = ticketSale.ticket_tier_id.trim();
-                if (!uuidValidate(ticketSale.ticket_tier_id)) {
+                ticketSaleDTO.ticket_tier_id = ticketSaleDTO.ticket_tier_id.trim();
+                if (!uuidValidate(ticketSaleDTO.ticket_tier_id)) {
                     errors.push(new ValidationError(`Ticket sale at index ${index} has an invalid ticket tier id`));
                 }
                 
                 // Trim stripe id
-                ticketSale.purchase_info.stripe_id = ticketSale.purchase_info.stripe_id.trim();
+                ticketSaleDTO.purchase_info.stripe_id = ticketSaleDTO.purchase_info.stripe_id.trim();
 
                 // Validate purchase date and price
-                if (ticketSale.purchase_info.purchase_date && 
-                    (ticketSale.purchase_info.purchase_date < 0 || !Number.isInteger(ticketSale.purchase_info.purchase_date))) {
+                if (ticketSaleDTO.purchase_info.purchase_date && 
+                    (ticketSaleDTO.purchase_info.purchase_date < 0 || !Number.isInteger(ticketSaleDTO.purchase_info.purchase_date))) {
                     errors.push(new ValidationError(`Ticket sale at index ${index} has an invalid purchase date`));
                 }
-                if (ticketSale.price && (ticketSale.price < 0 || !Number.isInteger(ticketSale.price))) {
+                if (ticketSaleDTO.price && (ticketSaleDTO.price < 0 || !Number.isInteger(ticketSaleDTO.price))) {
                     errors.push(new ValidationError(`Ticket sale at index ${index} has an invalid price`));
                 }
-                return ticketSale;
+                return ticketSaleDTO;
             });
 
             // Group by event and user more efficiently
-            const eventTicketCounts = new Map<mongoose.Types.ObjectId, Map<string, number>>();
-            const userTickets = new Map<mongoose.Types.ObjectId, TicketSaleDocument[]>();
+            const eventTicketCounts = new Map<string, Map<string, number>>();
+            const userTickets = new Map<string, TicketSaleDTO[]>();
             
-            for (const ticketSale of cleanedTicketSales) {
+            for (const ticketSaleDTO of cleanedTicketSales) {
                 // Group by event and ticket tier
-                const eventTiers = eventTicketCounts.get(ticketSale.event_id) ?? new Map<string, number>();
-                const currentCount = eventTiers.get(ticketSale.ticket_tier_id) ?? 0;
-                eventTiers.set(ticketSale.ticket_tier_id, currentCount + 1);
-                eventTicketCounts.set(ticketSale.event_id, eventTiers);
+                const eventTiers = eventTicketCounts.get(ticketSaleDTO.event_id) ?? new Map<string, number>();
+                const currentCount = eventTiers.get(ticketSaleDTO.ticket_tier_id) ?? 0;
+                eventTiers.set(ticketSaleDTO.ticket_tier_id, currentCount + 1);
+                eventTicketCounts.set(ticketSaleDTO.event_id, eventTiers);
                 
                 // Group by user
-                const userTicketsList = userTickets.get(ticketSale.user_id) ?? [];
-                userTicketsList.push(ticketSale);
-                userTickets.set(ticketSale.user_id, userTicketsList);
+                const userTicketsList = userTickets.get(ticketSaleDTO.user_id) ?? [];
+                userTicketsList.push(ticketSaleDTO);
+                userTickets.set(ticketSaleDTO.user_id, userTicketsList);
             }
 
             try {
@@ -101,23 +102,23 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
             return cleanedTicketSales;
         }
 
-        this.postCreate = async (createdTicketSales: TicketSaleDocument[]): Promise<TicketSaleDocument[]> => {
+        this.postCreate = async (createdTicketSales: TicketSaleDTO[]): Promise<TicketSaleDTO[]> => {
             //Add the ticket sale to the event and user
             // Group by event and user more efficiently
 
-            const userTickets = new Map<string, TicketSaleDocument[]>();
-            const eventTickets = new Map<string, TicketSaleDocument[]>();
+            const userTickets = new Map<string, TicketSaleDTO[]>();
+            const eventTickets = new Map<string, TicketSaleDTO[]>();
 
             
-            for (const ticketSale of createdTicketSales) {
+            for (const ticketSaleDTO of createdTicketSales) {
                 // Group by user
-                const userTicketsList = userTickets.get(ticketSale.user_id.toString()) ?? [];
-                userTicketsList.push(ticketSale);
-                userTickets.set(ticketSale.user_id.toString(), userTicketsList);
+                const userTicketsList = userTickets.get(ticketSaleDTO.user_id) ?? [];
+                userTicketsList.push(ticketSaleDTO);
+                userTickets.set(ticketSaleDTO.user_id, userTicketsList);
 
-                const eventTicketsList = eventTickets.get(ticketSale.event_id.toString()) ?? [];
-                eventTicketsList.push(ticketSale);
-                eventTickets.set(ticketSale.event_id.toString(), eventTicketsList);
+                const eventTicketsList = eventTickets.get(ticketSaleDTO.event_id) ?? [];
+                eventTicketsList.push(ticketSaleDTO);
+                eventTickets.set(ticketSaleDTO.event_id, eventTicketsList);
             }
             
             try {
@@ -142,13 +143,13 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
             }
             return Promise.resolve(createdTicketSales);
         }
-        this.cleanUpdate = async (updateTicketSales: UpdateTicketSale[]): Promise<UpdateTicketSale[]> => {
+        this.cleanUpdate = async (updateTicketSales: UpdateTicketSaleDTO[]): Promise<UpdateTicketSaleDTO[]> => {
             
             const errors: ValidationError[] = [];
             updateTicketSales.map(updateTicketSale => {
                 if (updateTicketSale.status) {
                     if (!Object.values(TicketSaleStatus).includes(updateTicketSale.status)) {
-                        errors.push(new ValidationError('Ticket sale with id ' + updateTicketSale._id + ' has an invalid status'));
+                        errors.push(new ValidationError('Ticket sale with id ' + updateTicketSale.id + ' has an invalid status'));
                     }
                 }
                 return updateTicketSale;
@@ -166,8 +167,8 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
      * @param eventId - The ID of the event to get ticket sales for
      * @returns The ticket sales found
      */
-    async getEventTicketSales(eventId: string): Promise<TicketSaleDocument[]> {
-        return ticketSaleRepository.findByEvent(new mongoose.Types.ObjectId(eventId));
+    async getEventTicketSales(eventId: string): Promise<TicketSaleDTO[]> {
+        return ticketSaleRepository.findByEvent(eventId);
     }
 
     /**
@@ -175,8 +176,8 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
      * @param userId - The ID of the user to get ticket sales for
      * @returns The ticket sales found
      */
-    async getUserPurchases(userId: string): Promise<TicketSaleDocument[]> {
-        return ticketSaleRepository.findByUser(new mongoose.Types.ObjectId(userId));
+    async getUserPurchases(userId: string): Promise<TicketSaleDTO[]> {
+        return ticketSaleRepository.findByUser(userId);
     }
 
     /**
@@ -185,8 +186,8 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
      * @param status - The status to set the ticket sale to
      * @returns The updated ticket sale
      */
-    async setTicketSaleStatus(id: string, status: TicketSaleStatus): Promise<TicketSaleDocument> {
-        const ticketSale = await this.updateItems([{_id: toMongooseId(id), status}]);
+    async setTicketSaleStatus(id: string, status: TicketSaleStatus): Promise<TicketSaleDTO> {
+        const ticketSale = await this.updateItems([{id: id, status: status}]);
         return ticketSale[0];
     }
 
@@ -195,7 +196,7 @@ export class TicketSaleService extends BaseService<TicketSaleDocument, UpdateTic
      * @param id - The id of the ticket sale to delete
      * @returns The deleted ticket sale
      */
-    async deleteItem(id: string): Promise<TicketSaleDocument> {
+    async deleteItem(id: string): Promise<TicketSaleDTO> {
         throw new ServiceError(`Ticket sales cannot be deleted. Change the status instead by the ${id}.`);
     }
 }
