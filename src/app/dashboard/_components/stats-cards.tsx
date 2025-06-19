@@ -1,11 +1,9 @@
-import { DollarSign, Mail } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 interface StatCardProps {
   title: string;
   value: string;
   change: string;
-  icon?: React.ReactNode;
 }
 
 function StatCard({ title, value, change }: StatCardProps) {
@@ -33,7 +31,6 @@ export function StatsCards() {
         title="Revenue"
         value="$13,634"
         change="+21% from last month"
-        icon={<DollarSign className="size-4 text-neutral-400" />}
       />
       <StatCard
         title="Pending Payout"
@@ -44,7 +41,6 @@ export function StatsCards() {
         title="RSVPs"
         value="612"
         change="-2% from last month"
-        icon={<Mail className="size-4 text-neutral-400" />}
       />
     </div>
   );
