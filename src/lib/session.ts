@@ -33,6 +33,16 @@ async function decrypt(session: string | undefined = '') {
 }
 
 export async function getSession() {
+
+    if (config.debug.bypassAuth) {
+        return {
+            phoneNumber: '1234567890',
+            userId: '1',
+            roles: ['admin'],
+            communityId: '1'
+        }
+    }
+
     const session = (await cookies()).get(config.auth.cookieName)?.value
     if (session) {
         return await decrypt(session)

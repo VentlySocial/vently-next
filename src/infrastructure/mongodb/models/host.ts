@@ -1,12 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { HostDTO, HostStatusDTO } from '@/dal/dto/host-dto';
-
-export enum HostStatus {
-  UNKNOWN = 'unknown',
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
+import { HostDTO, HostStatus } from '@/dal/dto/host-dto';
 
 // Interface for the User document (what's stored in MongoDB)
 export interface HostDocument extends Document {
@@ -92,7 +86,7 @@ export const HostDocumentToDTO = (host: HostDocument): HostDTO => {
       image_url: host.image_url,
       date_created: host.date_created,
       communities: host.communities.map((community) => community.toString()),
-      status: host.status as unknown as HostStatusDTO,
+      status: host.status,
   }
 }
 

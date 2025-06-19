@@ -1,18 +1,10 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { TicketSaleStatus } from './ticket-sale';
 import { Location } from './location';
 import { TicketTier, Sale } from './ticket-sale';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
-import { EventDTO, EventStatusDTO } from '@/dal/dto/event-dto';
-import { TicketSaleStatusDTO } from '@/dal/dto/ticket-sale-dto';
-
-export enum EventStatus {
-  //if unitialized, we can default to unknown
-  UNKNOWN = 'unknown',
-  DRAFT = 'draft',
-  PUBLISHED = 'published',
-}
+import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
+import { TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
 
 export interface EventDocument extends Document {
   community_id: mongoose.Types.ObjectId;
@@ -228,7 +220,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       image_url: event.image_url,
       description: event.description,
       event_times: event.event_times,
-      status: event.status as unknown as EventStatusDTO,
+      status: event.status,
       location: {
         address: event.location.address,
         city: event.location.city,
@@ -240,7 +232,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       sales: event.sales.map(sale => ({
           ticket_sale_id: sale.ticket_sale_id.toString(),
           user_id: sale.user_id.toString(),
-          status: sale.status as unknown as TicketSaleStatusDTO,
+          status: sale.status,
           ticket_tier_id: sale.ticket_tier_id,
       })),
   };

@@ -1,7 +1,7 @@
 import { BaseDTO } from "./base-dto";
-import { TicketTierDTO, TicketSaleStatusDTO } from "./ticket-sale-dto";
+import { TicketTierDTO, TicketSaleStatus } from "./ticket-sale-dto";
 
-export enum EventStatusDTO {
+export enum EventStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     PENDING = 'pending',
@@ -29,7 +29,7 @@ export interface EventDTO extends BaseDTO {
         end_date: Date;
         timezone: string;
     };
-    status: EventStatusDTO;
+    status: EventStatus;
     location: LocationDTO;
     ticket_tiers: TicketTierDTO[];
     sales: SaleDTO[];
@@ -38,7 +38,7 @@ export interface EventDTO extends BaseDTO {
 export interface SaleDTO {
     ticket_sale_id: string;
     user_id: string;
-    status: TicketSaleStatusDTO;
+    status: TicketSaleStatus;
     ticket_tier_id: string;
 }
 

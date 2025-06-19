@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { TicketSaleDTO, TicketSaleStatusDTO } from '@/dal/dto/ticket-sale-dto';
+import { TicketSaleDTO, TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
 
 export interface TicketTier {
   id: string;
@@ -28,13 +28,6 @@ export interface Sale {
   user_id: mongoose.Types.ObjectId;
   status: TicketSaleStatus;
   ticket_tier_id: string;
-}
-
-export enum TicketSaleStatus {
-  UNKNOWN = 'unknown',
-  ACTIVE = 'active',
-  REDEEMED = 'redeemed',
-  REFUNDED = 'refunded',
 }
 
 export interface TicketSaleDocument extends Document {
@@ -121,7 +114,7 @@ export const TicketSaleDocumentToDTO = (ticketSale: TicketSaleDocument): TicketS
       user_id: ticketSale.user_id.toString(),
       event_id: ticketSale.event_id.toString(),
       ticket_tier_id: ticketSale.ticket_tier_id,
-      status: ticketSale.status as unknown as TicketSaleStatusDTO,
+      status: ticketSale.status,
       purchase_info: ticketSale.purchase_info,
       price: ticketSale.price,
   }

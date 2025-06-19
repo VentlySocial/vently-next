@@ -1,6 +1,6 @@
 import { BaseDTO } from "./base-dto";
 
-export enum TicketSaleStatusDTO {
+export enum TicketSaleStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     PENDING = 'pending',
@@ -33,7 +33,7 @@ export interface TicketSaleDTO extends BaseDTO {
     user_id: string;
     event_id: string;
     ticket_tier_id: string;
-    status: TicketSaleStatusDTO;
+    status: TicketSaleStatus;
     purchase_info: {
         stripe_id: string;
         purchase_date: number;

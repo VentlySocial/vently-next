@@ -2,9 +2,8 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EventStatus, LocationDTO } from "@/dal/dto/event-dto";
 import { Calendar, CircleDashed, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, ChevronDown } from "lucide-react";
-import { EventStatus } from "@/infrastructure/mongodb/dtos/event.dto";
-import { LocationDto } from "@/infrastructure/mongodb/dtos/location.dto";
 import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -19,7 +18,7 @@ interface EventDetailsCardProps {
     timezone: string;
   };
   status: EventStatus;
-  location: LocationDto;
+  location: LocationDTO;
 }
 
 interface DeleteEventDialogProps {
@@ -79,7 +78,7 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 
 
 function DraftBadge({ status }: { status: EventStatus }) {
-  if (status !== EventStatus.DRAFT) return null;
+  if (status !== EventStatus.PENDING) return null;
   
   return (
     <Badge variant="outline" className="bg-neutral-800 border-dashed border-neutral-400 text-white">
@@ -189,7 +188,7 @@ function EventDetails({ event_times }: { event_times: EventDetailsCardProps['eve
   );
 }
 
-function LocationDetails({ location }: { location: LocationDto }) {
+function LocationDetails({ location }: { location: LocationDTO }) {
   return (
     <div className="relative shrink-0" data-name="Event Details">
       <div className="box-border content-stretch flex flex-row gap-2 items-start justify-start p-0 relative">

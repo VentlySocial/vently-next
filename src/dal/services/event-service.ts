@@ -1,5 +1,5 @@
 import { EventRepository, eventRepository } from '../repositories/event-repository';
-import { Event, EventStatus, EventDocument } from '@/infrastructure/mongodb/models/event';
+import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketTier } from '@/infrastructure/mongodb/models/ticket-sale';
 import { communityRepository } from '../repositories/community-repository';
@@ -7,7 +7,7 @@ import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
 import { userRepository } from '../repositories/user-repository';
 import { v4 as uuidv4 } from 'uuid';
-import { EventDTO, UpdateEventDTO, SaleDTO, EventStatusDTO } from '../dto/event-dto';
+import { EventDTO, UpdateEventDTO, SaleDTO, EventStatus } from '../dto/event-dto';
 import { TicketSaleDTO } from '../dto/ticket-sale-dto';
 import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
 
@@ -424,7 +424,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
     async setEventStatus(id: string, status: EventStatus): Promise<EventDTO> {
         const updateEvent: UpdateEventDTO = {
             id: id,
-            status: status as unknown as EventStatusDTO
+            status: status
         }
         const event = await this.updateItems([updateEvent]);
         return event[0];

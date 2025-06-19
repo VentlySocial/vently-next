@@ -1,7 +1,7 @@
 import { BaseDTO } from "./base-dto";
 import { LocationDTO } from "./event-dto";
 
-export enum CommunityStatusDTO {
+export enum CommunityStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     PENDING = 'pending',
@@ -15,7 +15,7 @@ export interface CommunityDTO extends BaseDTO {
     location: LocationDTO;
     date_created: number;
     admins: string[];
-    status: CommunityStatusDTO;
+    status: CommunityStatus;
 }
 
 export interface UpdateCommunityDTO extends Partial<Omit<CommunityDTO, 'id' | 'status'>> {

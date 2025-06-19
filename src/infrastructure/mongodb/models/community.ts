@@ -1,20 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
 import { Location } from './location';
-import { CommunityDTO, CommunityStatusDTO } from '@/dal/dto/community-dto';
-
-export enum DomainType {
-    UNKNOWN = 'unknown',
-    SUBDOMAIN = 'subdomain',
-    TOP_LEVEL_DOMAIN = 'top_level_domain',
-}
-
-export enum CommunityStatus {
-    UNKNOWN = 'unknown',
-    ACTIVE = 'active',
-    PENDING = 'pending',
-    INACTIVE = 'inactive',
-}
+import { CommunityDTO, CommunityStatus } from '@/dal/dto/community-dto';
 
 export interface CommunityDocument extends Document {
     name: string;
@@ -114,7 +101,7 @@ export const CommunityDocumentToDTO = (community: CommunityDocument): CommunityD
         location: community.location,
         date_created: community.date_created,
         admins: community.admins.map((admin) => admin.toString()),
-        status: community.status as unknown as CommunityStatusDTO,
+        status: community.status,
     }
 }
 

@@ -1,6 +1,6 @@
 
 import EventDetailsCard from './event-details-card';
-import { EventStatus } from '@/infrastructure/mongodb/dtos/event.dto';
+import { EventStatus } from '@/dal/dto/event-dto';
 import {
   Tabs,
   TabsContent,
@@ -36,7 +36,7 @@ export function EventDetailsTab({
           end_date: new Date(),
           timezone: 'UTC',
         }}
-        status={EventStatus.DRAFT}
+        status={EventStatus.PENDING}
         location={{
           address: '123 Main St',
           city: 'New York',

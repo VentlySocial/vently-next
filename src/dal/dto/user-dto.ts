@@ -11,10 +11,10 @@ export interface UserDTO extends BaseDTO {
     date_created: number;
     last_active: Date;
     purchases: string[];
-    status: UserStatusDTO;
+    status: UserStatus;
 }
 
-export enum UserStatusDTO {    
+export enum UserStatus {    
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     PENDING = 'pending',

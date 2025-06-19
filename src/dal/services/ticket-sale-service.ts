@@ -4,7 +4,7 @@ import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/
 import { userRepository } from '../repositories/user-repository';
 import { validate as uuidValidate } from 'uuid';
 import { eventService, userService } from '../index';
-import { TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleStatusDTO } from '../dto/ticket-sale-dto';
+import { TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleStatus } from '../dto/ticket-sale-dto';
 import { TicketSaleDocumentToDTO } from '@/infrastructure/mongodb/models/ticket-sale';
 
 export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSaleDTO, TicketSaleDocument, (doc: TicketSaleDocument) => TicketSaleDTO, TicketSaleRepository> {
@@ -147,7 +147,7 @@ export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSa
             const errors: ValidationError[] = [];
             updateTicketSales.map(updateTicketSale => {
                 if (updateTicketSale.status) {
-                    if (!Object.values(TicketSaleStatusDTO).includes(updateTicketSale.status)) {
+                    if (!Object.values(TicketSaleStatus).includes(updateTicketSale.status)) {
                         errors.push(new ValidationError('Ticket sale with id ' + updateTicketSale.id + ' has an invalid status'));
                     }
                 }
@@ -185,7 +185,7 @@ export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSa
      * @param status - The status to set the ticket sale to
      * @returns The updated ticket sale
      */
-    async setTicketSaleStatus(id: string, status: TicketSaleStatusDTO): Promise<TicketSaleDTO> {
+    async setTicketSaleStatus(id: string, status: TicketSaleStatus): Promise<TicketSaleDTO> {
         const ticketSale = await this.updateItems([{id: id, status: status}]);
         return ticketSale[0];
     }

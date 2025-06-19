@@ -4,7 +4,7 @@ import { BaseService, NotFoundError, ServiceError, ValidationError } from './bas
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { communityRepository } from '../repositories/community-repository';
 import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
-import { UpdateUserDTO, UserDTO, UserStatusDTO } from '../dto/user-dto';
+import { UpdateUserDTO, UserDTO, UserStatus } from '../dto/user-dto';
 import { UserDocumentToDTO } from '@/infrastructure/mongodb/models/user';
 
 export class UserService extends BaseService<UserDTO, UpdateUserDTO, UserDocument, (doc: UserDocument) => UserDTO, UserRepository> {
@@ -48,7 +48,7 @@ export class UserService extends BaseService<UserDTO, UpdateUserDTO, UserDocumen
                 if (!createUserDTO.status) {
                     errors.push(new ValidationError(`User at index ${index} has no status`));
                 } else {
-                    if (!Object.values(UserStatusDTO).includes(createUserDTO.status)) {
+                    if (!Object.values(UserStatus).includes(createUserDTO.status)) {
                         errors.push(new ValidationError(`User at index ${index} has an invalid status`));
                     }
                 }

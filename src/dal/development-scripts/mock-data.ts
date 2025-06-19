@@ -1,5 +1,8 @@
-import { User, Community, Event, TicketSale, EventStatus, TicketSaleStatus, Host, UserStatus } from '../../infrastructure/mongodb/models';
-import { DomainType, CommunityStatus } from '../../infrastructure/mongodb/models/community';
+import { User, Community, Event, TicketSale, Host } from '../../infrastructure/mongodb/models';
+import { CommunityStatus } from '@/dal/dto/community-dto';
+import { TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
+import { EventStatus } from '@/dal/dto/event-dto';
+import { UserStatus } from '@/dal/dto/user-dto';
 import { userService, communityService, eventService, ticketSaleService, hostService } from '../index';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { v4 } from 'uuid';
@@ -62,10 +65,6 @@ export async function createMockData() {
                         longitude: -122.12865206931156
                     }
                 },
-                domain: {
-                    domain: 'vently.com',
-                    domain_type: DomainType.TOP_LEVEL_DOMAIN
-                },
                 date_created: Date.now(),
                 admins: [],
                 status: CommunityStatus.ACTIVE
@@ -88,7 +87,7 @@ export async function createMockData() {
                     end_date: new Date('2024-06-03T17:00:00Z'),
                     timezone: 'America/Los_Angeles'
                 },
-                status: EventStatus.PUBLISHED,
+                status: EventStatus.ACTIVE,
                 location: {
                     address: '789 Conference Center',
                     city: 'San Francisco',
@@ -141,7 +140,7 @@ export async function createMockData() {
                     end_date: new Date('2025-06-03T17:00:00Z'),
                     timezone: 'America/Los_Angeles'
                 },
-                status: EventStatus.PUBLISHED,
+                status: EventStatus.ACTIVE,
                 location: {
                     address: '789 Conference Center',
                     city: 'San Francisco',
@@ -194,7 +193,7 @@ export async function createMockData() {
                     end_date: new Date('2026-06-03T17:00:00Z'),
                     timezone: 'America/Los_Angeles'
                 },
-                status: EventStatus.PUBLISHED,
+                status: EventStatus.ACTIVE,
                 location: {
                     address: '789 Conference Center',
                     city: 'San Francisco',

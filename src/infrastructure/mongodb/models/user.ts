@@ -1,13 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { UserDTO, UserStatusDTO } from '@/dal/dto/user-dto';
-
-export enum UserStatus {
-    UNKNOWN = 'unknown',
-    ACTIVE = 'active',
-    PENDING = 'pending',
-    DELETED = 'deleted',
-}
+import { UserDTO, UserStatus } from '@/dal/dto/user-dto';
 
 export interface UserDocument extends Document {
     phone_number: string;
@@ -110,7 +103,7 @@ export const UserDocumentToDTO = (user: UserDocument): UserDTO => {
         date_created: user.date_created,
         last_active: user.last_active,
         purchases: user.purchases.map((purchase) => purchase.toString()),
-        status: user.status as unknown as UserStatusDTO,
+        status: user.status,
     }
 }
 

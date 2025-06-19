@@ -1,6 +1,6 @@
 import { BaseDTO } from "./base-dto";
 
-export enum HostStatusDTO {
+export enum HostStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     PENDING = 'pending',
@@ -16,7 +16,7 @@ export interface HostDTO extends BaseDTO {
     image_url: string | null;
     date_created: number;
     communities: string[];
-    status: HostStatusDTO;
+    status: HostStatus;
 }
 
 export interface UpdateHostDTO extends Partial<Omit<HostDTO, 'date_created' | 'name'>> {

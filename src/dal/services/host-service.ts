@@ -4,7 +4,7 @@ import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { communityService } from '../index';
 import { communityRepository } from '../repositories/community-repository';
-import { HostDTO, HostStatusDTO, UpdateHostDTO } from '../dto/host-dto';    
+import { HostDTO, UpdateHostDTO, HostStatus } from '../dto/host-dto';    
 import { CommunityDTO } from '../dto/community-dto';
 import { HostDocumentToDTO } from '@/infrastructure/mongodb/models/host';
 
@@ -203,10 +203,10 @@ export class HostService extends BaseService<HostDTO, UpdateHostDTO, HostDocumen
         throw new ServiceError(`Hosts cannot be deleted. Change the status instead by the ${id}.`);
     }
 
-    async setHostStatus(id: string, status: HostStatusDTO): Promise<HostDTO> {
+    async setHostStatus(id: string, status: HostStatus): Promise<HostDTO> {
         const updateHost: UpdateHostDTO = {
             id: id,
-            status: status as unknown as HostStatusDTO
+            status: status
         }
         const host = await this.updateItems([updateHost]);
         return host[0];
