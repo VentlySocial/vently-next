@@ -4,8 +4,8 @@ import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { communityService } from './index';
 import { communityRepository } from '../repositories/community-repository';
-import { HostDTO, UpdateHostDTO, HostStatus } from '../dto/host-dto';    
-import { CommunityDTO } from '../dto/community-dto';
+import { HostDTO, UpdateHostDTO, HostStatus } from '../dto/user.dto';    
+import { CommunityDTO } from '../dto/organization.dto';
 import { HostDocumentToDTO } from '@/infrastructure/mongodb/models/host';
 
 export class HostService extends BaseService<HostDTO, UpdateHostDTO, HostDocument, (doc: HostDocument) => HostDTO, HostRepository> {

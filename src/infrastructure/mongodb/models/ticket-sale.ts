@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { TicketSaleDTO, TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
+import { TicketSaleDTO, TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
 
 export interface TicketTier {
   id: string;

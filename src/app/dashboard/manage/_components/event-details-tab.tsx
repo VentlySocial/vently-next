@@ -1,6 +1,6 @@
 
 import EventDetailsCard from './event-details-card';
-import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
+import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 import {
   Tabs,
   TabsContent,

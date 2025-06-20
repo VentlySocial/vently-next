@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react';
 import Image from 'next/image';
-import { LineupDTO } from '@/dal/dto/lineup-dto';
+import { LineupDTO } from '@/dal/dto/lineup.dto';
 import { Button } from '@/components/ui/button';
 
 function AddLineupButton() {

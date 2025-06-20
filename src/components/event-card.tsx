@@ -1,7 +1,7 @@
 import { Calendar, Clock } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Progress } from './ui/progress';
-import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
+import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 
 export function EventCard({evt}: {evt: EventDTO}) {
   const progressValue = (evt.sales.length / evt.ticket_tiers.reduce((acc, tier) => acc + (tier.capacity || 0), 0)) * 100;

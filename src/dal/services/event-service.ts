@@ -7,8 +7,8 @@ import { isValidCoordinate } from '@/lib/longitudeLatitude';
 import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
 import { userRepository } from '../repositories/user-repository';
 import { v4 as uuidv4 } from 'uuid';
-import { EventDTO, UpdateEventDTO, SaleDTO, EventStatus } from '../dto/event-dto';
-import { TicketSaleDTO } from '../dto/ticket-sale-dto';
+import { EventDTO, UpdateEventDTO, SaleDTO, EventStatus } from '../dto/event.dto';
+import { TicketSaleDTO } from '../dto/ticket-sale.dto';
 import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
 
 
@@ -23,8 +23,13 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
             const cleanedEvents = createEvents.map((createEvent, index) => {
                 // Data transformation (necessary)
                 createEvent.name = createEvent.name?.trim() || "";
-                createEvent.image_url = createEvent.image_url?.trim() || null;
+                createEvent.image_url = createEvent.image_url?.trim();
                 createEvent.description = createEvent.description?.trim() || "";
+                createEvent.geo_area_name = createEvent.geo_area_name?.trim() || "";
+                createEvent.music_genres = createEvent.music_genres || [];
+                createEvent.web_links = createEvent.web_links || [];
+                createEvent.lineup = createEvent.lineup || [];
+                createEvent.ticket_tiers = createEvent.ticket_tiers || [];
 
                 // Business logic validations (necessary)
                 if (createEvent.event_times?.start_date && createEvent.event_times?.end_date) {
@@ -50,14 +55,14 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
                     }
                 }
 
-                createEvent.ticket_tiers = createEvent.ticket_tiers?.map((tier) => {
+                createEvent.ticket_tiers = createEvent.ticket_tiers.map((tier) => {
                     tier.id = uuidv4();
                     tier.name = tier.name.trim();
                     tier.description = tier.description.trim();
-                    if (tier.price && (tier.price < 0 || !Number.isInteger(tier.price))) {
+                    if (tier.price !== null && (tier.price < 0 || !Number.isInteger(tier.price))) {
                         errors.push(new ValidationError(`Ticket tier prices must be non-negative integers`));
                     }
-                    if (tier.capacity && (tier.capacity < 0 || !Number.isInteger(tier.capacity))) {
+                    if (tier.capacity !== null && (tier.capacity < 0 || !Number.isInteger(tier.capacity))) {
                         errors.push(new ValidationError(`Ticket tier capacities must be non-negative integers`));
                     }
                     if (tier.capacity === null) {
@@ -107,37 +112,45 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
                                 `Event at index ${index} has an invalid community id`
                             ));
                         }
+                        const missingUserIds = await userRepository.missingIds([event.created_by_id]);
+                        if (missingUserIds.length > 0) {
+                            errors.push(new ValidationError(
+                                `Event at index ${index} has an invalid created_by_id`
+                            ));
+                        }
                     } catch (error) {
                         errors.push(new ValidationError(
                             `Failed to validate community for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                         ));
                     }
-                    await Promise.all(event.sales.map(async (sale) => {
-                        try {
-                            const missingSaleIds = await ticketSaleRepository.missingIds([sale.ticket_sale_id]);
-                            if (missingSaleIds.length > 0) {
+                    if (event.sales) {
+                        await Promise.all(event.sales.map(async (sale) => {
+                            try {
+                                const missingSaleIds = await ticketSaleRepository.missingIds([sale.ticket_sale_id]);
+                                if (missingSaleIds.length > 0) {
+                                    errors.push(new ValidationError(
+                                        `Sale with id ${sale.ticket_sale_id} has an invalid sale id`
+                                    ));
+                                }
+                            } catch (error) {
                                 errors.push(new ValidationError(
-                                    `Sale with id ${sale.ticket_sale_id} has an invalid sale id`
+                                    `Failed to validate sale for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                                 ));
                             }
-                        } catch (error) {
-                            errors.push(new ValidationError(
-                                `Failed to validate sale for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
-                            ));
-                        }
-                        try {
-                            const missingUserIds = await userRepository.missingIds([sale.user_id]);
-                            if (missingUserIds.length > 0) {
+                            try {
+                                const missingUserIds = await userRepository.missingIds([sale.user_id]);
+                                if (missingUserIds.length > 0) {
+                                    errors.push(new ValidationError(
+                                        `Sale with id ${sale.ticket_sale_id} has an invalid user id ${sale.user_id}`
+                                    ));
+                                }
+                            } catch (error) {
                                 errors.push(new ValidationError(
-                                    `Sale with id ${sale.ticket_sale_id} has an invalid user id ${sale.user_id}`
+                                    `Failed to validate user for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
                                 ));
                             }
-                        } catch (error) {
-                            errors.push(new ValidationError(
-                                `Failed to validate user for event ${event.id}: ${error instanceof Error ? error.message : 'Unknown error'}`
-                            ));
-                        }
-                    }));
+                        }));
+                    }
                 }));
             } catch (error) {
                 if (error instanceof Error) {
@@ -160,11 +173,14 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
                 if (updateEvent.name) {
                     updateEvent.name = updateEvent.name.trim();
                 }
-                if (updateEvent.image_url) {
-                    updateEvent.image_url = updateEvent.image_url?.trim() || null;
+                if ('image_url' in updateEvent) {
+                    updateEvent.image_url = updateEvent.image_url?.trim();
                 }
                 if (updateEvent.description) {
                     updateEvent.description = updateEvent.description.trim();
+                }
+                if (updateEvent.geo_area_name) {
+                    updateEvent.geo_area_name = updateEvent.geo_area_name.trim();
                 }
                 if (updateEvent.event_times) {
                     if (updateEvent.event_times.start_date && updateEvent.event_times.end_date) {
@@ -174,7 +190,9 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
                     } else if (updateEvent.event_times.start_date || updateEvent.event_times.end_date) {
                         errors.push(new ValidationError(`Event at index ${index} has an incomplete event time. Include both start and end dates.`));
                     }
-                    updateEvent.event_times.timezone = updateEvent.event_times.timezone?.trim();
+                    if (updateEvent.event_times.timezone) {
+                        updateEvent.event_times.timezone = updateEvent.event_times.timezone.trim();
+                    }
                 }
                 if (updateEvent.location) {
                     updateEvent.location.address = updateEvent.location.address?.trim() || "";
@@ -235,7 +253,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
         if (!event) {
             throw new Error(`Event ${eventId} not found`);
         }
-        const validTierIds = event.ticket_tiers.map(tier => tier.id);
+        const validTierIds = event.ticket_tiers?.map(tier => tier.id) ?? [];
 
         ticketTiers.forEach(tier => {
             // Generate a unique ID for the ticket tier
@@ -279,7 +297,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
             throw new ValidationError(`Validation failed: ${errors.map(e => e.message).join(';\n')}`);
         }
 
-        event.ticket_tiers.push(...ticketTiers);
+        event.ticket_tiers = [...(event.ticket_tiers ?? []), ...ticketTiers];
         const updatedEvent = await eventRepository.updateById(event.id, {
             id: event.id,
             ticket_tiers: event.ticket_tiers
@@ -300,7 +318,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
             throw new Error(`Event ${eventId} not found`);
         }
         const errors: ValidationError[] = [];
-        event.ticket_tiers.filter(tier => ticketTierIds.includes(tier.id)).forEach(tier => {
+        event.ticket_tiers?.filter(tier => ticketTierIds.includes(tier.id)).forEach(tier => {
             if (tier.sold > 0) {
                 errors.push(new ValidationError(`Ticket tier ${tier.id} has ${tier.sold} sales and cannot be deleted`));
             }
@@ -308,12 +326,12 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
         if (errors.length > 0) {
             throw new ValidationError(`Validation failed: ${errors.map(e => e.message).join(';\n')}`);
         }
-        event.ticket_tiers = event.ticket_tiers.filter(tier => !ticketTierIds.includes(tier.id));
-        await eventRepository.updateById(event.id, {
+        event.ticket_tiers = event.ticket_tiers?.filter(tier => !ticketTierIds.includes(tier.id));
+        const updatedEvent = await eventRepository.updateById(event.id, {
             id: event.id,
             ticket_tiers: event.ticket_tiers
         } as UpdateEventDTO);
-        return event;
+        return updatedEvent;
     }
 
     /**
@@ -331,8 +349,8 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
         }
 
 
-        const updateTier = event.ticket_tiers.find(tier => tier.id === ticketTierId);
-        const otherTicketTiers = event.ticket_tiers.filter(tier => tier.id !== ticketTierId);
+        const updateTier = event.ticket_tiers?.find(tier => tier.id === ticketTierId);
+        const otherTicketTiers = event.ticket_tiers?.filter(tier => tier.id !== ticketTierId);
 
         if (!updateTier) {
             throw new ValidationError(`Ticket tier ${ticketTierId} for event ${eventId} not found`);
@@ -377,7 +395,7 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
 
         const updatedEvent = await this.repository.updateById(event.id, {
             id: event.id,
-            ticket_tiers: [updateTier, ...otherTicketTiers]
+            ticket_tiers: [updateTier, ...(otherTicketTiers ?? [])]
         } as UpdateEventDTO);
         if (!updatedEvent) {
             throw new ValidationError(`Failed to update event ${eventId}`);
@@ -395,24 +413,28 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
         if (!event) {
             throw new Error(`Event ${eventId} not found`);
         }
-        event!.sales.push(...ticketSales.map(sale => ({
+        event.sales = event.sales ?? [];
+        event.sales.push(...ticketSales.map(sale => ({
             ticket_sale_id: sale.id.toString(),
             user_id: sale.user_id.toString(),
             status: sale.status,
             ticket_tier_id: sale.ticket_tier_id
         } as SaleDTO)));
         ticketSales.forEach(sale => {
-            const ticketTier = event!.ticket_tiers.find(tier => tier.id === sale.ticket_tier_id);
-            if (ticketTier!.number_remaining !== null) {
-                ticketTier!.number_remaining -= 1;
+            const ticketTier = event.ticket_tiers?.find(tier => tier.id === sale.ticket_tier_id);
+            if (ticketTier) {
+                if (ticketTier.number_remaining !== null) {
+                    ticketTier.number_remaining -= 1;
+                }
+                ticketTier.sold += 1;
             }
-            ticketTier!.sold += 1;
         });
         await eventRepository.updateById(event.id, {
             id: event.id,
-            sales: event.sales
+            sales: event.sales,
+            ticket_tiers: event.ticket_tiers
         } as UpdateEventDTO);
-        return event!;
+        return event;
     }
 
     /**

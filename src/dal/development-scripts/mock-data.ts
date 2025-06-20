@@ -1,16 +1,16 @@
 import { User, Community, Event, TicketSale, Host } from '../../infrastructure/mongodb/models';
-import { CommunityStatus } from '@/dal/dto/community-dto';
-import { TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
-import { EventStatus } from '@/dal/dto/event-dto';
-import { UserStatus } from '@/dal/dto/user-dto';
+import { CommunityStatus } from '@/dal/dto/organization.dto';
+import { TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
+import { EventStatus } from '@/dal/dto/event.dto';
+import { UserStatus } from '@/dal/dto/attendee.dto';
 import { userService, communityService, eventService, ticketSaleService, hostService } from '../services/index';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { v4 } from 'uuid';
-import { HostDTO } from '@/dal/dto/host-dto';
-import { CommunityDTO } from '@/dal/dto/community-dto';
-import { EventDTO } from '@/dal/dto/event-dto';
-import { UserDTO } from '@/dal/dto/user-dto';
-import { TicketSaleDTO } from '@/dal/dto/ticket-sale-dto';
+import { HostDTO } from '@/dal/dto/user.dto';
+import { CommunityDTO } from '@/dal/dto/organization.dto';
+import { EventDTO } from '@/dal/dto/event.dto';
+import { UserDTO } from '@/dal/dto/attendee.dto';
+import { TicketSaleDTO } from '@/dal/dto/ticket-sale.dto';
 
 export async function createMockData() {
     try {

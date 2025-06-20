@@ -1,6 +1,6 @@
 import { User, UserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { UserDTO, UpdateUserDTO } from '@/dal/dto/user-dto';
+import { UserDTO, UpdateUserDTO } from '@/dal/dto/attendee.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { UserDocumentToDTO } from '@/infrastructure/mongodb/models/user';
 

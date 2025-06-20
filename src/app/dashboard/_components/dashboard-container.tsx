@@ -4,7 +4,7 @@ import { EventsMenubar } from './events-menubar';
 import { StatsCards } from './stats-cards';
 import { EventsGrid } from './events-grid';
 import { useState } from 'react';
-import { EventDTO } from '@/dal/dto/event-dto';
+import { EventDTO } from '@/dal/dto/event.dto';
 
 export default function DashboardContainer({ events }: { events: EventDTO[] }) {
   const [activeTab, setActiveTab] = useState('Upcoming');

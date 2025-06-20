@@ -4,7 +4,7 @@ import { BaseService, NotFoundError, ServiceError, ValidationError } from './bas
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { communityRepository } from '../repositories/community-repository';
 import { ticketSaleRepository } from '../repositories/ticket-sale-repository';
-import { UpdateUserDTO, UserDTO, UserStatus } from '../dto/user-dto';
+import { UpdateUserDTO, UserDTO, UserStatus } from '../dto/attendee.dto';
 import { UserDocumentToDTO } from '@/infrastructure/mongodb/models/user';
 
 export class UserService extends BaseService<UserDTO, UpdateUserDTO, UserDocument, (doc: UserDocument) => UserDTO, UserRepository> {

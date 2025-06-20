@@ -1,6 +1,6 @@
 import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { BaseRepository } from './base-repository';
-import { TicketSaleDTO, UpdateTicketSaleDTO } from '@/dal/dto/ticket-sale-dto';
+import { TicketSaleDTO, UpdateTicketSaleDTO } from '@/dal/dto/ticket-sale.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { TicketSaleDocumentToDTO } from '@/infrastructure/mongodb/models/ticket-sale';
 

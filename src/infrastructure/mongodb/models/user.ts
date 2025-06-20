@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { UserDTO, UserStatus } from '@/dal/dto/user-dto';
+import { UserDTO, UserStatus } from '@/dal/dto/attendee.dto';
 
 export interface UserDocument extends Document {
     phone_number: string;

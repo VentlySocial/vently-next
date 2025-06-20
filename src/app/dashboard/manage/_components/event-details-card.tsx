@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EventStatus, LocationDTO } from "@/dal/dto/event-dto";
+import { EventStatus, LocationDTO } from "@/dal/dto/event.dto";
 import { Calendar, CircleDashed, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, ChevronDown } from "lucide-react";
 import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";

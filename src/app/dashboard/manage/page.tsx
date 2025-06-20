@@ -2,7 +2,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import EventDetailsTab from './_components/event-details-tab';
 import { Button } from '@/components/ui/button';
 import { VentlyButton } from '@/components/vently-button';
-import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
+import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 
 export default function ManageEventPage() {
 

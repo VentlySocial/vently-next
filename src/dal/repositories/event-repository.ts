@@ -1,6 +1,6 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO, UpdateEventDTO } from '@/dal/dto/event-dto';
+import { EventDTO, UpdateEventDTO } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
 
@@ -17,7 +17,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, Upd
      */
     async findByCommunity(communityId: string): Promise<EventDTO[]> {
         await this.ensureConnection();
-        const query = { community: toMongooseId(communityId) };
+        const query = { community_id: toMongooseId(communityId) };
         return this.find(query);
     }
 
@@ -40,7 +40,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, Upd
         
         // Add community filter if provided
         const query = communityId 
-            ? { ...textSearchQuery, community: toMongooseId(communityId) }
+            ? { ...textSearchQuery, community_id: toMongooseId(communityId) }
             : textSearchQuery;
         
         return this.find(query);

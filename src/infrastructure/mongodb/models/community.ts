@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
 import { Location } from './location';
-import { CommunityDTO, CommunityStatus } from '@/dal/dto/community-dto';
+import { CommunityDTO, CommunityStatus } from '@/dal/dto/organization.dto';
 
 export interface CommunityDocument extends Document {
     name: string;

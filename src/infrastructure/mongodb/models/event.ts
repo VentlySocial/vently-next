@@ -3,26 +3,40 @@ import { createModel } from './index';
 import { Location } from './location';
 import { TicketTier, Sale } from './ticket-sale';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
-import { EventDTO, EventStatus } from '@/dal/dto/event-dto';
-import { TicketSaleStatus } from '@/dal/dto/ticket-sale-dto';
-import { LineupDTO } from '@/dal/dto/lineup-dto';
+import { EventDTO, EventStatus, MusicGenres, TicketingType } from '@/dal/dto/event.dto';
+import { TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
+import { LineupDTO } from '@/dal/dto/lineup.dto';
 
 export interface EventDocument extends Document {
   community_id: mongoose.Types.ObjectId;
   name: string;
   image_url: string | null;
   description: string;
+  music_genres: MusicGenres[];
+  ticketing_type: TicketingType;
+  third_party_ticketing_details: { 
+    provider_name: string;
+    event_id: string | null;
+    event_page_url: string;
+    min_price: number | null;
+    max_price: number | null;
+  } | null;
   event_times: {
-    //Date object will include day and time
     start_date: Date;
-    end_date: Date;
+    end_date: Date | null;
     timezone: string;
   };
   status: EventStatus;
+  geo_area_name: string;
   location: Location;
   ticket_tiers: TicketTier[];
   sales: Sale[];
   lineup: LineupDTO[];
+  web_links: string[];
+  is_event_series: boolean;
+  event_series_parent_id: string | null;
+  is_scrapped: boolean;
+  created_by_id: mongoose.Types.ObjectId;
 }
 
 const lineupItemSchema = new Schema<LineupDTO>({
@@ -77,6 +91,43 @@ const eventSchema = new Schema<EventDocument>({
     max_length: 500,
     default: "",
   },
+  music_genres: {
+    type: [String],
+    enum: Object.values(MusicGenres),
+    required: false,
+    default: [],
+  },
+  ticketing_type: {
+    type: String,
+    enum: Object.values(TicketingType),
+    required: false,
+    default: TicketingType.NONE,
+  },
+  third_party_ticketing_details: {
+    provider_name: {
+      type: String,
+      required: true,
+    },
+    event_id: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    event_page_url: {
+      type: String,
+      required: true,
+    },
+    min_price: {
+      type: Number,
+      required: false,
+      default: null,
+    },
+    max_price: {
+      type: Number,
+      required: false,
+      default: null,
+    },
+  },
   event_times: {
     start_date: {
       type: Date,
@@ -84,7 +135,8 @@ const eventSchema = new Schema<EventDocument>({
     },
     end_date: {
       type: Date,
-      required: true,
+      required: false,
+      default: null,
     },
     timezone: {
       type: String,
@@ -96,6 +148,11 @@ const eventSchema = new Schema<EventDocument>({
     required: true,
     enum: EventStatus,
     default: EventStatus.UNKNOWN,
+  },
+  geo_area_name: {
+    type: String,
+    required: false,
+    default: "",
   },
   location: {
     address: {
@@ -217,6 +274,31 @@ const eventSchema = new Schema<EventDocument>({
     type: [lineupItemSchema],
     default: [],
     required: false,
+  },
+  web_links: {
+    type: [String],
+    required: false,
+    default: [],
+  },
+  is_event_series: {
+    type: Boolean,
+    required: true,
+    default: false,
+  },
+  event_series_parent_id: {
+    type: String,
+    required: false,
+    default: null,
+  },
+  is_scrapped: {
+    type: Boolean,
+    required: true,
+    default: false,
+  },
+  created_by_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'User',
   }
 }, {
   timestamps: true,
@@ -262,10 +344,24 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       id: event.id,
       community_id: event.community_id.toString(),
       name: event.name,
-      image_url: event.image_url,
+      image_url: event.image_url ?? undefined,
       description: event.description,
-      event_times: event.event_times,
+      music_genres: event.music_genres,
+      ticketing_type: event.ticketing_type,
+      third_party_ticketing_details: event.third_party_ticketing_details ? {
+        provider_name: event.third_party_ticketing_details.provider_name,
+        event_id: event.third_party_ticketing_details.event_id ?? undefined,
+        event_page_url: event.third_party_ticketing_details.event_page_url,
+        min_price: event.third_party_ticketing_details.min_price ?? undefined,
+        max_price: event.third_party_ticketing_details.max_price ?? undefined,
+      } : undefined,
+      event_times: {
+        start_date: event.event_times.start_date,
+        end_date: event.event_times.end_date ?? undefined,
+        timezone: event.event_times.timezone,
+      },
       status: event.status,
+      geo_area_name: event.geo_area_name,
       location: {
         address: event.location.address,
         city: event.location.city,
@@ -281,6 +377,11 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
           status: sale.status,
           ticket_tier_id: sale.ticket_tier_id,
       })),
+      web_links: event.web_links,
+      is_event_series: event.is_event_series,
+      event_series_parent_id: event.event_series_parent_id ?? undefined,
+      is_scrapped: event.is_scrapped,
+      created_by_id: event.created_by_id.toString(),
   };
 };
 

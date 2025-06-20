@@ -1,5 +1,5 @@
 import { EventCard } from "@/components/event-card";
-import { EventDTO } from "@/dal/dto/event-dto";
+import { EventDTO } from "@/dal/dto/event.dto";
 
 const pastEvents = [
   {

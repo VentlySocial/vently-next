@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
-import { BaseDTO, UpdateBaseDTO } from '@/dal/dto/base-dto';
+import { BaseDTO, UpdateBaseDTO } from '@/dal/dto/base.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export type SearchSortSpecification = {

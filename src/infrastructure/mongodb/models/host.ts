@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { HostDTO, HostStatus } from '@/dal/dto/host-dto';
+import { HostDTO, HostStatus } from '@/dal/dto/user.dto';
 
 // Interface for the User document (what's stored in MongoDB)
 export interface HostDocument extends Document {

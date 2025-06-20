@@ -3,8 +3,8 @@ import { CommunityRepository, communityRepository } from '../repositories/commun
 import { BaseService, NotFoundError, ServiceError, ValidationError } from './base-service';
 import { hostRepository } from '../repositories/host-repository';
 import { isValidCoordinate } from '@/lib/longitudeLatitude';
-import { CommunityDTO, UpdateCommunityDTO } from '@/dal/dto/community-dto';
-import { HostDTO, UpdateHostDTO } from '@/dal/dto/host-dto';
+import { CommunityDTO, UpdateCommunityDTO } from '@/dal/dto/organization.dto';
+import { HostDTO, UpdateHostDTO } from '@/dal/dto/user.dto';
 import { CommunityDocumentToDTO } from '@/infrastructure/mongodb/models/community';
 
 export class CommunityService extends BaseService<CommunityDTO, UpdateCommunityDTO, CommunityDocument, (doc: CommunityDocument) => CommunityDTO, CommunityRepository> {

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { BaseRepository } from "../repositories/base-repository";
-import { BaseDTO, UpdateBaseDTO } from '../dto/base-dto';
+import { BaseDTO, UpdateBaseDTO } from '../dto/base.dto';
 
 
 // Define service error types
