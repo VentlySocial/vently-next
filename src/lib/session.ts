@@ -3,12 +3,13 @@ import 'server-only'
 import { SignJWT, jwtVerify } from 'jose'
 import { config } from '@/configs/config'
 import { cookies } from 'next/headers'
+import { OrganizationMembership } from '@/dal/dto/user.dto'
 
 export type SessionPayload = {
     phoneNumber: string
     userId: string
     roles: string[]
-    communityId: string
+    organizations: OrganizationMembership[]
 }
  
 const encodedKey = new TextEncoder().encode(config.jwt.secret)
@@ -33,24 +34,6 @@ async function decrypt(session: string | undefined = '') {
 }
 
 export async function getSession() {
-
-    if (config.debug.bypassAuth && process.env.NODE_ENV === 'production') {
-        const { hostService } = await import('@/dal/services')
-
-        const hosts = await hostService.getHostsByPhoneNumber('+16505564141')
-        if (hosts.length === 0) {
-            return null
-        }
-        const host = hosts[0]
-
-        return {
-            phoneNumber: host.phone_number,
-            userId: host.id,
-            roles: ["admin"],
-            communityId: host.communities[0]
-        }
-    }
-
     const session = (await cookies()).get(config.auth.cookieName)?.value
     if (session) {
         return await decrypt(session) as SessionPayload | null

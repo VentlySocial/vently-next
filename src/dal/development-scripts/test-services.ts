@@ -1,4 +1,4 @@
-import { communityService, hostService, eventService, ticketSaleService, userService } from "../services/index";
+import { communityService, hostService, eventService, ticketSaleService, userService } from "../services/index.ts";
 import { connectToDatabase } from "../../infrastructure/mongodb/mongo-db-connection";
 
 

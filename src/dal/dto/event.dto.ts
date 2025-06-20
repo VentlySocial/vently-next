@@ -213,5 +213,5 @@ export interface CreateEventDTO extends Omit<EventDTO, 'id' | 'created_at' | 'up
 }
 
 export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'id' | 'community_id' | 'created_by_id' | 'is_scrapped' | 'ticket_transactions'>> {
-    id: string;
+    _id: string;
 }

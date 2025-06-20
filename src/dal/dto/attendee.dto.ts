@@ -1,3 +1,4 @@
+import { BaseDTO } from "./base.dto";
 
 // ============================================================================
 // ENUMS
@@ -47,7 +48,7 @@ export interface MobilePushToken {
 // INTERFACES - ATTENDEE DTOs
 // ============================================================================
 
-export interface AttendeeDTO {
+export interface AttendeeDTO extends BaseDTO {
     id: string;
     phone_number: string;
     first_name: string;

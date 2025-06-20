@@ -11,23 +11,23 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, Upd
 
     //READ OPERATIONS
     /**
-     * Find events by community
-     * @param communityId - The ID of the community to find events by
+     * Find events by organization
+     * @param organizationId - The ID of the organization to find events by
      * @returns The events found
      */
-    async findByCommunity(communityId: string): Promise<EventDTO[]> {
+    async findByOrganization(organizationId: string): Promise<EventDTO[]> {
         await this.ensureConnection();
-        const query = { community_id: toMongooseId(communityId) };
+        const query = { organization_id: toMongooseId(organizationId) };
         return this.find(query);
     }
 
     /**
      * Find events by searching name and description
      * @param searchText - The text to search for in name and description
-     * @param communityId - The optional ID of the community to find the event by
+     * @param organizationId - The optional ID of the organization to find the event by
      * @returns The events found
      */
-    async findByNameOrDescription(searchText: string, communityId?: string): Promise<EventDTO[]> {
+    async findByNameOrDescription(searchText: string, organizationId?: string): Promise<EventDTO[]> {
         await this.ensureConnection();
         
         // Create the base query with regex search on both name and description
@@ -39,8 +39,8 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, Upd
         };
         
         // Add community filter if provided
-        const query = communityId 
-            ? { ...textSearchQuery, community_id: toMongooseId(communityId) }
+        const query = organizationId 
+            ? { ...textSearchQuery, organization_id: toMongooseId(organizationId) }
             : textSearchQuery;
         
         return this.find(query);

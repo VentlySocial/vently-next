@@ -1,4 +1,5 @@
 import { PhysicalLocation } from "./physical-location.dto";
+import { BaseDTO } from "./base.dto";
 
 // ============================================================================
 // ENUMS
@@ -14,7 +15,7 @@ export enum OrganizationStatus {
 // INTERFACES - ORGANIZATION DTOs
 // ============================================================================
 
-export interface OrganizationDTO {
+export interface OrganizationDTO extends BaseDTO {
     id: string;
     name: string;
     logo_url?: string;

@@ -1,28 +1,6 @@
 import 'server-only'
 
-import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
-
-export async function getSecretValue(client: SecretsManagerClient, secretKey: string): Promise<Record<string, unknown>> {
-  try {
-    const command = new GetSecretValueCommand({
-      SecretId: secretKey,
-    });
-
-    const response = await client.send(command);
-
-    if (response.SecretString) {
-      return JSON.parse(response.SecretString);
-    }
-
-    throw new Error(`Secret value not found for key: ${secretKey}`);
-  } catch (error) {
-    console.error(`Error retrieving secret value for key ${secretKey}:`, error);
-    throw error;
-  }
-}
-
-
-interface Config {
+export interface Config {
   twilio: {
     accountSid: string;
     authToken: string;
@@ -53,32 +31,21 @@ interface Config {
 }
 
 // Load environment variables
-const config: Config = await loadConfig();
-
-async function loadConfig() {
-  const client = new SecretsManagerClient({
-    region: process.env.AWS_REGION || 'us-west-2',
-  });
-
-  const mongoSecrets = await getSecretValue(client, process.env.MONGODB_SECRET_ARN || 'arn:aws:secretsmanager:us-west-2:122610503344:secret:dev/vently/docdb-IilVJ6');
-  const jwt_secrets = await getSecretValue(client, process.env.JWT_SECRET_ARN || 'arn:aws:secretsmanager:us-west-2:122610503344:secret:dev/vently/jwt_secret_key-gSx5aZ');
-  const twilio_secrets = await getSecretValue(client, process.env.TWILIO_SECRET_ARN || 'arn:aws:secretsmanager:us-west-2:122610503344:secret:dev/twilio/key-r4UlJh');
-
-  const new_config = {
+const config: Config = {
     twilio: {
-      accountSid: process.env.TWILIO_ACCOUNT_SID || twilio_secrets.AccountSid as string,
+      accountSid: process.env.TWILIO_ACCOUNT_SID || '',
       authToken: process.env.TWILIO_AUTH_TOKEN || '',
       verifyServiceSid: process.env.TWILIO_VERIFY_SERVICE_SID || '',
-      sid: process.env.TWILIO_SID || twilio_secrets.SID as string,
-      secret: process.env.TWILIO_SECRET || twilio_secrets.Secret as string,
+      sid: process.env.TWILIO_SID || '',
+      secret: process.env.TWILIO_SECRET ||  '',
     },
     mongodb: {
-      uri: mongoSecrets.uri as string,
-      username: mongoSecrets.username as string,
-      password: mongoSecrets.password as string,
+      uri: process.env.MONGODB_URI || '',
+      username: process.env.MONGODB_USERNAME || '',
+      password: process.env.MONGODB_PASSWORD || '',
     },
     jwt: {
-      secret: jwt_secrets.SecretKey as string,
+      secret: process.env.JWT_SECRET || '',
     },
     auth: {
       cookieName: 'vently-auth-token',
@@ -93,10 +60,6 @@ async function loadConfig() {
       mapsApiKey: process.env.GOOGLE_MAPS_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
     }
   };
-
-  return new_config;
-
-}
 
 export { config };
 

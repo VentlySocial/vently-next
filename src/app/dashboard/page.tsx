@@ -1,7 +1,7 @@
 import { getSession } from '@/lib/session';
 import DashboardContainer from './_components/dashboard-container';
 import { redirect } from 'next/navigation';
-import { eventService } from '@/dal';
+import { eventService } from '@/dal/services';
 
 export default async function DashboardPage() {
 
@@ -10,7 +10,7 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  const events = await eventService.getCommunityEvents(session.communityId)
+  const events = await eventService.getOrganizationEvents(session.organizationId)
 
   return (
    <DashboardContainer events={events} />

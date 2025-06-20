@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/session'
+import { config as configFile } from '@/configs/config'
  
 // 1. Specify protected and public routes
 const protectedRoutes = ['/dashboard']
@@ -14,6 +15,9 @@ export default async function middleware(req: NextRequest) {
  
   // 4. Redirect to /login if the user is not authenticated
   if (isProtectedRoute && !session?.userId) {
+    if (configFile.debug.bypassAuth) {
+      return NextResponse.redirect(new URL('/dev/login', req.nextUrl))
+    }
     return NextResponse.redirect(new URL('/login', req.nextUrl))
   }
  

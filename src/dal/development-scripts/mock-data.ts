@@ -3,7 +3,7 @@ import { CommunityStatus } from '@/dal/dto/organization.dto';
 import { TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
 import { EventStatus } from '@/dal/dto/event.dto';
 import { UserStatus } from '@/dal/dto/attendee.dto';
-import { userService, communityService, eventService, ticketSaleService, hostService } from '../services/index';
+import { userService, communityService, eventService, ticketSaleService, hostService } from '../services/index.ts';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { v4 } from 'uuid';
 import { HostDTO } from '@/dal/dto/user.dto';

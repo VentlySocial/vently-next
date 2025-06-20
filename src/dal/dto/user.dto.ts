@@ -1,3 +1,5 @@
+import { BaseDTO } from "./base.dto";
+
 // ============================================================================
 // ENUMS
 // ============================================================================
@@ -30,7 +32,7 @@ export interface OrganizationMembership {
 // Users are hosts and are associated with organizations.
 // ============================================================================
 
-export interface UserDTO {
+export interface UserDTO extends BaseDTO {
     id: string;
     phone_number: string;
     email?: string;
@@ -53,5 +55,5 @@ export interface CreateUserDTO extends Omit<UserDTO, 'id' | 'date_created'> {
 }
 
 export interface UpdateUserDTO extends Partial<Omit<UserDTO, 'id' | 'date_created'>> {
-    id: string;
+    _id: string;
 }

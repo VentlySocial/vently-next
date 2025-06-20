@@ -95,7 +95,7 @@ export abstract class BaseService<
      */
     async getItemsByIds(ids: string[]) {
         const items = await this.repository.findByIds(ids);
-        const foundIds = new Set(items.map(item => item.id));
+        const foundIds = new Set(items.map(item => item._id));
         const missingIds = ids.filter(id => !foundIds.has(id));
         if (missingIds.length > 0) {
             throw new NotFoundError(this.model.modelName, missingIds.join(', '));
@@ -123,11 +123,11 @@ export abstract class BaseService<
 
         //Check that each updateItem has an id and exists in the database
         items.forEach(item => {
-            if (!item.id) {
+            if (!item._id) {
                 throw new ValidationError(`${this.model.modelName} id is required`);
             }
         });
-        const missingIds = await this.repository.missingIds(items.map(item => item.id!));
+        const missingIds = await this.repository.missingIds(items.map(item => item._id!));
         if (missingIds.length > 0) {
             throw new NotFoundError(this.model.modelName, missingIds.join(', '));
         }

@@ -1,4 +1,4 @@
-import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '../repositories/index';
+/*import { eventRepository, ticketSaleRepository, TicketSaleRepository } from '../repositories/index';
 import { BaseService, ServiceError, ValidationError } from './base-service';
 import { TicketSale, TicketSaleDocument } from '@/infrastructure/mongodb/models/ticket-sale';
 import { userRepository } from '../repositories/user-repository';
@@ -198,4 +198,4 @@ export class TicketSaleService extends BaseService<TicketSaleDTO, UpdateTicketSa
     async deleteItem(id: string): Promise<TicketSaleDTO> {
         throw new ServiceError(`Ticket sales cannot be deleted. Change the status instead by the ${id}.`);
     }
-}
+}*/
