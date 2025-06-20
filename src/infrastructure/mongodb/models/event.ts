@@ -1,20 +1,17 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { Location } from './location';
-import { TicketTier, Sale } from './ticket-sale';
+import { Location } from '@dal/dto/location';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
-import { EventDTO, EventStatus, MusicGenres, TicketingType } from '@/dal/dto/event.dto';
-import { TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
-import { LineupDTO } from '@/dal/dto/lineup.dto';
+import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider, EntryTicketGroup } from '@/dal/dto/event.dto';
 
 export interface EventDocument extends Document {
-  community_id: mongoose.Types.ObjectId;
+  organization_id: mongoose.Types.ObjectId;
   name: string;
-  image_url: string | null;
+  flyer_image_id: string | null;
   description: string;
   music_genres: MusicGenres[];
   ticketing_type: TicketingType;
-  third_party_ticketing_details: { 
+  third_party_ticketing_details: {
     provider_name: string;
     event_id: string | null;
     event_page_url: string;
@@ -30,8 +27,9 @@ export interface EventDocument extends Document {
   geo_area_name: string;
   location: Location;
   ticket_tiers: TicketTier[];
-  sales: Sale[];
-  lineup: LineupDTO[];
+  ticket_transactions: TicketTransaction[];
+  promo_codes: PromoCode[];
+  lineup: LineupEntry[];
   web_links: string[];
   is_event_series: boolean;
   event_series_parent_id: string | null;
@@ -39,7 +37,7 @@ export interface EventDocument extends Document {
   created_by_id: mongoose.Types.ObjectId;
 }
 
-const lineupItemSchema = new Schema<LineupDTO>({
+const lineupItemSchema = new Schema<LineupEntry>({
   id: {
     type: String,
     required: true,
@@ -53,33 +51,74 @@ const lineupItemSchema = new Schema<LineupDTO>({
     type: String,
     required: true,
   },
-  imageUrl: {
+  lineup_type: {
     type: String,
+    enum: Object.values(LineupEntryType),
     required: true,
   },
-  set_time: {
-    type: Date,
+  photo_id: {
+    type: String,
     required: false,
   },
-  set_duration: {
+  index: {
     type: Number,
     required: false,
   }
 }, { _id: false });
 
+const promoCodeSchema = new Schema<PromoCode>({
+  id: { type: String, required: true },
+  code: { type: String, required: true },
+  discount_type: { type: String, enum: ['percentage', 'fixed_amount'], required: true },
+  discount_value: { type: Number, required: true },
+  max_uses: { type: Number, required: false },
+  applicable_ticket_tier_ids: { type: [String], required: false },
+  uses: { type: Number, required: true, default: 0 },
+  begins_at: { type: Date, required: false },
+  expires_at: { type: Date, required: false },
+}, { _id: false });
+
+const entryTicketGroupSchema = new Schema<EntryTicketGroup>({
+  ticket_tier_id: { type: String, required: true },
+  ticket_tier_name: { type: String, required: true },
+  price: { type: Number, required: true },
+  tax: { type: Number, required: true },
+  fee: { type: Number, required: true },
+  quantity: { type: Number, required: true },
+  checked_in: { type: Number, required: true, default: 0 },
+}, { _id: false });
+
+const ticketTransactionSchema = new Schema<TicketTransaction>({
+  user_id: { type: String, required: true },
+  transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
+  payment_provider: { type: String, enum: Object.values(PaymentProvider), required: true },
+  external_transaction_id: { type: String, required: true },
+  external_customer_id: { type: String, required: true },
+  total_amount: { type: Number, required: true },
+  total_tax: { type: Number, required: true },
+  total_fee: { type: Number, required: true },
+  total_refunded: { type: Number, required: false },
+  purchase_date: { type: Date, required: true },
+  refund_date: { type: Date, required: false },
+  entry_ticket_groups: {
+    type: [entryTicketGroupSchema],
+    required: true,
+  },
+});
+
 const eventSchema = new Schema<EventDocument>({
-  community_id: {
+  organization_id: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
-    ref: 'Community',
+    ref: 'Organization',
   },
-  name: { 
+  name: {
     type: String,
     required: true,
     min_length: 1,
     max_length: 50,
   },
-  image_url: {
+  flyer_image_id: {
     type: String,
     required: false,
     default: null,
@@ -146,7 +185,7 @@ const eventSchema = new Schema<EventDocument>({
   status: {
     type: String,
     required: true,
-    enum: EventStatus,
+    enum: Object.values(EventStatus),
     default: EventStatus.UNKNOWN,
   },
   geo_area_name: {
@@ -163,7 +202,7 @@ const eventSchema = new Schema<EventDocument>({
       type: String,
       required: true,
     },
-    state: {  
+    state: {
       type: String,
       required: true,
     },
@@ -184,6 +223,7 @@ const eventSchema = new Schema<EventDocument>({
   },
   ticket_tiers: {
     type: [{
+      _id: false,
       id: {
         type: String,
         required: true,
@@ -249,27 +289,16 @@ const eventSchema = new Schema<EventDocument>({
     default: [],
     required: false,
   },
-  sales: [{
-    ticket_sale_id: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'TicketSale',
-    },
-    user_id: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'User',
-    },
-    status: {
-      type: String,
-      required: true,
-      enum: TicketSaleStatus,
-    },
-    ticket_tier_id: {
-      type: String,
-      required: true,
-    },
-  }],
+  ticket_transactions: {
+    type: [ticketTransactionSchema],
+    default: [],
+    required: false,
+  },
+  promo_codes: {
+    type: [promoCodeSchema],
+    default: [],
+    required: false,
+  },
   lineup: {
     type: [lineupItemSchema],
     default: [],
@@ -306,45 +335,15 @@ const eventSchema = new Schema<EventDocument>({
 
 // Add indexes
 //Will need to get all events for a community and then filter by status, then filter by end date and sort by start date
-eventSchema.index({ 
-  community_id: 1, 
-  status: 1, 
-  'event_times.end_date': -1,
-  'event_times.start_date': 1 
-});
-
-eventSchema.index({
-  name: 'text',
-  description: 'text',
-});
-
-// to ensure ticket_tier.id uniqueness while allowing for empty ticket_tiers array
-eventSchema.index({ 
-  'ticket_tiers.id': 1 
-}, { 
-  unique: true,
-  partialFilterExpression: { 
-    'ticket_tiers': { $exists: true, $ne: [] }  // Only apply when ticket_tiers exists and is not empty
-  }
-});
-
-// to ensure lineup.id uniqueness while allowing for empty lineup array
-eventSchema.index({ 
-  'lineup.id': 1 
-}, { 
-  unique: true,
-  partialFilterExpression: { 
-    'lineup': { $exists: true, $ne: [] }
-  }
-});
+eventSchema.index({ "organization_id":1 });
 
 
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
-  return {
+  const eventDTO: EventDTO = {
       id: event.id,
-      community_id: event.community_id.toString(),
+      organization_id: event.organization_id.toString(),
       name: event.name,
-      image_url: event.image_url ?? undefined,
+      flyer_image_id: event.flyer_image_id ?? undefined,
       description: event.description,
       music_genres: event.music_genres,
       ticketing_type: event.ticketing_type,
@@ -371,18 +370,28 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       },
       ticket_tiers: event.ticket_tiers,
       lineup: event.lineup,
-      sales: event.sales.map(sale => ({
-          ticket_sale_id: sale.ticket_sale_id.toString(),
-          user_id: sale.user_id.toString(),
-          status: sale.status,
-          ticket_tier_id: sale.ticket_tier_id,
+      ticket_transactions: event.ticket_transactions.map((t): TicketTransaction => ({
+        user_id: t.user_id.toString(),
+        transaction_status: t.transaction_status,
+        payment_provider: t.payment_provider,
+        external_transaction_id: t.external_transaction_id,
+        external_customer_id: t.external_customer_id,
+        total_amount: t.total_amount,
+        total_tax: t.total_tax,
+        total_fee: t.total_fee,
+        total_refunded: t.total_refunded,
+        purchase_date: t.purchase_date,
+        refund_date: t.refund_date,
+        entry_ticket_groups: t.entry_ticket_groups,
       })),
+      promo_codes: event.promo_codes,
       web_links: event.web_links,
       is_event_series: event.is_event_series,
       event_series_parent_id: event.event_series_parent_id ?? undefined,
       is_scrapped: event.is_scrapped,
       created_by_id: event.created_by_id.toString(),
   };
+  return eventDTO;
 };
 
 // Create and export the model

@@ -1,8 +1,9 @@
+import { PhysicalLocation } from "./physical-location.dto";
+import { BaseDTO } from "./base.dto";
+
 // ============================================================================
 // ENUMS
 // ============================================================================
-
-import Location from "./location";
 
 export enum EventStatus {
     UNKNOWN = 'unknown',
@@ -146,9 +147,9 @@ export interface TicketTransaction {
 // INTERFACES - EVENT DTOs
 // ============================================================================
 
-export interface EventDTO {
+export interface EventDTO extends BaseDTO {
     id: string;
-    community_id: string;
+    organization_id: string;
     name: string;
     flyer_image_id?: string;
     description: string;
@@ -168,7 +169,7 @@ export interface EventDTO {
     };
     status: EventStatus;
     geo_area_name: string;
-    location: Location;
+    location: PhysicalLocation;
     ticket_tiers?: TicketTier[];
     lineup?: LineupEntry[];
     ticket_transactions?: TicketTransaction[];
@@ -181,7 +182,7 @@ export interface EventDTO {
 }
 
 export interface CreateEventDTO extends Omit<EventDTO, 'id' | 'created_at' | 'updated_at' | 'ticket_transactions' | 'is_scrapped'> {
-    community_id: string;
+    organization_id: string;
     name: string;
     flyer_image_id?: string;
     description: string;
@@ -201,7 +202,7 @@ export interface CreateEventDTO extends Omit<EventDTO, 'id' | 'created_at' | 'up
     };
     status: EventStatus;
     geo_area_name: string;
-    location: Location;
+    location: PhysicalLocation;
     ticket_tiers?: TicketTier[];
     lineup?: LineupEntry[];
     promo_codes?: PromoCode[];

@@ -1,13 +1,11 @@
 import { connectToDatabase } from '../mongo-db-connection';
-import mongoose from 'mongoose';
+import mongoose, { Document, Model, Schema } from 'mongoose';
 
 // Import all models
-export * from './user';
+export * from './organization';
 export * from './event';
-export * from './ticket-sale'; 
-export * from './community';
-export * from './host';
-export * from './location';
+export * from './user';
+export * from './attendee';
 export * from '../utils/mongooseId';
 
 // Initialize database and collections
@@ -22,32 +20,20 @@ export async function initializeDatabase() {
 }
 
 /**
- * Helper function to create a model with a specific collection name
- * @param modelName The singular name of the model (e.g., 'Community')
- * @param schema The mongoose schema
- * @param collectionName The exact collection name to use (e.g., 'communities')
+ * Custom function to create and retrieve a Mongoose model.
+ * Ensures that a model is not redefined if it already exists.
+ * @template T - The document interface.
+ * @template M - The model interface.
+ * @param {string} modelName - The name of the model.
+ * @param {Schema<T>} schema - The Mongoose schema.
+ * @param {string} [collectionName] - Optional collection name.
+ * @returns {M} - The Mongoose model.
  */
-export function createModel<T, M extends mongoose.Model<T>>(
+export function createModel<T extends Document, M extends Model<T>>(
     modelName: string, 
-    schema: mongoose.Schema<T>, 
-    collectionName?: string
+    schema: Schema<T>,
 ): M {
-
-   /*  if (!mongoose.models) {
-        console.log('No models found, creating new models')
-        mongoose.model<T, M>(
-            modelName, 
-            schema, 
-            collectionName // If provided, this overrides the default pluralization
-        );
-    }
-
-    return (mongoose?.models?.[modelName] as M) || 
-        mongoose.model<T, M>(
-            modelName, 
-            schema, 
-            collectionName // If provided, this overrides the default pluralization
-        ); */
+    return (mongoose.models[modelName] as M) || mongoose.model<T, M>(modelName, schema);
 }
 
 {/**

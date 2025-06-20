@@ -1,4 +1,4 @@
-import Location from "./location";
+import { PhysicalLocation } from "./physical-location.dto";
 
 // ============================================================================
 // ENUMS
@@ -18,20 +18,16 @@ export interface OrganizationDTO {
     id: string;
     name: string;
     logo_url?: string;
-    primary_location?: Location;
+    primary_location?: PhysicalLocation;
     date_created: Date;
     created_by_id: string;
     owners: string[];
     status: OrganizationStatus;
 }
 
-export interface CreateOrganizationDTO extends Omit<OrganizationDTO, 'date_created'> {
-    name: string;
-    logo_url?: string;
-    primary_location: Location;
-    created_by_id: string;
-    owners: string[];
-    status: OrganizationStatus;
+export interface CreateOrganizationDTO
+    extends Omit<OrganizationDTO, 'id' | 'date_created'> {
+    primary_location: PhysicalLocation;
 }
 
 export interface UpdateOrganizationDTO extends Partial<Omit<OrganizationDTO, 'date_created' | 'created_by_id'>> {

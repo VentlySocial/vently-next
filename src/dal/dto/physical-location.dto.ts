@@ -2,7 +2,7 @@
 // INTERFACES - ENTITY - LOCATION
 // ============================================================================
 
-export default interface Location {
+export interface PhysicalLocation {
     name?: string;
     address?: string;
     city?: string;
