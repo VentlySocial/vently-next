@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import AddTicketDrawer from './add-ticket-drawer';
-import { TicketDTO } from '@/dal/dto/ticket-dto';
+import { TicketTier } from '@/dal/dto/event.dto';
 
 function formatCurrency(amount: number, currency: string) {
   return amount.toLocaleString('en-US', {
@@ -12,7 +12,7 @@ function formatCurrency(amount: number, currency: string) {
   });
 }
 
-export function TicketsTable({tickets}: {tickets: TicketDTO[]}) {
+export function TicketsTable({tickets}: {tickets: TicketTier[]}) {
   return (
     <div className='w-full border-t-1 border-neutral-800 p-6'>
       <div className='flex items-center justify-between mb-6'>
@@ -39,12 +39,12 @@ export function TicketsTable({tickets}: {tickets: TicketDTO[]}) {
                 {ticket.name}
               </span>
               <span className='text-xs text-neutral-400 font-mono'>
-                {formatCurrency(ticket.price, "USD")}
+                {formatCurrency(ticket.price ?? 0, "USD")}
               </span>
             </div>
             <div className='flex items-center gap-4'>
               <span className='text-xs text-neutral-400 font-mono'>
-                {ticket.sold}/{ticket.total}
+                {ticket.sold}/{ticket.capacity}
               </span>
               <Button
                 variant='ghost'

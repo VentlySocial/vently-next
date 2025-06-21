@@ -2,7 +2,8 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EventStatus, LocationDTO } from "@/dal/dto/event.dto";
+import { EventStatus } from "@/dal/dto/event.dto";
+import { PhysicalLocation } from "@/dal/dto/physical-location.dto";
 import { Calendar, CircleDashed, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, ChevronDown } from "lucide-react";
 import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -14,11 +15,11 @@ interface EventDetailsCardProps {
   description: string;
   event_times: {
     start_date: Date;
-    end_date: Date;
+    end_date: Date | null;
     timezone: string;
   };
   status: EventStatus;
-  location: LocationDTO;
+  location: PhysicalLocation;
 }
 
 interface DeleteEventDialogProps {
@@ -78,7 +79,7 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 
 
 function DraftBadge({ status }: { status: EventStatus }) {
-  if (status !== EventStatus.PENDING) return null;
+  if (status !== EventStatus.DRAFT) return null;
   
   return (
     <Badge variant="outline" className="bg-neutral-800 border-dashed border-neutral-400 text-white">
@@ -179,7 +180,7 @@ function EventDetails({ event_times }: { event_times: EventDetailsCardProps['eve
               <p className="block leading-[20px]">{formatDate(event_times.start_date)}</p>
             </div>
             <div className="relative shrink-0 w-full">
-              <p className="block leading-[20px]">{`${formatTime(event_times.start_date)} - ${formatTime(event_times.end_date)}`}</p>
+              <p className="block leading-[20px]">{`${formatTime(event_times.start_date)} - ${event_times.end_date ? formatTime(event_times.end_date) : ''}`}</p>
             </div>
           </div>
         </div>
@@ -188,7 +189,7 @@ function EventDetails({ event_times }: { event_times: EventDetailsCardProps['eve
   );
 }
 
-function LocationDetails({ location }: { location: LocationDTO }) {
+function LocationDetails({ location }: { location: PhysicalLocation }) {
   return (
     <div className="relative shrink-0" data-name="Event Details">
       <div className="box-border content-stretch flex flex-row gap-2 items-start justify-start p-0 relative">
