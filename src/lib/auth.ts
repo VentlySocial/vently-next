@@ -1,13 +1,30 @@
-import { User } from "@/types/user"
+import 'server-only'
 
-export async function login(phoneNumber: string) : Promise<User | null> {
-        const user = {
-            id: '1',
-            phoneNumber: phoneNumber,
-            name: 'John Doe',
-            image: 'https://via.placeholder.com/150',
-            roles: ['admin'],
-            communityId: '1'
-        }
-        return user
+import { userService } from "@/dal/services/user-service"
+import { createSession, SessionPayload } from "./session"
+import { redirect } from "next/navigation"
+
+export async function login(phoneNumber: string, organizationId?: string): Promise<SessionPayload | null> {
+
+    const user = await userService.getUserByPhoneNumber(phoneNumber)
+    if (!user || !user.organizations || user.organizations.length === 0) {
+        return null
+    }
+
+    if (!organizationId) {
+        organizationId = user.organizations[0].organization_id
+    }
+
+    const sessionPayload: SessionPayload = {
+        phoneNumber: phoneNumber,
+        userId: user.id,
+        organizations: user.organizations,
+        currentOrganization: user.organizations.find(o => o.organization_id === organizationId) || null
+    }
+
+    await createSession(sessionPayload)
+
+    redirect('/dashboard')
+
+    return sessionPayload
 }

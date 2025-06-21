@@ -1,93 +1,141 @@
-import { User, Community, Event, TicketSale, Host } from '../../infrastructure/mongodb/models';
-import { CommunityStatus } from '@/dal/dto/organization.dto';
-import { TicketSaleStatus } from '@/dal/dto/ticket-sale.dto';
-import { EventStatus } from '@/dal/dto/event.dto';
-import { UserStatus } from '@/dal/dto/attendee.dto';
-import { userService, communityService, eventService, ticketSaleService, hostService } from '../services/index.ts';
+import {
+    User,
+    Organization,
+    Event,
+    Attendee,
+    UserDocument,
+    OrganizationDocument,
+    EventDocument,
+    AttendeeDocument,
+} from '../../infrastructure/mongodb/models';
+import {
+    OrganizationStatus,
+    OrganizationDTO,
+    CreateOrganizationDTO,
+} from '@/dal/dto/organization.dto';
+import {
+    EventStatus,
+    TicketTier,
+    TicketTransaction,
+    EventDTO,
+    CreateEventDTO,
+    TicketTransactionStatus,
+    PaymentProvider,
+    EntryTicketGroup,
+} from '@/dal/dto/event.dto';
+import {
+    AttendeeStatus,
+    AttendeeDTO,
+    CreateAttendeeDTO,
+} from '@/dal/dto/attendee.dto';
+import {
+    UserStatus,
+    OrganizationRole,
+    UserDTO,
+    CreateUserDTO,
+} from '@/dal/dto/user.dto';
+import { userService } from '../services/user-service';
+import { eventService } from '../services';
+import { organizationRepository } from '../repositories/organization-repository';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
-import { v4 } from 'uuid';
-import { HostDTO } from '@/dal/dto/user.dto';
-import { CommunityDTO } from '@/dal/dto/organization.dto';
-import { EventDTO } from '@/dal/dto/event.dto';
-import { UserDTO } from '@/dal/dto/attendee.dto';
-import { TicketSaleDTO } from '@/dal/dto/ticket-sale.dto';
+import { v4 as uuidv4 } from 'uuid';
 
 export async function createMockData() {
     try {
-        // Ensure database connection
         await connectToDatabase();
-        
-        // Clear existing data
+
         await Promise.all([
-            Host.deleteMany({}),
-            Community.deleteMany({}),
+            User.deleteMany({}),
+            Organization.deleteMany({}),
             Event.deleteMany({}),
-            TicketSale.deleteMany({}),
-            User.deleteMany({})
+            Attendee.deleteMany({}),
         ]);
-        
+
         console.log('Cleared existing data');
 
-        // Create mock hosts
-        const hosts = await hostService.createItems([
+        // Create mock users (hosts)
+        const users = await userService.createItems([
             {
                 phone_number: '+16505564141',
-                name: {
-                    first_name: 'Brian',
-                    last_name: 'Hamacheck'
-                },
-                date_created: Date.now(),
-                communities: [] // Will be populated after community creation
+                first_name: 'Brian',
+                last_name: 'Hamacheck',
+                email: 'brian@vent.ly',
+                status: UserStatus.ACTIVE,
+                organizations: [], // Will be populated after organization creation
             },
             {
                 phone_number: '+16692049364',
-                name: {
-                    first_name: 'Aaron',
-                    last_name: 'Lee'
-                },
-                date_created: Date.now(),
-                communities: [] // Will be populated after community creation
-            }
-        ] as unknown as HostDTO[]);
-        console.log('Created mock hosts', hosts);
+                first_name: 'Aaron',
+                last_name: 'Lee',
+                email: 'aaron@vent.ly',
+                status: UserStatus.ACTIVE,
+                organizations: [], // Will be populated after organization creation
+            },
+        ] as any) as UserDocument[];
+        console.log('Created mock users', users);
 
-        const communities = await communityService.createItems([
+        // Create mock organizations
+        const organizations = await organizationRepository.create({
+            name: 'Vently',
+            owners: [users[0].id],
+            created_by_id: users[0].id,
+            primary_location: {
+                address: '478 Dymond Ct',
+                city: 'Palo Alto',
+                state: 'CA',
+                zip_code: '94306',
+                coordinates: {
+                    latitude: 37.42857113789194,
+                    longitude: -122.12865206931156,
+                },
+            },
+            status: OrganizationStatus.ACTIVE,
+        } as any) as OrganizationDocument;
+        console.log('Created mock organizations', organizations);
+
+        const userWithOrg = await userService.updateItems([{
+            _id: users[0].id,
+            organizations: [{
+                organization_id: organizations.id,
+                role: OrganizationRole.OWNER
+            }]
+        }]);
+        console.log('Updated user with org', userWithOrg);
+
+
+        // Create mock attendees
+        const attendees = await Attendee.create([
             {
-                name: 'Vently',
-                owner: hosts[0].id,    
-                location: {
-                    address: '478 Dymond Ct',
-                    city: 'Palo Alto',
-                    state: 'CA',
-                    zip_code: '94306',
-                    coordinates: {
-                        latitude: 37.42857113789194,
-                        longitude: -122.12865206931156
-                    }
-                },
-                date_created: Date.now(),
-                admins: [],
-                status: CommunityStatus.ACTIVE
-            }
-        ] as unknown as CommunityDTO[]);
-        console.log('Created mock communities', communities);
+                phone_number: '+16505550001',
+                first_name: 'John',
+                last_name: 'Doe',
+                email: 'john.doe@example.com',
+                status: AttendeeStatus.ACTIVE,
+            },
+            {
+                phone_number: '+16505550002',
+                first_name: 'Jane',
+                last_name: 'Doe',
+                email: 'jane.doe@example.com',
+                status: AttendeeStatus.ACTIVE,
+            },
+        ]) as AttendeeDocument[];
+        console.log('Created mock attendees', attendees);
 
-        const updatedHosts = await hostService.getItems();
-        console.log('Updated hosts', updatedHosts);
 
         // Create mock events
         const events = await eventService.createItems([
             {
-                community_id: communities[0].id,
+                organization_id: organizations.id,
                 name: 'Tech Conference 2024',
-                image_url: null,
                 description: 'Annual technology conference',
                 event_times: {
                     start_date: new Date('2024-06-01T09:00:00Z'),
                     end_date: new Date('2024-06-03T17:00:00Z'),
-                    timezone: 'America/Los_Angeles'
+                    timezone: 'America/Los_Angeles',
                 },
                 status: EventStatus.ACTIVE,
+                geo_area_name: 'San Francisco',
                 location: {
                     address: '789 Conference Center',
                     city: 'San Francisco',
@@ -95,52 +143,46 @@ export async function createMockData() {
                     zip_code: '94105',
                     coordinates: {
                         latitude: 37.7749,
-                        longitude: -122.4194
-                    }
+                        longitude: -122.4194,
+                    },
                 },
                 ticket_tiers: [
                     {
-                        id: 'vip-pass',
                         name: 'VIP Pass',
                         description: 'Full access to all events',
-                        price: 49900, // $499.00
+                        price: 49900,
                         capacity: 100,
-                        number_remaining: 100,
-                        sold: 0,
-                        sales_window: {
-                            date: new Date('2024-01-01T00:00:00Z'),
-                            duration: 15552000, // 6 months in seconds
-                            timezone: 'America/Los_Angeles'
-                        }
-                    },
-                    {
-                        id: 'general-admission',
-                        name: 'General Admission',
-                        description: 'Standard conference access',
-                        price: 19900, // $199.00
-                        capacity: 500,
-                        number_remaining: 500,
-                        sold: 0,
                         sales_window: {
                             date: new Date('2024-01-01T00:00:00Z'),
                             duration: 15552000,
-                            timezone: 'America/Los_Angeles'
-                        }
-                    }
-                ],
-                sales: []
+                            timezone: 'America/Los_Angeles',
+                        },
+                    },
+                    {
+                        name: 'General Admission',
+                        description: 'Standard conference access',
+                        price: 19900,
+                        capacity: 500,
+                        sales_window: {
+                            date: new Date('2024-01-01T00:00:00Z'),
+                            duration: 15552000,
+                            timezone: 'America/Los_Angeles',
+                        },
+                    },
+                ] as TicketTier[],
+                created_by_id: users[0].id,
             },
             {
-                community_id: communities[0].id,
+                organization_id: organizations.id,
                 name: 'Tech Conference 2025',
-                image_url: null,
                 description: 'Annual technology conference 2',
                 event_times: {
                     start_date: new Date('2025-06-01T09:00:00Z'),
                     end_date: new Date('2025-06-03T17:00:00Z'),
-                    timezone: 'America/Los_Angeles'
+                    timezone: 'America/Los_Angeles',
                 },
                 status: EventStatus.ACTIVE,
+                geo_area_name: 'San Francisco',
                 location: {
                     address: '789 Conference Center',
                     city: 'San Francisco',
@@ -148,223 +190,90 @@ export async function createMockData() {
                     zip_code: '94105',
                     coordinates: {
                         latitude: 37.7749,
-                        longitude: -122.4194
-                    }
+                        longitude: -122.4194,
+                    },
                 },
                 ticket_tiers: [
-                    {
-                        id: 'vip-pass',
+                     {
                         name: 'VIP Pass',
                         description: 'Full access to all events',
-                        price: 49900, // $499.00
+                        price: 49900,
                         capacity: 100,
-                        number_remaining: 100,
-                        sold: 0,
-                        sales_window: {
-                            date: new Date('2024-01-01T00:00:00Z'),
-                            duration: 15552000, // 6 months in seconds
-                            timezone: 'America/Los_Angeles'
-                        }
-                    },
-                    {
-                        id: 'general-admission',
-                        name: 'General Admission',
-                        description: 'Standard conference access',
-                        price: 19900, // $199.00
-                        capacity: 500,
-                        number_remaining: 500,
-                        sold: 0,
                         sales_window: {
                             date: new Date('2024-01-01T00:00:00Z'),
                             duration: 15552000,
-                            timezone: 'America/Los_Angeles'
-                        }
-                    }
-                ],
-                sales: []
-            },            
-            {
-                community_id: communities[0].id,
-                name: 'Tech Conference 2026',
-                image_url: null,
-                description: 'Annual technology conference 3',
-                event_times: {
-                    start_date: new Date('2026-06-01T09:00:00Z'),
-                    end_date: new Date('2026-06-03T17:00:00Z'),
-                    timezone: 'America/Los_Angeles'
-                },
-                status: EventStatus.ACTIVE,
-                location: {
-                    address: '789 Conference Center',
-                    city: 'San Francisco',
-                    state: 'CA',
-                    zip_code: '94105',
-                    coordinates: {
-                        latitude: 37.7749,
-                        longitude: -122.4194
-                    }
-                },
-                ticket_tiers: [],
-                sales: []
+                            timezone: 'America/Los_Angeles',
+                        },
+                    },
+                    {
+                        name: 'General Admission',
+                        description: 'Standard conference access',
+                        price: 19900,
+                        capacity: 500,
+                        sales_window: {
+                            date: new Date('2024-01-01T00:00:00Z'),
+                            duration: 15552000,
+                            timezone: 'America/Los_Angeles',
+                        },
+                    },
+                ] as TicketTier[],
+                created_by_id: users[0].id,
             },
-
-        ] as unknown as EventDTO[]);
+        ] as any) as EventDocument[];
         console.log('Created mock events', events);
-        console.log('Events ticket tiers', events.map(event => event.ticket_tiers));
-
-        // Create mock users
-        const users = await userService.createItems([
+        
+        // Create mock ticket transactions
+        const ticket_transactions: TicketTransaction[] = [
             {
-                phone_number: '+16505564141',
-                name: {
-                    first_name: 'Brian',
-                    last_name: 'Hamacheck'
-                },
-                community_id: communities[0].id,
-                status: UserStatus.ACTIVE
+                user_id: attendees[0].id,
+                transaction_status: TicketTransactionStatus.SALE_COMPLETED,
+                payment_provider: PaymentProvider.STRIPE,
+                external_transaction_id: 'stripe_1',
+                external_customer_id: 'stripe_customer_1',
+                total_amount: 49900,
+                total_tax: 0,
+                total_fee: 0,
+                purchase_date: new Date(),
+                entry_ticket_groups: [{
+                    ticket_tier_id: events[0].ticket_tiers![0].id,
+                    ticket_tier_name: events[0].ticket_tiers![0].name,
+                    price: 49900,
+                    tax: 0,
+                    fee: 0,
+                    quantity: 1,
+                    checked_in: 0,
+                }]
             },
             {
-                phone_number: '+16692049364',
-                name: {
-                    first_name: 'Aaron',
-                    last_name: 'Lee'
-                },
-                community_id: communities[0].id,
-                status: UserStatus.ACTIVE
+                user_id: attendees[1].id,
+                transaction_status: TicketTransactionStatus.SALE_COMPLETED,
+                payment_provider: PaymentProvider.STRIPE,
+                external_transaction_id: 'stripe_2',
+                external_customer_id: 'stripe_customer_2',
+                total_amount: 19900,
+                total_tax: 0,
+                total_fee: 0,
+                purchase_date: new Date(),
+                entry_ticket_groups: [{
+                    ticket_tier_id: events[0].ticket_tiers![1].id,
+                    ticket_tier_name: events[0].ticket_tiers![1].name,
+                    price: 19900,
+                    tax: 0,
+                    fee: 0,
+                    quantity: 1,
+                    checked_in: 0,
+                }]
             }
-        ] as unknown as UserDTO[]);
-        console.log('Created mock users', users);
+        ];
 
+        await Event.findByIdAndUpdate(events[0].id, {
+            ticket_transactions: ticket_transactions
+        });
 
-        // Create mock ticket sales
-        const ticketSales = await ticketSaleService.createItems([
-            {
-                event_id: events[0].id,
-                user_id: users[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[0].ticket_tiers[0].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 49900,
-            },{
-                event_id: events[0].id,
-                user_id: users[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[0].ticket_tiers[0].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 49900,
-            },{
-                event_id: events[0].id,
-                user_id: users[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[0].ticket_tiers[1].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 19900,
-            },{
-                event_id: events[0].id,
-                user_id: users[1].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[0].ticket_tiers[1].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 19900,
-            },{
-                event_id: events[1].id,
-                user_id: users[1].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[1].ticket_tiers[0].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 49900,
-            },{
-                event_id: events[1].id,
-                user_id: users[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[1].ticket_tiers[0].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 49900,
-            },{
-                event_id: events[1].id,
-                user_id: users[1].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: events[1].ticket_tiers[1].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 19900,
-            },
-        ] as unknown as TicketSaleDTO[]);
-        console.log('Created mock ticket sales', ticketSales);
-        const newEvents = await eventService.getItems();
-        console.log('New events', newEvents);
-        console.log("New event Ticket Tiers", newEvents.map(event => event.ticket_tiers));
-        const newUsers = await userService.getItems();
-        console.log('New users', newUsers);
-
-        await eventService.addEventTicketTiers(newEvents[0].id, [{
-            id: v4(),
-            name: 'Another Ticket Tier',
-            description: '',
-            price: 5999,
-            capacity: 100,
-            number_remaining: 100,
-            sold: 0,
-            sales_window: {
-                date: new Date('2024-01-01T00:00:00Z'),
-                duration: 15552000,
-                timezone: 'America/Los_Angeles'
-            }
-        }])
-
-
-        const newEvents2 = await eventService.getItems();
-        const newTicketSales = await ticketSaleService.createItems([
-            {
-                event_id: newEvents2[0].id,
-                user_id: newUsers[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: newEvents2[0].ticket_tiers[2].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 5999,
-            },    
-            {
-                event_id: newEvents2[2].id,
-                user_id: newUsers[0].id,
-                status: TicketSaleStatus.ACTIVE,
-                ticket_tier_id: newEvents2[2].ticket_tiers[0].id,
-                purchase_info: {
-                    purchase_date: Date.now(),
-                    stripe_id: '1234567890'
-                },
-                price: 5999,
-            },
-
-        ] as unknown as TicketSaleDTO[]);
-        console.log('Created mock ticket sales', newTicketSales);
         const finalEvents = await eventService.getItems();
-        console.log("finalEvents", finalEvents);
-        console.log("finalEventsTicketTiers", finalEvents.map(event => event.ticket_tiers));
+        console.log("finalEvents", finalEvents.map((e: EventDTO) => ({...e, ticket_transactions: e.ticket_transactions?.length})));
 
-        //Testing adding and removing admins from a community
+
         console.log('All mock data created');
     } catch (error) {
         console.error('Error creating mock data:\n', error);

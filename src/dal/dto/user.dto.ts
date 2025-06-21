@@ -1,4 +1,4 @@
-import { BaseDTO } from "./base.dto";
+import { BaseDTO, UpdateBaseDTO } from "./base.dto";
 
 // ============================================================================
 // ENUMS
@@ -44,7 +44,7 @@ export interface UserDTO extends BaseDTO {
     status: UserStatus;
 }
 
-export interface CreateUserDTO extends Omit<UserDTO, 'id' | 'date_created'> {
+export interface CreateUserDTO extends BaseDTO {
     phone_number: string;
     email?: string;
     first_name: string;
@@ -54,6 +54,12 @@ export interface CreateUserDTO extends Omit<UserDTO, 'id' | 'date_created'> {
     status: UserStatus;
 }
 
-export interface UpdateUserDTO extends Partial<Omit<UserDTO, 'id' | 'date_created'>> {
-    _id: string;
+export interface UpdateUserDTO extends UpdateBaseDTO {
+    phone_number: string;
+    email?: string;
+    first_name: string;
+    last_name?: string;
+    profile_photo_id?: string;
+    organizations?: OrganizationMembership[];
+    status: UserStatus;
 }

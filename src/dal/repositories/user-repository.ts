@@ -1,13 +1,10 @@
-import { User, UserDocument, UserDocumentToUserDTO } from '@/infrastructure/mongodb/models/user';
+import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { organizationRepository } from './organization-repository';
-import { UserDTO, UpdateUserDTO } from '@/dal/dto/user.dto';
-import { OrganizationDTO } from '@/dal/dto/organization.dto';
-import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { UserDTO } from '@/dal/dto/user.dto';
 
-export class UserRepository extends BaseRepository<UserDocument, UserDTO, UpdateUserDTO, typeof UserDocumentToUserDTO> {
+export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
     constructor() {
-        super(User, UserDocumentToUserDTO);
+        super(User, UserDocumentToUserDTO, UserDTOToUserDocument);
     }
 
     //READ OPERATIONS
@@ -20,31 +17,10 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, Update
         await this.ensureConnection();
         return this.find({phone_number: phoneNumber});
     }
-    
-    /**
-     * Find all users in an organization
-     * @param organizationId - The ID of the organization to find users in
-     * @returns The users found
-     */
-    async findByOrganization(organizationId: string): Promise<UserDTO[]> {
-        await this.ensureConnection();
-        return this.find({'organizations.organization_id': toMongooseId(organizationId)});
-    }
 
-    /**
-     * Find all organizations a user is a member of
-     * @param userId - The ID of the user to find organizations for
-     * @returns The organizations found
-     */
-    async findOrganizationsByUser(userId: string): Promise<OrganizationDTO[]> {
+    async createUser(userData: Partial<UserDTO>): Promise<UserDTO> {
         await this.ensureConnection();
-        const user = await this.findById(userId);
-        if (!user || !user.organizations) {
-            throw new Error('User not found or has no organizations');
-        }
-        const organizationIds = user.organizations.map(org => org.organization_id);
-        const organizations = await organizationRepository.findByIds(organizationIds);
-        return organizations;
+        return this.create(userData as UserDTO);
     }
 }
 

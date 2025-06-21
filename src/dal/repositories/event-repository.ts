@@ -1,12 +1,22 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO, UpdateEventDTO } from '@/dal/dto/event.dto';
+import { EventDTO } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
-import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
+import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 
-export class EventRepository extends BaseRepository<EventDocument, EventDTO, UpdateEventDTO, typeof EventDocumentToDTO> {
+export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
-        super(Event, EventDocumentToDTO);
+        super(Event, EventDocumentToDTO, EventDTOToEventDocument);
+    }
+
+    /**
+     * Create a new event
+     * @param eventData - The event data to create
+     * @returns The created event
+     */
+    async createEvent(eventData: EventDTO): Promise<EventDTO> {
+        await this.ensureConnection();
+        return this.create(eventData);
     }
 
     //READ OPERATIONS
