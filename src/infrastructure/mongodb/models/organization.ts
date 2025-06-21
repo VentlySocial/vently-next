@@ -30,7 +30,6 @@ const organizationSchema = new Schema<OrganizationDocument>({
         ref: 'User',
     },
     primary_location: {
-        required: false,
         name: {
             type: String,
             required: false,

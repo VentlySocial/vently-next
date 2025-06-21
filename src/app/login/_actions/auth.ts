@@ -1,9 +1,8 @@
 'use server'
 
-import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { config } from "@/configs/config";
 import { login } from "@/lib/auth";
-import { createSession } from "@/lib/session";
+import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { redirect } from "next/navigation";
 import { FormState } from "../_types/form-state";
 
@@ -41,12 +40,6 @@ export async function VerifyCode(state: FormState, formData: FormData) : Promise
     if (response) {
         const user = await login(phoneNumber as string);
         if (user) {
-            await createSession({ 
-                phoneNumber: user.phoneNumber,
-                userId: user.id,
-                roles: user.roles,
-                communityId: user.communityId
-            });
             redirect('/dashboard');
         } else {
             return { success: false };

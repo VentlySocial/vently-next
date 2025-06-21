@@ -22,6 +22,20 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
             throw new ServiceError('Failed to get user by phone number');
         }
     }
+
+    /**
+     * Create a new user
+     * @param userData - The user data to create
+     * @returns The created user
+     */
+    async createUser(userData: Partial<UserDTO>): Promise<UserDTO> {
+        try {
+            const user = await this.repository.createUser(userData);
+            return user;
+        } catch {
+            throw new ServiceError('Failed to create user');
+        }
+    }
 }
 
 // Export a singleton instance

@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { Location } from '@dal/dto/location';
+import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
 import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider, EntryTicketGroup } from '@/dal/dto/event.dto';
 
@@ -25,7 +25,7 @@ export interface EventDocument extends Document {
   };
   status: EventStatus;
   geo_area_name: string;
-  location: Location;
+  location: PhysicalLocation;
   ticket_tiers: TicketTier[];
   ticket_transactions: TicketTransaction[];
   promo_codes: PromoCode[];
@@ -359,10 +359,20 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
     eventDocument.ticketing_type = eventDTO.ticketing_type;
   }
   if (eventDTO.third_party_ticketing_details !== undefined) {
-    eventDocument.third_party_ticketing_details = eventDTO.third_party_ticketing_details;
+    eventDocument.third_party_ticketing_details = {
+      provider_name: eventDTO.third_party_ticketing_details.provider_name,
+      event_id: eventDTO.third_party_ticketing_details.event_id ?? null,
+      event_page_url: eventDTO.third_party_ticketing_details.event_page_url,
+      min_price: eventDTO.third_party_ticketing_details.min_price ?? null,
+      max_price: eventDTO.third_party_ticketing_details.max_price ?? null,
+    };
   }
   if (eventDTO.event_times !== undefined) {
-    eventDocument.event_times = eventDTO.event_times;
+    eventDocument.event_times = {
+      start_date: eventDTO.event_times.start_date,
+      end_date: eventDTO.event_times.end_date ?? null,
+      timezone: eventDTO.event_times.timezone,
+    };
   }
   if (eventDTO.status !== undefined) {
     eventDocument.status = eventDTO.status;
@@ -371,7 +381,13 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
     eventDocument.geo_area_name = eventDTO.geo_area_name;
   }
   if (eventDTO.location !== undefined) {
-    eventDocument.location = eventDTO.location;
+    eventDocument.location = {
+      address: eventDTO.location.address,
+      city: eventDTO.location.city,
+      state: eventDTO.location.state,
+      zip_code: eventDTO.location.zip_code,
+      coordinates: eventDTO.location.coordinates,
+    };
   }
   if (eventDTO.ticket_tiers !== undefined) {
     eventDocument.ticket_tiers = eventDTO.ticket_tiers;
@@ -380,8 +396,8 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
     eventDocument.lineup = eventDTO.lineup;
   }
   if (eventDTO.ticket_transactions !== undefined) {
-    eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransactionDocument => ({
-      user_id: new mongoose.Types.ObjectId(t.user_id),
+    eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransaction => ({
+      user_id: t.user_id,
       transaction_status: t.transaction_status,
       payment_provider: t.payment_provider,
       external_transaction_id: t.external_transaction_id,

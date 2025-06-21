@@ -10,7 +10,7 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  const events = await eventService.getOrganizationEvents(session.organizationId)
+  const events = await eventService.getOrganizationEvents(session.currentOrganization?.organization_id ?? '')
 
   return (
    <DashboardContainer events={events} />

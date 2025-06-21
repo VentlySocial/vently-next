@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react';
 import Image from 'next/image';
-import { LineupDTO } from '@/dal/dto/lineup.dto';
 import { Button } from '@/components/ui/button';
+import { LineupEntry } from '@/dal/dto/event.dto';
 
 function AddLineupButton() {
   return (
@@ -15,12 +15,12 @@ function AddLineupButton() {
   );
 }
 
-function LineupCard({ item }: { item: LineupDTO }) {
+function LineupCard({ item }: { item: LineupEntry }) {
   return (
     <div className="flex flex-col items-center w-20">
       <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-neutral-800">
         <Image
-          src={item.imageUrl}
+          src={item.photo_id ?? '/mock/artist-1.jpg'}
           alt={item.name}
           width={80}
           height={80}
@@ -42,7 +42,7 @@ function LineupCard({ item }: { item: LineupDTO }) {
   );
 }
 
-export function LineupTable({items}: {items: LineupDTO[]}) {
+export function LineupTable({items}: {items: LineupEntry[]}) {
   return (
 <div className='w-full border-t-1 border-neutral-800 p-6'>
       <div className='flex items-center justify-between mb-6'>

@@ -1,6 +1,6 @@
 
 import EventDetailsCard from './event-details-card';
-import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
+import { EventDTO } from '@/dal/dto/event.dto';
 import {
   Tabs,
   TabsContent,
@@ -16,11 +16,11 @@ export function EventDetailsTab({evt}: {evt: EventDTO}) {
     <div className='flex flex-col gap-4 w-full mt-6'>
       <EventDetailsCard
         name={evt.name}
-        image_url={evt.image_url}
+        image_url={evt.flyer_image_id ?? null}
         description={evt.description}
         event_times={{
           start_date: evt.event_times.start_date,
-          end_date: evt.event_times.end_date,
+          end_date: evt.event_times.end_date ?? null,
           timezone: evt.event_times.timezone,
         }}
         status={evt.status}
@@ -44,10 +44,10 @@ export function EventDetailsTab({evt}: {evt: EventDTO}) {
           <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger>
         </TabsList>
         <TabsContent value='tickets'>
-          <TicketsTable tickets={evt.ticket_tiers} />
+          <TicketsTable tickets={evt.ticket_tiers ?? []} />
         </TabsContent>
         <TabsContent value='lineup'>
-          <LineupTable items={evt.lineup} />
+          <LineupTable items={evt.lineup ?? []} />
         </TabsContent>
         <TabsContent value='promo-codes'>
           <PromoCodesTable />
