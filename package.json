@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "ssh-proxy": "./scripts/ssh-proxy/connect.sh",
-    "mongo-express": "docker compose -f mongo-express/mongo-express-docker-compose.yml up -d"
+    "mongo-express": "docker compose -f mongo-express-docker-compose.yml up -d"
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.830.0",

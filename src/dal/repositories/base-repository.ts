@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
-import { BaseDTO, UpdateBaseDTO } from '@/dal/dto/base.dto';
+import { BaseDTO } from '@/dal/dto/base.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export type SearchSortSpecification = {
@@ -10,18 +10,20 @@ export type SearchSortSpecification = {
 export abstract class BaseRepository<
     T extends mongoose.Document, 
     B extends BaseDTO,
-    W extends UpdateBaseDTO,
-    F extends (doc: T) => B
+    F extends (doc: T) => B,
+    D extends (dto: Partial<B>) => Partial<T>
 > {
-    private model: mongoose.Model<T>;
-    private transformFunction: F;
+    protected model: mongoose.Model<T>;
+    protected toDTO: F;
+    protected toDocument: D;
     /**
      * Constructor for the BaseRepository class
      * @param model - The model to use for the repository
      */
-    constructor(model: mongoose.Model<T>, transformFunction: F) {
+    constructor(model: mongoose.Model<T>, toDTO: F, toDocument: D) {
         this.model = model;
-        this.transformFunction = transformFunction;
+        this.toDTO = toDTO;
+        this.toDocument = toDocument;
     }
     
     /**
@@ -39,8 +41,8 @@ export abstract class BaseRepository<
      */
     async create(data: B): Promise<B> {
         await this.ensureConnection();
-        const document = new this.model(data);
-        return this.transformFunction(await document.save());
+        const document = new this.model(this.toDocument(data));
+        return this.toDTO(await document.save());
     }
 
     /**
@@ -50,8 +52,8 @@ export abstract class BaseRepository<
      */
         async createMany(dataArray: B[]): Promise<B[]> {
         await this.ensureConnection();
-        const documents = dataArray.map(data => new this.model(data));
-        return (await this.model.insertMany(documents)).map(doc => this.transformFunction(doc));
+        const documents = dataArray.map(data => new this.model(this.toDocument(data)));
+        return (await this.model.insertMany(documents)).map(doc => this.toDTO(doc));
     }
 
     /**
@@ -62,7 +64,7 @@ export abstract class BaseRepository<
     async findById(id: string): Promise<B | null> {
         await this.ensureConnection();
         const doc = await this.model.findById(toMongooseId(id));
-        return doc ? this.transformFunction(doc) : null;
+        return doc ? this.toDTO(doc) : null;
     }
 
     /**
@@ -73,7 +75,7 @@ export abstract class BaseRepository<
         // If ids array is empty, return empty array immediately to avoid unnecessary query
         if (ids.length === 0) return [];
         const docs = await this.model.find({_id: {$in: ids.map(id => toMongooseId(id))}});
-        return docs.map(doc => this.transformFunction(doc));
+        return docs.map(doc => this.toDTO(doc));
     }
 
     /**
@@ -89,7 +91,7 @@ export abstract class BaseRepository<
     ): Promise<B[]> {
         await this.ensureConnection();
         const docs = await this.model.find(query, null, options).sort(sort);
-        return docs.map(doc => this.transformFunction(doc));
+        return docs.map(doc => this.toDTO(doc));
     }
 
     /**
@@ -100,7 +102,7 @@ export abstract class BaseRepository<
     async findOne(query: mongoose.FilterQuery<T> = {}): Promise<B | null> {
         await this.ensureConnection();
         const doc = await this.model.findOne(query);
-        return doc ? this.transformFunction(doc) : null;
+        return doc ? this.toDTO(doc) : null;
     }
 
     /**
@@ -129,7 +131,7 @@ export abstract class BaseRepository<
         ]);
         
         return {
-            data: data.map(doc => this.transformFunction(doc)),
+            data: data.map(doc => this.toDTO(doc)),
             pagination: {
                 total,
                 page,
@@ -154,62 +156,6 @@ export abstract class BaseRepository<
     }
 
     /**
-     * Update a document by ID
-     * @param id - The ID of the document to update
-     * @param updateData - The data to update the document with
-     * @returns The updated document
-     */
-    async updateById(id: string, updateData: W): Promise<B | null> {
-        await this.ensureConnection();
-        const doc = await this.model.findByIdAndUpdate(id, updateData, { new: true });
-        return doc ? this.transformFunction(doc) : null;
-    }
-
-    /**
-     * Update multiple documents by their IDs
-     * @param updates - Array of partial updates with document IDs
-     * @returns Object with counts and the updated documents
-     */
-    async updateManyById(updates: Array<W>): Promise<{
-        updatedDocuments: B[];
-    }> {
-        await this.ensureConnection();
-        
-        // Use bulkWrite for efficient batch processing
-        const bulkOperations = updates.map(update => {
-            // Extract the ID and remove it from the update data
-            const { id, ...updateData } = update;
-            
-            return {
-                updateOne: {
-                    filter: { _id: toMongooseId(id) },
-                    update: { $set: updateData }
-                }
-            };
-        });
-
-
-        console.log('bulkOperations');
-        bulkOperations.forEach(operation => {
-            console.log('operation', operation.updateOne.filter, operation.updateOne.update);
-        });
-        
-        if (bulkOperations.length === 0) {
-            return {updatedDocuments: [] };
-        }
-        const result = await this.model.bulkWrite(bulkOperations);
-        console.log('result', result);
-        // Fetch the updated documents
-        const updatedIds = updates.map(update => update.id);
-        const updatedDocuments = await this.findByIds(updatedIds);
-        console.log('updatedDocuments', updatedDocuments);
-        
-        return {
-            updatedDocuments
-        };
-    }
-
-    /**
      * Delete a document by ID
      * @param id - The ID of the document to delete
      * @returns The deleted document
@@ -217,7 +163,7 @@ export abstract class BaseRepository<
     async deleteById(id: string): Promise<B | null> {
         await this.ensureConnection();
         const doc = await this.model.findByIdAndDelete(toMongooseId(id));
-        return doc ? this.transformFunction(doc) : null;
+        return doc ? this.toDTO(doc) : null;
     }
 
     /**
@@ -261,23 +207,6 @@ export abstract class BaseRepository<
         const missingIds = ids.filter(id => !existingIdsSet.has(id.toString()));
 
         return missingIds;
-    }
-
-    /**
-     * Perform an atomic update operation (findOneAndUpdate)
-     * @param query - The query to find the document
-     * @param updateData - The data to update the document with
-     * @param options - Options for the operation
-     * @returns The updated document
-     */
-    async findOneAndUpdate(
-        query: mongoose.FilterQuery<T> = {}, 
-        updateData: Partial<W>, 
-        options: { new?: boolean; upsert?: boolean } = { new: true }
-    ): Promise<B | null> {
-        await this.ensureConnection();
-        const doc = await this.model.findOneAndUpdate(query, updateData as Partial<T>, options);
-        return doc ? this.transformFunction(doc) : null;
     }
 
 } 

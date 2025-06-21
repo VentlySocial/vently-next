@@ -1,21 +1,14 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { createModel } from './index';
+import { createModel, toMongooseId } from './index';
 import { OrganizationDTO, OrganizationStatus } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 
 export interface OrganizationDocument extends Document {
     name: string;
-    logo_url: string | null;
-    //TODO: add back after MVP
-    // arr_range: string;
-    // size: number;
-    created_by_id: mongoose.Types.ObjectId;
-    //TODO: add back after MVP
-    // category: string;
-    primary_location: PhysicalLocation;
-    //Date created in milliseconds since epoch, since it is for record keeping
-    date_created: number;
-    owners: mongoose.Types.ObjectId[];
+    logo_url?: string;
+    created_by_id?: mongoose.Types.ObjectId;
+    primary_location?: PhysicalLocation;
+    date_created: Date;
     status: OrganizationStatus;
 }
 
@@ -33,10 +26,11 @@ const organizationSchema = new Schema<OrganizationDocument>({
     },
     created_by_id: {
         type: mongoose.Schema.Types.ObjectId,
-        required: true,
+        required: false,
         ref: 'User',
     },
     primary_location: {
+        required: false,
         name: {
             type: String,
             required: false,
@@ -69,15 +63,11 @@ const organizationSchema = new Schema<OrganizationDocument>({
         },
     },
     date_created: {
-        type: Number,
+        type: Date,
         required: true,
-        default: () => Date.now(),
+        default: () => new Date(),
     },
-    owners: {
-        type: [mongoose.Schema.Types.ObjectId],
-        required: true,
-        ref: 'User',
-    },
+
     status: {
         type: String,
         required: true,
@@ -92,11 +82,22 @@ export const OrganizationDocumentToDTO = (organization: OrganizationDocument): O
         id: organization.id,
         name: organization.name,
         logo_url: organization.logo_url ?? undefined,
-        created_by_id: organization.created_by_id.toString(),
+        created_by_id: organization.created_by_id?.toString(),
         primary_location: organization.primary_location,
         date_created: new Date(organization.date_created),
-        owners: organization.owners.map((admin) => admin.toString()),
         status: organization.status,
+    }
+}
+
+export const OrganizationDTOToOrganizationDocument = (organizationDTO: Partial<OrganizationDTO>): Partial<OrganizationDocument> => {
+    return {
+        _id: organizationDTO.id ? toMongooseId(organizationDTO.id) : undefined,
+        name: organizationDTO.name,
+        logo_url: organizationDTO.logo_url ?? undefined,
+        created_by_id: organizationDTO.created_by_id ? toMongooseId(organizationDTO.created_by_id) : undefined,
+        primary_location: organizationDTO.primary_location,
+        date_created: organizationDTO.date_created,
+        status: organizationDTO.status,
     }
 }
 

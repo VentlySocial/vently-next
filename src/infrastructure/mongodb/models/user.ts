@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
 import { UserDTO, UserStatus, OrganizationMembership, OrganizationRole } from '@/dal/dto/user.dto';
+import { toMongooseId } from '../utils/mongooseId';
 
 // Interface for the User document (what's stored in MongoDB)
 export interface UserDocument extends Document {
@@ -70,13 +71,24 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
       last_name: user.last_name,
       profile_photo_id: user.profile_photo_id ?? undefined,
       date_created: user.date_created,
-      organizations: user.organizations.map(org => ({
-        organization_id: org.organization_id.toString(),
-        role: org.role,
-      })),
+      organizations: user.organizations,
       status: user.status,
   }
 }
+
+export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): Partial<UserDocument> => {
+  return {
+      _id: userDTO.id ? toMongooseId(userDTO.id) : undefined,
+      phone_number: userDTO.phone_number,
+      first_name: userDTO.first_name,
+      last_name: userDTO.last_name,
+      profile_photo_id: userDTO.profile_photo_id ?? null,
+      date_created: userDTO.date_created,
+      organizations: userDTO.organizations,
+      status: userDTO.status,
+  }
+}
+
 
 // Create and export the model
 // Using type assertion to properly type the model with both instance and static methods

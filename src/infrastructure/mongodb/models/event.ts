@@ -337,6 +337,86 @@ const eventSchema = new Schema<EventDocument>({
 //Will need to get all events for a community and then filter by status, then filter by end date and sort by start date
 eventSchema.index({ "organization_id":1 });
 
+export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<EventDocument> => {
+  const eventDocument: Partial<EventDocument> = {};
+
+  if (eventDTO.organization_id !== undefined) {
+    eventDocument.organization_id = new mongoose.Types.ObjectId(eventDTO.organization_id);
+  }
+  if (eventDTO.name !== undefined) {
+    eventDocument.name = eventDTO.name;
+  }
+  if (eventDTO.flyer_image_id !== undefined) {
+    eventDocument.flyer_image_id = eventDTO.flyer_image_id;
+  }
+  if (eventDTO.description !== undefined) {
+    eventDocument.description = eventDTO.description;
+  }
+  if (eventDTO.music_genres !== undefined) {
+    eventDocument.music_genres = eventDTO.music_genres;
+  }
+  if (eventDTO.ticketing_type !== undefined) {
+    eventDocument.ticketing_type = eventDTO.ticketing_type;
+  }
+  if (eventDTO.third_party_ticketing_details !== undefined) {
+    eventDocument.third_party_ticketing_details = eventDTO.third_party_ticketing_details;
+  }
+  if (eventDTO.event_times !== undefined) {
+    eventDocument.event_times = eventDTO.event_times;
+  }
+  if (eventDTO.status !== undefined) {
+    eventDocument.status = eventDTO.status;
+  }
+  if (eventDTO.geo_area_name !== undefined) {
+    eventDocument.geo_area_name = eventDTO.geo_area_name;
+  }
+  if (eventDTO.location !== undefined) {
+    eventDocument.location = eventDTO.location;
+  }
+  if (eventDTO.ticket_tiers !== undefined) {
+    eventDocument.ticket_tiers = eventDTO.ticket_tiers;
+  }
+  if (eventDTO.lineup !== undefined) {
+    eventDocument.lineup = eventDTO.lineup;
+  }
+  if (eventDTO.ticket_transactions !== undefined) {
+    eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransactionDocument => ({
+      user_id: new mongoose.Types.ObjectId(t.user_id),
+      transaction_status: t.transaction_status,
+      payment_provider: t.payment_provider,
+      external_transaction_id: t.external_transaction_id,
+      external_customer_id: t.external_customer_id,
+      total_amount: t.total_amount,
+      total_tax: t.total_tax,
+      total_fee: t.total_fee,
+      total_refunded: t.total_refunded,
+      purchase_date: t.purchase_date,
+      refund_date: t.refund_date,
+      entry_ticket_groups: t.entry_ticket_groups,
+    }));
+  }
+  if (eventDTO.promo_codes !== undefined) {
+    eventDocument.promo_codes = eventDTO.promo_codes;
+  }
+  if (eventDTO.web_links !== undefined) {
+    eventDocument.web_links = eventDTO.web_links;
+  }
+  if (eventDTO.is_event_series !== undefined) {
+    eventDocument.is_event_series = eventDTO.is_event_series;
+  }
+  if (eventDTO.event_series_parent_id !== undefined) {
+    eventDocument.event_series_parent_id = eventDTO.event_series_parent_id;
+  }
+  if (eventDTO.is_scrapped !== undefined) {
+    eventDocument.is_scrapped = eventDTO.is_scrapped;
+  }
+  if (eventDTO.created_by_id !== undefined) {
+    eventDocument.created_by_id = new mongoose.Types.ObjectId(eventDTO.created_by_id);
+  }
+
+  return eventDocument;
+};
+
 
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
   const eventDTO: EventDTO = {
