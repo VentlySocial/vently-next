@@ -1,7 +1,12 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
-import { UserDTO, UserStatus, OrganizationMembership, OrganizationRole } from '@/dal/dto/user.dto';
+import { UserDTO, UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { toMongooseId } from '../utils/mongooseId';
+
+export interface OrganizationMembershipDocument {
+  organization_id: mongoose.Types.ObjectId;
+  role: OrganizationRole;
+}
 
 // Interface for the User document (what's stored in MongoDB)
 export interface UserDocument extends Document {
@@ -10,7 +15,7 @@ export interface UserDocument extends Document {
   last_name: string;
   profile_photo_id: string | null;
   date_created: Date;
-  organizations: OrganizationMembership[];
+  organizations: OrganizationMembershipDocument[];
   status: UserStatus;
 }
 
@@ -65,13 +70,16 @@ userSchema.index({ 'organizations.organization_id': 1 });
 
 export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
   return {
-      id: user.id,
+      id: (user._id as mongoose.Types.ObjectId).toString(),
       phone_number: user.phone_number,
       first_name: user.first_name,
       last_name: user.last_name,
       profile_photo_id: user.profile_photo_id ?? undefined,
       date_created: user.date_created,
-      organizations: user.organizations,
+      organizations: user.organizations.map(o => ({
+        organization_id: o.organization_id.toString(),
+        role: o.role
+      })),
       status: user.status,
   }
 }
@@ -84,7 +92,10 @@ export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): Partial<UserDo
       last_name: userDTO.last_name,
       profile_photo_id: userDTO.profile_photo_id ?? null,
       date_created: userDTO.date_created,
-      organizations: userDTO.organizations,
+      organizations: userDTO.organizations?.map(o => ({
+        organization_id: toMongooseId(o.organization_id),
+        role: o.role
+      })) ?? [],
       status: userDTO.status,
   }
 }
