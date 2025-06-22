@@ -71,7 +71,8 @@ ticketSaleSchema.index({ event_id: 1, buyer_id: 1 });
 ticketSaleSchema.index({ 'payment_reference': 1 }, { unique: true, sparse: true });
 
 // Create and export the model
-export const TicketSale = model<TicketSaleDocument>('TicketSale', ticketSaleSchema);
+export const TicketSale = (mongoose.models.TicketSale as mongoose.Model<TicketSaleDocument>) || 
+    model<TicketSaleDocument>('TicketSale', ticketSaleSchema);
 
 // Conversion functions
 export const TicketSaleDocumentToDTO = (doc: TicketSaleDocument): TicketSaleDTO => {
