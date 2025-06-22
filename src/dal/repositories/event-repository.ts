@@ -1,9 +1,10 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus, TicketTransaction } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { v4 as uuidv4 } from 'uuid';
+import { ObjectId } from 'mongodb';
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
@@ -364,7 +365,106 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             }, 0);
         }, 0);
     }
-}
 
+
+    /**
+     * Check in a ticket group
+     * @param eventId - The ID of the event
+     * @param transactionId - The ID of the transaction
+     * @param ticketTierId - The ID of the ticket tier
+     * @param checkInCount - Number of tickets to check in
+     * @returns The updated event
+     */
+    async checkInEntryTicketGroup(
+        eventId: string,
+        transactionId: string,
+        ticketTierId: string,
+        checkInCount: number
+    ): Promise<EventDTO> {
+        await this.ensureConnection();
+        
+        const event = await Event.findById(toMongooseId(eventId));
+        if (!event) {
+            throw new Error('Event not found');
+        }
+
+        // Find the transaction
+        const transaction = event.ticket_transactions?.find(
+            t => t.id === transactionId
+        );
+        
+        if (!transaction) {
+            throw new Error('Transaction not found');
+        }
+
+        // Find the ticket group to check in
+        const ticketGroup = transaction.entry_ticket_groups.find(
+            g => g.ticket_tier_id === ticketTierId
+        );
+        
+        if (!ticketGroup) {
+            throw new Error('Ticket group not found');
+        }
+
+        // Check if we can check in the requested number of tickets
+        if ((ticketGroup.checked_in || 0) + checkInCount > ticketGroup.quantity) {
+            throw new Error('Cannot check in more tickets than purchased');
+        }
+
+        // Update the checked_in count
+        ticketGroup.checked_in = (ticketGroup.checked_in || 0) + checkInCount;
+        
+        // Save the updated event
+        const updatedEvent = await event.save();
+        return EventDocumentToDTO(updatedEvent);
+    }
+
+    
+    /**
+     * Search for events by name with pagination
+     * @param searchText - The text to search for in event names
+     * @param organizationId - Optional organization ID to filter by
+     * @param page - Page number (1-based)
+     * @param limit - Number of results per page
+     * @returns Object containing events and pagination info
+     */
+    async searchForEventByName(
+        searchText: string,
+        organizationId?: string,
+        page: number = 1,
+        limit: number = 10
+    ): Promise<{ events: EventDTO[], total: number, page: number, totalPages: number }> {
+        await this.ensureConnection();
+        
+        const query: any = {
+            name: { $regex: searchText, $options: 'i' },
+            status: { $ne: 'deleted' } // Don't return deleted events
+        };
+
+        if (organizationId) {
+            query.organization_id = toMongooseId(organizationId);
+        }
+
+        const skip = (page - 1) * limit;
+        
+        const [events, total] = await Promise.all([
+            Event.find(query)
+                .sort({ 'event_times.start_date': -1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+            Event.countDocuments(query)
+        ]);
+
+        return {
+            events: events.map(event => EventDocumentToDTO(event)),
+            total,
+            page,
+            totalPages: Math.ceil(total / limit)
+        };
+    }
+
+   
+}
 // Export a singleton instance
 export const eventRepository = new EventRepository(); 

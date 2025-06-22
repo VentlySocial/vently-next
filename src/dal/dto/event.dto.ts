@@ -136,6 +136,7 @@ export interface TicketTier {
 }
 
 export interface TicketTransaction {
+    id: string;
     user_id: string;
     transaction_status: TicketTransactionStatus;
     payment_provider: PaymentProvider;

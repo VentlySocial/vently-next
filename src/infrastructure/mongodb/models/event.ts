@@ -5,6 +5,7 @@ import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
 import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider, EntryTicketGroup } from '@/dal/dto/event.dto';
 
 export interface TicketTransactionDocument {
+  id: string;
   user_id: mongoose.Types.ObjectId;
   transaction_status: TicketTransactionStatus;
   payment_provider: PaymentProvider;
@@ -415,6 +416,7 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
   }
   if (eventDTO.ticket_transactions !== undefined) {
       eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransactionDocument => ({
+        id: t.id,
         user_id: new mongoose.Types.ObjectId(t.user_id),
       transaction_status: t.transaction_status,
       payment_provider: t.payment_provider,
@@ -488,6 +490,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       ticket_tiers: event.ticket_tiers,
       lineup: event.lineup,
       ticket_transactions: event.ticket_transactions.map((t): TicketTransaction => ({
+        id: t.id,
         user_id: t.user_id.toString(),
         transaction_status: t.transaction_status,
         payment_provider: t.payment_provider,
