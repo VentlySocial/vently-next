@@ -38,6 +38,50 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     }
 
     /**
+     * Update an existing event
+     * @param eventId - The ID of the event to update
+     * @param updateData - The data to update the event with
+     * @returns The updated event
+     * @throws {ServiceError} If the update operation fails
+     */
+    async updateEvent(eventId: string, updateData: Partial<EventDTO>): Promise<EventDTO> {
+        try {
+            // Validate input
+            if (!eventId || typeof eventId !== 'string') {
+                throw new ServiceError('Valid event ID is required');
+            }
+            
+            if (!updateData || typeof updateData !== 'object' || Object.keys(updateData).length === 0) {
+                throw new ServiceError('Update data is required');
+            }
+
+            // Check if the event exists
+            const existingEvent = await this.getEventById(eventId);
+            if (!existingEvent) {
+                throw new ServiceError('Event not found');
+            }
+
+            // Prevent updating certain fields
+            const { id, organization_id, created_by_id, ticket_transactions, ...safeUpdateData } = updateData;
+            
+            // Update the event
+            const updatedEvent = await this.repository.updateEvent(eventId, safeUpdateData);
+            
+            if (!updatedEvent) {
+                throw new ServiceError('Failed to update event');
+            }
+
+            return updatedEvent;
+        } catch (error) {
+            console.error('Error updating event:', error);
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            throw new ServiceError('Failed to update event');
+        }
+    }
+
+    /**
      * Add a lineup entry to an event
      * @param eventId - The ID of the event
      * @param lineupEntry - The lineup entry to add

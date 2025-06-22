@@ -21,6 +21,22 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         return this.create(eventData);
     }
 
+    /**
+     * Update an existing event
+     * @param eventId - The ID of the event to update
+     * @param updateData - The data to update the event with
+     * @returns The updated event or null if not found
+     */
+    async updateEvent(eventId: string, updateData: Partial<EventDTO>): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        
+        // Exclude certain fields that shouldn't be updated directly
+        const { id, organization_id, created_by_id, ticket_transactions, ...safeUpdateData } = updateData;
+        
+        // Update the event using the base repository's update method
+        return this.update(eventId, safeUpdateData as Partial<EventDTO>);
+    }
+
     //READ OPERATIONS
     /**
      * Find events by organization
