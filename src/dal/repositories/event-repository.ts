@@ -1,8 +1,9 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO } from '@/dal/dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
+import { v4 as uuidv4 } from 'uuid';
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
@@ -54,6 +55,220 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             : textSearchQuery;
         
         return this.find(query);
+    }
+
+    /**
+     * Add a lineup entry to an event
+     * @param eventId - The ID of the event
+     * @param lineupEntry - The lineup entry to add
+     * @returns The updated event
+     */
+    async addLineupEntry(eventId: string, lineupEntry: LineupEntry): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        const event = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $push: { lineup: lineupEntry } },
+            { new: true }
+        );
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Update a lineup entry in an event
+     * @param eventId - The ID of the event
+     * @param lineupEntryId - The ID of the lineup entry to update
+     * @param updateData - The data to update
+     * @returns The updated event
+     */
+    async updateLineupEntry(
+        eventId: string,
+        lineupEntryId: string,
+        updateData: Partial<LineupEntry>
+    ): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        
+        // Remove id from update data if present to prevent changing the ID
+        const { id, ...updateFields } = updateData;
+        
+        const event = await this.model.findOneAndUpdate(
+            { 
+                _id: toMongooseId(eventId),
+                'lineup.id': lineupEntryId 
+            },
+            { 
+                $set: Object.fromEntries(
+                    Object.entries(updateFields).map(([key, value]) => 
+                        [`lineup.$.${key}`, value]
+                    )
+                )
+            },
+            { new: true }
+        );
+        
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Remove a lineup entry from an event
+     * @param eventId - The ID of the event
+     * @param lineupEntryId - The ID of the lineup entry to remove
+     * @returns The updated event
+     */
+    async removeLineupEntry(eventId: string, lineupEntryId: string): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        const event = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $pull: { lineup: { id: lineupEntryId } } },
+            { new: true }
+        );
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Add a promo code to an event
+     * @param eventId - The ID of the event
+     * @param promoCode - The promo code to add
+     * @returns The updated event with the new promo code
+     */
+    async addPromoCode(eventId: string, promoCode: PromoCode): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        const event = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $push: { promo_codes: promoCode } },
+            { new: true }
+        );
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Update a promo code in an event
+     * @param eventId - The ID of the event
+     * @param promoCodeId - The ID of the promo code to update
+     * @param updateData - The data to update
+     * @returns The updated event with the modified promo code
+     */
+    async updatePromoCode(
+        eventId: string,
+        promoCodeId: string,
+        updateData: Partial<PromoCode>
+    ): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        
+        // Remove id from update data if present to prevent changing the ID
+        const { id, ...updateFields } = updateData;
+        
+        // Build the update object dynamically
+        const updateObject: Record<string, any> = {};
+        Object.entries(updateFields).forEach(([key, value]) => {
+            updateObject[`promo_codes.$.${key}`] = value;
+        });
+        
+        const event = await this.model.findOneAndUpdate(
+            { 
+                _id: toMongooseId(eventId),
+                'promo_codes.id': promoCodeId 
+            },
+            { $set: updateObject },
+            { new: true }
+        );
+        
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Remove a promo code from an event
+     * @param eventId - The ID of the event
+     * @param promoCodeId - The ID of the promo code to remove
+     * @returns The updated event without the removed promo code
+     */
+    async removePromoCode(eventId: string, promoCodeId: string): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        const event = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $pull: { promo_codes: { id: promoCodeId } } },
+            { new: true }
+        );
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Add a ticket tier to an event
+     * @param eventId - The ID of the event
+     * @param ticketTier - The ticket tier to add
+     * @returns The updated event with the new ticket tier
+     */
+    async addTicketTier(eventId: string, ticketTier: TicketTier): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        const event = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $push: { ticket_tiers: ticketTier } },
+            { new: true }
+        );
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Update a ticket tier in an event
+     * @param eventId - The ID of the event
+     * @param ticketTierId - The ID of the ticket tier to update
+     * @param updateData - The data to update
+     * @returns The updated event with the modified ticket tier
+     */
+    async updateTicketTier(
+        eventId: string,
+        ticketTierId: string,
+        updateData: Partial<TicketTier>
+    ): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        
+        // Remove id from update data if present to prevent changing the ID
+        const { id, ...updateFields } = updateData;
+        
+        // Build the update object dynamically
+        const updateObject: Record<string, any> = {};
+        Object.entries(updateFields).forEach(([key, value]) => {
+            updateObject[`ticket_tiers.$.${key}`] = value;
+        });
+        
+        const event = await this.model.findOneAndUpdate(
+            { 
+                _id: toMongooseId(eventId),
+                'ticket_tiers.id': ticketTierId 
+            },
+            { $set: updateObject },
+            { new: true }
+        );
+        
+        return event ? this.toDTO(event) : null;
+    }
+
+    /**
+     * Remove a ticket tier from an event
+     * @param eventId - The ID of the event
+     * @param ticketTierId - The ID of the ticket tier to remove
+     * @returns The updated event without the removed ticket tier
+     */
+    async removeTicketTier(eventId: string, ticketTierId: string): Promise<EventDTO | null> {
+        await this.ensureConnection();
+        
+        // First, check if there are any transactions using this ticket tier
+        const event = await this.model.findOne({
+            _id: toMongooseId(eventId),
+            'ticket_tiers.id': ticketTierId,
+            'ticket_transactions.entry_ticket_groups.ticket_tier_id': ticketTierId
+        });
+
+        if (event) {
+            throw new Error('Cannot delete ticket tier with existing transactions');
+        }
+
+        const updatedEvent = await this.model.findByIdAndUpdate(
+            toMongooseId(eventId),
+            { $pull: { ticket_tiers: { id: ticketTierId } } },
+            { new: true }
+        );
+        
+        return updatedEvent ? this.toDTO(updatedEvent) : null;
     }
 
 }
