@@ -4,6 +4,21 @@ import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
 import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider, EntryTicketGroup } from '@/dal/dto/event.dto';
 
+export interface TicketTransactionDocument {
+  user_id: mongoose.Types.ObjectId;
+  transaction_status: TicketTransactionStatus;
+  payment_provider: PaymentProvider;
+  external_transaction_id: string;
+  external_customer_id: string;
+  total_amount: number;
+  total_tax: number;
+  total_fee: number;
+  total_refunded?: number;
+  purchase_date: Date;
+  refund_date?: Date;
+  entry_ticket_groups: EntryTicketGroup[];
+}
+
 export interface EventDocument extends Document {
   organization_id: mongoose.Types.ObjectId;
   name: string;
@@ -27,7 +42,7 @@ export interface EventDocument extends Document {
   geo_area_name: string;
   location: PhysicalLocation;
   ticket_tiers: TicketTier[];
-  ticket_transactions: TicketTransaction[];
+  ticket_transactions: TicketTransactionDocument[];
   promo_codes: PromoCode[];
   lineup: LineupEntry[];
   web_links: string[];
@@ -88,8 +103,8 @@ const entryTicketGroupSchema = new Schema<EntryTicketGroup>({
   checked_in: { type: Number, required: true, default: 0 },
 }, { _id: false });
 
-const ticketTransactionSchema = new Schema<TicketTransaction>({
-  user_id: { type: String, required: true },
+const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
+  user_id: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' },
   transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
   payment_provider: { type: String, enum: Object.values(PaymentProvider), required: true },
   external_transaction_id: { type: String, required: true },
@@ -386,7 +401,10 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
       city: eventDTO.location.city,
       state: eventDTO.location.state,
       zip_code: eventDTO.location.zip_code,
-      coordinates: eventDTO.location.coordinates,
+      coordinates: {
+        latitude: eventDTO.location.coordinates.latitude,
+        longitude: eventDTO.location.coordinates.longitude,
+      },
     };
   }
   if (eventDTO.ticket_tiers !== undefined) {
@@ -396,8 +414,8 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
     eventDocument.lineup = eventDTO.lineup;
   }
   if (eventDTO.ticket_transactions !== undefined) {
-    eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransaction => ({
-      user_id: t.user_id,
+      eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransactionDocument => ({
+        user_id: new mongoose.Types.ObjectId(t.user_id),
       transaction_status: t.transaction_status,
       payment_provider: t.payment_provider,
       external_transaction_id: t.external_transaction_id,
@@ -462,7 +480,10 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
         city: event.location.city,
         state: event.location.state,
         zip_code: event.location.zip_code,
-        coordinates: event.location.coordinates,
+        coordinates: {
+          latitude: event.location.coordinates.latitude,
+          longitude: event.location.coordinates.longitude,
+        },
       },
       ticket_tiers: event.ticket_tiers,
       lineup: event.lineup,
