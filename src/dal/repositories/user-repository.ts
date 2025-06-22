@@ -1,6 +1,6 @@
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { UserDTO, OrganizationRole, OrganizationMembership } from '@/dal/dto/user.dto';
+import { UserDTO, OrganizationRole, OrganizationMembership, UpdateUserDTO } from '@/dal/dto/user.dto';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
@@ -98,6 +98,55 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
             organization_id: org.organization_id.toString(),
             role: org.role
         }));
+    }
+
+    /**
+     * Get a user by ID
+     * @param id - The ID of the user to find
+     * @returns The found user or null if not found
+     */
+    async getUserById(id: string): Promise<UserDTO | null> {
+        await this.ensureConnection();
+        const user = await User.findById(toMongooseId(id));
+        return user ? UserDocumentToUserDTO(user) : null;
+    }
+
+    /**
+     * Update a user
+     * @param id - The ID of the user to update
+     * @param userData - The user data to update
+     * @returns The updated user
+     */
+    async updateUser(id: string, userData: Partial<UpdateUserDTO>): Promise<UserDTO> {
+        await this.ensureConnection();
+        const updatedUser = await User.findByIdAndUpdate(
+            toMongooseId(id),
+            { $set: userData },
+            { new: true }
+        );
+        if (!updatedUser) {
+            throw new Error('User not found');
+        }
+        return UserDocumentToUserDTO(updatedUser);
+    }
+
+    /**
+     * Change a user's phone number
+     * @param id - The ID of the user
+     * @param newPhoneNumber - The new phone number
+     * @returns The updated user
+     */
+    async changePhoneNumber(id: string, newPhoneNumber: string): Promise<UserDTO> {
+        await this.ensureConnection();
+        const updatedUser = await User.findByIdAndUpdate(
+            toMongooseId(id),
+            { $set: { phone_number: newPhoneNumber } },
+            { new: true }
+        );
+        if (!updatedUser) {
+            throw new Error('User not found');
+        }
+        return UserDocumentToUserDTO(updatedUser);
     }
 }
 
