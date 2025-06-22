@@ -28,7 +28,7 @@ export async function login(phoneNumber: string, organizationId?: string): Promi
 
     await createSession(sessionPayload)
 
-    redirect('/dashboard')
+    redirect('/events')
 
     return sessionPayload
 }

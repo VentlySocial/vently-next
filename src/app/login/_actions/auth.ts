@@ -40,7 +40,7 @@ export async function VerifyCode(state: FormState, formData: FormData) : Promise
     if (response) {
         const user = await login(phoneNumber as string);
         if (user) {
-            redirect('/dashboard');
+            redirect('/events');
         } else {
             return { success: false };
         }

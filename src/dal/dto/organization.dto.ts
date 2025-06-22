@@ -15,6 +15,17 @@ export enum OrganizationStatus {
 // INTERFACES - ORGANIZATION DTOs
 // ============================================================================
 
+export enum StripeIntegrationStatus {
+    UNKNOWN = 'unknown',
+    ONBOARDING = 'onboarding',
+    ACTIVE = 'active',
+    INACTIVE = 'inactive',
+}
+export interface StripeItegrationSettings {
+    status: StripeIntegrationStatus;
+    stripe_account_id: string;
+}
+
 export interface OrganizationDTO extends BaseDTO {
     id: string;
     name: string;
@@ -23,6 +34,7 @@ export interface OrganizationDTO extends BaseDTO {
     date_created: Date;
     created_by_id?: string;
     status: OrganizationStatus;
+    stripe_integration_settings?: StripeItegrationSettings;
 }
 
 export interface CreateOrganizationDTO {
@@ -31,8 +43,4 @@ export interface CreateOrganizationDTO {
     primary_location?: PhysicalLocation;
     created_by_id?: string;
     status: OrganizationStatus;
-}
-
-export interface UpdateOrganizationDTO extends Partial<Omit<OrganizationDTO, 'id' | 'date_created'>> {
-    _id: string;
 }

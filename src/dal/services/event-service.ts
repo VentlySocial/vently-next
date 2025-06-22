@@ -37,3 +37,5 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 }
+
+export const eventService = new EventService();

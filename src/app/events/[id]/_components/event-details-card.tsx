@@ -1,10 +1,10 @@
 'use client'
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EventStatus } from "@/dal/dto/event.dto";
+import DraftBadge from "./draft-badge";
 import { PhysicalLocation } from "@/dal/dto/physical-location.dto";
-import { Calendar, CircleDashed, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, ChevronDown } from "lucide-react";
+import { Calendar, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, ChevronDown } from "lucide-react";
 import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -140,7 +140,8 @@ function MoreOptionsButton() {
   );
 }
 
-function EventDetails({ event_times }: { event_times: EventDetailsCardProps['event_times'] }) {
+const DateTimeDetails = ({ event_times }: { event_times: EventDetailsCardProps['event_times'] }) => {
+
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',
@@ -159,51 +160,28 @@ function EventDetails({ event_times }: { event_times: EventDetailsCardProps['eve
   };
 
   return (
-    <div data-name="Event Details">
-      <div className="flex flex-row gap-2">
-        <div className="relative mt-3 shrink-0 size-6" data-name="Icon / Calendar">
-          <Calendar className="size-full text-neutral-400" />
-        </div>
-        <div className="relative shrink-0 w-[155px]">
-          <div className="flex flex-col gap-1">
-            <div className="relative shrink-0 w-full">
-              <p className="block leading-[20px]">{formatDate(event_times.start_date)}</p>
-            </div>
-            <div className="relative shrink-0 w-full">
-              <p className="block leading-[20px]">{`${formatTime(event_times.start_date)} - ${event_times.end_date ? formatTime(event_times.end_date) : ''}`}</p>
-            </div>
+      <div className="flex gap-4">
+          <Calendar className="w-[18px] h-[20px] text-[#A3A3A3]" />
+          <div className="flex flex-col gap-[4px]">
+          <p className="font-sans text-sm font-medium text-[#A3A3A3]">{formatDate(event_times.start_date)}</p>
+              <p className="font-sans text-sm font-medium text-[#A3A3A3]">{`${formatTime(event_times.start_date)} - ${event_times.end_date ? formatTime(event_times.end_date) : ''}`}</p>
           </div>
-        </div>
       </div>
-    </div>
   );
 }
 
+
+
 function LocationDetails({ location }: { location: PhysicalLocation }) {
   return (
-    <div className="relative shrink-0" data-name="Event Details">
-      <div className="box-border content-stretch flex flex-row gap-2 items-start justify-start p-0 relative">
-        <div className="relative mt-3 shrink-0 size-6" data-name="Icon / MapPin">
-          <MapPin className="size-full text-neutral-400" />
+    <div className="flex gap-4">
+        <MapPin className="w-[18px] h-[20px] text-[#A3A3A3]" />
+        <div className="flex flex-col gap-[4px]">
+        <p className="font-sans text-sm font-medium text-[#A3A3A3]">{location.name}</p>
+            <p className="font-sans text-sm font-medium text-[#A3A3A3]">{location.address}, {location.city}, {location.state}</p>
         </div>
-        <div className="relative shrink-0 w-[155px]">
-          <div className="box-border content-stretch flex flex-col font-normal gap-1 items-start justify-start leading-[0] p-0 relative text-[14px] text-left text-neutral-400 w-[155px]">
-            <div
-              className="min-w-full relative shrink-0"
-              style={{ width: "min-content" }}
-            >
-              <p className="block leading-[20px]">{location.address}</p>
-            </div>
-            <div className="relative shrink-0 text-nowrap">
-              <p className="block leading-[20px] whitespace-pre">
-                {`${location.address}, ${location.city}, ${location.state}`}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
-  );
+);
 }
 
 function EventDescription({ description }: { description: string }) {
@@ -300,7 +278,7 @@ export default function EventDetailsCard({
                           <div className="relative shrink-0 w-[772px]">
                             <div className="box-border content-stretch flex flex-row gap-2 items-center justify-start p-0 relative w-[772px]">
                               <EventTitle name={name} />
-                              <DraftBadge status={status} />
+                              {status === EventStatus.DRAFT && <DraftBadge status={status} />}
                             </div>
                           </div>
                           <div className="opacity-60 relative shrink-0">
@@ -313,10 +291,11 @@ export default function EventDetailsCard({
                       </div>
                       {/* Date and Location */}
                       <div className="relative shrink-0">
-                        <div className="box-border content-stretch flex flex-row gap-9 items-start justify-start p-0 relative">
-                          <EventDetails event_times={event_times} />
+
+                      <div className="flex gap-[36px]">
+                          <DateTimeDetails event_times={event_times} />
                           <LocationDetails location={location} />
-                        </div>
+                      </div>
                       </div>
                     </div>
                   </div>

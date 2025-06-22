@@ -10,8 +10,14 @@ import {
 import { TicketsTable } from './tickets-table';
 import { LineupTable } from './lineup-table';
 import { PromoCodesTable } from './promo-codes-table';
+import { redirect } from 'next/navigation';
 
-export function EventDetailsTab({evt}: {evt: EventDTO}) {
+export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
+  if (!evt) {
+    redirect('//events');
+    return;
+  }
+
   return (
     <div className='flex flex-col gap-4 w-full mt-6'>
       <EventDetailsCard
