@@ -1,6 +1,6 @@
 import { Organization, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseRepository } from './base-repository';
-import { OrganizationDTO } from '@/dal/dto/organization.dto';
+import { OrganizationDTO, UpdateOrganizationDTO } from '@/dal/dto/organization.dto';
 
 
 export class OrganizationRepository extends BaseRepository<OrganizationDocument, OrganizationDTO, typeof OrganizationDocumentToDTO, typeof OrganizationDTOToOrganizationDocument> {
@@ -18,7 +18,20 @@ export class OrganizationRepository extends BaseRepository<OrganizationDocument,
         return this.create(organizationData);
     }
 
-
+    /**
+     * Update an existing organization
+     * @param organizationData - The organization data to update
+     * @returns The updated organization
+     */
+    async updateOrganization(organizationData: UpdateOrganizationDTO): Promise<OrganizationDTO> {
+        await this.ensureConnection();
+        const { id, ...updateData } = organizationData;
+        const updatedOrg = await this.update(id, updateData);
+        if (!updatedOrg) {
+            throw new Error('Organization not found');
+        }
+        return updatedOrg;
+    }
 }
 
 // Export a singleton instance
