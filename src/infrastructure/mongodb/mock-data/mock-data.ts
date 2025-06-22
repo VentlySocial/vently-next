@@ -1,10 +1,12 @@
 import 'server-only';
 
 import { connectToDatabase } from '../mongo-db-connection';
-import { eventService, organizationService, userService } from '@/dal/services';
+import { eventService, organizationService, ticketSaleService, userService } from '@/dal/services';
 import { OrganizationStatus } from '@/dal/dto/organization.dto';
 import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { EventStatus } from '@/dal/dto/event.dto';
+import { TicketSaleService } from '@/dal/services/ticket-sale-service';
+import { PaymentMethod } from '@/dal/dto/ticket-sale.dto';
 
 export async function createMockData() {
     try {
@@ -24,7 +26,7 @@ export async function createMockData() {
 
         // Create mock users (hosts)
         const user = await userService.createUser({
-            phone_number: '+14807913944',
+            phone_number: '+16505564149',
             first_name: 'Brian',
             last_name: 'Hamachek',
             email: 'brian@hamachek.com',
@@ -68,6 +70,20 @@ export async function createMockData() {
             organization_id: organization.id,
             created_by_id: user.id
         });
+
+        const ticketSale = await ticketSaleService.createTicketSale({
+            event_id: event.id,
+            buyer_id: user.id,
+            items: [{
+                ticket_tier_id: '1',
+                quantity: 1,
+                unit_price: 10,
+            }],
+            payment_method: PaymentMethod.CREDIT_CARD,
+            payment_reference: `PAY-${Date.now()}`,
+            metadata: {}
+        });
+        console.log('Created mock ticket sale', ticketSale);
         console.log('Created mock event', event);
         console.log('All mock data created');
     } catch (error) {

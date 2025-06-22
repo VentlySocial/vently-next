@@ -209,4 +209,20 @@ export abstract class BaseRepository<
         return missingIds;
     }
 
+    /**
+     * Update a document by ID
+     * @param id - The ID of the document to update
+     * @param data - The data to update the document with
+     * @returns The updated document or null if not found
+     */
+    async update(id: string, data: Partial<B>): Promise<B | null> {
+        await this.ensureConnection();
+        const documentData = this.toDocument(data as B);
+        const doc = await this.model.findByIdAndUpdate(
+            toMongooseId(id),
+            { $set: documentData },
+            { new: true, runValidators: true }
+        );
+        return doc ? this.toDTO(doc) : null;
+    }
 } 
