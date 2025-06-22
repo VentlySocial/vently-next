@@ -7,15 +7,15 @@
 * TotalReviewForEvent
 * UploadFlyer
 * EditEventDetails
-* AddLineUpEntryItemForEvent
-* AddTicketTierForEvent
-* UpdateTicketTierForEvent
-* AddPromoCodeForEvent
-* UpdatePromoCode
-* UpdateLineupEntryItem
-* DeleteLineupEntryItem
-* DeletePromoCode
-* DeleteTicketTier
+* AddLineUpEntryItemForEvent - DONE
+* AddTicketTierForEvent - DONE
+* UpdateTicketTierForEvent - DONE
+* AddPromoCodeForEvent - DONE
+* UpdatePromoCode - DONE
+* UpdateLineupEntryItem - DONE
+* DeleteLineupEntryItem - DONE
+* DeletePromoCode - DONE
+* DeleteTicketTier - DONE
 * UploadLineupEntryItemPhoto
 * CheckinEntryTicketGroup
 * RefundEntryTicketGroup
@@ -32,6 +32,6 @@
 ###### OrganizationsService/OrganizationsService
 
 * UpdateOrganization
-* CreateOrganization
+* CreateOrganization - DONE
 * AddUserToOrganization
 * RemoveUserFromOrganization
