@@ -5,6 +5,13 @@ import { BaseDTO } from "./base.dto";
 // ENUMS
 // ============================================================================
 
+export enum RevenuePeriod {
+    LAST_24_HOURS = 'last_24_hours',
+    LAST_7_DAYS = 'last_7_days',
+    LAST_30_DAYS = 'last_30_days',
+    LIFETIME = 'lifetime',
+}
+
 export enum EventStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',

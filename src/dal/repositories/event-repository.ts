@@ -1,6 +1,6 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO, LineupEntry, PromoCode, TicketTier } from '@/dal/dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { v4 as uuidv4 } from 'uuid';
@@ -270,7 +270,51 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         
         return updatedEvent ? this.toDTO(updatedEvent) : null;
     }
+    
+    /**
+     * Calculate the total revenue for an event
+     * @param eventId - The ID of the event
+     * @param period - The time period to calculate revenue for (defaults to lifetime)
+     * @returns The calculated revenue amount
+     * @throws {Error} If the event is not found
+     */
+    async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        await this.ensureConnection();
+        
+        const event = await this.model.findById(toMongooseId(eventId));
+        if (!event) {
+            throw new Error('Event not found');
+        }
 
+        let startDate: Date | undefined;
+        const now = new Date();
+        
+        switch (period) {
+            case RevenuePeriod.LAST_24_HOURS:
+                startDate = new Date(now.getTime() - (24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LAST_7_DAYS:
+                startDate = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LAST_30_DAYS:
+                startDate = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LIFETIME:
+            default:
+                startDate = undefined;
+        }
+
+        const transactions = event.ticket_transactions
+            .filter(tx => 
+                tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
+                (startDate === undefined || tx.purchase_date >= startDate) &&
+                (!tx.total_refunded || tx.total_refunded === 0)
+            );
+
+        return transactions.reduce((total, tx) => {
+            return total + (tx.total_amount - (tx.total_tax || 0) - (tx.total_fee || 0));
+        }, 0);
+    }
 }
 
 // Export a singleton instance

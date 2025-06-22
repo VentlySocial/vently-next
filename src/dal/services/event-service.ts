@@ -1,7 +1,7 @@
 import { EventRepository, eventRepository } from '../repositories/event-repository';
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { EventDTO, LineupEntry, PromoCode, TicketTier } from '../dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
@@ -173,6 +173,24 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             }
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to remove ticket tier');
+        }
+    }
+
+    /**
+     * Calculate the total revenue for an event
+     * @param eventId - The ID of the event
+     * @param period - The time period to calculate revenue for (defaults to lifetime)
+     * @returns The calculated revenue amount
+     * @throws {ServiceError} If the event is not found or an error occurs
+     */
+    async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            return await this.repository.calculateEventRevenue(eventId, period);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Event not found') {
+                throw new ServiceError('Event not found');
+            }
+            throw new ServiceError('Failed to calculate event revenue');
         }
     }
 }
