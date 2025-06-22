@@ -2,7 +2,6 @@ import 'server-only'
 
 import { userService } from "@/dal/services/user-service"
 import { createSession, SessionPayload } from "./session"
-import { toMongooseIdString } from "@/infrastructure/mongodb/utils/mongooseId"
 import { redirect } from "next/navigation"
 
 export async function login(phoneNumber: string, organizationId?: string): Promise<SessionPayload | null> {
@@ -20,7 +19,7 @@ export async function login(phoneNumber: string, organizationId?: string): Promi
 
     const sessionPayload: SessionPayload = {
         phoneNumber: phoneNumber,
-        userId: toMongooseIdString(user.id),
+        userId: user.id,
         organizations: user.organizations,
         currentOrganization: currentOrganization || null
     }

@@ -30,7 +30,6 @@ services:
     environment:
       - ME_CONFIG_MONGODB_ADMINUSERNAME=master
       - ME_CONFIG_MONGODB_ADMINPASSWORD=pApt1lcAmzAzQy5JEvRcaYpJ5HHy3sf7sCGznUVBuUM=
-      - ME_CONFIG_MONGODB_URL=mongodb://master:pApt1lcAmzAzQy5JEvRcaYpJ5HHy3sf7sCGznUVBuUM=@ssh-proxy:27017/?ssl=true
       - ME_CONFIG_MONGODB_SSL=true
       - ME_CONFIG_MONGODB_SSL_ALLOWINVALIDCERTIFICATES=true
       - ME_CONFIG_MONGODB_SSLVALIDATE=false

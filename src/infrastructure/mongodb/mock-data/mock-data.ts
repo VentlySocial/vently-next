@@ -26,7 +26,7 @@ export async function createMockData() {
 
         // Create mock users (hosts)
         const user = await userService.createUser({
-            phone_number: '+16505564149',
+            phone_number: '+16505564141',
             first_name: 'Brian',
             last_name: 'Hamachek',
             email: 'brian@hamachek.com',
