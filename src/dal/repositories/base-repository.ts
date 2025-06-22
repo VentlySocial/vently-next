@@ -106,6 +106,20 @@ export abstract class BaseRepository<
     }
 
     /**
+     * Find a single document by query and update
+     * @param query - The query to find the document with
+     * @param update - The update to apply
+     * @returns The updated document
+     */
+    async findOneAndUpdate(query: mongoose.FilterQuery<T>, update: mongoose.UpdateQuery<T>): Promise<B | null> {
+        await this.ensureConnection();
+        const doc = await this.model.findOneAndUpdate(query, update, {
+            new: true
+        });
+        return doc ? this.toDTO(doc) : null;
+    }
+
+    /**
      * Find documents with pagination
      * @param query - The query to find the documents with
      * @param page - The page number (1-based)

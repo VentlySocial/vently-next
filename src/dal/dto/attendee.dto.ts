@@ -13,6 +13,7 @@ export enum AttendeeStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
     INACTIVE = 'inactive',
+    NEWLY_CREATED = 'newly_created',
     DELETED = 'deleted',
     SUSPENDED = 'suspended',
     BANNED = 'banned',
@@ -22,7 +23,7 @@ export enum AttendeeStatus {
 // INTERFACES - ENTITIES
 // ============================================================================
 
-export interface EventTransactions {
+export interface AttendeeEventTransaction {
     event_id: string;
     transaction_id: string;
     transaction_date: Date;
@@ -30,7 +31,7 @@ export interface EventTransactions {
 
 export interface AttendeeOrganizationRelationship {
     organization_id: string;
-    event_transactions?: EventTransactions[];
+    event_transactions?: AttendeeEventTransaction[];
     first_activity_date?: Date;
     sms_opt_in: boolean;
     email_opt_in: boolean;
