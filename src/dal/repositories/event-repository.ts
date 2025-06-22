@@ -315,6 +315,55 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             return total + (tx.total_amount - (tx.total_tax || 0) - (tx.total_fee || 0));
         }, 0);
     }
+
+
+    /**
+     * Get the count of RSVPs for an event
+     * @param eventId - The ID of the event
+     * @param period - The time period to count RSVPs for (defaults to lifetime)
+     * @returns The count of RSVPs
+     * @throws {Error} If the event is not found
+     */
+    async getRsvpCount(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        await this.ensureConnection();
+        
+        const event = await this.model.findById(toMongooseId(eventId));
+        if (!event) {
+            throw new Error('Event not found');
+        }
+
+        let startDate: Date | undefined;
+        const now = new Date();
+        
+        switch (period) {
+            case RevenuePeriod.LAST_24_HOURS:
+                startDate = new Date(now.getTime() - (24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LAST_7_DAYS:
+                startDate = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LAST_30_DAYS:
+                startDate = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+                break;
+            case RevenuePeriod.LIFETIME:
+            default:
+                startDate = undefined;
+        }
+
+        const transactions = event.ticket_transactions
+            .filter(tx => 
+                tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
+                (startDate === undefined || tx.purchase_date >= startDate) &&
+                (!tx.total_refunded || tx.total_refunded === 0)
+            );
+
+        // Sum up the quantities from all entry ticket groups across all transactions
+        return transactions.reduce((total, tx) => {
+            return total + tx.entry_ticket_groups.reduce((groupTotal, group) => {
+                return groupTotal + group.quantity;
+            }, 0);
+        }, 0);
+    }
 }
 
 // Export a singleton instance

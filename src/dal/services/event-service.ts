@@ -176,13 +176,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
-    /**
-     * Calculate the total revenue for an event
-     * @param eventId - The ID of the event
-     * @param period - The time period to calculate revenue for (defaults to lifetime)
-     * @returns The calculated revenue amount
-     * @throws {ServiceError} If the event is not found or an error occurs
-     */
+
     async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
             return await this.repository.calculateEventRevenue(eventId, period);
@@ -191,6 +185,17 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event not found');
             }
             throw new ServiceError('Failed to calculate event revenue');
+        }
+    }
+
+    async getRsvpCount(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            return await this.repository.getRsvpCount(eventId, period);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Event not found') {
+                throw new ServiceError('Event not found');
+            }
+            throw new ServiceError('Failed to get RSVP count');
         }
     }
 }
