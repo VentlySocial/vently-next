@@ -173,8 +173,20 @@ export class AttendeeService extends BaseService<
                     ) || existingAttendee; // Fallback to existing if update fails
                 } else {
                     return await this.repository.createOrganizationRelationship(
-                        
-                    )
+                        existingAttendee.id,
+                        organizationId,
+                        {
+                            sms_opt_in: smsOptIn,
+                            email_opt_in: emailOptIn,
+                            push_opt_in: pushOptIn,
+                            first_activity_date: now,
+                            event_transactions: [{
+                                event_id: eventId,
+                                transaction_id: transactionId,
+                                transaction_date: transactionDate
+                            }]
+                        }
+                    ) || existingAttendee; // Fallback to existing if update fails
                 }
                 // Update existing attendee with new transaction
               
