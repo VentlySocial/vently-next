@@ -78,16 +78,6 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 }
 
 
-function DraftBadge({ status }: { status: EventStatus }) {
-  if (status !== EventStatus.DRAFT) return null;
-  
-  return (
-    <Badge variant="outline" className="bg-neutral-800 border-dashed border-neutral-400 text-white">
-      <CircleDashed className="size-3 mr-1" />
-      Draft
-    </Badge>
-  );
-}
 
 function EditButton() {
   return (
