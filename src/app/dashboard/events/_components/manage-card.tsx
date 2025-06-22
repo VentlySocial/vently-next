@@ -61,7 +61,12 @@ const ManageCard = () => {
 
                     </TabsContent>
                     <TabsContent value="lineup">
-
+                    <div className="p-4 gap-[24px] flex flex-col">
+                            <p className="text-[#FFFFFFB2] leading-[150%] tracking-[0.15px] text-sm">Add artist lineup to feature them on the event page</p>
+                            <Button variant="secondary" className="w-[167px]">
+                                <Plus className="size-4 mr-2" />
+                                Add Lineup</Button>
+                        </div>
                     </TabsContent>
                     <TabsContent value="promo-codes">
                         <div className="p-4 gap-[24px] flex flex-col">
