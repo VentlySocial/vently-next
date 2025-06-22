@@ -2,7 +2,7 @@
 
 ###### EventsService/EventsRepository
 
-* TotalRevenueByTimePeriod
+* TotalRevenueByTimePeriod - DONE
 * RsvpCountByTimePeriod
 * TotalReviewForEvent
 * UploadFlyer
