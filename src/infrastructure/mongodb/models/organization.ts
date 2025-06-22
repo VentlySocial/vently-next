@@ -1,7 +1,12 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { createModel, toMongooseId } from './index';
-import { OrganizationDTO, OrganizationStatus } from '@/dal/dto/organization.dto';
+import { OrganizationDTO, OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+
+export interface StripeIntegrationSettingsDocument {
+    status: StripeIntegrationStatus;
+    stripe_account_id: string;
+}
 
 export interface OrganizationDocument extends Document {
     name: string;
@@ -10,6 +15,7 @@ export interface OrganizationDocument extends Document {
     primary_location?: PhysicalLocation;
     date_created: Date;
     status: OrganizationStatus;
+    stripe_integration_settings?: StripeIntegrationSettingsDocument;
 }
 
 const organizationSchema = new Schema<OrganizationDocument>({
@@ -66,15 +72,25 @@ const organizationSchema = new Schema<OrganizationDocument>({
         required: true,
         default: () => new Date(),
     },
-
     status: {
         type: String,
         required: true,
         enum: Object.values(OrganizationStatus),
         default: OrganizationStatus.UNKNOWN,
     },
+    stripe_integration_settings: {
+        status: {
+            type: String,
+            required: true,
+            enum: Object.values(StripeIntegrationStatus),
+            default: StripeIntegrationStatus.UNKNOWN,
+        },
+        stripe_account_id: {
+            type: String,
+            required: true,
+        },
+    },
 }, { timestamps: true });
-
 
 export const OrganizationDocumentToDTO = (organization: OrganizationDocument): OrganizationDTO => {
     return {
@@ -85,6 +101,10 @@ export const OrganizationDocumentToDTO = (organization: OrganizationDocument): O
         primary_location: organization.primary_location,
         date_created: new Date(organization.date_created),
         status: organization.status,
+        stripe_integration_settings: organization.stripe_integration_settings ? {
+            status: organization.stripe_integration_settings.status,
+            stripe_account_id: organization.stripe_integration_settings.stripe_account_id,
+        } : undefined,
     }
 }
 
@@ -97,6 +117,10 @@ export const OrganizationDTOToOrganizationDocument = (organizationDTO: Partial<O
         primary_location: organizationDTO.primary_location,
         date_created: organizationDTO.date_created,
         status: organizationDTO.status,
+        stripe_integration_settings: organizationDTO.stripe_integration_settings ? {
+            status: organizationDTO.stripe_integration_settings.status,
+            stripe_account_id: organizationDTO.stripe_integration_settings.stripe_account_id,
+        } : undefined,
     }
 }
 

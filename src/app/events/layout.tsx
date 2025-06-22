@@ -1,4 +1,4 @@
-import { Navbar } from '@/app/dashboard/_components/navbar';
+import { Navbar } from '@/app/events/_components/navbar';
 
 export default async function App({ children }: { children: React.ReactNode }) {
   return (

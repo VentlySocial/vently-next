@@ -3,12 +3,19 @@ import { getSession } from '@/lib/session'
 import { config as configFile } from '@/configs/config'
  
 // 1. Specify protected and public routes
-const protectedRoutes = ['/dashboard', "/dashboard/create", "/dashboard/manage"]
+const protectedRoutes = ['/events*']
  
 export default async function middleware(req: NextRequest) {
   // 2. Check if the current route is protected or public
   const path = req.nextUrl.pathname
-  const isProtectedRoute = protectedRoutes.includes(path)
+
+  const isProtectedRoute = protectedRoutes.some(route => {
+    if (route.endsWith('*')) {
+      const baseRoute = route.slice(0, -1);
+      return path.startsWith(baseRoute);
+    }
+    return path === route;
+  });
  
   // 3. Decrypt the session from the cookie
   const session = await getSession()

@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   }
 
   const events = await eventService.getOrganizationEvents(session.currentOrganization?.organization_id ?? '')
-
+  console.log('events', events)
   return (
    <DashboardContainer events={events} />
   );
