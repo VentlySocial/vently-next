@@ -1,7 +1,7 @@
 import { UserRepository, userRepository } from '../repositories/user-repository';
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { UserDTO, OrganizationRole, OrganizationMembership } from '../dto/user.dto';
+import { UserDTO, OrganizationRole, OrganizationMembership, UpdateUserDTO } from '../dto/user.dto';
 
 export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDocument) => UserDTO, typeof UserDTOToUserDocument, UserRepository> {
 
@@ -102,6 +102,68 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
                 throw new ServiceError('User not found');
             }
             throw new ServiceError('Failed to get user organizations');
+        }
+    }
+
+    /**
+     * Get a user by ID
+     * @param id - The ID of the user to find
+     * @returns The found user or null if not found
+     * @throws {ServiceError} If the operation fails
+     */
+    async getUserById(id: string): Promise<UserDTO | null> {
+        try {
+            return await this.repository.getUserById(id);
+        } catch (error) {
+            console.error('Failed to get user by ID', error);
+            throw new ServiceError('Failed to get user');
+        }
+    }
+
+    /**
+     * Update a user
+     * @param id - The ID of the user to update
+     * @param userData - The user data to update
+     * @returns The updated user
+     * @throws {ServiceError} If the user is not found or update fails
+     */
+    async updateUser(id: string, userData: Partial<UpdateUserDTO>): Promise<UserDTO> {
+        try {
+            return await this.repository.updateUser(id, userData);
+        } catch (error) {
+            console.error('Failed to update user', error);
+            if (error instanceof Error && error.message === 'User not found') {
+                throw new ServiceError('User not found');
+            }
+            throw new ServiceError('Failed to update user');
+        }
+    }
+
+    /**
+     * Change a user's phone number
+     * @param id - The ID of the user
+     * @param newPhoneNumber - The new phone number
+     * @returns The updated user
+     * @throws {ServiceError} If the user is not found or update fails
+     */
+    async changePhoneNumber(id: string, newPhoneNumber: string): Promise<UserDTO> {
+        try {
+            // Check if the new phone number is already in use
+            const existingUser = await this.repository.findByPhoneNumber(newPhoneNumber);
+            if (existingUser && existingUser.length > 0 && existingUser[0].id !== id) {
+                throw new ServiceError('Phone number already in use');
+            }
+            
+            return await this.repository.changePhoneNumber(id, newPhoneNumber);
+        } catch (error) {
+            console.error('Failed to change phone number', error);
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            if (error instanceof Error && error.message === 'User not found') {
+                throw new ServiceError('User not found');
+            }
+            throw new ServiceError('Failed to change phone number');
         }
     }
 }
