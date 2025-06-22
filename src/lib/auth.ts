@@ -15,11 +15,13 @@ export async function login(phoneNumber: string, organizationId?: string): Promi
         organizationId = user.organizations[0].organization_id
     }
 
+    const currentOrganization = user.organizations.find(o => o.organization_id === organizationId)
+
     const sessionPayload: SessionPayload = {
         phoneNumber: phoneNumber,
         userId: user.id,
         organizations: user.organizations,
-        currentOrganization: user.organizations.find(o => o.organization_id === organizationId) || null
+        currentOrganization: currentOrganization || null
     }
 
     await createSession(sessionPayload)

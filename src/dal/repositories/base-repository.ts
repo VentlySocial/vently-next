@@ -39,7 +39,7 @@ export abstract class BaseRepository<
      * @returns The created document
      * @throws Error if validation fails or database operation fails
      */
-    async create(data: B): Promise<B> {
+    async create(data: Partial<B>): Promise<B> {
         await this.ensureConnection();
         const document = new this.model(this.toDocument(data));
         return this.toDTO(await document.save());
