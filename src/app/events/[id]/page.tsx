@@ -6,7 +6,6 @@ import {
 } from '@/components/underlined-tabs';
 import { EventDetailsTab } from './_components/event-details-tab';
 import { eventService } from '@/dal/services/event-service';
-import { EventDTO } from '@/dal/dto/event.dto';
 import { redirect } from 'next/navigation';
 
 export default async function ManageEventPage({

@@ -7,9 +7,9 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
-import { TicketsTable } from './tickets-table';
-import { LineupTable } from './lineup-table';
-import { PromoCodesTable } from './promo-codes-table';
+import { TicketsTable } from './ticket-tiers/ticket-tiers-table';
+import { LineupTable } from './lineups/lineup-table';
+import { PromoCodesTable } from './promo-codes/promo-codes-table';
 import { redirect } from 'next/navigation';
 
 export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
@@ -56,7 +56,7 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
           <LineupTable items={evt.lineup ?? []} />
         </TabsContent>
         <TabsContent value='promo-codes'>
-          <PromoCodesTable />
+          <PromoCodesTable promoCodes={evt.promo_codes ?? []} ticketTiers={evt.ticket_tiers ?? []} />
         </TabsContent>
       </Tabs>
       </div>
