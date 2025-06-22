@@ -44,3 +44,7 @@ export interface CreateOrganizationDTO {
     created_by_id?: string;
     status: OrganizationStatus;
 }
+
+export interface UpdateOrganizationDTO extends Partial<Omit<OrganizationDTO, 'id' | 'date_created'>> {
+    id: string;
+}
