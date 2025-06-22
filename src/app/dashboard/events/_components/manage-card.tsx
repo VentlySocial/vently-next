@@ -1,10 +1,21 @@
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BadgePercent, Plus, Tickets, Users } from "lucide-react"
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BadgePercent, Plus, Tickets, Users, X } from "lucide-react"
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+  } from "@/components/ui/sheet"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 const ManageCard = () => {
     return (
+
+
+
         <div className="flex flex-col gap-2 w-full bg-[#171717] pt-4 rounded-2xl border border-white/10">
             <div className="w-full ">
 
@@ -61,12 +72,35 @@ const ManageCard = () => {
 
                     </TabsContent>
                     <TabsContent value="lineup">
+                    <Sheet>
+                    <SheetContent className="w-full">
+    <SheetHeader>
+      <SheetTitle>Add</SheetTitle>
+     
+    </SheetHeader>
+    <div className="pl-4 w-full">
+    <Select>
+  <SelectTrigger className="w-full">
+    <SelectValue placeholder="Pick a type" />
+  </SelectTrigger>
+  <SelectContent className="ml-4" >
+    <SelectItem value="light">Light</SelectItem>
+    <SelectItem value="dark">Dark</SelectItem>
+    <SelectItem value="system">System</SelectItem>
+  </SelectContent>
+</Select>
+    </div>
+
+
+  </SheetContent>
+
                     <div className="p-4 gap-[24px] flex flex-col">
                             <p className="text-[#FFFFFFB2] leading-[150%] tracking-[0.15px] text-sm">Add artist lineup to feature them on the event page</p>
-                            <Button variant="secondary" className="w-[167px]">
+                            <SheetTrigger className="w-[167px]"><Button variant="secondary" className="w-[167px]">
                                 <Plus className="size-4 mr-2" />
-                                Add Lineup</Button>
+                                Add Lineup</Button></SheetTrigger>
                         </div>
+                        </Sheet>
                     </TabsContent>
                     <TabsContent value="promo-codes">
                         <div className="p-4 gap-[24px] flex flex-col">
@@ -80,6 +114,7 @@ const ManageCard = () => {
             </div>
 
         </div>
+    
     )
 }
 
