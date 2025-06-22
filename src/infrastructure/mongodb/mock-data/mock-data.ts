@@ -9,7 +9,16 @@ export async function createMockData() {
     try {
         await connectToDatabase();
 
-        const organization = await organizationService.createOrganization({name: 'Vently', status: OrganizationStatus.ACTIVE});
+        const organization = await organizationService.createOrganization({name: 'Vently', status: OrganizationStatus.ACTIVE, primary_location: {
+            address: '123 Main St',
+            city: 'San Francisco',
+            state: 'CA',
+            zip_code: '94101',
+            coordinates: {
+                latitude: 37.7749,
+                longitude: -122.4194
+            }
+        }});
         console.log('Created mock organization', organization);
 
         // Create mock users (hosts)

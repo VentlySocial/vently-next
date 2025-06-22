@@ -15,7 +15,7 @@ export class OrganizationRepository extends BaseRepository<OrganizationDocument,
      */
     async createOrganization(organizationData: Partial<OrganizationDTO>): Promise<OrganizationDTO> {
         await this.ensureConnection();
-        return this.create(organizationData as OrganizationDTO);
+        return this.create(organizationData);
     }
 
 

@@ -17,7 +17,8 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
 async createOrganization(organizationData: Partial<OrganizationDTO>): Promise<OrganizationDTO> {
     try {
         return await this.repository.createOrganization(organizationData);
-    } catch {
+    } catch (error) {
+        console.error('Failed to create organization', error);
         throw new ServiceError('Failed to create organization');
     }
 }
