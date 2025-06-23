@@ -50,7 +50,7 @@ export interface MobilePushToken {
 // ============================================================================
 
 export interface AttendeeDTO extends BaseDTO {
-    id: string;
+    id?: string;
     phone_number: string;
     first_name: string;
     last_name?: string;
