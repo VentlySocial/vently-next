@@ -28,16 +28,42 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
     async updateEvent(eventId: string, updateData: Partial<EventDTO>): Promise<EventDTO | null> {
         await this.ensureConnection();
         
-        // Exclude certain fields that shouldn't be updated directly
-        const safeUpdateData = { ...updateData }
-
-        delete safeUpdateData.id;
-        delete safeUpdateData.organization_id;
-        delete safeUpdateData.created_by_id;
-        delete safeUpdateData.ticket_transactions;
+        // Create a clean update object with only the fields we want to update
+        const update: any = {};
         
-        // Update the event using the base repository's update method
-        return this.update(eventId, safeUpdateData as Partial<EventDTO>);
+        // Define allowed fields and their types for type safety
+        const allowedFields = {
+            name: 'string',
+            description: 'string',
+            event_times: 'object',
+            status: 'string',
+            geo_area_name: 'string',
+            location: 'object',
+            is_event_series: 'boolean',
+            is_scrapped: 'boolean',
+            third_party_ticketing_details: 'object'
+        } as const;
+        
+        // Only include fields that are in the allowed list and have the correct type
+        Object.entries(updateData).forEach(([key, value]) => {
+            if (key in allowedFields && 
+                (value === null || typeof value === allowedFields[key as keyof typeof allowedFields])) {
+                update[key] = value;
+            }
+        });
+        
+        if (Object.keys(update).length === 0) {
+            return null; // No valid fields to update
+        }
+        
+        // Use findOneAndUpdate directly with $set
+        const updatedDoc = await this.model.findOneAndUpdate(
+            { _id: toMongooseId(eventId) },
+            { $set: update },
+            { new: true, runValidators: true }
+        );
+        
+        return updatedDoc ? this.toDTO(updatedDoc) : null;
     }
 
     //READ OPERATIONS

@@ -231,12 +231,43 @@ export abstract class BaseRepository<
      */
     async update(id: string, data: Partial<B>): Promise<B | null> {
         await this.ensureConnection();
-        const documentData = this.toDocument(data as B);
-        const doc = await this.model.findByIdAndUpdate(
-            toMongooseId(id),
-            { $set: documentData },
-            { new: true, runValidators: true }
+        
+        // Create a clean update object without any _id or id fields
+        const cleanUpdate = (obj: any): any => {
+            if (obj === null || typeof obj !== 'object') {
+                return obj;
+            }
+            
+            if (Array.isArray(obj)) {
+                return obj.map(cleanUpdate);
+            }
+            
+            const result: any = {};
+            for (const [key, value] of Object.entries(obj)) {
+                // Skip _id and id fields at any level
+                if (key === '_id' || key === 'id') continue;
+                
+                // Recursively clean nested objects and arrays
+                result[key] = cleanUpdate(value);
+            }
+            
+            return result;
+        };
+        
+        const cleanData = cleanUpdate(data);
+        
+        // Use findOneAndUpdate with a direct update operation
+        const doc = await this.model.findOneAndUpdate(
+            { _id: toMongooseId(id) },
+            { $set: cleanData },
+            { 
+                new: true, 
+                runValidators: true,
+                // Ensure we don't return the old document
+                returnOriginal: false
+            }
         );
+        
         return doc ? this.toDTO(doc) : null;
     }
 
