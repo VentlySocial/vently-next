@@ -215,22 +215,58 @@ export const AttendeeDocumentToDTO = (attendee: Partial<AttendeeDocument>): Atte
     };
 };
 
-export const AttendeeDTOToAttendeeDocument = (dto: AttendeeDTO): AttendeeDocument => {
-    const doc: AttendeeDocument = new Attendee();
+type PartialAttendeeDocument = Partial<Omit<AttendeeDocument, keyof Document>> & {
+    _id?: Types.ObjectId;
+    phone_number?: string;
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    instagram_handle?: string;
+    photo_id?: string;
+    organization_relationships?: AttendeeOrganizationRelationshipDocument[];
+    mobile_push_tokens?: MobilePushToken[];
+    status?: AttendeeStatus;
+    date_created?: Date;
+    last_active?: Date;
+};
+
+export const AttendeeDTOToAttendeeDocument = (dto: Partial<AttendeeDTO>): Partial<AttendeeDocument> => {
+    const doc: PartialAttendeeDocument = {};
     
-    if (dto.id) doc._id = toMongooseId(dto.id);
-    if (dto.phone_number !== undefined) doc.phone_number = dto.phone_number;
-    if (dto.first_name !== undefined) doc.first_name = dto.first_name;
-    if (dto.last_name !== undefined) doc.last_name = dto.last_name;
-    if (dto.email !== undefined) doc.email = dto.email;
-    if (dto.instagram_handle !== undefined) doc.instagram_handle = dto.instagram_handle;
-    if (dto.photo_id !== undefined) doc.photo_id = dto.photo_id;
+    if (dto.id !== undefined) {
+        doc._id = toMongooseId(dto.id);
+    }
+    
+    if (dto.phone_number !== undefined) {
+        doc.phone_number = dto.phone_number;
+    }
+    
+    if (dto.first_name !== undefined) {
+        doc.first_name = dto.first_name;
+    }
+    
+    if (dto.last_name !== undefined) {
+        doc.last_name = dto.last_name;
+    }
+    
+    if (dto.email !== undefined) {
+        doc.email = dto.email;
+    }
+    
+    if (dto.instagram_handle !== undefined) {
+        doc.instagram_handle = dto.instagram_handle;
+    }
+    
+    if (dto.photo_id !== undefined) {
+        doc.photo_id = dto.photo_id;
+    }
+    
     if (dto.organization_relationships !== undefined) {
         doc.organization_relationships = dto.organization_relationships.map(rel => ({
             organization_id: toMongooseId(rel.organization_id),
-            sms_opt_in: rel.sms_opt_in,
-            email_opt_in: rel.email_opt_in,
-            push_opt_in: rel.push_opt_in,
+            sms_opt_in: rel.sms_opt_in ?? false,
+            email_opt_in: rel.email_opt_in ?? false,
+            push_opt_in: rel.push_opt_in ?? false,
             first_activity_date: rel.first_activity_date,
             event_transactions: rel.event_transactions?.map(tx => ({
                 event_id: toMongooseId(tx.event_id),
@@ -239,10 +275,22 @@ export const AttendeeDTOToAttendeeDocument = (dto: AttendeeDTO): AttendeeDocumen
             }))
         }));
     }
-    if (dto.mobile_push_tokens !== undefined) doc.mobile_push_tokens = dto.mobile_push_tokens;
-    if (dto.status !== undefined) doc.status = dto.status;
-    if (dto.date_created !== undefined) doc.date_created = dto.date_created;
-    if (dto.last_active !== undefined) doc.last_active = dto.last_active;
+    
+    if (dto.mobile_push_tokens !== undefined) {
+        doc.mobile_push_tokens = dto.mobile_push_tokens;
+    }
+    
+    if (dto.status !== undefined) {
+        doc.status = dto.status;
+    }
+    
+    if (dto.date_created !== undefined) {
+        doc.date_created = dto.date_created;
+    }
+    
+    if (dto.last_active !== undefined) {
+        doc.last_active = dto.last_active;
+    }
     
     return doc;
 };

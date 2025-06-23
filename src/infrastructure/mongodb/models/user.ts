@@ -84,20 +84,59 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
   }
 }
 
-export const UserDTOToUserDocument = (userDTO: UserDTO): UserDocument => {
-  return new User({
-      _id: userDTO.id ? toMongooseId(userDTO.id) : undefined,
-      phone_number: userDTO.phone_number,
-      first_name: userDTO.first_name,
-      last_name: userDTO.last_name,
-      profile_photo_id: userDTO.profile_photo_id ?? null,
-      date_created: userDTO.date_created,
-      organizations: userDTO.organizations?.map(o => ({
-        organization_id: toMongooseId(o.organization_id),
-        role: o.role
-      })) ?? [],
-      status: userDTO.status,
-  });
+type PartialUserDocument = Partial<Omit<UserDocument, keyof Document>> & {
+  _id?: mongoose.Types.ObjectId;
+  phone_number?: string;
+  first_name?: string;
+  last_name?: string;
+  profile_photo_id?: string | null;
+  date_created?: Date;
+  organizations?: Array<{
+    organization_id: mongoose.Types.ObjectId;
+    role: OrganizationRole;
+  }>;
+  status?: UserStatus;
+};
+
+export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): Partial<UserDocument> => {
+  const doc: PartialUserDocument = {};
+  
+  if (userDTO.id !== undefined) {
+    doc._id = toMongooseId(userDTO.id);
+  }
+  
+  if (userDTO.phone_number !== undefined) {
+    doc.phone_number = userDTO.phone_number;
+  }
+  
+  if (userDTO.first_name !== undefined) {
+    doc.first_name = userDTO.first_name;
+  }
+  
+  if (userDTO.last_name !== undefined) {
+    doc.last_name = userDTO.last_name;
+  }
+  
+  if (userDTO.profile_photo_id !== undefined) {
+    doc.profile_photo_id = userDTO.profile_photo_id ?? null;
+  }
+  
+  if (userDTO.date_created !== undefined) {
+    doc.date_created = userDTO.date_created;
+  }
+  
+  if (userDTO.organizations !== undefined) {
+    doc.organizations = userDTO.organizations.map(o => ({
+      organization_id: toMongooseId(o.organization_id),
+      role: o.role
+    }));
+  }
+  
+  if (userDTO.status !== undefined) {
+    doc.status = userDTO.status;
+  }
+  
+  return doc;
 }
 
 

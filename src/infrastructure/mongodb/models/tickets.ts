@@ -79,16 +79,48 @@ export const TicketDocumentToDTO = (ticket: TicketDocument): TicketDTO => {
   };
 };
 
-export const TicketDTOToTicketDocument = (ticket: TicketDTO): TicketDocument => {
-  return new Ticket({
-    _id: ticket.id ? toMongooseId(ticket.id) : undefined,
-    attendee_id: ticket.attendee_id ? toMongooseId(ticket.attendee_id) : undefined,
-    event_id: ticket.event_id ? toMongooseId(ticket.event_id) : undefined,
-    ticket_tier_id: ticket.ticket_tier_id,
-    transaction_id: ticket.transaction_id,
-    is_checked_in: ticket.is_checked_in,
-    is_void: ticket.is_void,
-  });
+type PartialTicketDocument = Partial<Omit<TicketDocument, keyof Document>> & {
+  _id?: Types.ObjectId;
+  attendee_id?: Types.ObjectId;
+  event_id?: Types.ObjectId;
+  ticket_tier_id?: string;
+  transaction_id?: string;
+  is_checked_in?: boolean;
+  is_void?: boolean;
+};
+
+export const TicketDTOToTicketDocument = (ticket: Partial<TicketDTO>): Partial<TicketDocument> => {
+  const doc: PartialTicketDocument = {};
+  
+  if (ticket.id !== undefined) {
+    doc._id = toMongooseId(ticket.id);
+  }
+  
+  if (ticket.attendee_id !== undefined) {
+    doc.attendee_id = toMongooseId(ticket.attendee_id);
+  }
+  
+  if (ticket.event_id !== undefined) {
+    doc.event_id = toMongooseId(ticket.event_id);
+  }
+  
+  if (ticket.ticket_tier_id !== undefined) {
+    doc.ticket_tier_id = ticket.ticket_tier_id;
+  }
+  
+  if (ticket.transaction_id !== undefined) {
+    doc.transaction_id = ticket.transaction_id;
+  }
+  
+  if (ticket.is_checked_in !== undefined) {
+    doc.is_checked_in = ticket.is_checked_in;
+  }
+  
+  if (ticket.is_void !== undefined) {
+    doc.is_void = ticket.is_void;
+  }
+  
+  return doc;
 };
 
 export const Ticket = createModel<TicketDocument, mongoose.Model<TicketDocument>>('Ticket', ticketSchema);
