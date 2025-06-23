@@ -157,6 +157,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         return event ? this.toDTO(event) : null;
     }
 
+    
     /**
      * Update a promo code in an event
      * @param eventId - The ID of the event

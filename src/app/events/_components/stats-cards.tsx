@@ -24,24 +24,12 @@ function StatCard({ title, value, change }: StatCardProps) {
   );
 }
 
-export function StatsCards() {
+export function StatsCards({ stats }: { stats: StatCardProps[] }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-[1232px] w-full">
-      <StatCard
-        title="Revenue"
-        value="$13,634"
-        change="+21% from last month"
-      />
-      <StatCard
-        title="Pending Payout"
-        value="$7,411"
-        change="+10% from last month"
-      />
-      <StatCard
-        title="RSVPs"
-        value="612"
-        change="-2% from last month"
-      />
+    <div className={`grid grid-cols-1 md:grid-cols-${stats.length} gap-4 max-w-[1232px] w-full`}>
+      {stats.map((stat) => (
+        <StatCard key={stat.title} title={stat.title} value={stat.value} change={stat.change} />
+      ))}
     </div>
   );
 }
