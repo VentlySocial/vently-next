@@ -3,7 +3,6 @@ import { BaseRepository } from './base-repository';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId'
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
-import { ticketsService } from '../services';
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {

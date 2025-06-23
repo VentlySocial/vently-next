@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { VentlyButton } from '@/components/vently-button';
 
 interface MenubarProps {
   activeTab: string;
@@ -32,10 +33,11 @@ export function EventsMenubar({ activeTab, onTabChange }: MenubarProps) {
 
       {/* Create Event Button */}
       <Link href='/events/create'>
-        <Button className='h-9 bg-gradient-to-r from-[rgba(104,1,254,0.03)] to-[rgba(217,217,217,0.03)] border border-[#6700ff] text-neutral-50 shadow-[0px_16px_64px_0px_rgba(104,1,255,0.12)] hover:opacity-90'>
-          <Plus className='size-5 mr-1' strokeWidth={2} />
-          Create Event
-        </Button>
+      <VentlyButton>
+
+      <Plus className='size-5 mr-1' strokeWidth={2} />
+      Create Event
+      </VentlyButton>
       </Link>
     </div>
   );

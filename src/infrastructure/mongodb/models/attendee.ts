@@ -187,15 +187,13 @@ attendeeSchema.pre('save', function (next) {
     next();
 });
 
-export const AttendeeDocumentToDTO = (attendee: AttendeeDocument): AttendeeDTO => {
-    // Cast to any to access _id, which is safe because we know it exists on Document
-    const attendeeDoc = attendee as any;
+export const AttendeeDocumentToDTO = (attendee: Partial<AttendeeDocument>): AttendeeDTO => {
     return {
-        id: attendeeDoc._id.toString(),
-        phone_number: attendee.phone_number,
-        first_name: attendee.first_name,
-        last_name: attendee.last_name,
-        email: attendee.email,
+        id: attendee._id?.toString() ?? '',
+        phone_number: attendee.phone_number ?? '',
+        first_name: attendee.first_name ?? '',
+        last_name: attendee.last_name ?? '',
+        email: attendee.email ?? '',
         instagram_handle: attendee.instagram_handle,
         photo_id: attendee.photo_id,
         organization_relationships: attendee.organization_relationships?.map(rel => ({
@@ -211,9 +209,9 @@ export const AttendeeDocumentToDTO = (attendee: AttendeeDocument): AttendeeDTO =
             }))
         })),
         mobile_push_tokens: attendee.mobile_push_tokens,
-        status: attendee.status,
-        date_created: attendee.date_created,
-        last_active: attendee.last_active,
+        status: attendee.status ?? AttendeeStatus.UNKNOWN,
+        date_created: attendee.date_created ?? new Date(),
+        last_active: attendee.last_active ?? new Date(),
     };
 };
 

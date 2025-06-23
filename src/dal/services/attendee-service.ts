@@ -35,7 +35,7 @@ export class AttendeeService extends BaseService<
         try {
             const attendee = await this.repository.findByPhoneNumber(phoneNumber);
             return !!attendee;
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to check attendee existence');
         }
     }
@@ -58,7 +58,7 @@ export class AttendeeService extends BaseService<
     async updateAttendee(id: string, updates: UpdateAttendeeDTO): Promise<AttendeeDTO | null> {
         try {
             return await this.repository.updateAttendee(id, updates);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to update attendee');
         }
     }
@@ -72,7 +72,7 @@ export class AttendeeService extends BaseService<
     async removeAttendee(id: string): Promise<AttendeeDTO | null> {
         try {
             return await this.repository.removeAttendee(id);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to remove attendee');
         }
     }
@@ -86,7 +86,7 @@ export class AttendeeService extends BaseService<
     async getAttendeeById(id: string): Promise<AttendeeDTO | null> {
         try {
             return await this.repository.findById(id);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to get attendee by ID');
         }
     }
@@ -100,7 +100,7 @@ export class AttendeeService extends BaseService<
     async getAttendeesByOrganization(organizationId: string): Promise<AttendeeDTO[]> {
         try {
             return await this.repository.findByOrganization(organizationId);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to get attendees by organization');
         }
     }
@@ -114,7 +114,7 @@ export class AttendeeService extends BaseService<
     async getAttendeeByPhoneNumber(phoneNumber: string): Promise<AttendeeDTO | null> {
         try {
             return await this.repository.findByPhoneNumber(phoneNumber);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to get attendee by phone number');
         }
     }
@@ -222,7 +222,7 @@ export class AttendeeService extends BaseService<
                         status: newAttendee.status || AttendeeStatus.NEWLY_CREATED,
                     };
                     return await this.repository.createAttendee(dataWithDefaults);
-                } catch (error) {
+                } catch {
                     throw new ServiceError('Failed to create attendee');
                 }
             }
@@ -243,7 +243,7 @@ export class AttendeeService extends BaseService<
     async getAttendeesByEvent(eventId: string): Promise<AttendeeDTO[]> {
         try {
             return await this.repository.findByEvent(eventId);
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to get attendees by event');
         }
     }
@@ -291,7 +291,7 @@ export class AttendeeService extends BaseService<
                 organizationId,
                 relationship
             );
-        } catch (error) {
+        } catch {
             throw new ServiceError('Failed to update organization relationship');
         }
     }
