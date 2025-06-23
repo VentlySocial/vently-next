@@ -5,10 +5,16 @@ import { eventService, organizationService, userService, attendeeService } from 
 import { OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { EventStatus, LineupEntryType } from '@/dal/dto/event.dto';
+import { ticketsService } from '@/dal/services/tickets-service';
 
 export async function createMockData() {
     try {
         await connectToDatabase();
+        await attendeeService.clear();
+        await eventService.clear();
+        await organizationService.clear();
+        await userService.clear();
+        await ticketsService.clear();
 
         const organization = await organizationService.createOrganization({name: 'Vently', status: OrganizationStatus.ACTIVE, primary_location: {
             address: '123 Main St',
