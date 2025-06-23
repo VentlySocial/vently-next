@@ -1,10 +1,19 @@
 import 'server-only';
-
+import { v4 as uuidv4 } from 'uuid';
+import mongoose from 'mongoose';
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
-import { OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
+import { OrganizationStatus, StripeIntegrationStatus, type OrganizationDTO } from '@/dal/dto/organization.dto';
 import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
-import { EventStatus, LineupEntryType } from '@/dal/dto/event.dto';
+import { 
+    EventStatus, 
+    LineupEntryType, 
+    TicketingType, 
+    MusicGenres,
+    type LineupEntry,
+    type PromoCode,
+    type TicketTier
+} from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
 
 
@@ -17,9 +26,11 @@ export async function createMockData() {
         await userService.clear();
         await ticketsService.clear();
 
-        const organization = await organizationService.createOrganization({
+        // Create organization data without ID to let MongoDB generate it
+        const organizationData: Omit<OrganizationDTO, 'id'> = {
             name: 'Vently', 
             status: OrganizationStatus.ACTIVE, 
+            date_created: new Date(),
             primary_location: {
                 address: '123 Main St',
                 city: 'San Francisco',
@@ -28,13 +39,17 @@ export async function createMockData() {
                 coordinates: {
                     latitude: 37.7749,
                     longitude: -122.4194
-                },
+                }
             },
             stripe_integration_settings: {
                 status: StripeIntegrationStatus.ACTIVE,
                 stripe_account_id: 'acct_123456789',
-            }
-        });
+            },
+            logo_url: 'https://example.com/logo.png',
+            created_by_id: undefined // Let the repository handle the ID
+        };
+        
+        const organization = await organizationService.createOrganization(organizationData);
         
         if (!organization?.id) {
             throw new Error('Failed to create organization: missing organization ID');
@@ -112,13 +127,17 @@ export async function createMockData() {
 
         const event = await eventService.createEvent({
             geo_area_name: 'San Francisco',
+            music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
+            ticketing_type: TicketingType.FIRST_PARTY,
             third_party_ticketing_details: {
                 provider_name: 'Ticketmaster',
+                event_id: 'tm123456',
                 event_page_url: 'https://www.ticketmaster.com/event/123456789',
                 min_price: 10,
                 max_price: 100
             },
             location: {
+                name: 'San Francisco',
                 address: '123 Main St',
                 city: 'San Francisco',
                 state: 'CA',
@@ -126,7 +145,8 @@ export async function createMockData() {
                 coordinates: {
                     latitude: 37.7749,
                     longitude: -122.4194
-                }
+                },
+    
             },
             status: EventStatus.ACTIVE,
             is_event_series: false,
@@ -139,7 +159,9 @@ export async function createMockData() {
                 timezone: 'America/Los_Angeles'
             },
             organization_id: organization.id,
-            created_by_id: user.id
+            created_by_id: user.id,
+            flyer_image_id: 'img_12345',
+            web_links: ['https://example.com/event1']
         });
         
         if (!event?.id) {
@@ -185,45 +207,72 @@ export async function createMockData() {
         }
 
         // Create a new object with only the fields we want to update
+        // Create a new object with only the fields we want to update
         const updateData = {
             // Update these fields
             name: 'Updated Mock Event',
             description: 'This is an updated mock event',
             
-            // Preserve all required fields
-            event_times: currentEvent.event_times,
-            third_party_ticketing_details: currentEvent.third_party_ticketing_details,
+            // Preserve all required fields by creating new objects
+            event_times: {
+                start_date: new Date(currentEvent.event_times.start_date),
+                end_date: currentEvent.event_times.end_date ? new Date(currentEvent.event_times.end_date) : undefined,
+                timezone: currentEvent.event_times.timezone
+            },
+            third_party_ticketing_details: currentEvent.third_party_ticketing_details ? {
+                provider_name: currentEvent.third_party_ticketing_details.provider_name,
+                event_id: currentEvent.third_party_ticketing_details.event_id,
+                event_page_url: currentEvent.third_party_ticketing_details.event_page_url,
+                min_price: currentEvent.third_party_ticketing_details.min_price,
+                max_price: currentEvent.third_party_ticketing_details.max_price
+            } : undefined,
             status: currentEvent.status,
             geo_area_name: currentEvent.geo_area_name,
-            location: currentEvent.location,
+            location: {
+                name: currentEvent.location.name,
+                address: currentEvent.location.address,
+                city: currentEvent.location.city,
+                state: currentEvent.location.state,
+                zip_code: currentEvent.location.zip_code,
+                coordinates: {
+                    latitude: currentEvent.location.coordinates.latitude,
+                    longitude: currentEvent.location.coordinates.longitude
+                }
+            },
             is_event_series: currentEvent.is_event_series,
             is_scrapped: currentEvent.is_scrapped
         };
 
-
-        const eventUpdate = await eventService.updateEvent(event.id, updateData)
+        // Use a type assertion to ensure type safety
+        const eventUpdate = await eventService.updateEvent(event.id, updateData as any)
 
         console.log('Updated mock event', eventUpdate)
 
         if (!event.id) {
             throw new Error('Event ID is missing');
         }
+        // Generate all IDs first
+        const ticketTierId = uuidv4();
+        const transactionId = uuidv4();
+        const promoCodeId = uuidv4();
+        const lineupEntryId = uuidv4();
+
         const promoCode = await eventService.addPromoCode(
             event.id,
             {
-                id: '1',
+                id: promoCodeId,
                 code: 'MOCKCODE',
                 discount_type: 'percentage',
                 discount_value: 10,
                 max_uses: 10,
                 uses: 0,
-            }
+                begins_at: new Date(),
+                ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+                applicable_ticket_tier_ids: [ticketTierId]
+            } as PromoCode
         )
 
         console.log('Created mock promo code', promoCode);
-
-        const ticketTierId = '123e4567-e89b-12d3-a456-426614174000';
-        const transactionId = '223e4567-e89b-12d3-a456-426614174001';
 
         if (!event.id) {
             throw new Error('Event ID is missing');
@@ -234,16 +283,16 @@ export async function createMockData() {
                 id: ticketTierId,
                 name: 'Mock Ticket Tier',
                 price: 10,
-                capacity: 10,
+                capacity: 100,
                 description: 'This is a mock ticket tier',
-                number_remaining: 10,
-                sold: 0,
+                number_remaining: 95,
+                sold: 5,
                 sales_window: {
                    date: new Date(),
-                   duration: 7 * 24 * 60 * 60 * 1000,
+                   duration: 7 * 24 * 60 * 60, // 7 days in seconds
                    timezone: 'America/Los_Angeles'
                 }
-            }
+            } as TicketTier
         )
 
         console.log('Created mock ticket tier', ticketTier);
@@ -254,10 +303,12 @@ export async function createMockData() {
         const lineupEntry = await eventService.addLineupEntry(
             event.id,
             {
-                id: '1',
-                name: 'Mock Lineup Entry',
+                id: lineupEntryId,
+                name: 'Mock Artist',
                 lineup_type: LineupEntryType.ARTIST,
-            }
+                photo_id: 'artist_photo_123',
+                index: 0
+            } as LineupEntry
         )
 
         console.log('Created mock lineup entry', lineupEntry);
