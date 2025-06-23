@@ -20,7 +20,20 @@ export interface TicketTransactionDocument {
   tickets: mongoose.Types.ObjectId[];
 }
 
+
+
+export interface TicketTierDocument {
+  id: string;
+  name: string;
+  description: string;
+  sold: number;
+  price: number;
+  capacity: number;
+  number_remaining: number;
+}
+
 export interface EventDocument extends Document {
+  _id: mongoose.Types.ObjectId;
   organization_id: mongoose.Types.ObjectId;
   name: string;
   flyer_image_id: string | null;
@@ -340,8 +353,12 @@ const eventSchema = new Schema<EventDocument>({
 //Will need to get all events for a community and then filter by status, then filter by end date and sort by start date
 eventSchema.index({ "organization_id":1 });
 
-export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<EventDocument> => {
-  const eventDocument: Partial<EventDocument> = {};
+export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): EventDocument => {
+  const eventDocument: EventDocument = new EventModel();
+
+  if (eventDTO.id !== undefined) {
+    eventDocument._id = new mongoose.Types.ObjectId(eventDTO.id);
+  }
 
   if (eventDTO.organization_id !== undefined) {
     eventDocument.organization_id = new mongoose.Types.ObjectId(eventDTO.organization_id);
@@ -385,6 +402,7 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
   }
   if (eventDTO.location !== undefined) {
     eventDocument.location = {
+      name: eventDTO.location.name,
       address: eventDTO.location.address,
       city: eventDTO.location.city,
       state: eventDTO.location.state,
@@ -443,7 +461,7 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
 
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
   const eventDTO: EventDTO = {
-      id: event.id,
+      id: event._id.toString(),
       organization_id: event.organization_id.toString(),
       name: event.name,
       flyer_image_id: event.flyer_image_id ?? undefined,
@@ -465,6 +483,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       status: event.status,
       geo_area_name: event.geo_area_name,
       location: {
+        name: event.location.name,
         address: event.location.address,
         city: event.location.city,
         state: event.location.state,
@@ -502,4 +521,4 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
 };
 
 // Create and export the model
-export const Event = createModel<EventDocument, mongoose.Model<EventDocument>>('Event', eventSchema); 
+export const EventModel = createModel<EventDocument, mongoose.Model<EventDocument>>('Event', eventSchema); 
