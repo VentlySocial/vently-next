@@ -1,5 +1,5 @@
 import { EventRepository, eventRepository } from '../repositories/event-repository';
-import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
+import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
@@ -7,12 +7,13 @@ import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mo
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
 
     constructor() {
-        super(Event, eventRepository, EventDocumentToDTO, EventDTOToEventDocument);
+        super(EventModel, eventRepository, EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
         try {
             const events = await this.repository.findByOrganization(organizationId);
+            console.log(events);
             return events;
         } catch {
             throw new ServiceError('Failed to get community events');
@@ -32,7 +33,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         try {
             const event = await this.repository.createEvent(eventData);
             return event;
-        } catch {
+        } catch (error) {
+            console.error('Error creating event:', error);
             throw new ServiceError('Failed to create event');
         }
     }
