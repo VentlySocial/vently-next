@@ -332,7 +332,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
      */
     async checkInEntryTicketGroup(
         eventId: string,
-        transactionId: string,
         ticketTierId: string,
         checkInCount: number
     ): Promise<EventDTO> {
