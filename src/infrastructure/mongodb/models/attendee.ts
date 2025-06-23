@@ -215,8 +215,8 @@ export const AttendeeDocumentToDTO = (attendee: Partial<AttendeeDocument>): Atte
     };
 };
 
-export const AttendeeDTOToAttendeeDocument = (dto: Partial<AttendeeDTO>): Partial<AttendeeDocument> => {
-    const doc: Partial<AttendeeDocument> = {};
+export const AttendeeDTOToAttendeeDocument = (dto: AttendeeDTO): AttendeeDocument => {
+    const doc: AttendeeDocument = new Attendee();
     
     if (dto.id) doc._id = toMongooseId(dto.id);
     if (dto.phone_number !== undefined) doc.phone_number = dto.phone_number;
