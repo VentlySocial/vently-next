@@ -42,4 +42,8 @@ export abstract class BaseService<
         this.toDTO = toDTO;
         this.toDocument = toDocument;
     }
+
+    async clear(): Promise<void> {
+        await this.repository.clear();
+    }
 }

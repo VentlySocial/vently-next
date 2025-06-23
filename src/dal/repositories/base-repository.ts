@@ -239,4 +239,9 @@ export abstract class BaseRepository<
         );
         return doc ? this.toDTO(doc) : null;
     }
+
+    async clear(): Promise<void> {
+        await this.ensureConnection();
+        await this.model.deleteMany({});
+    }
 } 
