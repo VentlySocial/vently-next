@@ -39,4 +39,5 @@
 
 export * from './event-repository';
 export * from './user-repository';
+export * from './tickets-repository';
 // Export other repositories as you create them 

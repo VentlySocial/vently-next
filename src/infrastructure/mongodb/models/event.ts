@@ -2,7 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 import { createModel } from './index';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
-import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider, EntryTicketGroup } from '@/dal/dto/event.dto';
+import { EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntry, LineupEntryType, TicketTier, PromoCode, TicketTransaction, TicketTransactionStatus, PaymentProvider } from '@/dal/dto/event.dto';
 
 export interface TicketTransactionDocument {
   id: string;
@@ -17,7 +17,7 @@ export interface TicketTransactionDocument {
   total_refunded?: number;
   purchase_date: Date;
   refund_date?: Date;
-  entry_ticket_groups: EntryTicketGroup[];
+  tickets: mongoose.Types.ObjectId[];
 }
 
 export interface EventDocument extends Document {
@@ -94,16 +94,6 @@ const promoCodeSchema = new Schema<PromoCode>({
   expires_at: { type: Date, required: false },
 }, { _id: false });
 
-const entryTicketGroupSchema = new Schema<EntryTicketGroup>({
-  ticket_tier_id: { type: String, required: true },
-  ticket_tier_name: { type: String, required: true },
-  price: { type: Number, required: true },
-  tax: { type: Number, required: true },
-  fee: { type: Number, required: true },
-  quantity: { type: Number, required: true },
-  checked_in: { type: Number, required: true, default: 0 },
-}, { _id: false });
-
 const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
   user_id: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' },
   transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
@@ -116,10 +106,7 @@ const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
   total_refunded: { type: Number, required: false },
   purchase_date: { type: Date, required: true },
   refund_date: { type: Date, required: false },
-  entry_ticket_groups: {
-    type: [entryTicketGroupSchema],
-    required: true,
-  },
+  tickets: { type: [mongoose.Schema.Types.ObjectId], required: true, ref: 'Ticket' }
 });
 
 const eventSchema = new Schema<EventDocument>({
@@ -418,17 +405,17 @@ export const EventDTOToEventDocument = (eventDTO: Partial<EventDTO>): Partial<Ev
       eventDocument.ticket_transactions = eventDTO.ticket_transactions.map((t): TicketTransactionDocument => ({
         id: t.id,
         user_id: new mongoose.Types.ObjectId(t.user_id),
-      transaction_status: t.transaction_status,
-      payment_provider: t.payment_provider,
-      external_transaction_id: t.external_transaction_id,
-      external_customer_id: t.external_customer_id,
-      total_amount: t.total_amount,
-      total_tax: t.total_tax,
-      total_fee: t.total_fee,
-      total_refunded: t.total_refunded,
-      purchase_date: t.purchase_date,
-      refund_date: t.refund_date,
-      entry_ticket_groups: t.entry_ticket_groups,
+        transaction_status: t.transaction_status,
+        payment_provider: t.payment_provider,
+        external_transaction_id: t.external_transaction_id,
+        external_customer_id: t.external_customer_id,
+        total_amount: t.total_amount,
+        total_tax: t.total_tax,
+        total_fee: t.total_fee,
+        total_refunded: t.total_refunded,
+        purchase_date: t.purchase_date,
+        refund_date: t.refund_date,
+        tickets: t.tickets.map((ticket) => new mongoose.Types.ObjectId(ticket))
     }));
   }
   if (eventDTO.promo_codes !== undefined) {
@@ -502,7 +489,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
         total_refunded: t.total_refunded,
         purchase_date: t.purchase_date,
         refund_date: t.refund_date,
-        entry_ticket_groups: t.entry_ticket_groups,
+        tickets: t.tickets.map((ticket) => ticket.toString())
       })),
       promo_codes: event.promo_codes,
       web_links: event.web_links,

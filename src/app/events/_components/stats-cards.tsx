@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
-interface StatCardProps {
+export interface StatCardProps {
   title: string;
   value: string;
   change: string;
