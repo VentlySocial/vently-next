@@ -11,7 +11,7 @@ export abstract class BaseRepository<
     T extends mongoose.Document, 
     B extends BaseDTO,
     F extends (doc: T) => B,
-    D extends (dto: Partial<B>) => Partial<T>
+    D extends (dto: B) => T
 > {
     protected model: mongoose.Model<T>;
     protected toDTO: F;
@@ -39,7 +39,7 @@ export abstract class BaseRepository<
      * @returns The created document
      * @throws Error if validation fails or database operation fails
      */
-    async create(data: Partial<B>): Promise<B> {
+    async create(data: B): Promise<B> {
         await this.ensureConnection();
         const document = new this.model(this.toDocument(data));
         return this.toDTO(await document.save());
@@ -229,60 +229,10 @@ export abstract class BaseRepository<
      * @param data - The data to update the document with
      * @returns The updated document or null if not found
      */
-    async update(id: string, data: Partial<B>): Promise<B | null> {
+    async update(id: string, data: B): Promise<B | null> {
         await this.ensureConnection();
         
-        // Create a type that represents a clean update object
-        type CleanableValue = 
-            | string 
-            | number 
-            | boolean 
-            | null 
-            | undefined 
-            | Date
-            | { [key: string]: CleanableValue }
-            | CleanableValue[];
-            
-        // Helper function to clean the update object
-        const cleanUpdate = (obj: unknown): CleanableValue | undefined => {
-            if (obj === null || obj === undefined) {
-                return undefined;
-            }
-            
-            // Handle primitive types
-            if (typeof obj !== 'object') {
-                return obj as CleanableValue;
-            }
-            
-            // Handle Date objects
-            if (obj instanceof Date) {
-                return new Date(obj);
-            }
-            
-            // Handle arrays
-            if (Array.isArray(obj)) {
-                return obj.map(cleanUpdate).filter((x): x is CleanableValue => x !== undefined);
-            }
-            
-            // Handle plain objects
-            const result: { [key: string]: CleanableValue } = {};
-            for (const [key, value] of Object.entries(obj)) {
-                // Skip _id and id fields at any level
-                if (key === '_id' || key === 'id') continue;
-                
-                const cleanedValue = cleanUpdate(value);
-                if (cleanedValue !== undefined) {
-                    result[key] = cleanedValue;
-                }
-            }
-            
-            return Object.keys(result).length > 0 ? result : undefined;
-        };
-        
-        const cleanData = cleanUpdate(data);
-        if (!cleanData) {
-            return null;
-        }
+        const cleanData = this.toDocument(data);
         
         // Use findOneAndUpdate with a direct update operation
         const doc = await this.model.findOneAndUpdate(
