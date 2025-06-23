@@ -9,6 +9,9 @@ import { EventDTO } from '@/dal/dto/event.dto';
 export default function DashboardContainer({ events }: { events: EventDTO[] }) {
   const [activeTab, setActiveTab] = useState('Upcoming');
 
+  const session = await getSession()
+  const stats = await eventService.getOrganizationStats(session.currentOrganization?.organization_id ?? '')
+
   return (
     <div className='w-full space-y-6'>
       <div className='w-full space-y-6 hidden md:block'>

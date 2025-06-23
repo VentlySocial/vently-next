@@ -2,6 +2,7 @@ import { organizationRepository, OrganizationRepository } from '../repositories/
 import { Organization, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { OrganizationDTO, UpdateOrganizationDTO } from '../dto/organization.dto';
+import { getSession } from '@/lib/session';
 
 export class OrganizationService extends BaseService<OrganizationDTO, OrganizationDocument, (doc: OrganizationDocument) => OrganizationDTO, typeof OrganizationDTOToOrganizationDocument, OrganizationRepository> {
 
@@ -31,6 +32,21 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
      */
     async updateOrganization(organizationData: UpdateOrganizationDTO): Promise<OrganizationDTO> {
         try {
+
+            const session = await getSession()
+            if (!session) {
+                throw new ServiceError('User not authenticated');
+            }
+
+            const userOrganization = session.organizations.find(org => org.organization_id === organizationData.id);
+            if (!userOrganization) {
+                throw new ServiceError('User does not have access to this organization');
+            }
+
+            if (userOrganization.role !== 'admin' && userOrganization.role !== 'owner') {
+                throw new ServiceError('User does not have permission to update this organization');
+            }
+
             return await this.repository.updateOrganization(organizationData);
         } catch (error) {
             if (error instanceof Error && error.message === 'Organization not found') {

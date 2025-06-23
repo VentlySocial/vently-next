@@ -243,6 +243,34 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
+    async totalRsvpsForOrganization(organizationId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            const events = await this.repository.findByOrganization(organizationId)
+            let totalRsvps = 0
+            for (const event of events) {
+                totalRsvps += await this.getRsvpCount(event.id, period)
+            }
+            return totalRsvps
+        } catch (error) {
+            console.error('Error getting total RSVPs for all events:', error);
+            throw new ServiceError('Failed to get total RSVPs for all events');
+        }
+    }
+    
+    async totalRevenueForOrganization(organizationId: string, revenuePeriod: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            const events = await this.repository.findByOrganization(organizationId)
+            let totalRevenue = 0
+            for (const event of events) {
+                totalRevenue += await this.calculateEventRevenue(event.id, revenuePeriod)
+            }
+            return totalRevenue
+        } catch (error) {
+            console.error('Error getting total revenue for all events:', error);
+            throw new ServiceError('Failed to get total revenue for all events');
+        }
+    }
+
     /**
      * Search for events by name with pagination
      * @param searchText - The text to search for in event names
