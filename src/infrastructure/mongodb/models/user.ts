@@ -84,8 +84,8 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
   }
 }
 
-export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): Partial<UserDocument> => {
-  return {
+export const UserDTOToUserDocument = (userDTO: UserDTO): UserDocument => {
+  return new User({
       _id: userDTO.id ? toMongooseId(userDTO.id) : undefined,
       phone_number: userDTO.phone_number,
       first_name: userDTO.first_name,
@@ -97,7 +97,7 @@ export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): Partial<UserDo
         role: o.role
       })) ?? [],
       status: userDTO.status,
-  }
+  });
 }
 
 
