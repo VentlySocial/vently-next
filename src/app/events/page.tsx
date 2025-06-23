@@ -10,9 +10,39 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
+  if (!session.currentOrganization) {
+    redirect('/login')
+  }
+
   const events = await eventService.getOrganizationEvents(session.currentOrganization?.organization_id ?? '')
-  console.log('events', events)
+  const revenue = await eventService.totalRevenueForOrganization(session.currentOrganization?.organization_id ?? '')
+  const rsvps = await eventService.totalRsvpsForOrganization(session.currentOrganization?.organization_id ?? '')
+
+  const stats = [
+    {
+      title: 'Total Revenue',
+      value: new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(revenue),
+      change: '-'
+    },
+    {
+      title: 'Pending Payout',
+      value: new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(revenue),
+      change: '-'
+    },
+    {
+      title: 'RSVPs',
+      value: rsvps.toString(),
+      change: '-'
+    }
+  ]
+
   return (
-   <DashboardContainer events={events} />
+   <DashboardContainer events={events} stats={stats} />
   );
 }
