@@ -232,39 +232,66 @@ export abstract class BaseRepository<
     async update(id: string, data: Partial<B>): Promise<B | null> {
         await this.ensureConnection();
         
-        // Create a clean update object without any _id or id fields
-        const cleanUpdate = (obj: any): any => {
-            if (obj === null || typeof obj !== 'object') {
-                return obj;
+        // Create a type that represents a clean update object
+        type CleanableValue = 
+            | string 
+            | number 
+            | boolean 
+            | null 
+            | undefined 
+            | Date
+            | { [key: string]: CleanableValue }
+            | CleanableValue[];
+            
+        // Helper function to clean the update object
+        const cleanUpdate = (obj: unknown): CleanableValue | undefined => {
+            if (obj === null || obj === undefined) {
+                return undefined;
             }
             
+            // Handle primitive types
+            if (typeof obj !== 'object') {
+                return obj as CleanableValue;
+            }
+            
+            // Handle Date objects
+            if (obj instanceof Date) {
+                return new Date(obj);
+            }
+            
+            // Handle arrays
             if (Array.isArray(obj)) {
-                return obj.map(cleanUpdate);
+                return obj.map(cleanUpdate).filter((x): x is CleanableValue => x !== undefined);
             }
             
-            const result: any = {};
+            // Handle plain objects
+            const result: { [key: string]: CleanableValue } = {};
             for (const [key, value] of Object.entries(obj)) {
                 // Skip _id and id fields at any level
                 if (key === '_id' || key === 'id') continue;
                 
-                // Recursively clean nested objects and arrays
-                result[key] = cleanUpdate(value);
+                const cleanedValue = cleanUpdate(value);
+                if (cleanedValue !== undefined) {
+                    result[key] = cleanedValue;
+                }
             }
             
-            return result;
+            return Object.keys(result).length > 0 ? result : undefined;
         };
         
         const cleanData = cleanUpdate(data);
+        if (!cleanData) {
+            return null;
+        }
         
         // Use findOneAndUpdate with a direct update operation
         const doc = await this.model.findOneAndUpdate(
             { _id: toMongooseId(id) },
-            { $set: cleanData },
+            { $set: cleanData as mongoose.UpdateQuery<T> },
             { 
                 new: true, 
                 runValidators: true,
-                // Ensure we don't return the old document
-                returnOriginal: false
+                returnDocument: 'after' as const
             }
         );
         

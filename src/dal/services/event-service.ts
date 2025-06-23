@@ -250,7 +250,9 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             const events = await this.repository.findByOrganization(organizationId)
             let totalRsvps = 0
             for (const event of events) {
-                totalRsvps += await this.getRsvpCount(event.id, period)
+                if (event.id) {
+                    totalRsvps += await this.getRsvpCount(event.id, period)
+                }
             }
             return totalRsvps
         } catch (error) {
@@ -264,7 +266,9 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             const events = await this.repository.findByOrganization(organizationId)
             let totalRevenue = 0
             for (const event of events) {
-                totalRevenue += await this.calculateEventRevenue(event.id, revenuePeriod)
+                if (event.id) {
+                    totalRevenue += await this.calculateEventRevenue(event.id, revenuePeriod)
+                }
             }
             return totalRevenue
         } catch (error) {

@@ -29,7 +29,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         
         // Create a clean update object with only the fields we want to update
-        const update: any = {};
+        const update: Partial<EventDTO> = {};
         
         // Define allowed fields and their types for type safety
         const allowedFields = {
@@ -45,10 +45,26 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         } as const;
         
         // Only include fields that are in the allowed list and have the correct type
+        // Type guard to check if key is a valid key of EventDTO and get its type
+        type AllowedKey = keyof typeof allowedFields;
+        const isEventDTOKey = (key: string): key is AllowedKey => {
+            return key in allowedFields;
+        };
+
+        // Function to safely set the value with proper type checking
+        const setValue = <K extends AllowedKey>(key: K, value: unknown) => {
+            const allowedType = allowedFields[key];
+            if (value === null || 
+                (allowedType === 'object' && value !== null && typeof value === 'object') ||
+                (allowedType !== 'object' && typeof value === allowedType)) {
+                // At this point, TypeScript knows the types match
+                update[key] = value as EventDTO[K];
+            }
+        };
+
         Object.entries(updateData).forEach(([key, value]) => {
-            if (key in allowedFields && 
-                (value === null || typeof value === allowedFields[key as keyof typeof allowedFields])) {
-                update[key] = value;
+            if (isEventDTOKey(key)) {
+                setValue(key, value);
             }
         });
         
@@ -454,12 +470,12 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         const skip = (page - 1) * limit;
         
         const [events, total] = await Promise.all([
-            Event.find(query)
+            this.model.find(query)
                 .sort({ 'event_times.start_date': -1 })
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            Event.countDocuments(query)
+            this.model.countDocuments(query)
         ]);
 
         return {
