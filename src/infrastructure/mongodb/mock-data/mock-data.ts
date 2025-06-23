@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { connectToDatabase } from '../mongo-db-connection';
-import { eventService, organizationService, userService } from '@/dal/services';
+import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
 import { OrganizationStatus } from '@/dal/dto/organization.dto';
 import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { EventStatus } from '@/dal/dto/event.dto';
@@ -69,6 +69,22 @@ export async function createMockData() {
             created_by_id: user.id
         });
         console.log('Created mock event', event);
+
+        // Create a mock attendee using processTicketSale
+        const attendee = await attendeeService.processTicketSale({
+            phoneNumber: '+16505564141',
+            firstName: 'Brian',
+            lastName: 'Hamachek',
+            organizationId: organization.id,
+            eventId: event.id,
+            transactionId: 'txn_123456789',
+            transactionDate: new Date(),
+            smsOptIn: true,
+            emailOptIn: true,
+            pushOptIn: true
+        });
+        console.log('Created mock attendee', attendee);
+
         console.log('All mock data created');
     } catch (error) {
         console.error('Error creating mock data:\n', error);
