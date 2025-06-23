@@ -27,7 +27,7 @@ export interface StripeItegrationSettings {
 }
 
 export interface OrganizationDTO extends BaseDTO {
-    id: string;
+    id?: string;
     name: string;
     logo_url?: string;
     primary_location?: PhysicalLocation;
@@ -35,16 +35,4 @@ export interface OrganizationDTO extends BaseDTO {
     created_by_id?: string;
     status: OrganizationStatus;
     stripe_integration_settings?: StripeItegrationSettings;
-}
-
-export interface CreateOrganizationDTO {
-    name: string;
-    logo_url?: string;
-    primary_location?: PhysicalLocation;
-    created_by_id?: string;
-    status: OrganizationStatus;
-}
-
-export interface UpdateOrganizationDTO extends Partial<Omit<OrganizationDTO, 'id' | 'date_created'>> {
-    id: string;
 }
