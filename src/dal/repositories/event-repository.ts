@@ -1,10 +1,9 @@
 import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus, TicketTransaction } from '@/dal/dto/event.dto';
-import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId'
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
-import { v4 as uuidv4 } from 'uuid';
-import { ObjectId } from 'mongodb';
+import { ticketsService } from '../services';
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
@@ -375,67 +374,14 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
                 (!tx.total_refunded || tx.total_refunded === 0)
             );
 
-        // Sum up the quantities from all entry ticket groups across all transactions
         return transactions.reduce((total, tx) => {
-            return total + tx.entry_ticket_groups.reduce((groupTotal, group) => {
-                return groupTotal + group.quantity;
-            }, 0);
+            return total + tx.tickets.length;
         }, 0);
     }
 
 
-    /**
-     * Check in a ticket group
-     * @param eventId - The ID of the event
-     * @param transactionId - The ID of the transaction
-     * @param ticketTierId - The ID of the ticket tier
-     * @param checkInCount - Number of tickets to check in
-     * @returns The updated event
-     */
-    async checkInEntryTicketGroup(
-        eventId: string,
-        transactionId: string,
-        ticketTierId: string,
-        checkInCount: number
-    ): Promise<EventDTO> {
-        await this.ensureConnection();
-        
-        const event = await Event.findById(toMongooseId(eventId));
-        if (!event) {
-            throw new Error('Event not found');
-        }
-
-        // Find the transaction
-        const transaction = event.ticket_transactions?.find(
-            t => t.id === transactionId
-        );
-        
-        if (!transaction) {
-            throw new Error('Transaction not found');
-        }
-
-        // Find the ticket group to check in
-        const ticketGroup = transaction.entry_ticket_groups.find(
-            g => g.ticket_tier_id === ticketTierId
-        );
-        
-        if (!ticketGroup) {
-            throw new Error('Ticket group not found');
-        }
-
-        // Check if we can check in the requested number of tickets
-        if ((ticketGroup.checked_in || 0) + checkInCount > ticketGroup.quantity) {
-            throw new Error('Cannot check in more tickets than purchased');
-        }
-
-        // Update the checked_in count
-        ticketGroup.checked_in = (ticketGroup.checked_in || 0) + checkInCount;
-        
-        // Save the updated event
-        const updatedEvent = await event.save();
-        return EventDocumentToDTO(updatedEvent);
-    }
-
+ 
+    
     
     /**
      * Search for events by name with pagination

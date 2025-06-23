@@ -6,14 +6,11 @@ import {
     CreateAttendeeDTO, 
     UpdateAttendeeDTO, 
     AttendeeStatus,
-    AttendeeOrganizationRelationship,
-    AttendeeEventTransaction
 } from '../dto/attendee.dto';
 import { 
     AttendeeDocumentToDTO, 
     AttendeeDTOToAttendeeDocument 
 } from '@/infrastructure/mongodb/models/attendee';
-import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class AttendeeService extends BaseService<
     AttendeeDTO, 
@@ -43,6 +40,14 @@ export class AttendeeService extends BaseService<
         }
     }
 
+
+    async createAttendee(attendeeData: CreateAttendeeDTO): Promise<AttendeeDTO> {
+        try {
+            return await this.repository.createAttendee(attendeeData);
+        } catch (error) {
+            throw new ServiceError('Failed to create attendee');
+        }
+    }
     /**
      * Update an existing attendee
      * @param id - The ID of the attendee to update
@@ -240,6 +245,26 @@ export class AttendeeService extends BaseService<
             return await this.repository.findByEvent(eventId);
         } catch (error) {
             throw new ServiceError('Failed to get attendees by event');
+        }
+    }
+
+    async createAttendeeOrganizationRelationship(
+        attendeeId: string,
+        organizationId: string,
+        relationship: {
+            sms_opt_in?: boolean;
+            email_opt_in?: boolean;
+            push_opt_in?: boolean;
+        }
+    ): Promise<AttendeeDTO | null> {
+        try {
+            return await this.repository.createOrganizationRelationship(
+                attendeeId,
+                organizationId,
+                relationship
+            );
+        } catch (error) {
+            throw new ServiceError('Failed to create organization relationship');
         }
     }
 

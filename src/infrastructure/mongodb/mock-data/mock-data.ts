@@ -78,7 +78,7 @@ export async function createMockData() {
         const updatedUserOrganizationRole = await userService.updateOrganizationRole(
             user.id,
             organization.id,
-            OrganizationRole.VOLUNTEER
+            OrganizationRole.ADMIN
         )
 
         console.log("Updated user organization role", updatedUserOrganizationRole)
@@ -199,14 +199,35 @@ export async function createMockData() {
 
         console.log('Created mock lineup entry', lineupEntry);
 
-
-
-        const updatedPhoneNumber = await userService.changePhoneNumber(
-            user.id,
-            '+16505564120'
+        const sale = await ticketsService.processTicketSale(
+            {
+                phoneNumber: '+16505564141',
+                firstName: 'Brian',
+                lastName: 'Hamachek',
+                organizationId: organization.id,
+                eventId: event.id,
+                transactionId: '1',
+                transactionDate: new Date(),
+                smsOptIn: false,
+                emailOptIn: false,
+                pushOptIn: false
+            }
         )
 
-        console.log("Updated phone number", updatedPhoneNumber)
+        console.log('Created mock ticket sale', sale);
+
+        if(sale) {
+            const checkIn = await ticketsService.checkInTickets(
+                event.id,
+                sale.id,
+                ticketTier.id,
+                1
+            )
+            console.log('Checked in mock ticket', checkIn);
+        }
+
+
+    
     } catch (error) {
         console.error('Error creating mock data:\n', error);
         throw error;
