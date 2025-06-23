@@ -7,6 +7,7 @@ import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { EventStatus, LineupEntryType } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
 
+
 export async function createMockData() {
     try {
         await connectToDatabase();
@@ -16,21 +17,28 @@ export async function createMockData() {
         await userService.clear();
         await ticketsService.clear();
 
-        const organization = await organizationService.createOrganization({name: 'Vently', status: OrganizationStatus.ACTIVE, primary_location: {
-            address: '123 Main St',
-            city: 'San Francisco',
-            state: 'CA',
-            zip_code: '94101',
-            coordinates: {
-                latitude: 37.7749,
-                longitude: -122.4194
+        const organization = await organizationService.createOrganization({
+            name: 'Vently', 
+            status: OrganizationStatus.ACTIVE, 
+            primary_location: {
+                address: '123 Main St',
+                city: 'San Francisco',
+                state: 'CA',
+                zip_code: '94101',
+                coordinates: {
+                    latitude: 37.7749,
+                    longitude: -122.4194
+                },
             },
+            stripe_integration_settings: {
+                status: StripeIntegrationStatus.ACTIVE,
+                stripe_account_id: 'acct_123456789',
+            }
+        });
         
-        },
-    stripe_integration_settings: {
-        status: StripeIntegrationStatus.ACTIVE,
-        stripe_account_id: 'acct_123456789',
-    }});
+        if (!organization?.id) {
+            throw new Error('Failed to create organization: missing organization ID');
+        }
         console.log('Created mock organization', organization);
 
         // Create mock users (hosts)
@@ -45,6 +53,10 @@ export async function createMockData() {
                 role: OrganizationRole.OWNER
             }]
         });
+        
+        if (!user?.id) {
+            throw new Error('Failed to create user: missing user ID');
+        }
         console.log('Created mock user', user);
 
         const userByPhoneNumber = await userService.getUserByPhoneNumber(
@@ -91,8 +103,14 @@ export async function createMockData() {
 
 
         
+        if (!organization.id) {
+            throw new Error('Organization ID is missing');
+        }
+        if (!user.id) {
+            throw new Error('User ID is missing');
+        }
+
         const event = await eventService.createEvent({
-            id: '1',
             geo_area_name: 'San Francisco',
             third_party_ticketing_details: {
                 provider_name: 'Ticketmaster',
@@ -123,14 +141,24 @@ export async function createMockData() {
             organization_id: organization.id,
             created_by_id: user.id
         });
+        
+        if (!event?.id) {
+            throw new Error('Failed to create event: missing event ID');
+        }
         console.log('Created mock event', event);
 
+        if (!organization.id) {
+            throw new Error('Organization ID is missing');
+        }
         const organizationEvents = await eventService.getOrganizationEvents(
             organization.id
         )
         
         console.log("Organization events", organizationEvents)
 
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
         const rsvpCount = await eventService.getRsvpCount(
             event.id
         )
@@ -139,21 +167,47 @@ export async function createMockData() {
         
 
 
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
         const calculatedRevenue = await eventService.calculateEventRevenue(event.id)
 
         console.log('Calculated revenue', calculatedRevenue)
 
-        const updatedEvent = await eventService.updateEvent(
-            event.id,
-            {
-                name: 'Mock Event 2',
-                description: 'This is a mock event 2',
-            }
-        )
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
 
-        console.log('Updated mock event', updatedEvent)
+        // First get the current event to preserve required fields
+        const currentEvent = await eventService.getEventById(event.id);
+        if (!currentEvent) {
+            throw new Error('Failed to fetch current event data');
+        }
+
+        // Create a new object with only the fields we want to update
+        const updateData = {
+            // Update these fields
+            name: 'Updated Mock Event',
+            description: 'This is an updated mock event',
+            
+            // Preserve all required fields
+            event_times: currentEvent.event_times,
+            third_party_ticketing_details: currentEvent.third_party_ticketing_details,
+            status: currentEvent.status,
+            geo_area_name: currentEvent.geo_area_name,
+            location: currentEvent.location,
+            is_event_series: currentEvent.is_event_series,
+            is_scrapped: currentEvent.is_scrapped
+        };
 
 
+        const eventUpdate = await eventService.updateEvent(event.id, updateData)
+
+        console.log('Updated mock event', eventUpdate)
+
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
         const promoCode = await eventService.addPromoCode(
             event.id,
             {
@@ -171,6 +225,9 @@ export async function createMockData() {
         const ticketTierId = '123e4567-e89b-12d3-a456-426614174000';
         const transactionId = '223e4567-e89b-12d3-a456-426614174001';
 
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
         const ticketTier = await eventService.addTicketTier(
             event.id,
             {
@@ -182,15 +239,18 @@ export async function createMockData() {
                 number_remaining: 10,
                 sold: 0,
                 sales_window: {
-                    date: new Date(),
-                    duration: 60,
-                    timezone: 'America/Los_Angeles'
+                   date: new Date(),
+                   duration: 7 * 24 * 60 * 60 * 1000,
+                   timezone: 'America/Los_Angeles'
                 }
             }
         )
 
         console.log('Created mock ticket tier', ticketTier);
 
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
         const lineupEntry = await eventService.addLineupEntry(
             event.id,
             {
@@ -201,6 +261,19 @@ export async function createMockData() {
         )
 
         console.log('Created mock lineup entry', lineupEntry);
+
+        if (!organization.id) {
+            throw new Error('Organization ID is missing');
+        }
+        if (!event.id) {
+            throw new Error('Event ID is missing');
+        }
+        if (!ticketTierId) {
+            throw new Error('Ticket tier ID is missing');
+        }
+        if (!transactionId) {
+            throw new Error('Transaction ID is missing');
+        }
 
         const sale = await ticketsService.processTicketSale(
             {
@@ -217,6 +290,10 @@ export async function createMockData() {
                 pushOptIn: false
             }
         )
+        
+        if (!sale?.id) {
+            throw new Error('Failed to process ticket sale: missing sale ID');
+        }
 
         console.log('Created mock ticket sale', sale);
 
@@ -254,6 +331,9 @@ export async function createMockData() {
             }
             
             try {
+                if (!event.id) {
+                    throw new Error('Event ID is missing');
+                }
                 const checkIn = await ticketsService.checkInTickets(
                     event.id,
                     sale.id,  // This should be the attendee ID
