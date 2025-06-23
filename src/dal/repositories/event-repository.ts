@@ -1,4 +1,4 @@
-import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
+import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId'
@@ -6,7 +6,7 @@ import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mo
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
-        super(Event, EventDocumentToDTO, EventDTOToEventDocument);
+        super(EventModel, EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     /**
