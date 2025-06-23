@@ -1,5 +1,6 @@
 import { PhysicalLocation } from "./physical-location.dto";
 import { BaseDTO } from "./base.dto";
+import { TicketDTO } from "./tickets.dto";
 
 // ============================================================================
 // ENUMS
@@ -105,16 +106,6 @@ export interface PromoCode {
 // INTERFACES - TICKETING
 // ============================================================================
 
-export interface EntryTicketGroup {
-    ticket_tier_id: string;
-    ticket_tier_name: string;
-    price: number;
-    tax: number;
-    fee: number;
-    quantity: number;
-    checked_in: number;
-}
-
 export interface TicketTier {
     id: string;
     name: string;
@@ -148,7 +139,7 @@ export interface TicketTransaction {
     total_refunded?: number;
     purchase_date: Date;
     refund_date?: Date;
-    entry_ticket_groups: EntryTicketGroup[];
+    tickets: string[];
 }
 
 // ============================================================================
