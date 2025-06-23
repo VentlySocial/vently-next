@@ -29,7 +29,12 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         
         // Exclude certain fields that shouldn't be updated directly
-        const { id, organization_id, created_by_id, ticket_transactions, ...safeUpdateData } = updateData;
+        const safeUpdateData = { ...updateData }
+
+        delete safeUpdateData.id;
+        delete safeUpdateData.organization_id;
+        delete safeUpdateData.created_by_id;
+        delete safeUpdateData.ticket_transactions;
         
         // Update the event using the base repository's update method
         return this.update(eventId, safeUpdateData as Partial<EventDTO>);
@@ -45,6 +50,12 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         const query = { organization_id: toMongooseId(organizationId) };
         return this.find(query);
+    }
+
+    async getTicketTierbyId(ticketTierId: string): Promise<TicketTier | null> {
+        await this.ensureConnection();
+        const query = { ticketTierId: toMongooseId(ticketTierId) };
+        return this.model.findOne(query);
     }
 
     /**
@@ -103,7 +114,8 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         
         // Remove id from update data if present to prevent changing the ID
-        const { id, ...updateFields } = updateData;
+        const safeUpdateData = { ...updateData }
+        delete safeUpdateData.id;
         
         const event = await this.model.findOneAndUpdate(
             { 
@@ -112,7 +124,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             },
             { 
                 $set: Object.fromEntries(
-                    Object.entries(updateFields).map(([key, value]) => 
+                    Object.entries(safeUpdateData).map(([key, value]) => 
                         [`lineup.$.${key}`, value]
                     )
                 )
@@ -171,11 +183,12 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         
         // Remove id from update data if present to prevent changing the ID
-        const { id, ...updateFields } = updateData;
+        const safeUpdateData = { ...updateData }
+        delete safeUpdateData.id;
         
         // Build the update object dynamically
-        const updateObject: Record<string, any> = {};
-        Object.entries(updateFields).forEach(([key, value]) => {
+        const updateObject: { [key: string]: string | number | Date | string[] }= {};
+        Object.entries(safeUpdateData).forEach(([key, value]) => {
             updateObject[`promo_codes.$.${key}`] = value;
         });
         
@@ -238,11 +251,12 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         await this.ensureConnection();
         
         // Remove id from update data if present to prevent changing the ID
-        const { id, ...updateFields } = updateData;
+        const safeUpdateData = { ...updateData }
+        delete safeUpdateData.id;
         
         // Build the update object dynamically
-        const updateObject: Record<string, any> = {};
-        Object.entries(updateFields).forEach(([key, value]) => {
+        const updateObject: Record<string, string | number | string[] | { date: Date; duration: number; timezone: string } | null> = {};
+        Object.entries(safeUpdateData).forEach(([key, value]) => {
             updateObject[`ticket_tiers.$.${key}`] = value;
         });
         
@@ -398,13 +412,17 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
     ): Promise<{ events: EventDTO[], total: number, page: number, totalPages: number }> {
         await this.ensureConnection();
         
-        const query: any = {
+        const query:  {
+            name: { $regex: string; $options: string };
+            status: { $ne: string };
+            organization_id?: string; // We'll fix this in a moment
+        } = {
             name: { $regex: searchText, $options: 'i' },
             status: { $ne: 'deleted' } // Don't return deleted events
         };
 
         if (organizationId) {
-            query.organization_id = toMongooseId(organizationId);
+            query.organization_id = organizationId
         }
 
         const skip = (page - 1) * limit;

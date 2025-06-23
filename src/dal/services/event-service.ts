@@ -61,8 +61,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event not found');
             }
 
-            // Prevent updating certain fields
-            const { id, organization_id, created_by_id, ticket_transactions, ...safeUpdateData } = updateData;
+            // Exclude certain fields that shouldn't be updated directly
+            const safeUpdateData = { ...updateData };
             
             // Update the event
             const updatedEvent = await this.repository.updateEvent(eventId, safeUpdateData);
@@ -268,6 +268,17 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         } catch (error) {
             console.error('Error getting total revenue for all events:', error);
             throw new ServiceError('Failed to get total revenue for all events');
+        }
+    }
+
+    async getTicketTierbyId(ticketTierId: string): Promise<TicketTier | null> {
+        try {
+            return await this.repository.getTicketTierbyId(ticketTierId);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Ticket tier not found') {
+                throw new ServiceError('Ticket tier not found');
+            }
+            throw new ServiceError('Failed to get ticket tier');
         }
     }
 

@@ -44,8 +44,10 @@ export class AttendeeService extends BaseService<
     async createAttendee(attendeeData: CreateAttendeeDTO): Promise<AttendeeDTO> {
         try {
             return await this.repository.createAttendee(attendeeData);
-        } catch (error) {
-            throw new ServiceError('Failed to create attendee');
+        } catch (error: unknown) {
+            const err = error as Error;
+            console.error('Failed to create attendee:', err);
+            throw new ServiceError(`Failed to create attendee: ${err.message}`);
         }
     }
     /**
@@ -263,8 +265,10 @@ export class AttendeeService extends BaseService<
                 organizationId,
                 relationship
             );
-        } catch (error) {
-            throw new ServiceError('Failed to create organization relationship');
+        } catch (error: unknown) {
+            const err = error as Error;
+            console.error('Failed to create organization relationship:', err);
+            throw new ServiceError(`Failed to create organization relationship: ${err.message}`);
         }
     }
 

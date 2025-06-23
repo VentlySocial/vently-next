@@ -40,7 +40,7 @@ export default function LineupDrawer({ isNew, lineupEntry, children }: { isNew: 
         </SheetHeader>
         <ScrollArea className="flex-grow">
           <LineupBody 
-            isNew={isNew} 
+   
             lineupEntry={editedLineupEntry} 
             onLineupEntryUpdate={handleLineupEntryUpdate} 
           />

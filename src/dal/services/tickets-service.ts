@@ -20,6 +20,10 @@ export class TicketsService extends BaseService<
     return this.repository.checkInTickets(eventId, attendeeId, ticketTierId, checkInCount);
   }
 
+  async getTicketsByAttendeeAndEvent(attendeeId: string, eventId: string): Promise<TicketDTO[]> {
+    return this.repository.getTicketsByAttendeeAndEvent(attendeeId, eventId);
+  }
+
       async processTicketSale(params: {
           phoneNumber: string;
           firstName: string;
@@ -31,6 +35,7 @@ export class TicketsService extends BaseService<
           smsOptIn?: boolean;
           emailOptIn?: boolean;
           pushOptIn?: boolean;
+          ticketTierId?: string; // Added ticketTierId to params
       }): Promise<AttendeeDTO | null> {
           try {
               const {
@@ -43,12 +48,14 @@ export class TicketsService extends BaseService<
                   transactionDate,
                   smsOptIn = false,
                   emailOptIn = false,
-                  pushOptIn = false
+                  pushOptIn = false,
+                  ticketTierId = '1' // Default to '1' if not provided for backward compatibility
               } = params;
   
               // Check if attendee exists
               const existingAttendee = await attendeeService.getAttendeeByPhoneNumber(phoneNumber);
               const now = new Date();
+              let attendee: AttendeeDTO;
               
               if (existingAttendee) {
                   const existingRelationship = existingAttendee?.organization_relationships?.find(
@@ -56,34 +63,29 @@ export class TicketsService extends BaseService<
                   );
   
                   if(existingRelationship){
-                      return await attendeeService.updateAttendeeOrganizationRelationship(
+                      attendee = await attendeeService.updateAttendeeOrganizationRelationship(
                           existingAttendee.id,
                           organizationId,
                           {
                               sms_opt_in: smsOptIn,
                               email_opt_in: emailOptIn,
                               push_opt_in: pushOptIn,
-                            
-                          
                           }
-                      ) || existingAttendee; // Fallback to existing if update fails
+                      ) || existingAttendee;
                   } else {
-                      return await attendeeService.createAttendeeOrganizationRelationship(
+                      attendee = await attendeeService.createAttendeeOrganizationRelationship(
                           existingAttendee.id,
                           organizationId,
                           {
                               sms_opt_in: smsOptIn,
                               email_opt_in: emailOptIn,
                               push_opt_in: pushOptIn,
-   
                           }
-                      ) || existingAttendee; // Fallback to existing if update fails
+                      ) || existingAttendee;
                   }
-                  // Update existing attendee with new transaction
-                
               } else {
                   // Create new attendee
-                  const newAttendee: CreateAttendeeDTO= {
+                  const newAttendee: CreateAttendeeDTO = {
                       phone_number: phoneNumber,
                       first_name: firstName,
                       last_name: lastName,
@@ -101,17 +103,51 @@ export class TicketsService extends BaseService<
                           }]
                       }]
                   };
+                  
                   try {
-                      // Set default status if not provided
                       const dataWithDefaults: CreateAttendeeDTO = {
                           ...newAttendee,
                           status: newAttendee.status || AttendeeStatus.NEWLY_CREATED,
                       };
-                      return await attendeeService.createAttendee(dataWithDefaults);
-                  } catch (error) {
+                      attendee = await attendeeService.createAttendee(dataWithDefaults);
+                  } catch {
                       throw new ServiceError('Failed to create attendee');
                   }
               }
+
+              // Create a ticket for this sale
+              if (attendee && attendee.id) {
+                  console.log('Creating ticket with data:', {
+                      attendee_id: attendee.id,
+                      event_id: eventId,
+                      ticket_tier_id: ticketTierId,
+                      transaction_id: transactionId
+                  });
+                  
+                  const ticketData = {
+                      attendee_id: attendee.id,
+                      event_id: eventId,
+                      ticket_tier_id: ticketTierId,
+                      transaction_id: transactionId,
+                      is_checked_in: false,
+                      is_void: false
+                  };
+                  
+                  try {
+                      const createdTicket = await this.repository.create(ticketData);
+                      console.log('Successfully created ticket:', createdTicket);
+                      return attendee;
+                  } catch (error: unknown) {
+                      const ticketError = error as Error;
+                      console.error('Failed to create ticket:', ticketError);
+                      throw new ServiceError(`Failed to create ticket for sale: ${ticketError.message}`);
+                  }
+              } else {
+                  console.error('Cannot create ticket: Missing attendee or attendee ID');
+                  throw new ServiceError('Cannot create ticket: Missing attendee information');
+              }
+
+              return attendee;
           } catch (error) {
               if (error instanceof ServiceError) {
                   throw error;
