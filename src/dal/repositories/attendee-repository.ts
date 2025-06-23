@@ -5,8 +5,6 @@ import {
     CreateAttendeeDTO, 
     UpdateAttendeeDTO, 
     AttendeeStatus,
-    AttendeeEventTransaction,
-
 } from '@/dal/dto/attendee.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { 

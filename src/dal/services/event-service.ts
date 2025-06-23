@@ -321,72 +321,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
-    /**
-     * Check in tickets for a specific ticket group within a transaction
-     * @param eventId - The ID of the event
-     * @param transactionId - The ID of the transaction
-     * @param ticketTierId - The ID of the ticket tier
-     * @param checkInCount - Number of tickets to check in
-     * @returns The updated event with the checked-in tickets
-     * @throws {ServiceError} If the check-in operation fails
-     */
-    async checkInEntryTicketGroup(
-        eventId: string,
-        ticketTierId: string,
-        checkInCount: number
-    ): Promise<EventDTO> {
-        try {
-            // Validate input
-            if (!eventId || typeof eventId !== 'string') {
-                throw new ServiceError('Valid event ID is required');
-            }
-            if (!transactionId || typeof transactionId !== 'string') {
-                throw new ServiceError('Valid transaction ID is required');
-            }
-            if (!ticketTierId || typeof ticketTierId !== 'string') {
-                throw new ServiceError('Valid ticket tier ID is required');
-            }
-            if (typeof checkInCount !== 'number' || checkInCount <= 0) {
-                throw new ServiceError('Check-in count must be a positive number');
-            }
-
-            // Delegate to repository
-            const event = await this.repository.checkInEntryTicketGroup(
-                eventId,
-                transactionId,
-                ticketTierId,
-                checkInCount
-            );
-
-            if (!event) {
-                throw new ServiceError('Failed to process check-in');
-            }
-
-            return event;
-        } catch (error) {
-            console.error('Error checking in ticket group:', error);
-            
-            // Handle specific error cases with appropriate error messages
-            if (error instanceof Error) {
-                switch (error.message) {
-                    case 'Event not found':
-                        throw new ServiceError('Event not found');
-                    case 'Transaction not found':
-                        throw new ServiceError('Ticket transaction not found');
-                    case 'Ticket group not found':
-                        throw new ServiceError('Ticket group not found in this transaction');
-                    case 'Cannot check in more tickets than purchased':
-                        throw new ServiceError('Cannot check in more tickets than purchased');
-                }
-            }
-            
-            if (error instanceof ServiceError) {
-                throw error;
-            }
-            
-            throw new ServiceError('Failed to check in tickets');
-        }
-    }
+    
 }
 
 export const eventService = new EventService();
