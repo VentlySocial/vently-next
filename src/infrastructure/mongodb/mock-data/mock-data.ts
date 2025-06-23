@@ -168,10 +168,13 @@ export async function createMockData() {
 
         console.log('Created mock promo code', promoCode);
 
+        const ticketTierId = '123e4567-e89b-12d3-a456-426614174000';
+        const transactionId = '223e4567-e89b-12d3-a456-426614174001';
+
         const ticketTier = await eventService.addTicketTier(
             event.id,
             {
-                id: '1',
+                id: ticketTierId,
                 name: 'Mock Ticket Tier',
                 price: 10,
                 capacity: 10,
@@ -206,7 +209,8 @@ export async function createMockData() {
                 lastName: 'Hamachek',
                 organizationId: organization.id,
                 eventId: event.id,
-                transactionId: '1',
+                ticketTierId: ticketTierId,
+                transactionId: transactionId,
                 transactionDate: new Date(),
                 smsOptIn: false,
                 emailOptIn: false,
@@ -217,13 +221,55 @@ export async function createMockData() {
         console.log('Created mock ticket sale', sale);
 
         if(sale) {
-            const checkIn = await ticketsService.checkInTickets(
-                event.id,
-                sale.id,
-                ticketTier.id,
-                1
-            )
-            console.log('Checked in mock ticket', checkIn);
+            console.log('Attempting to check in ticket for attendee:', sale.id, 'event:', event.id, 'ticketTier:', ticketTierId);
+            
+            // First, verify the attendee exists and has tickets
+            console.log('Looking up tickets for attendee:', sale.id, 'event:', event.id);
+            const attendeeTickets = await ticketsService.getTicketsByAttendeeAndEvent(sale.id, event.id);
+            console.log('Found tickets for attendee:', JSON.stringify(attendeeTickets, null, 2));
+            
+            if (!attendeeTickets || attendeeTickets.length === 0) {
+                console.error('No tickets found for attendee:', sale.id, 'in event:', event.id);
+                // Try to create a ticket if none exists
+                console.log('Attempting to create a new ticket...');
+                try {
+                    const newTicket = await ticketsService.processTicketSale({
+                        phoneNumber: '+16505564141',
+                        firstName: 'Brian',
+                        lastName: 'Hamachek',
+                        organizationId: organization.id,
+                        eventId: event.id,
+                        ticketTierId: ticketTierId,
+                        transactionId: transactionId,
+                        transactionDate: new Date(),
+                        smsOptIn: false,
+                        emailOptIn: false,
+                        pushOptIn: false
+                    });
+                    console.log('Successfully created new ticket:', newTicket);
+                } catch (ticketError) {
+                    console.error('Failed to create ticket:', ticketError);
+                    throw ticketError;
+                }
+            }
+            
+            try {
+                const checkIn = await ticketsService.checkInTickets(
+                    event.id,
+                    sale.id,  // This should be the attendee ID
+                    ticketTierId,  // Use the ticketTierId constant we defined
+                    1
+                );
+                console.log('Successfully checked in mock ticket:', checkIn);
+            } catch (checkInError) {
+                console.error('Error during check-in:', {
+                    error: checkInError,
+                    eventId: event.id,
+                    attendeeId: sale.id,
+                    ticketTierId: ticketTierId
+                });
+                throw checkInError;
+            }
         }
 
 
