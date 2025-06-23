@@ -2,9 +2,9 @@ import 'server-only';
 
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
-import { OrganizationStatus } from '@/dal/dto/organization.dto';
+import { OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
-import { EventStatus } from '@/dal/dto/event.dto';
+import { EventStatus, LineupEntryType } from '@/dal/dto/event.dto';
 
 export async function createMockData() {
     try {
@@ -18,8 +18,13 @@ export async function createMockData() {
             coordinates: {
                 latitude: 37.7749,
                 longitude: -122.4194
-            }
-        }});
+            },
+        
+        },
+    stripe_integration_settings: {
+        status: StripeIntegrationStatus.ACTIVE,
+        stripe_account_id: 'acct_123456789',
+    }});
         console.log('Created mock organization', organization);
 
         // Create mock users (hosts)
@@ -36,6 +41,50 @@ export async function createMockData() {
         });
         console.log('Created mock user', user);
 
+        const userByPhoneNumber = await userService.getUserByPhoneNumber(
+            '+16505564141'
+        )
+        
+        console.log("Found user by phone number", userByPhoneNumber)
+
+        const userById= await userService.getUserById(
+            user.id
+        )
+
+        console.log("Found user by id", userById)
+
+        const updatedUser= await userService.updateUser(
+            user.id,
+            {
+                first_name: 'Brian',
+                last_name: 'Hamachek',
+                email: 'brian@vently.com',
+                status: UserStatus.ACTIVE,
+                organizations: [{
+                    organization_id: organization.id,
+                    role: OrganizationRole.OWNER
+                }]
+            }
+        )
+
+        console.log("Updated user", updatedUser)
+
+        const updatedUserOrganizationRole = await userService.updateOrganizationRole(
+            user.id,
+            organization.id,
+            OrganizationRole.VOLUNTEER
+        )
+
+        console.log("Updated user organization role", updatedUserOrganizationRole)
+
+        const userOrganizations = await userService.getUserOrganizations(
+            user.id
+        )
+
+        console.log("User organizations", userOrganizations)
+
+
+        
         const event = await eventService.createEvent({
             id: '1',
             geo_area_name: 'San Francisco',
@@ -70,22 +119,88 @@ export async function createMockData() {
         });
         console.log('Created mock event', event);
 
-        // Create a mock attendee using processTicketSale
-        const attendee = await attendeeService.processTicketSale({
-            phoneNumber: '+16505564141',
-            firstName: 'Brian',
-            lastName: 'Hamachek',
-            organizationId: organization.id,
-            eventId: event.id,
-            transactionId: 'txn_123456789',
-            transactionDate: new Date(),
-            smsOptIn: true,
-            emailOptIn: true,
-            pushOptIn: true
-        });
-        console.log('Created mock attendee', attendee);
+        const organizationEvents = await eventService.getOrganizationEvents(
+            organization.id
+        )
+        
+        console.log("Organization events", organizationEvents)
 
-        console.log('All mock data created');
+        const rsvpCount = await eventService.getRsvpCount(
+            event.id
+        )
+
+        console.log("RSVP count", rsvpCount)
+        
+
+
+        const calculatedRevenue = await eventService.calculateEventRevenue(event.id)
+
+        console.log('Calculated revenue', calculatedRevenue)
+
+        const updatedEvent = await eventService.updateEvent(
+            event.id,
+            {
+                name: 'Mock Event 2',
+                description: 'This is a mock event 2',
+            }
+        )
+
+        console.log('Updated mock event', updatedEvent)
+
+
+        const promoCode = await eventService.addPromoCode(
+            event.id,
+            {
+                id: '1',
+                code: 'MOCKCODE',
+                discount_type: 'percentage',
+                discount_value: 10,
+                max_uses: 10,
+                uses: 0,
+            }
+        )
+
+        console.log('Created mock promo code', promoCode);
+
+        const ticketTier = await eventService.addTicketTier(
+            event.id,
+            {
+                id: '1',
+                name: 'Mock Ticket Tier',
+                price: 10,
+                capacity: 10,
+                description: 'This is a mock ticket tier',
+                number_remaining: 10,
+                sold: 0,
+                sales_window: {
+                    date: new Date(),
+                    duration: 60,
+                    timezone: 'America/Los_Angeles'
+                }
+            }
+        )
+
+        console.log('Created mock ticket tier', ticketTier);
+
+        const lineupEntry = await eventService.addLineupEntry(
+            event.id,
+            {
+                id: '1',
+                name: 'Mock Lineup Entry',
+                lineup_type: LineupEntryType.ARTIST,
+            }
+        )
+
+        console.log('Created mock lineup entry', lineupEntry);
+
+
+
+        const updatedPhoneNumber = await userService.changePhoneNumber(
+            user.id,
+            '+16505564120'
+        )
+
+        console.log("Updated phone number", updatedPhoneNumber)
     } catch (error) {
         console.error('Error creating mock data:\n', error);
         throw error;
