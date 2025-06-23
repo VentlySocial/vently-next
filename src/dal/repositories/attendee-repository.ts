@@ -5,14 +5,13 @@ import {
     CreateAttendeeDTO, 
     UpdateAttendeeDTO, 
     AttendeeStatus,
-    AttendeeEventTransaction,
-
 } from '@/dal/dto/attendee.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { 
     AttendeeDocumentToDTO, 
     AttendeeDTOToAttendeeDocument
 } from '@/infrastructure/mongodb/models/attendee';
+import { UpdateQuery } from 'mongoose';
 
 export class AttendeeRepository extends BaseRepository<AttendeeDocument, AttendeeDTO, typeof AttendeeDocumentToDTO, typeof AttendeeDTOToAttendeeDocument> {
     constructor() {
@@ -25,7 +24,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns The created attendee DTO
      */
     async createAttendee(attendeeData: CreateAttendeeDTO): Promise<AttendeeDTO> {
-        await this.ensureConnection();
         return this.create(attendeeData as AttendeeDTO);
     }
 
@@ -36,7 +34,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns The updated attendee DTO or null if not found
      */
     async updateAttendee(id: string, updates: UpdateAttendeeDTO): Promise<AttendeeDTO | null> {
-        await this.ensureConnection();
         return this.update(id, updates as Partial<AttendeeDTO>);
     }
 
@@ -46,7 +43,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns The removed attendee DTO or null if not found
      */
     async removeAttendee(id: string): Promise<AttendeeDTO | null> {
-        await this.ensureConnection();
         return this.deleteById(id);
     }
 
@@ -56,7 +52,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns Array of attendee DTOs
      */
     async findByOrganization(organizationId: string): Promise<AttendeeDTO[]> {
-        await this.ensureConnection();
         return this.find({
             'organization_relationships.organization_id': toMongooseId(organizationId)
         });
@@ -68,7 +63,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns The attendee DTO or null if not found
      */
     async findByPhoneNumber(phoneNumber: string): Promise<AttendeeDTO | null> {
-        await this.ensureConnection();
         return this.findOne({ phone_number: phoneNumber });
     }
 
@@ -78,7 +72,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @returns Array of attendee DTOs
      */
     async findByEvent(eventId: string): Promise<AttendeeDTO[]> {
-        await this.ensureConnection();
         return this.find({
             'organization_relationships.event_transactions.event_id': toMongooseId(eventId)
         });
@@ -106,7 +99,6 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
             }>;
         }
     ): Promise<AttendeeDTO | null> {
-        await this.ensureConnection();
         
         const now = new Date();
         const newRelationship = {
@@ -166,9 +158,8 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
             }>;
         }
     ): Promise<AttendeeDTO | null> {
-        await this.ensureConnection();
 
-        const update: any = {};
+        const update: UpdateQuery<AttendeeDocument> = {};
         const orgPath = 'organization_relationships.$';
 
         // Update basic relationship fields

@@ -4,9 +4,10 @@ import {
   UnderlinedTabsContent,
   UnderlinedTabsList,
 } from '@/components/underlined-tabs';
-import { EventDetailsTab } from './_components/event-details-tab';
+import { EventDetailsTab } from './_components/event-details/event-details-tab';
 import { eventService } from '@/dal/services/event-service';
 import { redirect } from 'next/navigation';
+import AttendeesTab from './_components/attendees/attendees-tab';
 
 export default async function ManageEventPage({
   params,
@@ -28,7 +29,6 @@ export default async function ManageEventPage({
               Details
             </UnderlinedTabsTrigger>
             <UnderlinedTabsTrigger value='people'>People</UnderlinedTabsTrigger>
-            <UnderlinedTabsTrigger value='blasts'>Blasts</UnderlinedTabsTrigger>
           </UnderlinedTabsList>
           <UnderlinedTabsContent value='details'>
             <div className='flex flex-col gap-[24px]'>
@@ -36,10 +36,7 @@ export default async function ManageEventPage({
             </div>
           </UnderlinedTabsContent>
           <UnderlinedTabsContent value='people'>
-            People content
-          </UnderlinedTabsContent>
-          <UnderlinedTabsContent value='blasts'>
-            Blasts content
+            <AttendeesTab />
           </UnderlinedTabsContent>
         </UnderlinedTabs>
       </div>

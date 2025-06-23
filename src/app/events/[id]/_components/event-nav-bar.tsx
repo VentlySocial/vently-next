@@ -26,8 +26,7 @@ function Tabs({activeTab}: {activeTab: string}) {
     <div className="h-9 relative shrink-0" data-name="Tabs">
       <div className="box-border content-stretch flex flex-row h-9 items-center justify-start p-0 relative">
         <TabButton label="Details" isActive={activeTab === 'details'} />
-        <TabButton label="People" isActive={activeTab === 'people'} />
-        <TabButton label="Blasts" isActive={activeTab === 'blasts'} />
+        <TabButton label="Attendees" isActive={activeTab === 'attendees'} />
       </div>
     </div>
   );
