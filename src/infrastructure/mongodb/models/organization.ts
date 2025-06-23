@@ -109,7 +109,7 @@ export const OrganizationDocumentToDTO = (organization: OrganizationDocument): O
 }
 
 export const OrganizationDTOToOrganizationDocument = (organizationDTO: Partial<OrganizationDTO>): Partial<OrganizationDocument> => {
-    return {
+    return  new Organization({
         _id: organizationDTO.id ? toMongooseId(organizationDTO.id) : undefined,
         name: organizationDTO.name,
         logo_url: organizationDTO.logo_url ?? undefined,
@@ -121,7 +121,7 @@ export const OrganizationDTOToOrganizationDocument = (organizationDTO: Partial<O
             status: organizationDTO.stripe_integration_settings.status,
             stripe_account_id: organizationDTO.stripe_integration_settings.stripe_account_id,
         } : undefined,
-    }
+    });
 }
 
 export const Organization = createModel<OrganizationDocument, mongoose.Model<OrganizationDocument>>('Organization', organizationSchema);

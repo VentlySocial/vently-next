@@ -79,8 +79,8 @@ export const TicketDocumentToDTO = (ticket: TicketDocument): TicketDTO => {
   };
 };
 
-export const TicketDTOToTicketDocument = (ticket: Partial<TicketDTO>): Partial<TicketDocument> => {
-  return {
+export const TicketDTOToTicketDocument = (ticket: TicketDTO): TicketDocument => {
+  return new Ticket({
     _id: ticket.id ? toMongooseId(ticket.id) : undefined,
     attendee_id: ticket.attendee_id ? toMongooseId(ticket.attendee_id) : undefined,
     event_id: ticket.event_id ? toMongooseId(ticket.event_id) : undefined,
@@ -88,7 +88,7 @@ export const TicketDTOToTicketDocument = (ticket: Partial<TicketDTO>): Partial<T
     transaction_id: ticket.transaction_id,
     is_checked_in: ticket.is_checked_in,
     is_void: ticket.is_void,
-  };
+  });
 };
 
 export const Ticket = createModel<TicketDocument, mongoose.Model<TicketDocument>>('Ticket', ticketSchema);
