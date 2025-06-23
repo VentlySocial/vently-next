@@ -7,14 +7,14 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
-import { TicketsTable } from './ticket-tiers/ticket-tiers-table';
-import { LineupTable } from './lineups/lineup-table';
-import { PromoCodesTable } from './promo-codes/promo-codes-table';
+import { TicketsTable } from '../ticket-tiers/ticket-tiers-table';
+import { LineupTable } from '../lineups/lineup-table';
+import { PromoCodesTable } from '../promo-codes/promo-codes-table';
 import { redirect } from 'next/navigation';
 
 export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
   if (!evt) {
-    redirect('//events');
+    redirect('/events');
     return;
   }
 

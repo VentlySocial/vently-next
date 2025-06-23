@@ -7,7 +7,7 @@ import {
   AvatarFallback,
 } from "../../../components/ui/avatar";
 import { VentlyLogo } from "../../../components/vently-logo";
-
+import Link from "next/link";
 
 
 function NavItem({
@@ -36,7 +36,7 @@ export function Navbar() {
 
           {/* Navigation */}
           <div className="bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1">
-              <NavItem active>Events</NavItem>
+              <Link href="/events"><NavItem active>Events</NavItem></Link>
               <NavItem>Marketing</NavItem>
               <NavItem>Analytics</NavItem>
               <NavItem>Settings</NavItem>

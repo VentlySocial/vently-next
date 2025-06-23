@@ -1,6 +1,5 @@
 import { PhysicalLocation } from "./physical-location.dto";
 import { BaseDTO } from "./base.dto";
-import { TicketDTO } from "./tickets.dto";
 
 // ============================================================================
 // ENUMS
