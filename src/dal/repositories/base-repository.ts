@@ -11,7 +11,7 @@ export abstract class BaseRepository<
     T extends mongoose.Document, 
     B extends BaseDTO,
     F extends (doc: T) => B,
-    D extends (dto: Partial<B>) => Partial<T>
+    D extends (dto: B) => T
 > {
     protected model: mongoose.Model<T>;
     protected toDTO: F;
@@ -20,8 +20,8 @@ export abstract class BaseRepository<
      * Constructor for the BaseRepository class
      * @param model - The model to use for the repository
      */
-    constructor(model: mongoose.Model<T>, toDTO: F, toDocument: D) {
-        this.model = model;
+    constructor(model: string, toDTO: F, toDocument: D) {
+        this.model = mongoose.model<T>(model);
         this.toDTO = toDTO;
         this.toDocument = toDocument;
     }
@@ -34,14 +34,25 @@ export abstract class BaseRepository<
     }
 
     /**
+     * Find all documents
+     * @returns All documents
+     */
+    async findAll(): Promise<B[]> {
+        await this.ensureConnection();
+        const docs = await this.model.find({});
+        return docs.map(doc => this.toDTO(doc));
+    }
+
+    /**
      * Create a new document
      * @param data - The data to create the document with
      * @returns The created document
      * @throws Error if validation fails or database operation fails
      */
-    async create(data: Partial<B>): Promise<B> {
+    async create(data: B): Promise<B> {
         await this.ensureConnection();
-        const document = new this.model(this.toDocument(data));
+        const document = this.toDocument(data);
+        document.validateSync();
         return this.toDTO(await document.save());
     }
 
@@ -229,14 +240,22 @@ export abstract class BaseRepository<
      * @param data - The data to update the document with
      * @returns The updated document or null if not found
      */
-    async update(id: string, data: Partial<B>): Promise<B | null> {
+    async update(id: string, data: B): Promise<B | null> {
         await this.ensureConnection();
-        const documentData = this.toDocument(data as B);
-        const doc = await this.model.findByIdAndUpdate(
-            toMongooseId(id),
-            { $set: documentData },
-            { new: true, runValidators: true }
+        
+        const cleanData = this.toDocument(data);
+        
+        // Use findOneAndUpdate with a direct update operation
+        const doc = await this.model.findOneAndUpdate(
+            { _id: toMongooseId(id) },
+            { $set: cleanData },
+            { 
+                new: true, 
+                runValidators: true,
+                returnDocument: 'after' as const
+            }
         );
+        
         return doc ? this.toDTO(doc) : null;
     }
 

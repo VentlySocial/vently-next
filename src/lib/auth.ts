@@ -19,7 +19,7 @@ export async function login(phoneNumber: string, organizationId?: string): Promi
 
     const sessionPayload: SessionPayload = {
         phoneNumber: phoneNumber,
-        userId: user.id,
+        userId: user.id!,
         organizations: user.organizations,
         currentOrganization: currentOrganization || null
     }

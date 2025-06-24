@@ -50,7 +50,7 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
           <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger>
         </TabsList>
         <TabsContent value='tickets'>
-          <TicketsTable tickets={evt.ticket_tiers ?? []} />
+          <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} />
         </TabsContent>
         <TabsContent value='lineup'>
           <LineupTable items={evt.lineup ?? []} />

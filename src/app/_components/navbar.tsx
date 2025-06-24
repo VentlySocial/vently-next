@@ -1,0 +1,79 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { UserMenu } from '../events/_components/user-menu';
+import { Avatar, AvatarFallback } from '../../components/ui/avatar';
+import { VentlyLogo } from '../../components/vently-logo';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SessionPayload } from '@/lib/session';
+import { VentlyButton } from '@/components/vently-button';
+
+function NavItem({
+  children,
+  active = false,
+}: {
+  children: React.ReactNode;
+  active?: boolean;
+}) {
+  return (
+    <Button
+      variant={active ? 'secondary' : 'ghost'}
+      className={`h-9 ${
+        active
+          ? 'bg-zinc-800 text-neutral-50'
+          : 'text-neutral-400 hover:text-neutral-50'
+      }`}>
+      {children}
+    </Button>
+  );
+}
+
+export function Navbar({ session }: { session?: SessionPayload }) {
+  const pathname = usePathname();
+  const isProtectedRoute =
+    pathname.startsWith('/events') ||
+    pathname.startsWith('/marketing') ||
+    pathname.startsWith('/analytics') ||
+    pathname.startsWith('/settings');
+
+  return (
+    <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
+      <div className='w-full px-2'>
+        <div className='flex items-center justify-between h-20'>
+          <Link href="/">
+            <VentlyLogo />
+          </Link>
+          {isProtectedRoute && (
+            <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
+              <Link href='/events'>
+                <NavItem active>Events</NavItem>
+              </Link>
+              <NavItem>Marketing</NavItem>
+              <NavItem>Analytics</NavItem>
+              <NavItem>Settings</NavItem>
+            </div>
+          )}
+          <div className='flex items-center gap-4'>
+            {session && (
+              <div className='flex items-center gap-4'>
+                {!isProtectedRoute && (
+                  <Link href='/events'>
+                    {' '}
+                    <VentlyButton>Dashboard</VentlyButton>
+                  </Link>
+                )}
+
+                <UserMenu>
+                  <Avatar className='size-10 cursor-pointer'>
+                    <AvatarFallback>U</AvatarFallback>
+                  </Avatar>
+                </UserMenu>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,11 +1,11 @@
-import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
+import { UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseRepository } from './base-repository';
-import { UserDTO, OrganizationRole, OrganizationMembership, UpdateUserDTO } from '@/dal/dto/user.dto';
+import { UserDTO, OrganizationRole, OrganizationMembership } from '@/dal/dto/user.dto';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
     constructor() {
-        super(User, UserDocumentToUserDTO, UserDTOToUserDocument);
+        super("User", UserDocumentToUserDTO, UserDTOToUserDocument);
     }
 
     //READ OPERATIONS
@@ -19,9 +19,9 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
         return this.find({phone_number: phoneNumber});
     }
 
-    async createUser(userData: Partial<UserDTO>): Promise<UserDTO> {
+    async createUser(userData: UserDTO): Promise<UserDTO> {
         await this.ensureConnection();
-        return this.create(userData as UserDTO);
+        return this.create(userData);
     }
 
     /**
@@ -32,7 +32,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async addOrganization(userId: string, organizationId: string, role: OrganizationRole): Promise<void> {
         await this.ensureConnection();
-        await User.updateOne(
+        await this.model.updateOne(
             { _id: toMongooseId(userId) },
             { 
                 $addToSet: { 
@@ -53,7 +53,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async updateOrganizationRole(userId: string, organizationId: string, role: OrganizationRole): Promise<void> {
         await this.ensureConnection();
-        await User.updateOne(
+        await this.model.updateOne(
             { 
                 _id: toMongooseId(userId),
                 'organizations.organization_id': toMongooseId(organizationId)
@@ -71,7 +71,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async removeOrganization(userId: string, organizationId: string): Promise<void> {
         await this.ensureConnection();
-        await User.updateOne(
+        await this.model.updateOne(
             { _id: toMongooseId(userId) },
             { 
                 $pull: { 
@@ -90,7 +90,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async getUserOrganizations(userId: string): Promise<OrganizationMembership[]> {
         await this.ensureConnection();
-        const user = await User.findById(toMongooseId(userId)).select('organizations');
+        const user = await this.model.findById(toMongooseId(userId)).select('organizations');
         if (!user) {
             throw new Error('User not found');
         }
@@ -107,7 +107,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async getUserById(id: string): Promise<UserDTO | null> {
         await this.ensureConnection();
-        const user = await User.findById(toMongooseId(id));
+        const user = await this.model.findById(toMongooseId(id));
         return user ? UserDocumentToUserDTO(user) : null;
     }
 
@@ -117,9 +117,9 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      * @param userData - The user data to update
      * @returns The updated user
      */
-    async updateUser(id: string, userData: Partial<UpdateUserDTO>): Promise<UserDTO> {
+    async updateUser(id: string, userData: UserDTO): Promise<UserDTO> {
         await this.ensureConnection();
-        const updatedUser = await User.findByIdAndUpdate(
+        const updatedUser = await this.model.findByIdAndUpdate(
             toMongooseId(id),
             { $set: userData },
             { new: true }
@@ -138,7 +138,7 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
      */
     async changePhoneNumber(id: string, newPhoneNumber: string): Promise<UserDTO> {
         await this.ensureConnection();
-        const updatedUser = await User.findByIdAndUpdate(
+        const updatedUser = await this.model.findByIdAndUpdate(
             toMongooseId(id),
             { $set: { phone_number: newPhoneNumber } },
             { new: true }

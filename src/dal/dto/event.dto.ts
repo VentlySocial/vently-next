@@ -85,8 +85,8 @@ export interface LineupEntry {
     id: string;
     name: string;
     lineup_type: LineupEntryType;
-    photo_id?: string;
-    index?: number;
+    photo_id?: string | null;
+    index: number;
 }
 
 export interface PromoCode {
@@ -108,19 +108,14 @@ export interface PromoCode {
 export interface TicketTier {
     id: string;
     name: string;
-    description: string;
-    // Stored in cents, free if null
-    price: number | null;
-    // Unlimited capacity if null
-    capacity: number | null;
-    // Number of tickets remaining, null if unlimited
-    number_remaining: number | null;
-    sold: number;
-    sales_window: {
-        // Date object will include day and time
-        date: Date;
-        // Duration in seconds
-        duration: number;
+    description?: string;
+    price?: number | null;
+    capacity?: number | null;
+    number_remaining?: number | null;
+    sold?: number;
+    sales_window?: {
+        start_date: Date;
+        end_date?: Date;
         timezone: string;
     };
 }
@@ -130,11 +125,11 @@ export interface TicketTransaction {
     user_id: string;
     transaction_status: TicketTransactionStatus;
     payment_provider: PaymentProvider;
-    external_transaction_id: string;
-    external_customer_id: string;
-    total_amount: number;
-    total_tax: number;
-    total_fee: number;
+    external_transaction_id?: string;
+    external_customer_id?: string;
+    total_amount?: number;
+    total_tax?: number;
+    total_fee?: number;
     total_refunded?: number;
     purchase_date: Date;
     refund_date?: Date;
@@ -149,7 +144,7 @@ export interface EventDTO extends BaseDTO {
     id: string;
     organization_id: string;
     name: string;
-    flyer_image_id?: string;
+    flyer_image_id?: string | null;
     description: string;
     music_genres?: MusicGenres[];
     ticketing_type?: TicketingType;
@@ -177,39 +172,4 @@ export interface EventDTO extends BaseDTO {
     event_series_parent_id?: string;
     is_scrapped: boolean;
     created_by_id: string;
-}
-
-export interface CreateEventDTO extends Omit<EventDTO, 'id' | 'created_at' | 'updated_at' | 'ticket_transactions' | 'is_scrapped'> {
-    organization_id: string;
-    name: string;
-    flyer_image_id?: string;
-    description: string;
-    music_genres?: MusicGenres[];
-    ticketing_type?: TicketingType;
-    third_party_ticketing_details?: {
-        provider_name: string;
-        event_id?: string;
-        event_page_url: string;
-        min_price?: number;
-        max_price?: number;
-    };
-    event_times: {
-        start_date: Date;
-        end_date?: Date;
-        timezone: string;
-    };
-    status: EventStatus;
-    geo_area_name: string;
-    location: PhysicalLocation;
-    ticket_tiers?: TicketTier[];
-    lineup?: LineupEntry[];
-    promo_codes?: PromoCode[];
-    web_links?: string[];
-    is_event_series: boolean;
-    event_series_parent_id?: string;
-    created_by_id: string;
-}
-
-export interface UpdateEventDTO extends Partial<Omit<EventDTO, 'id' | 'community_id' | 'created_by_id' | 'is_scrapped' | 'ticket_transactions'>> {
-    _id: string;
 }

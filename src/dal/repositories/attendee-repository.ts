@@ -1,9 +1,7 @@
-import { Attendee, AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
+import { AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
 import { BaseRepository } from './base-repository';
 import { 
     AttendeeDTO, 
-    CreateAttendeeDTO, 
-    UpdateAttendeeDTO, 
     AttendeeStatus,
 } from '@/dal/dto/attendee.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
@@ -15,7 +13,7 @@ import { UpdateQuery } from 'mongoose';
 
 export class AttendeeRepository extends BaseRepository<AttendeeDocument, AttendeeDTO, typeof AttendeeDocumentToDTO, typeof AttendeeDTOToAttendeeDocument> {
     constructor() {
-        super(Attendee, AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
+        super("Attendee", AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
     }
 
     /**
@@ -23,7 +21,7 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @param attendeeData - The attendee data to create
      * @returns The created attendee DTO
      */
-    async createAttendee(attendeeData: CreateAttendeeDTO): Promise<AttendeeDTO> {
+    async createAttendee(attendeeData: AttendeeDTO): Promise<AttendeeDTO> {
         return this.create(attendeeData as AttendeeDTO);
     }
 
@@ -33,8 +31,8 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
      * @param updates - The updates to apply
      * @returns The updated attendee DTO or null if not found
      */
-    async updateAttendee(id: string, updates: UpdateAttendeeDTO): Promise<AttendeeDTO | null> {
-        return this.update(id, updates as Partial<AttendeeDTO>);
+    async updateAttendee(id: string, updates: AttendeeDTO): Promise<AttendeeDTO | null> {
+        return this.update(id, updates);
     }
 
     /**

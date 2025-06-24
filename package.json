@@ -11,10 +11,12 @@
     "mongo-express": "docker compose -f mongo-express-docker-compose.yml up -d"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.835.0",
     "@aws-sdk/client-secrets-manager": "^3.830.0",
     "@aws-sdk/client-sts": "^3.830.0",
     "@aws-sdk/credential-provider-env": "^3.826.0",
     "@aws-sdk/credential-providers": "^3.830.0",
+    "@aws-sdk/s3-request-presigner": "^3.835.0",
     "@googlemaps/js-api-loader": "^1.16.8",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-avatar": "^1.1.10",

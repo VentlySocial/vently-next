@@ -1,4 +1,4 @@
-import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
+import {  EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId'
@@ -6,7 +6,7 @@ import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mo
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
-        super(EventModel, EventDocumentToDTO, EventDTOToEventDocument);
+        super("Event", EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     /**
@@ -28,16 +28,58 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
     async updateEvent(eventId: string, updateData: Partial<EventDTO>): Promise<EventDTO | null> {
         await this.ensureConnection();
         
-        // Exclude certain fields that shouldn't be updated directly
-        const safeUpdateData = { ...updateData }
-
-        delete safeUpdateData.id;
-        delete safeUpdateData.organization_id;
-        delete safeUpdateData.created_by_id;
-        delete safeUpdateData.ticket_transactions;
+        // Create a clean update object with only the fields we want to update
+        const update: Partial<EventDTO> = {};
         
-        // Update the event using the base repository's update method
-        return this.update(eventId, safeUpdateData as Partial<EventDTO>);
+        // Define allowed fields and their types for type safety
+        const allowedFields = {
+            name: 'string',
+            description: 'string',
+            event_times: 'object',
+            status: 'string',
+            geo_area_name: 'string',
+            location: 'object',
+            is_event_series: 'boolean',
+            is_scrapped: 'boolean',
+            third_party_ticketing_details: 'object'
+        } as const;
+        
+        // Only include fields that are in the allowed list and have the correct type
+        // Type guard to check if key is a valid key of EventDTO and get its type
+        type AllowedKey = keyof typeof allowedFields;
+        const isEventDTOKey = (key: string): key is AllowedKey => {
+            return key in allowedFields;
+        };
+
+        // Function to safely set the value with proper type checking
+        const setValue = <K extends AllowedKey>(key: K, value: unknown) => {
+            const allowedType = allowedFields[key];
+            if (value === null || 
+                (allowedType === 'object' && value !== null && typeof value === 'object') ||
+                (allowedType !== 'object' && typeof value === allowedType)) {
+                // At this point, TypeScript knows the types match
+                update[key] = value as EventDTO[K];
+            }
+        };
+
+        Object.entries(updateData).forEach(([key, value]) => {
+            if (isEventDTOKey(key)) {
+                setValue(key, value);
+            }
+        });
+        
+        if (Object.keys(update).length === 0) {
+            return null; // No valid fields to update
+        }
+        
+        // Use findOneAndUpdate directly with $set
+        const updatedDoc = await this.model.findOneAndUpdate(
+            { _id: toMongooseId(eventId) },
+            { $set: update },
+            { new: true, runValidators: true }
+        );
+        
+        return updatedDoc ? this.toDTO(updatedDoc) : null;
     }
 
     //READ OPERATIONS
@@ -254,8 +296,8 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         const safeUpdateData = { ...updateData }
         delete safeUpdateData.id;
         
-        // Build the update object dynamically
-        const updateObject: Record<string, string | number | string[] | { date: Date; duration: number; timezone: string } | null> = {};
+        // Build the update object dynamically with proper typing
+        const updateObject: Record<string, unknown> = {};
         Object.entries(safeUpdateData).forEach(([key, value]) => {
             updateObject[`ticket_tiers.$.${key}`] = value;
         });
@@ -334,7 +376,11 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
                 startDate = undefined;
         }
 
-        const transactions = event.ticket_transactions
+        if (event.ticket_transactions?.length === 0) {
+            return 0;
+        }
+
+        const transactions = event.ticket_transactions!
             .filter(tx => 
                 tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
                 (startDate === undefined || tx.purchase_date >= startDate) &&
@@ -342,7 +388,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             );
 
         return transactions.reduce((total, tx) => {
-            return total + (tx.total_amount - (tx.total_tax || 0) - (tx.total_fee || 0));
+            return total + (tx.total_amount ?? 0) - (tx.total_tax ?? 0) - (tx.total_fee ?? 0);
         }, 0);
     }
 
@@ -380,7 +426,11 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
                 startDate = undefined;
         }
 
-        const transactions = event.ticket_transactions
+        if (event.ticket_transactions?.length === 0) {
+            return 0;
+        }
+
+        const transactions = event.ticket_transactions!
             .filter(tx => 
                 tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
                 (startDate === undefined || tx.purchase_date >= startDate) &&

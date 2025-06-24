@@ -8,6 +8,7 @@ export interface Coordinates {
 }
 
 export interface PhysicalLocation {
+    id?: string;
     name?: string;
     address?: string;
     city?: string;

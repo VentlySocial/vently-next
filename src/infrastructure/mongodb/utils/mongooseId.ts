@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
-export const toMongooseId = (id: string): mongoose.Types.ObjectId => {
+export const toMongooseId = (id?: string): mongoose.Types.ObjectId => {
+
+    if (!id) {
+        return new mongoose.Types.ObjectId();
+    }
+
     return new mongoose.Types.ObjectId(id);
 }
 
