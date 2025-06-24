@@ -45,7 +45,7 @@ const config: Config = {
       password: process.env.MONGODB_PASSWORD || '',
     },
     jwt: {
-      secret: process.env.JWT_SECRET || '',
+      secret: process.env.JWT_SECRET || 'TEST_SECRET',
     },
     auth: {
       cookieName: 'vently-auth-token',

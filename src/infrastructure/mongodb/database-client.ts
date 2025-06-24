@@ -35,6 +35,10 @@ class DatabaseClient {
         return DatabaseClient.instance;
     }
 
+    public getIsConnected(): boolean {
+        return this.isConnected;
+    }
+
     public async connect(): Promise<void> {
         if (this.isConnected && mongoose.connection.readyState === 1) {
             return;
@@ -56,8 +60,6 @@ class DatabaseClient {
                 serverSelectionTimeoutMS: 5000,
                 socketTimeoutMS: 45000,
                 family: 4, // Use IPv4, skip trying IPv6
-                keepAlive: true,
-                keepAliveInitialDelay: 300000, // 5 minutes
             };
 
             this.connectionPromise = mongoose.connect(mongodbConfig.uri, opts);

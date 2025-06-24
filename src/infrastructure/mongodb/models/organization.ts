@@ -1,22 +1,21 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { createModel } from './index';
-import { OrganizationDTO, OrganizationStatus } from '@/dal/dto/organization.dto';
+import { createModel, toMongooseId } from './index';
+import { OrganizationDTO, OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+
+export interface StripeIntegrationSettingsDocument {
+    status: StripeIntegrationStatus;
+    stripe_account_id: string;
+}
 
 export interface OrganizationDocument extends Document {
     name: string;
-    logo_url: string | null;
-    //TODO: add back after MVP
-    // arr_range: string;
-    // size: number;
-    created_by_id: mongoose.Types.ObjectId;
-    //TODO: add back after MVP
-    // category: string;
-    primary_location: PhysicalLocation;
-    //Date created in milliseconds since epoch, since it is for record keeping
-    date_created: number;
-    owners: mongoose.Types.ObjectId[];
+    logo_url?: string;
+    created_by_id?: mongoose.Types.ObjectId;
+    primary_location?: PhysicalLocation;
+    date_created: Date;
     status: OrganizationStatus;
+    stripe_integration_settings?: StripeIntegrationSettingsDocument;
 }
 
 const organizationSchema = new Schema<OrganizationDocument>({
@@ -33,7 +32,7 @@ const organizationSchema = new Schema<OrganizationDocument>({
     },
     created_by_id: {
         type: mongoose.Schema.Types.ObjectId,
-        required: true,
+        required: false,
         ref: 'User',
     },
     primary_location: {
@@ -69,14 +68,9 @@ const organizationSchema = new Schema<OrganizationDocument>({
         },
     },
     date_created: {
-        type: Number,
+        type: Date,
         required: true,
-        default: () => Date.now(),
-    },
-    owners: {
-        type: [mongoose.Schema.Types.ObjectId],
-        required: true,
-        ref: 'User',
+        default: () => new Date(),
     },
     status: {
         type: String,
@@ -84,20 +78,50 @@ const organizationSchema = new Schema<OrganizationDocument>({
         enum: Object.values(OrganizationStatus),
         default: OrganizationStatus.UNKNOWN,
     },
+    stripe_integration_settings: {
+        status: {
+            type: String,
+            required: true,
+            enum: Object.values(StripeIntegrationStatus),
+            default: StripeIntegrationStatus.UNKNOWN,
+        },
+        stripe_account_id: {
+            type: String,
+            required: true,
+        },
+    },
 }, { timestamps: true });
-
 
 export const OrganizationDocumentToDTO = (organization: OrganizationDocument): OrganizationDTO => {
     return {
         id: organization.id,
         name: organization.name,
         logo_url: organization.logo_url ?? undefined,
-        created_by_id: organization.created_by_id.toString(),
+        created_by_id: organization.created_by_id?.toString(),
         primary_location: organization.primary_location,
         date_created: new Date(organization.date_created),
-        owners: organization.owners.map((admin) => admin.toString()),
         status: organization.status,
+        stripe_integration_settings: organization.stripe_integration_settings ? {
+            status: organization.stripe_integration_settings.status,
+            stripe_account_id: organization.stripe_integration_settings.stripe_account_id,
+        } : undefined,
     }
+}
+
+export const OrganizationDTOToOrganizationDocument = (organizationDTO: Partial<OrganizationDTO>): Partial<OrganizationDocument> => {
+    return  new Organization({
+        _id: organizationDTO.id ? toMongooseId(organizationDTO.id) : undefined,
+        name: organizationDTO.name,
+        logo_url: organizationDTO.logo_url ?? undefined,
+        created_by_id: organizationDTO.created_by_id ? toMongooseId(organizationDTO.created_by_id) : undefined,
+        primary_location: organizationDTO.primary_location,
+        date_created: organizationDTO.date_created,
+        status: organizationDTO.status,
+        stripe_integration_settings: organizationDTO.stripe_integration_settings ? {
+            status: organizationDTO.stripe_integration_settings.status,
+            stripe_account_id: organizationDTO.stripe_integration_settings.stripe_account_id,
+        } : undefined,
+    });
 }
 
 export const Organization = createModel<OrganizationDocument, mongoose.Model<OrganizationDocument>>('Organization', organizationSchema);

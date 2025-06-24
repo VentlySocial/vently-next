@@ -1,12 +1,27 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, Types } from 'mongoose';
 import { createModel } from './index';
-import {
-    AttendeeDTO,
+import { 
+    AttendeeDTO, 
     AttendeeStatus,
     MobilePushToken,
-    AttendeeOrganizationRelationship,
-    MobilePlatforms,
+    MobilePlatforms
 } from '@/dal/dto/attendee.dto';
+import { toMongooseId } from '../utils/mongooseId';
+
+export interface AttendeeEventTransactionDocument {
+    event_id: Types.ObjectId;
+    transaction_id: string;
+    transaction_date: Date;
+}
+
+export interface AttendeeOrganizationRelationshipDocument {
+    organization_id: Types.ObjectId;
+    event_transactions?: AttendeeEventTransactionDocument[];
+    first_activity_date?: Date;
+    sms_opt_in: boolean;
+    email_opt_in: boolean;
+    push_opt_in: boolean;
+}
 
 export interface AttendeeDocument extends Document {
     phone_number: string;
@@ -15,7 +30,7 @@ export interface AttendeeDocument extends Document {
     email?: string;
     instagram_handle?: string;
     photo_id?: string;
-    organization_relationships?: AttendeeOrganizationRelationship[];
+    organization_relationships?: AttendeeOrganizationRelationshipDocument[];
     mobile_push_tokens?: MobilePushToken[];
     status: AttendeeStatus;
     date_created: Date;
@@ -44,20 +59,38 @@ const mobilePushTokenSchema = new Schema<MobilePushToken>({
     },
 }, { _id: false });
 
-const eventTransactionSchema = new Schema({
-    event_id: { type: String, required: true },
-    transaction_id: { type: String, required: true },
-    transaction_date: { type: Date, required: true },
-}, { _id: false });
+const eventTransactionSchema = new Schema<AttendeeEventTransactionDocument>({
+    event_id: { 
+        type: Schema.Types.ObjectId,
+        ref: 'Event',
+        required: true,
+        index: true
+    },
+    transaction_id: { 
+        type: String, 
+        required: true,
+        index: true 
+    },
+    transaction_date: { 
+        type: Date, 
+        required: true 
+    }
+}, { 
+    _id: false,
+    timestamps: true 
+});
 
-const attendeeOrganizationRelationshipSchema = new Schema<AttendeeOrganizationRelationship>({
+const attendeeOrganizationRelationshipSchema = new Schema<AttendeeOrganizationRelationshipDocument>({
     organization_id: {
-        type: String,
-        required: true
+        type: Schema.Types.ObjectId,
+        ref: 'Organization',
+        required: true,
+        index: true
     },
     event_transactions: {
         type: [eventTransactionSchema],
-        required: false
+        required: false,
+        default: []
     },
     first_activity_date: {
         type: Date,
@@ -65,17 +98,23 @@ const attendeeOrganizationRelationshipSchema = new Schema<AttendeeOrganizationRe
     },
     sms_opt_in: {
         type: Boolean,
-        required: true
+        required: true,
+        default: false
     },
     email_opt_in: {
         type: Boolean,
-        required: true
+        required: true,
+        default: false
     },
     push_opt_in: {
         type: Boolean,
-        required: true
-    },
-}, { _id: false });
+        required: true,
+        default: false
+    }
+}, { 
+    _id: false,
+    timestamps: true 
+});
 
 const attendeeSchema = new Schema<AttendeeDocument>({
     phone_number: {
@@ -148,22 +187,65 @@ attendeeSchema.pre('save', function (next) {
     next();
 });
 
-export const AttendeeDocumentToDTO = (attendee: AttendeeDocument): AttendeeDTO => {
+export const AttendeeDocumentToDTO = (attendee: Partial<AttendeeDocument>): AttendeeDTO => {
     return {
-        id: attendee.id,
-        phone_number: attendee.phone_number,
-        first_name: attendee.first_name,
-        last_name: attendee.last_name,
-        email: attendee.email,
+        id: attendee._id?.toString() ?? '',
+        phone_number: attendee.phone_number ?? '',
+        first_name: attendee.first_name ?? '',
+        last_name: attendee.last_name ?? '',
+        email: attendee.email ?? '',
         instagram_handle: attendee.instagram_handle,
         photo_id: attendee.photo_id,
-        organization_relationships: attendee.organization_relationships,
+        organization_relationships: attendee.organization_relationships?.map(rel => ({
+            organization_id: rel.organization_id.toString(),
+            sms_opt_in: rel.sms_opt_in,
+            email_opt_in: rel.email_opt_in,
+            push_opt_in: rel.push_opt_in,
+            first_activity_date: rel.first_activity_date,
+            event_transactions: rel.event_transactions?.map(tx => ({
+                event_id: tx.event_id.toString(),
+                transaction_id: tx.transaction_id,
+                transaction_date: tx.transaction_date
+            }))
+        })),
         mobile_push_tokens: attendee.mobile_push_tokens,
-        status: attendee.status,
-        date_created: attendee.date_created,
-        last_active: attendee.last_active,
+        status: attendee.status ?? AttendeeStatus.UNKNOWN,
+        date_created: attendee.date_created ?? new Date(),
+        last_active: attendee.last_active ?? new Date(),
+    };
+};
+
+export const AttendeeDTOToAttendeeDocument = (dto: Partial<AttendeeDTO>): AttendeeDocument => {
+    const doc: AttendeeDocument = new Attendee();
+    
+    if (dto.id) doc._id = toMongooseId(dto.id);
+    if (dto.phone_number !== undefined) doc.phone_number = dto.phone_number;
+    if (dto.first_name !== undefined) doc.first_name = dto.first_name;
+    if (dto.last_name !== undefined) doc.last_name = dto.last_name;
+    if (dto.email !== undefined) doc.email = dto.email;
+    if (dto.instagram_handle !== undefined) doc.instagram_handle = dto.instagram_handle;
+    if (dto.photo_id !== undefined) doc.photo_id = dto.photo_id;
+    if (dto.organization_relationships !== undefined) {
+        doc.organization_relationships = dto.organization_relationships.map(rel => ({
+            organization_id: toMongooseId(rel.organization_id),
+            sms_opt_in: rel.sms_opt_in,
+            email_opt_in: rel.email_opt_in,
+            push_opt_in: rel.push_opt_in,
+            first_activity_date: rel.first_activity_date,
+            event_transactions: rel.event_transactions?.map(tx => ({
+                event_id: toMongooseId(tx.event_id),
+                transaction_id: tx.transaction_id,
+                transaction_date: tx.transaction_date
+            }))
+        }));
     }
-}
+    if (dto.mobile_push_tokens !== undefined) doc.mobile_push_tokens = dto.mobile_push_tokens;
+    if (dto.status !== undefined) doc.status = dto.status;
+    if (dto.date_created !== undefined) doc.date_created = dto.date_created;
+    if (dto.last_active !== undefined) doc.last_active = dto.last_active;
+    
+    return doc;
+};
 
 //Create and export the model
 export const Attendee = createModel<AttendeeDocument, mongoose.Model<AttendeeDocument>>('Attendee', attendeeSchema);

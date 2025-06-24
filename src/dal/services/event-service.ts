@@ -1,170 +1,19 @@
 import { EventRepository, eventRepository } from '../repositories/event-repository';
-import { Event, EventDocument } from '@/infrastructure/mongodb/models/event';
-import { BaseService, ServiceError, ValidationError } from '@/dal/services/base-service';
-import { isValidCoordinate } from '@/lib/longitudeLatitude';
-import { v4 as uuidv4 } from 'uuid';
-import { EventDTO, UpdateEventDTO, EventStatus } from '../dto/event.dto';
-import { EventDocumentToDTO } from '@/infrastructure/mongodb/models/event';
+import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
+import { BaseService, ServiceError } from '@/dal/services/base-service';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod } from '../dto/event.dto';
+import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 
-export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDocument, (doc: EventDocument) => EventDTO, EventRepository> {
+export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
 
     constructor() {
-        super(Event, eventRepository, EventDocumentToDTO);
-
-        this.cleanCreate = async (createEvents: EventDTO[]): Promise<EventDTO[]> => {
-            const errors: ValidationError[] = [];
-
-            const cleanedEvents = createEvents.map((createEvent, index) => {
-                // Data transformation (necessary)
-                createEvent.name = createEvent.name?.trim() || "";
-                createEvent.flyer_image_id = createEvent.flyer_image_id?.trim();
-                createEvent.description = createEvent.description?.trim() || "";
-                createEvent.geo_area_name = createEvent.geo_area_name?.trim() || "";
-                createEvent.music_genres = createEvent.music_genres || [];
-                createEvent.web_links = createEvent.web_links || [];
-                createEvent.lineup = createEvent.lineup || [];
-                createEvent.ticket_tiers = createEvent.ticket_tiers || [];
-
-                // Business logic validations (necessary)
-                if (createEvent.event_times?.start_date && createEvent.event_times?.end_date) {
-                    if (createEvent.event_times.start_date > createEvent.event_times.end_date) {
-                        errors.push(new ValidationError(
-                            `Event at index ${index} has a start date after the end date`
-                        ));
-                    }
-                }
-
-                createEvent.location.address = createEvent.location.address?.trim() || "";
-                createEvent.location.city = createEvent.location.city?.trim() || "";
-                createEvent.location.state = createEvent.location.state?.trim() || "";
-                createEvent.location.zip_code = createEvent.location.zip_code?.trim() || "";
-                if (createEvent.location?.coordinates) {
-                    if (!isValidCoordinate(
-                        createEvent.location.coordinates.latitude,
-                        createEvent.location.coordinates.longitude
-                    )) {
-                        errors.push(new ValidationError(
-                            `Event at index ${index} has invalid coordinates`
-                        ));
-                    }
-                }
-
-                createEvent.ticket_tiers = createEvent.ticket_tiers.map((tier) => {
-                    tier.id = uuidv4();
-                    tier.name = tier.name.trim();
-                    tier.description = tier.description.trim();
-                    if (tier.price !== null && (tier.price < 0 || !Number.isInteger(tier.price))) {
-                        errors.push(new ValidationError(
-                            `Event at index ${index} has invalid ticket tier price`
-                        ));
-                    }
-                    return tier;
-                });
-
-                return createEvent;
-            });
-
-            if (errors.length > 0) {
-                throw new ServiceError('Validation failed');
-            }
-
-            return cleanedEvents;
-        };
-
-        this.cleanUpdate = async (updateEvents: UpdateEventDTO[]): Promise<UpdateEventDTO[]> => {
-            const errors: ValidationError[] = [];
-
-            const cleanedEvents = updateEvents.map((updateEvent, index) => {
-                // Data transformation (necessary)
-                if (updateEvent.name !== undefined) {
-                    updateEvent.name = updateEvent.name?.trim() || "";
-                }
-                if (updateEvent.flyer_image_id !== undefined) {
-                    updateEvent.flyer_image_id = updateEvent.flyer_image_id?.trim();
-                }
-                if (updateEvent.description !== undefined) {
-                    updateEvent.description = updateEvent.description?.trim() || "";
-                }
-                if (updateEvent.geo_area_name !== undefined) {
-                    updateEvent.geo_area_name = updateEvent.geo_area_name?.trim() || "";
-                }
-                if (updateEvent.music_genres !== undefined) {
-                    updateEvent.music_genres = updateEvent.music_genres || [];
-                }
-                if (updateEvent.web_links !== undefined) {
-                    updateEvent.web_links = updateEvent.web_links || [];
-                }
-                if (updateEvent.lineup !== undefined) {
-                    updateEvent.lineup = updateEvent.lineup || [];
-                }
-                if (updateEvent.ticket_tiers !== undefined) {
-                    updateEvent.ticket_tiers = updateEvent.ticket_tiers || [];
-                }
-
-                // Business logic validations (necessary)
-                if (updateEvent.event_times?.start_date && updateEvent.event_times?.end_date) {
-                    if (updateEvent.event_times.start_date > updateEvent.event_times.end_date) {
-                        errors.push(new ValidationError(
-                            `Event at index ${index} has a start date after the end date`
-                        ));
-                    }
-                }
-
-                if (updateEvent.location) {
-                    if (updateEvent.location.address !== undefined) {
-                        updateEvent.location.address = updateEvent.location.address?.trim() || "";
-                    }
-                    if (updateEvent.location.city !== undefined) {
-                        updateEvent.location.city = updateEvent.location.city?.trim() || "";
-                    }
-                    if (updateEvent.location.state !== undefined) {
-                        updateEvent.location.state = updateEvent.location.state?.trim() || "";
-                    }
-                    if (updateEvent.location.zip_code !== undefined) {
-                        updateEvent.location.zip_code = updateEvent.location.zip_code?.trim() || "";
-                    }
-                    if (updateEvent.location?.coordinates) {
-                        if (!isValidCoordinate(
-                            updateEvent.location.coordinates.latitude,
-                            updateEvent.location.coordinates.longitude
-                        )) {
-                            errors.push(new ValidationError(
-                                `Event at index ${index} has invalid coordinates`
-                            ));
-                        }
-                    }
-                }
-
-                if (updateEvent.ticket_tiers) {
-                    updateEvent.ticket_tiers = updateEvent.ticket_tiers.map((tier) => {
-                        if (!tier.id) {
-                            tier.id = uuidv4();
-                        }
-                        tier.name = tier.name.trim();
-                        tier.description = tier.description.trim();
-                        if (tier.price !== null && (tier.price < 0 || !Number.isInteger(tier.price))) {
-                            errors.push(new ValidationError(
-                                `Event at index ${index} has invalid ticket tier price`
-                            ));
-                        }
-                        return tier;
-                    });
-                }
-
-                return updateEvent;
-            });
-
-            if (errors.length > 0) {
-                throw new ServiceError('Validation failed');
-            }
-
-            return cleanedEvents;
-        };
+        super(EventModel, eventRepository, EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
         try {
             const events = await this.repository.findByOrganization(organizationId);
+            console.log(events);
             return events;
         } catch {
             throw new ServiceError('Failed to get community events');
@@ -182,47 +31,316 @@ export class EventService extends BaseService<EventDTO, UpdateEventDTO, EventDoc
 
     async createEvent(eventData: EventDTO): Promise<EventDTO> {
         try {
-            const cleanedEvent = await this.cleanCreate([eventData]);
-            const event = await this.repository.create(cleanedEvent[0]);
+            const event = await this.repository.createEvent(eventData);
             return event;
-        } catch {
+        } catch (error) {
+            console.error('Error creating event:', error);
             throw new ServiceError('Failed to create event');
         }
     }
 
-    async updateEvent(eventId: string, eventData: UpdateEventDTO): Promise<EventDTO> {
+    /**
+     * Update an existing event
+     * @param eventId - The ID of the event to update
+     * @param updateData - The data to update the event with
+     * @returns The updated event
+     * @throws {ServiceError} If the update operation fails
+     */
+    async updateEvent(eventId: string, updateData: Partial<EventDTO>): Promise<EventDTO> {
         try {
-            const cleanedEvent = await this.cleanUpdate([eventData]);
-            const event = await this.repository.updateById(eventId, cleanedEvent[0]);
-            if (!event) {
+            // Validate input
+            if (!eventId || typeof eventId !== 'string') {
+                throw new ServiceError('Valid event ID is required');
+            }
+            
+            if (!updateData || typeof updateData !== 'object' || Object.keys(updateData).length === 0) {
+                throw new ServiceError('Update data is required');
+            }
+
+            // Check if the event exists
+            const existingEvent = await this.getEventById(eventId);
+            if (!existingEvent) {
                 throw new ServiceError('Event not found');
             }
-            return event;
-        } catch {
+
+            // Exclude certain fields that shouldn't be updated directly
+            const safeUpdateData = { ...updateData };
+            
+            // Update the event
+            const updatedEvent = await this.repository.updateEvent(eventId, safeUpdateData);
+            
+            if (!updatedEvent) {
+                throw new ServiceError('Failed to update event');
+            }
+
+            return updatedEvent;
+        } catch (error) {
+            console.error('Error updating event:', error);
+            if (error instanceof ServiceError) {
+                throw error;
+            }
             throw new ServiceError('Failed to update event');
         }
     }
 
-    async deleteEvent(eventId: string): Promise<void> {
+    /**
+     * Add a lineup entry to an event
+     * @param eventId - The ID of the event
+     * @param lineupEntry - The lineup entry to add
+     * @returns The updated event with the new lineup entry
+     */
+    async addLineupEntry(eventId: string, lineupEntry: LineupEntry): Promise<EventDTO> {
         try {
-            const deleted = await this.repository.deleteById(eventId);
-            if (!deleted) {
+            const event = await this.repository.addLineupEntry(eventId, lineupEntry);
+            if (!event) {
                 throw new ServiceError('Event not found');
             }
-        } catch {
-            throw new ServiceError('Failed to delete event');
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to add lineup entry');
         }
     }
 
-    async updateEventStatus(eventId: string, status: EventStatus): Promise<EventDTO> {
+    async updateLineupEntry(
+        eventId: string,
+        lineupEntryId: string,
+        updateData: Partial<LineupEntry>
+    ): Promise<EventDTO> {
         try {
-            const evt = await this.repository.updateById(eventId, { _id: eventId, status });
-            if (!evt) {
-                throw new ServiceError('Event not found');
+            const event = await this.repository.updateLineupEntry(eventId, lineupEntryId, updateData);
+            if (!event) {
+                throw new ServiceError('Event or lineup entry not found');
             }
-            return evt;
-        } catch {
-            throw new ServiceError('Failed to update event status');
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to update lineup entry');
         }
     }
+
+    async removeLineupEntry(eventId: string, lineupEntryId: string): Promise<EventDTO> {
+        try {
+            const event = await this.repository.removeLineupEntry(eventId, lineupEntryId);
+            if (!event) {
+                throw new ServiceError('Event or lineup entry not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to remove lineup entry');
+        }
+    }
+
+    async addPromoCode(eventId: string, promoCode: PromoCode): Promise<EventDTO> {
+        try {
+            const event = await this.repository.addPromoCode(eventId, promoCode);
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to add promo code');
+        }
+    }
+
+
+    async updatePromoCode(
+        eventId: string,
+        promoCodeId: string,
+        updateData: Partial<PromoCode>
+    ): Promise<EventDTO> {
+        try {
+            const event = await this.repository.updatePromoCode(eventId, promoCodeId, updateData);
+            if (!event) {
+                throw new ServiceError('Event or promo code not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to update promo code');
+        }
+    }
+
+    async removePromoCode(eventId: string, promoCodeId: string): Promise<EventDTO> {
+        try {
+            const event = await this.repository.removePromoCode(eventId, promoCodeId);
+            if (!event) {
+                throw new ServiceError('Event or promo code not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to remove promo code');
+        }
+    }
+
+    async addTicketTier(eventId: string, ticketTier: TicketTier): Promise<EventDTO> {
+        try {
+            const event = await this.repository.addTicketTier(eventId, ticketTier);
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to add ticket tier');
+        }
+    }
+
+    async updateTicketTier(
+        eventId: string,
+        ticketTierId: string,
+        updateData: Partial<TicketTier>
+    ): Promise<EventDTO> {
+        try {
+            const event = await this.repository.updateTicketTier(eventId, ticketTierId, updateData);
+            if (!event) {
+                throw new ServiceError('Event or ticket tier not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to update ticket tier');
+        }
+    }
+
+    async removeTicketTier(eventId: string, ticketTierId: string): Promise<EventDTO> {
+        try {
+            const event = await this.repository.removeTicketTier(eventId, ticketTierId);
+            if (!event) {
+                throw new ServiceError('Event or ticket tier not found');
+            }
+            return event;
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Cannot delete ticket tier with existing transactions') {
+                throw new ServiceError('Cannot delete ticket tier with existing transactions');
+            }
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to remove ticket tier');
+        }
+    }
+
+
+    async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            return await this.repository.calculateEventRevenue(eventId, period);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Event not found') {
+                throw new ServiceError('Event not found');
+            }
+            throw new ServiceError('Failed to calculate event revenue');
+        }
+    }
+
+    async getRsvpCount(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            return await this.repository.getRsvpCount(eventId, period);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Event not found') {
+                throw new ServiceError('Event not found');
+            }
+            throw new ServiceError('Failed to get RSVP count');
+        }
+    }
+
+    async totalRsvpsForOrganization(organizationId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            const events = await this.repository.findByOrganization(organizationId)
+            if (events.some(event => !event.id)) {
+                throw new ServiceError('All events must have an ID');
+            }
+            let totalRsvps = 0
+            for (const event of events) {
+                totalRsvps += await this.getRsvpCount(event.id!, period)
+            }
+            return totalRsvps
+        } catch (error) {
+            console.error('Error getting total RSVPs for all events:', error);
+            throw new ServiceError('Failed to get total RSVPs for all events');
+        }
+    }
+    
+    async totalRevenueForOrganization(organizationId: string, revenuePeriod: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+        try {
+            const events = await this.repository.findByOrganization(organizationId)
+            if (events.some(event => !event.id)) {
+                throw new ServiceError('All events must have an ID');
+            }
+            let totalRevenue = 0
+            for (const event of events) {
+                totalRevenue += await this.calculateEventRevenue(event.id!, revenuePeriod)
+            }
+            return totalRevenue
+        } catch (error) {
+            console.error('Error getting total revenue for all events:', error);
+            throw new ServiceError('Failed to get total revenue for all events');
+        }
+    }
+
+    async getTicketTierbyId(ticketTierId: string): Promise<TicketTier | null> {
+        try {
+            return await this.repository.getTicketTierbyId(ticketTierId);
+        } catch (error) {
+            if (error instanceof Error && error.message === 'Ticket tier not found') {
+                throw new ServiceError('Ticket tier not found');
+            }
+            throw new ServiceError('Failed to get ticket tier');
+        }
+    }
+
+    /**
+     * Search for events by name with pagination
+     * @param searchText - The text to search for in event names
+     * @param organizationId - Optional organization ID to filter by
+     * @param page - Page number (1-based, default: 1)
+     * @param limit - Number of results per page (default: 10, max: 100)
+     * @returns Object containing events and pagination info
+     * @throws {ServiceError} If the search operation fails
+     */
+    async searchForEventByName(
+        searchText: string,
+        organizationId?: string,
+        page: number = 1,
+        limit: number = 10
+    ): Promise<{ events: EventDTO[]; total: number; page: number; totalPages: number }> {
+        try {
+            // Validate input
+            if (!searchText || typeof searchText !== 'string') {
+                throw new ServiceError('Search text is required and must be a string');
+            }
+
+            // Ensure page is at least 1
+            page = Math.max(1, Math.floor(page));
+            
+            // Ensure limit is between 1 and 100
+            limit = Math.min(100, Math.max(1, Math.floor(limit)));
+
+            // Delegate to repository
+            const result = await this.repository.searchForEventByName(
+                searchText.trim(),
+                organizationId,
+                page,
+                limit
+            );
+
+            return {
+                events: result.events,
+                total: result.total,
+                page: result.page,
+                totalPages: result.totalPages
+            };
+        } catch (error) {
+            console.error('Error searching events by name:', error);
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            throw new ServiceError('Failed to search events');
+        }
+    }
+
+    
 }
+
+export const eventService = new EventService();

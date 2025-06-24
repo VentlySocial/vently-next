@@ -1,12 +1,16 @@
-import { devConfig } from '../../dal/development-scripts/dev-config';
+import { config } from '@/configs/config';
 
 export const mongodbConfig = {
-  uri: devConfig.mongodb.uri,
+  uri: config.mongodb.uri,
+  ssl: true,
+  tlsAllowInvalidCertificates: true,
+  sslValidate: false,
   options: {
     bufferCommands: false,
+    tlsAllowInvalidCertificates: true
   },
   auth: {
-    username: devConfig.mongodb.username,
-    password: devConfig.mongodb.password,
+    username: config.mongodb.username,
+    password: config.mongodb.password,
   },
 }; 

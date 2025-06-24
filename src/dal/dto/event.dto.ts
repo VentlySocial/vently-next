@@ -5,6 +5,13 @@ import { BaseDTO } from "./base.dto";
 // ENUMS
 // ============================================================================
 
+export enum RevenuePeriod {
+    LAST_24_HOURS = 'last_24_hours',
+    LAST_7_DAYS = 'last_7_days',
+    LAST_30_DAYS = 'last_30_days',
+    LIFETIME = 'lifetime',
+}
+
 export enum EventStatus {
     UNKNOWN = 'unknown',
     ACTIVE = 'active',
@@ -98,16 +105,6 @@ export interface PromoCode {
 // INTERFACES - TICKETING
 // ============================================================================
 
-export interface EntryTicketGroup {
-    ticket_tier_id: string;
-    ticket_tier_name: string;
-    price: number;
-    tax: number;
-    fee: number;
-    quantity: number;
-    checked_in: number;
-}
-
 export interface TicketTier {
     id: string;
     name: string;
@@ -129,6 +126,7 @@ export interface TicketTier {
 }
 
 export interface TicketTransaction {
+    id: string;
     user_id: string;
     transaction_status: TicketTransactionStatus;
     payment_provider: PaymentProvider;
@@ -140,7 +138,7 @@ export interface TicketTransaction {
     total_refunded?: number;
     purchase_date: Date;
     refund_date?: Date;
-    entry_ticket_groups: EntryTicketGroup[];
+    tickets: string[];
 }
 
 // ============================================================================
