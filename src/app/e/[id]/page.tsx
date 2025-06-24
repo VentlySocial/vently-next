@@ -1,19 +1,21 @@
 import { getSession } from '@/lib/session';
 import { redirect, notFound } from 'next/navigation';
 import { eventService, organizationService } from '@/dal/services';
+import Image from 'next/image';
 
 interface EventPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function EventPage({ params }: EventPageProps) {
+  const { id } = await params;
   const session = await getSession();
   if (!session) redirect('/login');
   if (!session.currentOrganization) redirect('/login');
 
-  const event = await eventService.getEventById(params.id);
+  const event = await eventService.getEventById(id);
   if (!event) notFound();
   if (event.organization_id !== session.currentOrganization.organization_id) redirect('/events');
 
@@ -61,7 +63,7 @@ export default async function EventPage({ params }: EventPageProps) {
               {/* Event Image */}
               {imageUrl && (
                 <div className="aspect-video bg-gray-200 rounded-lg overflow-hidden">
-                  <img 
+                  <Image 
                     src={imageUrl} 
                     alt={event.name}
                     className="w-full h-full object-cover"
