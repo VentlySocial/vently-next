@@ -34,6 +34,16 @@ export abstract class BaseRepository<
     }
 
     /**
+     * Find all documents
+     * @returns All documents
+     */
+    async findAll(): Promise<B[]> {
+        await this.ensureConnection();
+        const docs = await this.model.find({});
+        return docs.map(doc => this.toDTO(doc));
+    }
+
+    /**
      * Create a new document
      * @param data - The data to create the document with
      * @returns The created document
