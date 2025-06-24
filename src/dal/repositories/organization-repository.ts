@@ -1,36 +1,37 @@
-import { Organization, OrganizationDocument, OrganizationDocumentToDTO } from '@/infrastructure/mongodb/models/organization';
+import { Organization, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseRepository } from './base-repository';
 import { OrganizationDTO, UpdateOrganizationDTO } from '@/dal/dto/organization.dto';
-import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 
-export class OrganizationRepository extends BaseRepository<OrganizationDocument, OrganizationDTO, UpdateOrganizationDTO, typeof OrganizationDocumentToDTO> {
+export class OrganizationRepository extends BaseRepository<OrganizationDocument, OrganizationDTO, typeof OrganizationDocumentToDTO, typeof OrganizationDTOToOrganizationDocument> {
     constructor() {
-        super(Organization, OrganizationDocumentToDTO);
+        super(Organization, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument);
     }
 
     /**
-     * Find organizations by creator
-     * @param creatorId - The ID of the creator to find organizations by
-     * @returns The organizations found
+     * Create a new organization
+     * @param organizationData - The organization data to create
+     * @returns The created organization
      */
-    async findByCreator(creatorId: string): Promise<OrganizationDTO[]> {
+    async createOrganization(organizationData: Partial<OrganizationDTO>): Promise<OrganizationDTO> {
         await this.ensureConnection();
-        return this.find({ created_by_id: toMongooseId(creatorId) });
+        return this.create(organizationData);
     }
 
     /**
-     * Find owners of a organization
-     * @param organizationId - The ID of the organization to find owners of
-     * @returns The owners of the organization
+     * Update an existing organization
+     * @param organizationData - The organization data to update
+     * @returns The updated organization
      */
-    async getOwners(organizationId: string): Promise<string[] | null> {
+    async updateOrganization(organizationData: UpdateOrganizationDTO): Promise<OrganizationDTO> {
         await this.ensureConnection();
-        const organization = await this.findById(organizationId);
-        if (!organization) return null;
-        return organization.owners;
+        const { id, ...updateData } = organizationData;
+        const updatedOrg = await this.update(id, updateData);
+        if (!updatedOrg) {
+            throw new Error('Organization not found');
+        }
+        return updatedOrg;
     }
-
 }
 
 // Export a singleton instance

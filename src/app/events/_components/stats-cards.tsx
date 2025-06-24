@@ -1,0 +1,44 @@
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+
+export interface StatCardProps {
+  title: string;
+  value: string;
+  change: string;
+}
+
+function StatCard({ title, value, change }: StatCardProps) {
+  const isPositive = change.startsWith('+');
+
+  return (
+    <Card className='bg-neutral-900 border-[rgba(255,255,255,0.01)] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
+      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+        <h3 className='text-neutral-50 text-sm font-medium'>{title}</h3>
+      </CardHeader>
+      <CardContent>
+        <div className='text-2xl font-bold text-neutral-50 mb-1'>{value}</div>
+        <p
+          className={`text-xs ${
+            isPositive ? 'text-green-400' : 'text-red-400'
+          }`}>
+          {change}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function StatsCards({ stats }: { stats: StatCardProps[] }) {
+  return (
+    <div
+      className={`grid grid-cols-3 md:grid-cols-3 gap-4 max-w-[1232px] w-full`}>
+      {stats.map((stat) => (
+        <StatCard
+          key={stat.title}
+          title={stat.title}
+          value={stat.value}
+          change={stat.change}
+        />
+      ))}
+    </div>
+  );
+}

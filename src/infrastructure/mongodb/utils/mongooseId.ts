@@ -7,3 +7,11 @@ export const toMongooseId = (id: string): mongoose.Types.ObjectId => {
 export const toMongooseIdArray = (ids: string[]): mongoose.Types.ObjectId[] => {
     return ids.map(toMongooseId);
 }
+
+export const toMongooseIdString = (id: mongoose.Types.ObjectId): string => {
+    return id.toString();
+}
+
+export const toMongooseIdStringArray = (ids: mongoose.Types.ObjectId[]): string[] => {
+    return ids.map(toMongooseIdString);
+}

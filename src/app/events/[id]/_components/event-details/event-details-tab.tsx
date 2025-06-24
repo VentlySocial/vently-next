@@ -1,0 +1,67 @@
+
+import EventDetailsCard from './event-details-card';
+import { EventDTO } from '@/dal/dto/event.dto';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import { TicketsTable } from '../ticket-tiers/ticket-tiers-table';
+import { LineupTable } from '../lineups/lineup-table';
+import { PromoCodesTable } from '../promo-codes/promo-codes-table';
+import { redirect } from 'next/navigation';
+
+export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
+  if (!evt) {
+    redirect('/events');
+    return;
+  }
+
+  return (
+    <div className='flex flex-col gap-4 w-full mt-6'>
+      <EventDetailsCard
+        name={evt.name}
+        image_url={evt.flyer_image_id ?? null}
+        description={evt.description}
+        event_times={{
+          start_date: evt.event_times.start_date,
+          end_date: evt.event_times.end_date ?? null,
+          timezone: evt.event_times.timezone,
+        }}
+        status={evt.status}
+        location={{
+          address: evt.location.address,
+          city: evt.location.city,
+          state: evt.location.state,
+          zip_code: evt.location.zip_code,
+          coordinates: {
+            latitude: evt.location.coordinates.latitude,
+            longitude: evt.location.coordinates.longitude,
+          },
+        }}
+      />
+
+<div className='bg-neutral-900 relative rounded-2xl w-full mx-auto border-1 border-neutral-800'>
+      <Tabs defaultValue='tickets' className='w-full'>
+        <TabsList className='m-4 mb-1'>
+          <TabsTrigger value='tickets'>Tickets</TabsTrigger>
+          <TabsTrigger value='lineup'>Lineup</TabsTrigger>
+          <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger>
+        </TabsList>
+        <TabsContent value='tickets'>
+          <TicketsTable tickets={evt.ticket_tiers ?? []} />
+        </TabsContent>
+        <TabsContent value='lineup'>
+          <LineupTable items={evt.lineup ?? []} />
+        </TabsContent>
+        <TabsContent value='promo-codes'>
+          <PromoCodesTable promoCodes={evt.promo_codes ?? []} ticketTiers={evt.ticket_tiers ?? []} />
+        </TabsContent>
+      </Tabs>
+      </div>
+    </div>
+  );
+}
+
+  export default EventDetailsTab;

@@ -32,7 +32,7 @@ export default function Home() {
        </p>
      </div>
      <Button asChild size="lg" className="bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
-       <Link href="/dashboard">Goto Dashboard</Link>
+       <Link href="/events">Goto Dashboard</Link>
      </Button>
    </div>
   );

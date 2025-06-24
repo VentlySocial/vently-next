@@ -8,8 +8,8 @@ import { OrganizationMembership } from '@/dal/dto/user.dto'
 export type SessionPayload = {
     phoneNumber: string
     userId: string
-    roles: string[]
     organizations: OrganizationMembership[]
+    currentOrganization: OrganizationMembership | null
 }
  
 const encodedKey = new TextEncoder().encode(config.jwt.secret)
