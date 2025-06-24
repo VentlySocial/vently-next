@@ -1,5 +1,6 @@
 import { Schema, Document, Types, Model, HydratedDocument } from 'mongoose';
 import { createModel } from './index';
+
 import { 
     AttendeeDTO, 
     AttendeeStatus,
@@ -289,4 +290,5 @@ export const AttendeeDTOToAttendeeDocument = (dto: Partial<AttendeeDTO>): Hydrat
 };
 
 //Create and export the model
+
 export const AttendeeModel = createModel<AttendeeDocument>('Attendee', attendeeSchema);

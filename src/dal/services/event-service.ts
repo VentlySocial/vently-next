@@ -1,13 +1,47 @@
 import { EventRepository, eventRepository } from '../repositories/event-repository';
 import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod } from '../dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
 
     constructor() {
         super(EventModel, eventRepository, EventDocumentToDTO, EventDTOToEventDocument);
+    }
+
+    /**
+     * Get all upcoming active events
+     * @returns Array of upcoming active events
+     * @throws {ServiceError} If the operation fails
+     */
+    async getAllUpcomingActiveEvents(): Promise<EventDTO[]> {
+        try {
+            const currentDate = new Date();
+            
+            // Get all events and filter for upcoming active ones
+            const allEvents = await this.repository.findAll();
+            
+            const upcomingActiveEvents = allEvents.filter(event => {
+                // Check if event is active (not draft)
+                const isActive = event.status !== EventStatus.DRAFT;
+                
+                // Check if event is upcoming (start date is in the future)
+                const isUpcoming = event.event_times.start_date > currentDate;
+                
+                return isActive && isUpcoming;
+            });
+            
+            // Sort by start date (earliest first)
+            upcomingActiveEvents.sort((a, b) => 
+                a.event_times.start_date.getTime() - b.event_times.start_date.getTime()
+            );
+            
+            return upcomingActiveEvents;
+        } catch (error) {
+            console.error('Error getting upcoming active events:', error);
+            throw new ServiceError('Failed to get upcoming active events');
+        }
     }
 
     async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {

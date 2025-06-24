@@ -27,6 +27,13 @@ export interface Config {
   googleMaps: {
     apiKey: string;
     mapsApiKey: string;
+  },
+  aws: {
+    region: string,
+    bucketName: string
+  }
+  images: {
+    baseUrl: string;
   }
 }
 
@@ -58,6 +65,13 @@ const config: Config = {
     googleMaps: {
       apiKey: process.env.GOOGLE_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
       mapsApiKey: process.env.GOOGLE_MAPS_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
+    },
+    aws: {
+      region: process.env.AWS_REGION || 'us-west-1',
+      bucketName: process.env.AWS_BUCKET_NAME || 'vently-source-images-bucket-dev',
+    },
+    images: {
+      baseUrl: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
     }
   };
 

@@ -1,0 +1,32 @@
+import { ConsumerEventCard } from "./consumer-event-card";
+import { EventDTO } from "@/dal/dto/event.dto";
+import Link from "next/link";
+
+interface EventsGridProps {
+  events: EventDTO[];
+}
+
+export function ConsumerEventsGrid({ events }: EventsGridProps) {
+
+  if (events.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-64 text-neutral-400">
+        <p>No events found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 w-full max-w-[1232px]">
+      {Array.from({ length: Math.ceil(events.length / 4) }).map((_, rowIndex) => (
+        <div key={rowIndex} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {events.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
+            <Link href={`/e/${event.id}`} key={event.id}>
+              <ConsumerEventCard evt={event} />
+            </Link>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}

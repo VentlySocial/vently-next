@@ -216,7 +216,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
       coordinates: { latitude: event.location.coordinates.latitude, longitude: event.location.coordinates.longitude },
     },
     ticket_tiers: event.ticket_tiers?.map(t => ({
-      id: t._id.toString(),
+      id: t._id?.toString() ?? undefined,
       name: t.name,
       description: t.description,
       sold: t.sold,
