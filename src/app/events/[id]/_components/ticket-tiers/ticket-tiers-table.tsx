@@ -12,7 +12,7 @@ function formatCurrency(amount: number, currency: string) {
   });
 }
 
-export function TicketsTable({tickets}: {tickets: TicketTier[]}) {
+export function TicketsTable({eventId, tickets}: {eventId: string, tickets: TicketTier[]}) {
   const newTicketTier: TicketTier = {
     id: '',
     name: '',
@@ -22,8 +22,8 @@ export function TicketsTable({tickets}: {tickets: TicketTier[]}) {
     number_remaining: null,
     sold: 0,
     sales_window: {
-      date: new Date(),
-      duration: 0,
+      start_date: new Date(),
+      end_date: undefined,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
     }
   };
@@ -35,7 +35,7 @@ export function TicketsTable({tickets}: {tickets: TicketTier[]}) {
           Create different ticket types and coupons to offer flexible options
           for your attendees
         </span>
-        <TicketTierDrawer isNew={true} ticketTier={newTicketTier}>
+        <TicketTierDrawer eventId={eventId} isNew={true} ticketTier={newTicketTier}>
           <Button
             variant='outline'
             size='sm'
@@ -46,7 +46,7 @@ export function TicketsTable({tickets}: {tickets: TicketTier[]}) {
       </div>
       <div className='flex flex-col gap-2'>
         {tickets.map((ticket) => (
-          <TicketTierDrawer key={ticket.id} isNew={false} ticketTier={ticket}>
+          <TicketTierDrawer eventId={eventId} key={ticket.id} isNew={false} ticketTier={ticket}>
             <div
               className='flex items-center justify-between rounded-md bg-neutral-800 hover:bg-neutral-700 transition-colors px-3 py-2 cursor-pointer'>
               <div className='flex items-center gap-3 min-w-0'>

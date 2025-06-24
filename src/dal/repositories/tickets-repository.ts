@@ -1,5 +1,5 @@
 import { BaseRepository } from './base-repository';
-import { TicketDocument, Ticket, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
+import { TicketDocument, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
 import console from 'console';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
@@ -11,7 +11,7 @@ export class TicketsRepository extends BaseRepository<
   typeof TicketDTOToTicketDocument
 > {
   constructor() {
-    super(Ticket, TicketDocumentToDTO, TicketDTOToTicketDocument);
+    super("Ticket", TicketDocumentToDTO, TicketDTOToTicketDocument);
   }
   async getTicketsByEvent(eventId: string): Promise<TicketDTO[]> {
     await this.ensureConnection();

@@ -1,28 +1,45 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Types, Model, Document } from 'mongoose';
 import { createModel } from './index';
 import { UserDTO, UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { toMongooseId } from '../utils/mongooseId';
+import { HydratedDocument } from 'mongoose';
 
 export interface OrganizationMembershipDocument {
+  _id: Types.ObjectId;
   organization_id: mongoose.Types.ObjectId;
   role: OrganizationRole;
 }
 
 // Interface for the User document (what's stored in MongoDB)
 export interface UserDocument extends Document {
+  _id: Types.ObjectId;
   phone_number: string;
+  email?: string;
   first_name: string;
-  last_name: string;
-  profile_photo_id: string | null;
+  last_name?: string;
+  profile_photo_id?: string;
   date_created: Date;
   organizations: OrganizationMembershipDocument[];
   status: UserStatus;
 }
 
-const userSchema = new Schema<UserDocument>({
+type UserModelType = Model<UserDocument>
+
+const organizationMembershipSchema = new Schema<OrganizationMembershipDocument>({
+  _id: { type: Schema.Types.ObjectId, required: true},
+  organization_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true },
+  role: { type: String, enum: Object.values(OrganizationRole), required: true }
+});
+
+const userSchema = new Schema<UserDocument, UserModelType>({
   phone_number: {
     type: String,
     required: true,
+    unique: true,
+  },
+  email: {
+    type: String,
+    required: false,
     unique: true,
   },
   first_name: { 
@@ -33,7 +50,7 @@ const userSchema = new Schema<UserDocument>({
   },
   last_name: { 
     type: String, 
-    required: true,
+    required: false,
     minlength: 1,
     maxlength: 20,
   },
@@ -48,12 +65,9 @@ const userSchema = new Schema<UserDocument>({
     default: Date.now
   },
   organizations: {
-    type: [{
-        organization_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true },
-        role: { type: String, enum: Object.values(OrganizationRole), required: true }
-    }],
+    type: [organizationMembershipSchema],
     required: true,
-    default: [],
+    default: []
   },
   status: {
     type: String,
@@ -70,13 +84,15 @@ userSchema.index({ 'organizations.organization_id': 1 });
 
 export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
   return {
-      id: (user._id as mongoose.Types.ObjectId).toString(),
+      id: user._id.toString(),
       phone_number: user.phone_number,
       first_name: user.first_name,
+      email: user.email,
       last_name: user.last_name,
       profile_photo_id: user.profile_photo_id ?? undefined,
       date_created: user.date_created,
       organizations: user.organizations.map(o => ({
+        id: o._id?.toString(),
         organization_id: o.organization_id.toString(),
         role: o.role
       })),
@@ -84,24 +100,28 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
   }
 }
 
-export const UserDTOToUserDocument = (userDTO: Partial<UserDTO>): UserDocument => {
-  return new User({
-      _id: userDTO.id ? toMongooseId(userDTO.id) : undefined,
-      phone_number: userDTO.phone_number,
-      first_name: userDTO.first_name,
-      last_name: userDTO.last_name,
-      profile_photo_id: userDTO.profile_photo_id ?? null,
-      date_created: userDTO.date_created,
-      organizations: userDTO.organizations?.map(o => ({
-        organization_id: toMongooseId(o.organization_id),
-        role: o.role
-      })) ?? [],
-      status: userDTO.status,
+export const UserDTOToUserDocument = (userDTO: UserDTO): HydratedDocument<UserDocument> => {
+  const doc = new User({
+    _id: toMongooseId(userDTO.id),
+    phone_number: userDTO.phone_number,
+    first_name: userDTO.first_name,
+    email: userDTO.email,
+    last_name: userDTO.last_name,
+    profile_photo_id: userDTO.profile_photo_id ?? null,
+    date_created: userDTO.date_created,
+    organizations: userDTO.organizations?.map(o => ({
+      _id: toMongooseId(o.id),
+      organization_id: toMongooseId(o.organization_id),
+      role: o.role
+    })),
+    status: userDTO.status,
   });
+
+  return doc;
 }
 
 
 // Create and export the model
 // Using type assertion to properly type the model with both instance and static methods
 // Change to insantiated mongoose.Model<User> if any methods are added to the model
-export const User = createModel<UserDocument, mongoose.Model<UserDocument>>('User', userSchema); 
+export const User = createModel<UserDocument>('User', userSchema); 

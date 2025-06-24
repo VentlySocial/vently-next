@@ -1,51 +1,59 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
+import { Navbar } from './_components/navbar';
+import { getSession } from '@/lib/session';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "Vently",
-  description: "Vently is a platform for managing events and communities.",
+  title: 'Vently',
+  description: 'Vently is a platform for managing events and communities.',
   icons: {
-    icon: "/fav.ico",
-    shortcut: "/favicon.png",
-    apple: "/apple-touch-icon.png",
+    icon: '/fav.ico',
+    shortcut: '/favicon.png',
+    apple: '/apple-touch-icon.png',
   },
-  manifest: "/site.webmanifest",
+  manifest: '/site.webmanifest',
   openGraph: {
-    title: "Vently",
-    description: "Vently is a platform for managing events and communities.",
-    images: "/logo.png",
+    title: 'Vently',
+    description: 'Vently is a platform for managing events and communities.',
+    images: '/logo.png',
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Vently",
-    description: "Vently is a platform for managing events and communities.",
-    images: "/logo.png",
+    card: 'summary_large_image',
+    title: 'Vently',
+    description: 'Vently is a platform for managing events and communities.',
+    images: '/logo.png',
   },
-  metadataBase: new URL("https://www.vently.com"),
+  metadataBase: new URL('https://www.vently.com'),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getSession();
   return (
-    <html lang="en" className="dark">
+    <html lang='en' className='dark'>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
-        {children}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
+        <div className='min-h-screen bg-neutral-950'>
+          <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px]'>
+            {<Navbar session={session || undefined} />}
+
+            <main className='bg-neutral-950 w-full'>{children}</main>
+          </div>
+        </div>
       </body>
     </html>
   );

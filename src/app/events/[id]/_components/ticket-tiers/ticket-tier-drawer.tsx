@@ -13,8 +13,9 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TicketTier } from "@/dal/dto/event.dto";
 import TicketTierBody from "./ticket-tier-body";
+import { createTicketTier, updateTicketTier } from "../../_actions/ticket-tiers";
 
-export default function TicketTierDrawer({ isNew, ticketTier, children }: { isNew: boolean, ticketTier: TicketTier, children: React.ReactNode }) {
+export default function TicketTierDrawer({ eventId, isNew, ticketTier, children }: { eventId: string, isNew: boolean, ticketTier: TicketTier, children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [updatedTicketTier, setUpdatedTicketTier] = useState<TicketTier>(ticketTier);
 
@@ -23,8 +24,11 @@ export default function TicketTierDrawer({ isNew, ticketTier, children }: { isNe
   }
 
   const saveTicketTier = () => {
-    // TODO: Add logic to save the ticket tier
-    console.log("Saving ticket tier:", updatedTicketTier);
+    if (isNew) {
+      createTicketTier(eventId, updatedTicketTier);
+    } else {
+      updateTicketTier(eventId, ticketTier.id, updatedTicketTier);
+    }
     setIsOpen(false);
   }
 

@@ -1,13 +1,13 @@
 import { organizationRepository, OrganizationRepository } from '../repositories/organization-repository';
-import { Organization, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
+import { OrganizationModel, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { OrganizationDTO, UpdateOrganizationDTO } from '../dto/organization.dto';
+import { OrganizationDTO } from '../dto/organization.dto';
 import { getSession } from '@/lib/session';
 
 export class OrganizationService extends BaseService<OrganizationDTO, OrganizationDocument, (doc: OrganizationDocument) => OrganizationDTO, typeof OrganizationDTOToOrganizationDocument, OrganizationRepository> {
 
     constructor() {
-        super(Organization, organizationRepository, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument);
+        super(OrganizationModel, organizationRepository, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument);
     }
 
     /**
@@ -15,7 +15,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
      * @param organizationData - The organization data to create
      * @returns The created organization
      */
-    async createOrganization(organizationData: Partial<OrganizationDTO>): Promise<OrganizationDTO> {
+    async createOrganization(organizationData: OrganizationDTO): Promise<OrganizationDTO> {
         try {
             return await this.repository.createOrganization(organizationData);
         } catch (error) {
@@ -25,12 +25,26 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
     }
 
     /**
+     * Get an organization by its ID
+     * @param organizationId - The ID of the organization to retrieve
+     * @returns The organization if found, null otherwise
+     */
+    async getOrganizationById(organizationId: string): Promise<OrganizationDTO | null> {
+        try {
+            return await this.repository.findById(organizationId);
+        } catch (error) {
+            console.error('Failed to get organization by ID', error);
+            throw new ServiceError('Failed to get organization by ID');
+        }
+    }
+
+    /**
      * Update an existing organization
      * @param organizationData - The organization data to update
      * @returns The updated organization
      * @throws {ServiceError} If the organization is not found or update fails
      */
-    async updateOrganization(organizationData: UpdateOrganizationDTO): Promise<OrganizationDTO> {
+    async updateOrganization(organizationData: OrganizationDTO): Promise<OrganizationDTO> {
         try {
 
             const session = await getSession()

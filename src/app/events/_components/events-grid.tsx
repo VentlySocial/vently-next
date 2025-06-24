@@ -1,4 +1,4 @@
-import { EventCard } from "@/components/event-card";
+import { EventCard } from "@/app/events/_components/event-card";
 import { EventDTO } from "@/dal/dto/event.dto";
 import Link from "next/link";
 
