@@ -141,7 +141,7 @@ export interface TicketTransaction {
 // ============================================================================
 
 export interface EventDTO extends BaseDTO {
-    id: string;
+    id?: string;
     organization_id: string;
     name: string;
     flyer_image_id?: string | null;
