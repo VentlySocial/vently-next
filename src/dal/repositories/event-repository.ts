@@ -1,4 +1,4 @@
-import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
+import {  EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseRepository } from './base-repository';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, TicketTransactionStatus } from '@/dal/dto/event.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId'
@@ -6,7 +6,7 @@ import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mo
 
 export class EventRepository extends BaseRepository<EventDocument, EventDTO, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
     constructor() {
-        super(EventModel, EventDocumentToDTO, EventDTOToEventDocument);
+        super("Event", EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     /**
@@ -296,8 +296,8 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
         const safeUpdateData = { ...updateData }
         delete safeUpdateData.id;
         
-        // Build the update object dynamically
-        const updateObject: Record<string, string | number | string[] | { date: Date; duration: number; timezone: string } | null> = {};
+        // Build the update object dynamically with proper typing
+        const updateObject: Record<string, unknown> = {};
         Object.entries(safeUpdateData).forEach(([key, value]) => {
             updateObject[`ticket_tiers.$.${key}`] = value;
         });
@@ -376,7 +376,11 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
                 startDate = undefined;
         }
 
-        const transactions = event.ticket_transactions
+        if (event.ticket_transactions?.length === 0) {
+            return 0;
+        }
+
+        const transactions = event.ticket_transactions!
             .filter(tx => 
                 tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
                 (startDate === undefined || tx.purchase_date >= startDate) &&
@@ -384,7 +388,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             );
 
         return transactions.reduce((total, tx) => {
-            return total + (tx.total_amount - (tx.total_tax || 0) - (tx.total_fee || 0));
+            return total + (tx.total_amount ?? 0) - (tx.total_tax ?? 0) - (tx.total_fee ?? 0);
         }, 0);
     }
 
@@ -422,7 +426,11 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
                 startDate = undefined;
         }
 
-        const transactions = event.ticket_transactions
+        if (event.ticket_transactions?.length === 0) {
+            return 0;
+        }
+
+        const transactions = event.ticket_transactions!
             .filter(tx => 
                 tx.transaction_status === TicketTransactionStatus.SALE_COMPLETED &&
                 (startDate === undefined || tx.purchase_date >= startDate) &&

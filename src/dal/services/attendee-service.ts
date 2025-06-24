@@ -1,10 +1,8 @@
 import { AttendeeRepository, attendeeRepository } from '../repositories/attendee-repository';
-import { Attendee, AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
+import { AttendeeModel, AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { 
     AttendeeDTO, 
-    CreateAttendeeDTO, 
-    UpdateAttendeeDTO, 
     AttendeeStatus,
 } from '../dto/attendee.dto';
 import { 
@@ -20,7 +18,7 @@ export class AttendeeService extends BaseService<
     AttendeeRepository
 > {
     constructor() {
-        super(Attendee, attendeeRepository, AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
+        super(AttendeeModel, attendeeRepository, AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
     }
 
     
@@ -41,7 +39,7 @@ export class AttendeeService extends BaseService<
     }
 
 
-    async createAttendee(attendeeData: CreateAttendeeDTO): Promise<AttendeeDTO> {
+    async createAttendee(attendeeData: AttendeeDTO): Promise<AttendeeDTO> {
         try {
             return await this.repository.createAttendee(attendeeData);
         } catch (error: unknown) {
@@ -57,7 +55,7 @@ export class AttendeeService extends BaseService<
      * @returns The updated attendee DTO or null if not found
      * @throws ServiceError if update fails
      */
-    async updateAttendee(id: string, updates: UpdateAttendeeDTO): Promise<AttendeeDTO | null> {
+    async updateAttendee(id: string, updates: AttendeeDTO): Promise<AttendeeDTO | null> {
         try {
             return await this.repository.updateAttendee(id, updates);
         } catch {
@@ -164,7 +162,7 @@ export class AttendeeService extends BaseService<
 
                 if(existingRelationship){
                     return await this.repository.updateOrganizationRelationship(
-                        existingAttendee.id,
+                        existingAttendee.id!,
                         organizationId,
                         {
                             sms_opt_in: smsOptIn,
@@ -180,7 +178,7 @@ export class AttendeeService extends BaseService<
                     ) || existingAttendee; // Fallback to existing if update fails
                 } else {
                     return await this.repository.createOrganizationRelationship(
-                        existingAttendee.id,
+                        existingAttendee.id!,
                         organizationId,
                         {
                             sms_opt_in: smsOptIn,
@@ -199,11 +197,13 @@ export class AttendeeService extends BaseService<
               
             } else {
                 // Create new attendee
-                const newAttendee: CreateAttendeeDTO = {
+                const newAttendee: AttendeeDTO = {
                     phone_number: phoneNumber,
                     first_name: firstName,
                     last_name: lastName,
                     status: AttendeeStatus.ACTIVE,
+                    date_created: now,
+                    last_active: now,
                     organization_relationships: [{
                         organization_id: organizationId,
                         sms_opt_in: smsOptIn,
@@ -219,7 +219,7 @@ export class AttendeeService extends BaseService<
                 };
                 try {
                     // Set default status if not provided
-                    const dataWithDefaults: CreateAttendeeDTO = {
+                    const dataWithDefaults: AttendeeDTO = {
                         ...newAttendee,
                         status: newAttendee.status || AttendeeStatus.NEWLY_CREATED,
                     };

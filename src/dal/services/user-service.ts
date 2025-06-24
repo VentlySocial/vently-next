@@ -1,7 +1,7 @@
 import { UserRepository, userRepository } from '../repositories/user-repository';
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { UserDTO, OrganizationRole, OrganizationMembership, UpdateUserDTO } from '../dto/user.dto';
+import { UserDTO, OrganizationRole, OrganizationMembership } from '../dto/user.dto';
 
 export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDocument) => UserDTO, typeof UserDTOToUserDocument, UserRepository> {
 
@@ -28,7 +28,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      * @param userData - The user data to create
      * @returns The created user
      */
-    async createUser(userData: Partial<UserDTO>): Promise<UserDTO> {
+    async createUser(userData: UserDTO): Promise<UserDTO> {
         try {
             const user = await this.repository.createUser(userData);
             return user;
@@ -127,7 +127,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      * @returns The updated user
      * @throws {ServiceError} If the user is not found or update fails
      */
-    async updateUser(id: string, userData: Partial<UpdateUserDTO>): Promise<UserDTO> {
+    async updateUser(id: string, userData: UserDTO): Promise<UserDTO> {
         try {
             return await this.repository.updateUser(id, userData);
         } catch (error) {

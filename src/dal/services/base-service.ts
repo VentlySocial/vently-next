@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Document, HydratedDocument } from 'mongoose';
 import { BaseRepository } from "../repositories/base-repository";
 import { BaseDTO } from '../dto/base.dto';
 
@@ -26,15 +26,15 @@ export class ValidationError extends ServiceError {
 
 export abstract class BaseService<
     B extends BaseDTO,
-    T extends mongoose.Document,
+    T extends Document,
     F extends (doc: T) => B,
-    D extends (dto: Partial<B>) => Partial<T>,
+    D extends (dto: B) => HydratedDocument<T>,
     R extends BaseRepository<T, B, F, D>
 > {
     protected model: mongoose.Model<T>;
     protected repository: R;
     protected toDTO: (item: T) => B;
-    protected toDocument: (dto: Partial<B>) => Partial<T>;
+    protected toDocument: (dto: B) => HydratedDocument<T>;
 
     constructor(model: mongoose.Model<T>, repository: R, toDTO: F, toDocument: D) {
         this.model = model;

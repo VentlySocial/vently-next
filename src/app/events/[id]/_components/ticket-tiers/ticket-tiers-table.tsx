@@ -22,8 +22,8 @@ export function TicketsTable({eventId, tickets}: {eventId: string, tickets: Tick
     number_remaining: null,
     sold: 0,
     sales_window: {
-      date: new Date(),
-      duration: 0,
+      start_date: new Date(),
+      end_date: undefined,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
     }
   };
