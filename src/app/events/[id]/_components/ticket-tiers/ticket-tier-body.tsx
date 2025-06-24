@@ -33,8 +33,8 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
         price: null,
         capacity: null,
         sales_window: {
-          date: new Date(),
-          duration: 0,
+          start_date: new Date(),
+          end_date: undefined,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         },
       });
@@ -50,15 +50,14 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
 
   const getStartDate = () => {
     if (localTicketTier.sales_window) {
-      return new Date(localTicketTier.sales_window.date).toISOString().split('T')[0];
+      return new Date(localTicketTier.sales_window.start_date).toISOString().split('T')[0];
     }
     return '';
   }
 
   const getEndDate = () => {
-    if (localTicketTier.sales_window) {
-      const endDate = new Date(new Date(localTicketTier.sales_window.date).getTime() + localTicketTier.sales_window.duration * 1000);
-      return endDate.toISOString().split('T')[0];
+    if (localTicketTier.sales_window?.end_date) {
+      return new Date(localTicketTier.sales_window.end_date).toISOString().split('T')[0];
     }
     return '';
   }

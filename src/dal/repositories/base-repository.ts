@@ -20,8 +20,8 @@ export abstract class BaseRepository<
      * Constructor for the BaseRepository class
      * @param model - The model to use for the repository
      */
-    constructor(model: mongoose.Model<T>, toDTO: F, toDocument: D) {
-        this.model = model;
+    constructor(model: string, toDTO: F, toDocument: D) {
+        this.model = mongoose.model<T>(model);
         this.toDTO = toDTO;
         this.toDocument = toDocument;
     }
@@ -41,7 +41,8 @@ export abstract class BaseRepository<
      */
     async create(data: B): Promise<B> {
         await this.ensureConnection();
-        const document = new this.model(this.toDocument(data));
+        const document = this.toDocument(data);
+        document.validateSync();
         return this.toDTO(await document.save());
     }
 
@@ -237,7 +238,7 @@ export abstract class BaseRepository<
         // Use findOneAndUpdate with a direct update operation
         const doc = await this.model.findOneAndUpdate(
             { _id: toMongooseId(id) },
-            { $set: cleanData as mongoose.UpdateQuery<T> },
+            { $set: cleanData },
             { 
                 new: true, 
                 runValidators: true,

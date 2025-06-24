@@ -42,6 +42,7 @@ export default async function DashboardPage() {
     }
   ]
 
+
   return (
    <DashboardContainer events={events} stats={stats} />
   );

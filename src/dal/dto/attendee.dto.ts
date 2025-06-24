@@ -24,12 +24,14 @@ export enum AttendeeStatus {
 // ============================================================================
 
 export interface AttendeeEventTransaction {
+    id?: string;
     event_id: string;
     transaction_id: string;
     transaction_date: Date;
 }
 
 export interface AttendeeOrganizationRelationship {
+    id?: string;
     organization_id: string;
     event_transactions?: AttendeeEventTransaction[];
     first_activity_date?: Date;
@@ -39,6 +41,7 @@ export interface AttendeeOrganizationRelationship {
 }
 
 export interface MobilePushToken {
+    id?: string;
     platform: MobilePlatforms;
     token: string;
     date_created: Date;
@@ -62,20 +65,4 @@ export interface AttendeeDTO extends BaseDTO {
     status: AttendeeStatus;
     date_created: Date;
     last_active: Date;
-}
-
-export interface CreateAttendeeDTO extends Omit<AttendeeDTO, 'id' | 'date_created' | 'last_active'> {
-    phone_number: string;
-    first_name: string;
-    last_name?: string;
-    email?: string;
-    instagram_handle?: string;
-    photo_id?: string;
-    organization_relationships?: AttendeeOrganizationRelationship[];
-    mobile_push_tokens?: MobilePushToken[];
-    status: AttendeeStatus;
-}
-
-export interface UpdateAttendeeDTO extends Partial<Omit<AttendeeDTO, 'id' | 'date_created' | 'last_active'>> {
-    id: string;
 }

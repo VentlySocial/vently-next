@@ -1,9 +1,9 @@
 import { BaseService, ServiceError } from './base-service';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
-import { TicketDocument, Ticket, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
+import { TicketDocument, TicketModel, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
 import { TicketsRepository, ticketsRepository } from '../repositories/tickets-repository';
 import { attendeeService } from '.';
-import { AttendeeDTO, AttendeeStatus, CreateAttendeeDTO } from '../dto/attendee.dto';
+import { AttendeeDTO, AttendeeStatus } from '../dto/attendee.dto';
 
 export class TicketsService extends BaseService<
   TicketDTO,
@@ -13,7 +13,7 @@ export class TicketsService extends BaseService<
   TicketsRepository
 > {
   constructor() {
-    super(Ticket, ticketsRepository, TicketDocumentToDTO, TicketDTOToTicketDocument);
+    super(TicketModel, ticketsRepository, TicketDocumentToDTO, TicketDTOToTicketDocument);
   }
 
   async checkInTickets(eventId: string, attendeeId: string, ticketTierId: string, checkInCount: number): Promise<TicketDTO | null> {
@@ -64,7 +64,7 @@ export class TicketsService extends BaseService<
   
                   if(existingRelationship){
                       attendee = await attendeeService.updateAttendeeOrganizationRelationship(
-                          existingAttendee.id,
+                          existingAttendee.id!,
                           organizationId,
                           {
                               sms_opt_in: smsOptIn,
@@ -74,7 +74,7 @@ export class TicketsService extends BaseService<
                       ) || existingAttendee;
                   } else {
                       attendee = await attendeeService.createAttendeeOrganizationRelationship(
-                          existingAttendee.id,
+                          existingAttendee.id!,
                           organizationId,
                           {
                               sms_opt_in: smsOptIn,
@@ -85,11 +85,13 @@ export class TicketsService extends BaseService<
                   }
               } else {
                   // Create new attendee
-                  const newAttendee: CreateAttendeeDTO = {
+                  const newAttendee: AttendeeDTO = {
                       phone_number: phoneNumber,
                       first_name: firstName,
                       last_name: lastName,
                       status: AttendeeStatus.ACTIVE,
+                      date_created: now,
+                      last_active: now,
                       organization_relationships: [{
                           organization_id: organizationId,
                           sms_opt_in: smsOptIn,
@@ -105,7 +107,7 @@ export class TicketsService extends BaseService<
                   };
                   
                   try {
-                      const dataWithDefaults: CreateAttendeeDTO = {
+                      const dataWithDefaults: AttendeeDTO = {
                           ...newAttendee,
                           status: newAttendee.status || AttendeeStatus.NEWLY_CREATED,
                       };

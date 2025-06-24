@@ -23,6 +23,7 @@ export enum OrganizationRole {
 // ============================================================================
 
 export interface OrganizationMembership {
+    id?: string;
     organization_id: string;
     role: OrganizationRole;
 }

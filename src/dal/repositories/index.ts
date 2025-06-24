@@ -40,4 +40,7 @@
 export * from './event-repository';
 export * from './user-repository';
 export * from './tickets-repository';
-// Export other repositories as you create them 
+export * from './organization-repository';
+export * from './tickets-repository';
+export * from './event-repository';
+export * from './attendee-repository';

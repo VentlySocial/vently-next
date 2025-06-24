@@ -18,7 +18,8 @@ export default function LineupBody({ lineupEntry, onLineupEntryUpdate }: { lineu
       id: lineupEntry?.id ?? '', // Not ideal to generate id on client, but for now...
       name: name,
       photo_id: photoId,
-      lineup_type: lineupEntry?.lineup_type ?? LineupEntryType.ARTIST
+      lineup_type: lineupEntry?.lineup_type ?? LineupEntryType.ARTIST,
+      index: lineupEntry?.index ?? 0
     })
   }, [name, photoId, lineupEntry, onLineupEntryUpdate]);
 
