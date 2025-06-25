@@ -282,11 +282,12 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async totalRsvpsForOrganization(organizationId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
             const events = await this.repository.findByOrganization(organizationId)
+            if (events.some(event => !event.id)) {
+                throw new ServiceError('All events must have an ID');
+            }
             let totalRsvps = 0
             for (const event of events) {
-                if (event.id) {
-                    totalRsvps += await this.getRsvpCount(event.id, period)
-                }
+                totalRsvps += await this.getRsvpCount(event.id!, period)
             }
             return totalRsvps
         } catch (error) {
@@ -298,11 +299,12 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async totalRevenueForOrganization(organizationId: string, revenuePeriod: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
             const events = await this.repository.findByOrganization(organizationId)
+            if (events.some(event => !event.id)) {
+                throw new ServiceError('All events must have an ID');
+            }
             let totalRevenue = 0
             for (const event of events) {
-                if (event.id) {
-                    totalRevenue += await this.calculateEventRevenue(event.id, revenuePeriod)
-                }
+                totalRevenue += await this.calculateEventRevenue(event.id!, revenuePeriod)
             }
             return totalRevenue
         } catch (error) {
