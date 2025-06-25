@@ -9,7 +9,7 @@ import { PhysicalLocationSchema } from './physical-location';
 
 export interface TicketTransactionDocument {
   _id: Types.ObjectId;
-  user_id: Types.ObjectId;
+  attendee_id: Types.ObjectId;
   transaction_status: TicketTransactionStatus;
   payment_provider: PaymentProvider;
   external_transaction_id?: string;
@@ -91,6 +91,7 @@ export interface EventDocument extends Document {
   event_series_parent_id?: Types.ObjectId;
   is_scrapped: boolean;
   created_by_id: Types.ObjectId;
+  featured?: boolean;
 }
 
 type EventModelType = Model<EventDocument>;
@@ -117,7 +118,7 @@ const promoCodeSchema = new Schema<PromoCodeDocument>({
 
 const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
   _id: { type: Schema.Types.ObjectId, required: true },
-  user_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
+  attendee_id: { type: Schema.Types.ObjectId, required: true, ref: 'Attendee' },
   transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
   payment_provider: { type: String, enum: Object.values(PaymentProvider), required: true },
   external_transaction_id: { type: String, required: false },
@@ -177,6 +178,7 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   event_series_parent_id: { type: String, required: false, default: null },
   is_scrapped: { type: Boolean, required: true, default: false },
   created_by_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
+  featured: { type: Boolean, required: false, default: false },
 }, { timestamps: true });
 
 eventSchema.index({ organization_id: 1 });
@@ -233,7 +235,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     })),
     ticket_transactions: event.ticket_transactions?.map(t => ({
       id: t._id.toString(),
-      user_id: t.user_id.toString(),
+      attendee_id: t.attendee_id.toString(),
       transaction_status: t.transaction_status,
       payment_provider: t.payment_provider,
       external_transaction_id: t.external_transaction_id,
@@ -251,6 +253,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     event_series_parent_id: event.event_series_parent_id?.toString() ?? undefined,
     is_scrapped: event.is_scrapped,
     created_by_id: event.created_by_id.toString(),
+    featured: event.featured ?? false,
   };
 };
 
@@ -316,7 +319,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     })),
     ticket_transactions: eventDTO.ticket_transactions?.map(t => ({
       _id: toMongooseId(t.id),
-      user_id: toMongooseId(t.user_id),
+      attendee_id: toMongooseId(t.attendee_id),
       transaction_status: t.transaction_status,
       payment_provider: t.payment_provider,
       external_transaction_id: t.external_transaction_id,
@@ -334,6 +337,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     event_series_parent_id: eventDTO.event_series_parent_id ? toMongooseId(eventDTO.event_series_parent_id) : null,
     is_scrapped: eventDTO.is_scrapped,
     created_by_id: toMongooseId(eventDTO.created_by_id),
+    featured: eventDTO.featured ?? false,
   });
   return doc;
 };

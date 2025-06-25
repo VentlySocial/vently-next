@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Navbar } from './_components/navbar';
 import { getSession } from '@/lib/session';
+import ConsumerNavBar from './_components/consumer-navbar';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -37,20 +38,22 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.vently.com'),
 };
 
+export const dynamic = 'force-dynamic'
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const session = await getSession();
+
   return (
     <html lang='en' className='dark'>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <div className='min-h-screen bg-neutral-950'>
           <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px]'>
-            {<Navbar session={session || undefined} />}
-
+            {session && <Navbar session={session || undefined} />}
             <main className='bg-neutral-950 w-full'>{children}</main>
           </div>
         </div>
