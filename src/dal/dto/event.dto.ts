@@ -122,7 +122,7 @@ export interface TicketTier {
 
 export interface TicketTransaction {
     id: string;
-    user_id: string;
+    attendee_id: string;
     transaction_status: TicketTransactionStatus;
     payment_provider: PaymentProvider;
     external_transaction_id?: string;
@@ -172,4 +172,5 @@ export interface EventDTO extends BaseDTO {
     event_series_parent_id?: string;
     is_scrapped: boolean;
     created_by_id: string;
+    featured?: boolean;
 }

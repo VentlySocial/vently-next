@@ -30,7 +30,9 @@ export interface Config {
   },
   aws: {
     region: string,
-    bucketName: string
+    bucketName: string,
+    accessKeyId: string,
+    secretAccessKey: string,
   }
   images: {
     baseUrl: string;
@@ -69,6 +71,8 @@ const config: Config = {
     aws: {
       region: process.env.AWS_REGION || 'us-west-1',
       bucketName: process.env.AWS_BUCKET_NAME || 'vently-source-images-bucket-dev',
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
     },
     images: {
       baseUrl: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
