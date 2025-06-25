@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: "Privacy Policy for Vently",
 }
 
+export const dynamic = 'force-dynamic'
+
 export default function PrivacyPage() {
   return (
     <div className="container items-center mx-auto max-w-4xl py-12">

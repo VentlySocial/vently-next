@@ -1,12 +1,14 @@
 import { config } from '@/configs/config';
 
+export const dynamic = 'force-dynamic'
+
 export const mongodbConfig = {
   uri: config.mongodb.uri,
   ssl: true,
   tlsAllowInvalidCertificates: true,
   sslValidate: false,
   options: {
-    bufferCommands: false,
+    bufferCommands: true,
     tlsAllowInvalidCertificates: true
   },
   auth: {

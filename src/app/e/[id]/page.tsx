@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { getSession } from '@/lib/session';
 import { redirect, notFound } from 'next/navigation';
 import { eventService, organizationService } from '@/dal/services';
