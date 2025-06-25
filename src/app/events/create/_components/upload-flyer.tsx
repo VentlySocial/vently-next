@@ -15,7 +15,7 @@ export const UploadFlyer = () => (
             <UploadButton className="text-lg" onImageUpload={() => {}} />
           </div>
           <p className="text-sm text-muted-foreground">
-            Recommended aspect ratio: 2:3 for best results
+            Recommended aspect ratio: 3:4 for best results
           </p>
         </div>
       </div>
