@@ -23,10 +23,8 @@ export default function LineupBody({ lineupEntry, onLineupEntryUpdate }: { lineu
     })
   }, [name, photoId, lineupEntry, onLineupEntryUpdate]);
 
-  const handleFileSelect = (file: File) => {
-    console.log("Selected file:", file);
-    // TODO: Implement file upload and get a photoId
-    setPhotoId("/mock/8.jpg"); 
+  const handleImageUpload = (imageId: string) => {
+    setPhotoId(imageId);
   };
 
   return (
@@ -48,7 +46,7 @@ export default function LineupBody({ lineupEntry, onLineupEntryUpdate }: { lineu
                     <span className="text-neutral-500">No Image</span>
                 </div>
             )}
-            <UploadButton onFileSelect={handleFileSelect}>
+            <UploadButton onImageUpload={handleImageUpload}>
                 Upload Photo
             </UploadButton>
         </div>

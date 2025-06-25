@@ -1,6 +1,5 @@
 'use client'
 
-import { Input } from "@/components/ui/input";
 import { UploadButton } from "@/components/upload-button";
 
 export const UploadFlyer = () => (

@@ -197,10 +197,10 @@ export class AttendeeRepository extends BaseRepository<AttendeeDocument, Attende
 
         return  attendeeStatusUpdate 
     }
-   
+
 }
 
 
- 
+
 // Export a singleton instance
 export const attendeeRepository = new AttendeeRepository();
