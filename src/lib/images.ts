@@ -1,5 +1,3 @@
-import { config } from "@/configs/config"
-
 export enum ImageSizes {
     SMALL = 120,
     MEDIUM = 240,
@@ -8,7 +6,7 @@ export enum ImageSizes {
 }
 
 const getImageUrl = (id: string, size: ImageSizes) : string => {
-    return `${config.images.baseUrl}${size}/${id}.jpg`
+    return `${process.env.IMAGES_BASE_URL}${size}/${id}.jpg`
 }
 
 export { getImageUrl }

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import PromoCodeDrawer from './promo-code-drawer';

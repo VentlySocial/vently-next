@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 
 import EventDetailsCard from './event-details-card';
 import { EventDTO } from '@/dal/dto/event.dto';

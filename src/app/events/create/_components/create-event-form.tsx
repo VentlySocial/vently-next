@@ -11,6 +11,8 @@ import { DatePicker } from '@/components/date-picker';
 import { LocationPicker } from '@/components/location-picker';
 import { useState } from 'react';
 import StaticMap from '@/components/static-map';
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface CreateEventFormProps {
   apiKey: string;
@@ -38,6 +40,7 @@ export function CreateEventForm({ apiKey, apiMapsKey }: CreateEventFormProps) {
     return now;
   });
   const [eventTimezone, setEventTimezone] = useState<string>('PST');
+  const [isFeatured, setIsFeatured] = useState(false);
 
   return (
     <div className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
@@ -124,6 +127,11 @@ export function CreateEventForm({ apiKey, apiMapsKey }: CreateEventFormProps) {
                 onChange={(e) => setEventDescription(e.target.value)} 
               />
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 mt-4">
+            <Switch id="featured" checked={isFeatured} onCheckedChange={setIsFeatured} />
+            <Label htmlFor="featured">Featured Event</Label>
           </div>
         </div>
       </div>

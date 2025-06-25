@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { LoginForm } from "./_components/login-form";
 import { Suspense } from 'react';
  
