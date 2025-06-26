@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,9 +24,7 @@ import { MusicGenres } from '@/dal/dto/event.dto';
 import { UploadButton } from '@/components/upload-button';
 import { DatePicker } from '@/components/date-picker';
 import { TimePicker } from '@/components/time-picker';
-import { useEffect } from 'react';
 import { VentlyButton } from '@/components/vently-button';
-import { start } from 'node:repl';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
