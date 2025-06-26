@@ -1,26 +1,33 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Crop } from 'lucide-react'
-import Image from 'next/image'
+
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Upload } from 'lucide-react';
+import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 import { SignedUploadRequest } from '@/infrastructure/aws/image-upload'
+import Image from 'next/image';
 
 interface ImageUploadProps {
-  onImageUpload: (imageId: string) => void
+  onImageUpload: (imageId: string, imageBlob: Blob) => void
   className?: string
   buttonText?: string
 }
 
-export function ImageUpload({ onImageUpload, className, buttonText = 'Upload Image' }: ImageUploadProps) {
+export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File' }: ImageUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
-  const [cropData, setCropData] = useState<{ x: number; y: number; width: number; height: number } | null>(null)
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const [imagePreview, setImagePreview] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const imageRef = useRef<HTMLImageElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+
 
   const getUploadUrl = async (fileName: string, contentType: string, fileSize: number) => {
     const response = await fetch('/api/images', {
@@ -39,19 +46,17 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Upload Ima
   }
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
-    const formData = new FormData()
-    
-    // Add the file
-    formData.append('file', file)
-    
-    // Add any additional fields from the signed URL response
-    Object.entries(uploadData.fields || {}).forEach(([key, value]) => {
-      formData.append(key, value as string)
-    })
+    console.log(uploadData)
+
+
+    console.log(uploadData.url)
 
     const response = await fetch(uploadData.url, {
-      method: 'POST',
-      body: formData,
+      method: 'PUT',
+      body: file,
+      headers: {
+        'Content-Type': file.type,
+      },
     })
 
     if (!response.ok) {
@@ -61,112 +66,114 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Upload Ima
     return uploadData.imageId
   }
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file && file.type.startsWith('image/')) {
-      setSelectedFile(file)
-      setIsCropDialogOpen(true)
+  const onImageLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    // Only set initial crop if we don't have one yet
+    if (!crop && img) {
+      const { width, height } = img;
+      
+      // Calculate crop dimensions to take full height while maintaining 3:4 aspect ratio
+      const cropHeight = height;
+      const cropWidth = cropHeight * (3/4); // Maintain 3:4 aspect ratio
+      
+      // Center the crop horizontally
+      const x = Math.max(0, (width - cropWidth) / 2);
+      
+      const newCrop = {
+        unit: 'px' as const,
+        x,
+        y: 0, // Start from top
+        width: Math.min(cropWidth, width), // Ensure we don't exceed image width
+        height: cropHeight,
+      };
+      
+      setCrop(newCrop);
+      setCompletedCrop(newCrop);
     }
-  }
+  }, [crop]); // Only recreate if crop changes
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setSelectedFile(e.target.files[0]);
+      setImagePreview(URL.createObjectURL(e.target.files[0]));
+      setIsCropDialogOpen(true);
+      // Reset the input value to allow re-selecting the same file
+      if (e.target) {
+        e.target.value = '';
+      }
+    }
+  };
+
+  // Clean up object URLs when component unmounts or image changes
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  const handleCropComplete = async () => {
+    if (!completedCrop || !imgRef.current || !previewCanvasRef.current) {
+      return;
+    }
+
+    // Get the canvas with the cropped image
+    const canvas = previewCanvasRef.current;
+    
+    // Convert canvas to blob and update the selected file
+    return new Promise<void>((resolve) => {
+      canvas.toBlob((blob) => {
+        if (!blob) return resolve();
+        
+        const croppedFile = new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' });
+        setSelectedFile(croppedFile);
+        setImagePreview(URL.createObjectURL(croppedFile));
+        setIsCropDialogOpen(false);
+        
+        // Reset crop state
+        setCrop(undefined);
+        setCompletedCrop(undefined);
+        resolve();
+      }, 'image/jpeg', 0.92);
+    });
+  };
+
+  const resetCropState = useCallback(() => {
+    setCrop(undefined);
+    setCompletedCrop(undefined);
+  }, []);
 
   const handleCrop = async () => {
-    if (!selectedFile || !cropData || !canvasRef.current) return
+    if (!selectedFile) return;
 
-    setIsUploading(true)
+    setIsUploading(true);
 
     try {
-      const canvas = canvasRef.current
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-
-      const img = new window.Image()
+      await handleCropComplete();
       
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => {
-          canvas.width = cropData.width
-          canvas.height = cropData.height
+      if (!selectedFile) return;
+      
+      const uploadData = await getUploadUrl(
+        selectedFile.name,
+        selectedFile.type,
+        selectedFile.size
+      );
 
-          ctx.drawImage(
-            img,
-            cropData.x,
-            cropData.y,
-            cropData.width,
-            cropData.height,
-            0,
-            0,
-            cropData.width,
-            cropData.height
-          )
+      await uploadToS3(selectedFile, uploadData);
+      onImageUpload(uploadData.imageId, selectedFile);
 
-          canvas.toBlob(async (blob) => {
-            if (blob) {
-              try {
-                const croppedFile = new File([blob], selectedFile.name, { type: selectedFile.type })
-                
-                // Get signed upload URL
-                const uploadData = await getUploadUrl(
-                  croppedFile.name,
-                  croppedFile.type,
-                  croppedFile.size
-                )
-
-                // Upload to S3
-                const imageId = await uploadToS3(croppedFile, uploadData)
-
-                // Call the callback with the image ID
-                onImageUpload(imageId)
-
-                setIsCropDialogOpen(false)
-                setSelectedFile(null)
-                setCropData(null)
-                if (fileInputRef.current) {
-                  fileInputRef.current.value = ''
-                }
-                resolve()
-              } catch (error) {
-                console.error('Upload failed:', error)
-                reject(error)
-              }
-            } else {
-              reject(new Error('Failed to create blob'))
-            }
-          }, selectedFile.type)
-        }
-        img.onerror = () => reject(new Error('Failed to load image'))
-        img.src = URL.createObjectURL(selectedFile)
-      })
+      setIsCropDialogOpen(false);
+      setSelectedFile(null);
+      setImagePreview('');
+      resetCropState();
     } catch (error) {
-      console.error('Crop and upload failed:', error)
-      // You might want to show an error message to the user here
+      console.error('Error uploading image:', error);
+      // Handle error (e.g., show error message to user)
     } finally {
-      setIsUploading(false)
+      setIsUploading(false);
     }
-  }
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageRef.current) return
-
-    const rect = imageRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-
-    setCropData({ x, y, width: 100, height: 100 })
-  }
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cropData || !imageRef.current) return
-
-    const rect = imageRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-
-    setCropData({
-      x: Math.min(cropData.x, x),
-      y: Math.min(cropData.y, y),
-      width: Math.abs(x - cropData.x),
-      height: Math.abs(y - cropData.y)
-    })
-  }
+  };
 
   return (
     <div className={className}>
@@ -174,7 +181,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Upload Ima
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        onChange={handleFileSelect}
+        onChange={handleFileChange}
         className="hidden"
       />
       <Button
@@ -182,62 +189,86 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Upload Ima
         variant="outline"
         className="flex items-center gap-2"
       >
-        <Crop className="h-4 w-4" />
         {buttonText}
       </Button>
 
-      <Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>Crop Image</DialogTitle>
+      <Dialog 
+        open={isCropDialogOpen} 
+        onOpenChange={(open) => {
+          if (!open) {
+            resetCropState()
+          }
+          setIsCropDialogOpen(open)
+        }}
+      >
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-0 flex flex-col">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b">
+            <DialogTitle className="text-lg font-medium">Crop Image</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="relative border rounded-lg overflow-hidden">
-              <div
-                className="relative cursor-crosshair"
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-              >
-                {selectedFile && (
-                  <Image
-                    ref={imageRef}
-                    src={URL.createObjectURL(selectedFile)}
-                    alt="Preview"
-                    width={600}
-                    height={400}
-                    className="w-full h-auto"
-                  />
-                )}
-                {cropData && (
-                  <div
-                    className="absolute border-2 border-blue-500 bg-blue-500 bg-opacity-20"
-                    style={{
-                      left: cropData.x,
-                      top: cropData.y,
-                      width: cropData.width,
-                      height: cropData.height
-                    }}
-                  />
+          <div className="flex-1 flex flex-col pb-6 pt-2 pl-6 pr-6">
+            <div className="relative border rounded-lg overflow-hidden max-h-[70vh] w-full">
+              <div className="relative w-full h-full flex justify-center items-center ">
+                {selectedFile ? (
+                  <div className="relative w-full h-full flex justify-center items-center">
+                    <ReactCrop
+                      crop={crop}
+                      onChange={(c) => setCrop(c)}
+                      onComplete={(c) => setCompletedCrop(c)}
+                      aspect={3/4}
+                      minWidth={100}
+                      minHeight={133}
+                      className="w-full h-full"
+                    >
+                      <Image
+                        ref={imgRef}
+                        src={imagePreview || URL.createObjectURL(selectedFile)}
+                        alt="Preview"
+
+                      width={600}
+                      height={800}
+                sizes="(max-width: 768px) 100vw, 800px"
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: '100%',
+                          objectFit: 'contain'
+                        }}
+                        onLoad={onImageLoad}
+                      />
+                    </ReactCrop>
+                    {/* Hidden canvas for the cropped result */}
+                    <canvas
+                      ref={previewCanvasRef}
+                      style={{
+                        display: 'none',
+                        border: '1px solid black',
+                        objectFit: 'contain',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-gray-400 w-full h-full">
+                    <Upload className="w-12 h-12 mb-2" />
+                    <p>Upload an image to crop</p>
+                  </div>
                 )}
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 pt-4">
               <Button
                 variant="outline"
                 onClick={() => {
-                  setIsCropDialogOpen(false)
-                  setSelectedFile(null)
-                  setCropData(null)
-                  if (fileInputRef.current) {
-                    fileInputRef.current.value = ''
-                  }
+                  setIsCropDialogOpen(false);
+                  resetCropState();
                 }}
                 disabled={isUploading}
               >
                 Cancel
               </Button>
-              <Button onClick={handleCrop} disabled={!cropData || isUploading}>
-                {isUploading ? 'Uploading...' : 'Crop & Upload'}
+              <Button
+                onClick={handleCrop}
+                disabled={!selectedFile || isUploading}
+              >
+                {isUploading ? 'Uploading...' : 'Save'}
               </Button>
             </div>
           </div>

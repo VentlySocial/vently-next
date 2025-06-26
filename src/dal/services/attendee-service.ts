@@ -105,6 +105,8 @@ export class AttendeeService extends BaseService<
         }
     }
 
+    
+
     /**
      * Find attendee by phone number
      * @param phoneNumber - The phone number to search for

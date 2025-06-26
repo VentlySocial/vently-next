@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import TicketTierDrawer from './ticket-tier-drawer';

@@ -1,4 +1,4 @@
-'use client';
+'use client'
 
 import { Button } from '@/components/ui/button';
 import { UserMenu } from '../events/_components/user-menu';
@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SessionPayload } from '@/lib/session';
 import { VentlyButton } from '@/components/vently-button';
+import ConsumerNavBar from './consumer-navbar';
 
 function NavItem({
   children,
@@ -30,6 +31,7 @@ function NavItem({
 }
 
 export function Navbar({ session }: { session?: SessionPayload }) {
+
   const pathname = usePathname();
   const isProtectedRoute =
     pathname.startsWith('/events') ||
@@ -37,13 +39,20 @@ export function Navbar({ session }: { session?: SessionPayload }) {
     pathname.startsWith('/analytics') ||
     pathname.startsWith('/settings');
 
+  const isDiscoverRoute = pathname === '/';
+
   return (
     <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
-          <Link href="/">
-            <VentlyLogo />
+          <Link href='/' className="hidden md:block">
+            <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
+          {isDiscoverRoute && (
+            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-200`}>
+              <ConsumerNavBar />
+            </div>
+          )}
           {isProtectedRoute && (
             <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
               <Link href='/events'>
@@ -54,24 +63,34 @@ export function Navbar({ session }: { session?: SessionPayload }) {
               <NavItem>Settings</NavItem>
             </div>
           )}
-          <div className='flex items-center gap-4'>
-            {session && (
-              <div className='flex items-center gap-4'>
-                {!isProtectedRoute && (
-                  <Link href='/events'>
-                    {' '}
-                    <VentlyButton>Dashboard</VentlyButton>
-                  </Link>
-                )}
 
-                <UserMenu>
-                  <Avatar className='size-10 cursor-pointer'>
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
-                </UserMenu>
-              </div>
-            )}
-          </div>
+          {isProtectedRoute && (
+            <div className='flex items-center gap-4'>
+              {session && (
+                <div className='flex items-center gap-4'>
+                  {!isProtectedRoute && (
+                    <Link href='/events'>
+                      {' '}
+                      <VentlyButton>Dashboard</VentlyButton>
+                    </Link>
+                  )}
+
+                  <UserMenu>
+                    <Avatar className='size-10 cursor-pointer'>
+                      <AvatarFallback>U</AvatarFallback>
+                    </Avatar>
+                  </UserMenu>
+                </div>
+              )}
+            </div>
+          )}
+          {!isProtectedRoute && (
+            <div className='items-center gap-4 hidden md:flex'>
+              
+                <VentlyButton>About Vently</VentlyButton>
+
+            </div>
+          )}
         </div>
       </div>
     </div>

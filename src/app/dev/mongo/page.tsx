@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button';
 import { databaseClient } from '@/infrastructure/mongodb/database-client';
 import { createMockDataAction } from './_actions/mock-data';
+import { Suspense } from 'react';
 
 async function testMongoConnection(): Promise<boolean> {
-  databaseClient.connect();
+  await databaseClient.connect();
   const isConnected = databaseClient.getIsConnected();
   return isConnected;
 }
@@ -22,11 +23,14 @@ export default async function MongoTestPage() {
               isConnected ? 'bg-green-500' : 'bg-red-500'
             }`}
           />
-          <h2 className={`text-xl font-semibold ${
-              isConnected ? 'bg-green-500' : 'bg-red-500'
-            }`}>
-            Connection Status: {isConnected ? 'Connected' : 'Failed'}
-          </h2>
+          <Suspense>
+            <h2
+              className={`text-xl font-semibold ${
+                isConnected ? 'bg-green-500' : 'bg-red-500'
+              }`}>
+              Connection Status: {isConnected ? 'Connected' : 'Failed'}
+            </h2>
+          </Suspense>
         </div>
 
         <Button onClick={createMockDataAction}>Create Mock Data</Button>

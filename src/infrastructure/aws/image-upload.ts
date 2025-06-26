@@ -47,26 +47,18 @@ export async function generateSignedUploadRequest(
   // Generate unique image ID
   const imageId = uuidv4();
   const fileExtension = fileName.split('.').pop() || 'jpg';
-  const s3Key = `images/${imageId}.${fileExtension}`;
+  const s3Key = `${imageId}.${fileExtension}`;
 
   // Initialize S3 client
   const s3Client = new S3Client({
-    region: config.aws.region,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!
-    }
+    region: config.aws.region
   });
 
   // Create the command for uploading
   const command = new PutObjectCommand({
     Bucket: config.aws.bucketName,
     Key: s3Key,
-    ContentType: contentType,
-    Metadata: {
-      originalFileName: fileName,
-      uploadedAt: new Date().toISOString()
-    }
+    ContentType: contentType
   });
 
   // Generate signed URL
@@ -77,9 +69,7 @@ export async function generateSignedUploadRequest(
   return {
     url: signedUrl,
     fields: {
-      'Content-Type': contentType,
-      'x-amz-meta-original-filename': fileName,
-      'x-amz-meta-uploaded-at': new Date().toISOString()
+      'Content-Type': contentType
     },
     imageId
   };

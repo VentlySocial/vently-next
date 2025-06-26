@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import {
   UnderlinedTabs,
   UnderlinedTabsTrigger,
@@ -7,7 +9,8 @@ import {
 import { EventDetailsTab } from './_components/event-details/event-details-tab';
 import { eventService } from '@/dal/services/event-service';
 import { redirect } from 'next/navigation';
-import AttendeesTab from './_components/attendees/attendees-tab';
+import AttendeeTabContainer from './_components/attendees/attendee-tab-container';
+import { Suspense } from 'react';
 
 export default async function ManageEventPage({
   params,
@@ -15,7 +18,6 @@ export default async function ManageEventPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
   const evt = await eventService.getEventById(id as string);
   if (!evt) {
     redirect('/events');
@@ -36,7 +38,7 @@ export default async function ManageEventPage({
             </div>
           </UnderlinedTabsContent>
           <UnderlinedTabsContent value='people'>
-            <AttendeesTab />
+            <Suspense><AttendeeTabContainer event={evt} /></Suspense>
           </UnderlinedTabsContent>
         </UnderlinedTabs>
       </div>
