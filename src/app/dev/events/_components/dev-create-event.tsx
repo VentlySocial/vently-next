@@ -26,6 +26,7 @@ import { DatePicker } from '@/components/date-picker';
 import { TimePicker } from '@/components/time-picker';
 import { useEffect } from 'react';
 import { VentlyButton } from '@/components/vently-button';
+import { start } from 'node:repl';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,11 +38,23 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [startTime, setStartTime] = useState<Date>(new Date());
 
   const [startDateTime, setStartDateTime] = useState<Date>(new Date());
-  useEffect(() => {
-    setStartDateTime(
-      new Date(startDate.getDate() + startTime.getTime())
-    );
-  }, [startDate, startTime]);
+
+
+  const updateDate = (date: Date) => {
+    setStartDate(date)
+    
+    const combinedDateTime = new Date(startDate);
+    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
+    setStartDateTime(combinedDateTime);
+  }
+
+  const updateTime = (date: Date) => {
+    setStartTime(date)
+    
+    const combinedDateTime = new Date(startDate);
+    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
+    setStartDateTime(combinedDateTime);
+  }
 
   const onImageUploaded = (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
@@ -124,12 +137,12 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
               <DatePicker
                 date={startDate}
-                setDate={(date) => setStartDate(date ?? new Date())}
+                setDate={(e) => updateDate(e ?? new Date())}
                 className='w-full'
               />
               <TimePicker
                 date={startTime}
-                setDate={(date) => setStartTime(date ?? new Date())}
+                setDate={(e) => updateTime(e ?? new Date())}
                 className='w-full'
                 placeholder='Start Time'
               />
