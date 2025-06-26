@@ -53,7 +53,8 @@ export abstract class BaseRepository<
         await this.ensureConnection();
         const document = this.toDocument(data);
         document.validateSync();
-        return this.toDTO(await document.save());
+        const savedDocument = await document.save();
+        return this.toDTO(savedDocument);
     }
 
     /**

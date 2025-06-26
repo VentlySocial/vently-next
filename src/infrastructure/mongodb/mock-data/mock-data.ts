@@ -11,16 +11,47 @@ import {
 } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
 import { AttendeeDTO, AttendeeStatus } from '@/dal/dto/attendee.dto';
+import { TicketDTO } from '@/dal/dto/tickets.dto';
+import mongoose from 'mongoose';
 
+async function dropAndRecreateIndexes() {
+    try {
+        // Drop existing indexes that might conflict
+        if (mongoose.connection.db) {
+            await mongoose.connection.db.collection('users').dropIndexes();
+            await mongoose.connection.db.collection('attendees').dropIndexes();
+            await mongoose.connection.db.collection('tickets').dropIndexes();
+            await mongoose.connection.db.collection('events').dropIndexes();
+            await mongoose.connection.db.collection('organizations').dropIndexes();
+        }
+        
+        console.log('Dropped existing indexes');
+        
+        // The new indexes will be created automatically when the models are loaded
+    } catch (error) {
+        console.log('Error dropping indexes (this is normal if collections are empty):', error);
+    }
+}
 
 export async function createMockData() {
     try {
         await connectToDatabase();
+        
+        // Drop and recreate indexes to fix unique constraint issues
+        await dropAndRecreateIndexes();
+        
         await attendeeService.clear();
         await eventService.clear();
         await ticketsService.clear();
         await userService.clear();
         await organizationService.clear();
+
+        console.log("Cleared all collections")
+        console.log(await attendeeService.findAll())
+        console.log(await eventService.findAll())
+        console.log(await ticketsService.findAll())
+        console.log(await userService.findAll())
+        console.log(await organizationService.findAll())
 
         // Create organization data without ID to let MongoDB generate it
         const organizationData: OrganizationDTO = {
@@ -105,10 +136,7 @@ export async function createMockData() {
             first_name: 'Aaron',
             last_name: 'Lee',
             status: UserStatus.ACTIVE,
-            organizations: [{
-                organization_id: organization2.id,
-                role: OrganizationRole.OWNER
-            }]
+            organizations: [],
         });
 
         if (!user2?.id) {
@@ -248,6 +276,20 @@ export async function createMockData() {
     const tickets = await ticketsService.findAll();
 
     console.log("Tickets", tickets)
+
+    const checkedInTickets: TicketDTO[] = [];
+    for (let i = 0; i < 10; i++) {
+        const currentTicket = tickets[i];
+        if (currentTicket) {
+            const checkedInTicket = await ticketsService.checkInTickets(currentTicket.event_id, currentTicket.attendee_id, currentTicket.ticket_tier_id, 1);
+            if (checkedInTicket) {
+                checkedInTickets.push(checkedInTicket);
+            }
+        }
+    }
+
+    console.log("Checked in tickets", checkedInTickets)
+
 
     } catch (error) {
         console.error('Error creating mock data:\n', error);
