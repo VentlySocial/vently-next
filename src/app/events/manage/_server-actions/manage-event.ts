@@ -1,21 +1,16 @@
 'use server';
 
-import { EventStatus, TicketingType, EventDTO } from '@/dal/dto/event.dto';
+import { EventDTO } from '@/dal/dto/event.dto';
 import { eventService } from '@/dal/services/event-service';
 import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
-
-export type ManageEventState = {
-  success: boolean;
-  message: string;
-  errors?: Record<string, string[]>;
-};
+import { FormState } from '@/types/form-state';
 
 export async function manageEvent(
   eventId: string,
-  prevState: ManageEventState | null,
+  prevState: FormState | null,
   formData: FormData
-): Promise<ManageEventState> {
+): Promise<FormState> {
   try {
     const session = await getSession();
     if (!session) {

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Upload, X } from 'lucide-react';
+import Image from 'next/image';
 
 export function UploadFlyer() {
   const [preview, setPreview] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function UploadFlyer() {
       
       {preview ? (
         <div className="relative w-full max-w-md">
-          <img
+          <Image
             src={preview}
             alt="Flyer preview"
             className="w-full h-auto rounded-lg shadow-lg"

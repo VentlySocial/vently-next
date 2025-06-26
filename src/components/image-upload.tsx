@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Upload } from 'lucide-react';
-import ReactCrop, { type Crop, type PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
+import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import Image from 'next/image'
 import { SignedUploadRequest } from '@/infrastructure/aws/image-upload'
+import Image from 'next/image';
 
 interface ImageUploadProps {
   onImageUpload: (imageId: string) => void
@@ -206,7 +206,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
                       minHeight={133}
                       className="w-full h-full"
                     >
-                      <img
+                      <Image
                         ref={imgRef}
                         src={imagePreview || URL.createObjectURL(selectedFile)}
                         alt="Preview"
