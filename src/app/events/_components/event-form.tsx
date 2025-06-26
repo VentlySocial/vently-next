@@ -151,48 +151,58 @@ export function EventForm({
           defaultValue={initialData.name}
         />
         
-        <div className="space-y-4">
-          <div className="flex gap-4">
-            <div className="flex-shrink flex items-center">
-              <Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+        <div className="space-y-6">
+          {/* Date Picker */}
+          <div className="flex items-center gap-4">
+            <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="flex-1">
-              <DatePicker date={eventDate} setDate={setEventDate} />
+              <DatePicker date={eventDate} setDate={setEventDate} className="w-full" />
             </div>
-            <div className="flex-shrink flex items-center">
-              <Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+          </div>
+
+          {/* Time Pickers */}
+          <div className="flex items-center gap-4">
+            <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
+              <Clock className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="flex-1 flex items-center">
+            
+            <div className="flex-1 min-w-0">
               <TimePicker 
-              
-                className="start-timepicker" 
-                placeholder="Start Time" 
+                className="w-full" 
+                placeholder="Start" 
                 date={eventStartTime} 
                 setDate={handleStartTimeChange} 
               />
             </div>
-            <div className="flex-shrink flex items-center">
-              <ArrowRightIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+            
+            <div className="flex-shrink-0 flex items-center justify-center h-10 w-6">
+              <ArrowRightIcon className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="flex-1">
-              <div className="w-full">
-                <TimePicker 
-                  className="end-timepicker w-full" 
-                  placeholder="End Time" 
-                  date={eventEndTime} 
-                  setDate={handleEndTimeChange} 
-                />
-          
-              </div>
+            
+            <div className="flex-1 min-w-0">
+              <TimePicker 
+                className="w-full"
+                placeholder="End" 
+                date={eventEndTime} 
+                setDate={handleEndTimeChange} 
+              />
             </div>
-            <div className="flex-shrink">
-              <TimezonePicker value={eventTimezone} setValue={setEventTimezone} />
+            
+            <div className="flex-1 min-w-0">
+              <TimezonePicker 
+                value={eventTimezone} 
+                setValue={setEventTimezone}
+                className="w-full"
+              />
             </div>
           </div>
 
-          <div className="flex gap-4">
-            <div className="flex-shrink">
-              <MapPin className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+          {/* Location Picker */}
+          <div className="flex items-center gap-4">
+            <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="flex-1">
               <LocationPicker 
@@ -204,10 +214,11 @@ export function EventForm({
             </div>
           </div>
 
+          {/* Map Preview */}
           {coordinates && (
             <div className="flex gap-4">
-              <div className="flex-shrink">
-                <MapIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+              <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
+                <MapIcon className="h-4 w-4 text-muted-foreground" />
               </div>
               <div className="flex-1">
                 <StaticMap 
@@ -219,9 +230,10 @@ export function EventForm({
             </div>
           )}
 
+          {/* Description */}
           <div className="flex gap-4">
-            <div className="flex-shrink">
-              <TextIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+            <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
+              <TextIcon className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="flex-1">
               <Textarea 
@@ -229,6 +241,7 @@ export function EventForm({
                 placeholder="Description" 
                 rows={3} 
                 required
+                className="min-h-[100px] h-10"
                 defaultValue={initialData.description}
               />
             </div>
