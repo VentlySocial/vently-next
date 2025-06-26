@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Navbar } from './_components/navbar';
 import { getSession } from '@/lib/session';
+import { Footer } from './_components/footer';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -50,11 +51,12 @@ export default async function RootLayout({
     <html lang='en' className='dark'>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
-        <div className='min-h-screen bg-neutral-950'>
-          <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px]'>
+        <div className='min-h-screen bg-neutral-950 flex flex-col'>
+          <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px] flex-1'>
             {session && <Navbar session={session || undefined} />}
-            <main className='bg-neutral-950 w-full'>{children}</main>
+            <main className='bg-neutral-950 w-full flex-1'>{children}</main>
           </div>
+          <Footer />
         </div>
       </body>
     </html>
