@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Upload } from 'lucide-react';
@@ -46,7 +46,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
     const formData = new FormData()
-    
+    console.log(uploadData)
     // Add the file
     formData.append('file', file)
     
@@ -95,10 +95,24 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0])
-      setIsCropDialogOpen(true)
+      setSelectedFile(e.target.files[0]);
+      setImagePreview(URL.createObjectURL(e.target.files[0]));
+      setIsCropDialogOpen(true);
+      // Reset the input value to allow re-selecting the same file
+      if (e.target) {
+        e.target.value = '';
+      }
     }
-  }
+  };
+
+  // Clean up object URLs when component unmounts or image changes
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   const handleCropComplete = async () => {
     if (!completedCrop || !imgRef.current || !previewCanvasRef.current) {
