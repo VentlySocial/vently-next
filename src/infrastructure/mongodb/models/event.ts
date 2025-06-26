@@ -155,11 +155,24 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   music_genres: { type: [String], enum: Object.values(MusicGenres), required: false, default: [] },
   ticketing_type: { type: String, enum: Object.values(TicketingType), required: false, default: TicketingType.NONE },
   third_party_ticketing_details: {
-    provider_name: { type: String, required: true },
-    event_id: { type: String, required: false, default: null },
-    event_page_url: { type: String, required: true },
-    min_price: { type: Number, required: false, default: null },
-    max_price: { type: Number, required: false, default: null },
+    type: {
+      provider_name: { type: String, required: false },
+      event_id: { type: String, required: false, default: null },
+      event_page_url: { type: String, required: false },
+      min_price: { type: Number, required: false, default: null },
+      max_price: { type: Number, required: false, default: null },
+    },
+    required: false,
+    default: null,
+    validate: {
+      validator: function(v: any) {
+        if (this.ticketing_type === TicketingType.THIRD_PARTY) {
+          return v && v.provider_name && v.event_page_url;
+        }
+        return true;
+      },
+      message: 'Provider name and event page URL are required for third-party ticketing'
+    }
   },
   event_times: {
     start_date: { type: Date, required: true },
