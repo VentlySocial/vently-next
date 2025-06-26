@@ -28,8 +28,8 @@ export async function createEvent(
     const address = formData.get('address') as string;
     const latitude = parseFloat(formData.get('latitude') as string);
     const longitude = parseFloat(formData.get('longitude') as string);
-    const organizationId = session?.currentOrganization?.organization_id!;
-    const userId = session?.userId!;
+    const organizationId = session?.currentOrganization?.organization_id;
+    const userId = session?.userId;
     const featured = formData.get('featured') === 'on';
 
     // Basic validation
@@ -47,6 +47,10 @@ export async function createEvent(
         message: 'Validation failed',
         errors,
       };
+    }
+
+    if(!organizationId || !userId) {
+      redirect('/login')
     }
 
     // Create event data object
@@ -86,7 +90,7 @@ export async function createEvent(
     };
 
     // Call the event service
-    const createdEvent = await eventService.createEvent(eventData);
+    await eventService.createEvent(eventData);
     
     // Revalidate the events page
     revalidatePath('/events');

@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { ArrowRightIcon, Calendar, MapIcon } from 'lucide-react';
+import { FormAction } from '@/types/form-state';
 import { Textarea } from '@/components/ui/textarea';
 import { TimezonePicker } from '@/components/timezone-picker';
 import { Clock, MapPin, TextIcon } from 'lucide-react';
@@ -12,13 +13,9 @@ import { DatePicker } from '@/components/date-picker';
 import { LocationPicker } from '@/components/location-picker';
 import { useState } from 'react';
 import StaticMap from '@/components/static-map';
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-
 interface EventFormProps {
   apiKey: string;
   apiMapsKey: string;
-  isEditing?: boolean;
   initialData?: {
     name?: string;
     description?: string;
@@ -30,18 +27,13 @@ interface EventFormProps {
     longitude?: number;
     featured?: boolean;
   };
-  onSubmit: (prevState: any, formData: FormData) => Promise<{
-    success: boolean;
-    message: string;
-    errors?: Record<string, string[]>;
-  }>;
+  onSubmit: FormAction;
   submitButtonText?: string;
 }
 
 export function EventForm({ 
   apiKey, 
   apiMapsKey, 
-  isEditing = false, 
   initialData = {},
   onSubmit,
   submitButtonText = 'Save & Continue'
@@ -72,7 +64,7 @@ export function EventForm({
   }));
   
   const [eventTimezone, setEventTimezone] = useState<string>(initialData.timezone || 'PST');
-  const [isFeatured, setIsFeatured] = useState(initialData.featured || false);
+  const [isFeatured] = useState(initialData.featured || false);
 
   const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
@@ -126,6 +118,7 @@ export function EventForm({
             </div>
             <div className="flex-1 flex items-center">
               <TimePicker 
+              
                 className="start-timepicker" 
                 placeholder="Start Time" 
                 date={eventStartTime} 
@@ -192,14 +185,6 @@ export function EventForm({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-4">
-            <Switch 
-              id="featured" 
-              checked={isFeatured} 
-              onCheckedChange={setIsFeatured} 
-            />
-            <Label htmlFor="featured">Featured Event</Label>
-          </div>
         </div>
       </div>
       
