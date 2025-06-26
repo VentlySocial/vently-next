@@ -150,7 +150,6 @@ const attendeeSchema = new Schema<AttendeeDocument, AttendeeModelType>({
     phone_number: {
         type: String,
         required: true,
-        unique: true,
     },
     first_name: {
         type: String,
@@ -204,6 +203,8 @@ const attendeeSchema = new Schema<AttendeeDocument, AttendeeModelType>({
     timestamps: true,
 });
 
+// Add sparse unique index on phone_number
+attendeeSchema.index({ phone_number: 1 }, { unique: true, sparse: true });
 
 // Set date_created only on new documents
 attendeeSchema.pre('save', function (next) {

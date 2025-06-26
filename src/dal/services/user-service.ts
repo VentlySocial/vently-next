@@ -32,7 +32,8 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
         try {
             const user = await this.repository.createUser(userData);
             return user;
-        } catch {
+        } catch (error) {
+            console.error('Failed to create user', error);
             throw new ServiceError('Failed to create user');
         }
     }
