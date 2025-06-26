@@ -35,6 +35,7 @@ export async function upsertEvent(
     const flyerImageId = formData.get('imageId') as string;
     const userId = session?.userId;
 
+
     // Basic validation
     const errors: Record<string, string[]> = {};
     if (!eventName) errors.eventName = ['Event name is required'];
@@ -104,15 +105,14 @@ export async function upsertEvent(
         organization_id: organizationId!,
         created_by_id: userId!,
         is_event_series: false,
+        
         is_scrapped: false,
         music_genres: [],
         web_links: [],
       };
       await eventService.createEvent(createData as EventDTO);
       revalidatePath('/events');
-      redirect('/events');
     }
-    // Should never reach here
     return { success: true, message: 'Success' };
   } catch (error) {
     console.error('Error upserting event:', error);
@@ -120,6 +120,8 @@ export async function upsertEvent(
       success: false,
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
+  } finally {
+    redirect('/events')
   }
 }
 
