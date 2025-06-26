@@ -14,7 +14,7 @@ import { PromoCodesTable } from '../promo-codes/promo-codes-table';
 import { redirect } from 'next/navigation';
 
 export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
-  if (!evt) {
+  if (!evt || !evt.id) {
     redirect('/events');
     return;
   }
@@ -22,6 +22,7 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
   return (
     <div className='flex flex-col gap-4 w-full mt-6'>
       <EventDetailsCard
+        id={evt.id}
         name={evt.name}
         image_url={evt.flyer_image_id ?? null}
         description={evt.description}

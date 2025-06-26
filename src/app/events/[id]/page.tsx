@@ -11,6 +11,10 @@ import { eventService } from '@/dal/services/event-service';
 import { redirect } from 'next/navigation';
 import AttendeeTabContainer from './_components/attendees/attendee-tab-container';
 import { Suspense } from 'react';
+import { Button } from '@/components/ui/button';
+import { Pencil } from 'lucide-react';
+import Link from 'next/link';
+import { getSession } from '@/lib/session';
 
 export default async function ManageEventPage({
   params,
@@ -18,7 +22,7 @@ export default async function ManageEventPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
+  const session = await getSession();
   const evt = await eventService.getEventById(id as string);
   if (!evt) {
     redirect('/events');
