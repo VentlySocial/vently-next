@@ -185,7 +185,11 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         className="hidden"
       />
       <Button
-        onClick={() => fileInputRef.current?.click()}
+        type='button'
+        onClick={(e) => {
+          e.preventDefault()
+          fileInputRef.current?.click()
+        }}
         variant="outline"
         className="flex items-center gap-2"
       >

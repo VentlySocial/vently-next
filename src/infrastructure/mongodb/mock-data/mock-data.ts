@@ -2,10 +2,10 @@ import 'server-only';
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
 import { OrganizationStatus, StripeIntegrationStatus, type OrganizationDTO } from '@/dal/dto/organization.dto';
-import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
-import { 
-    EventStatus, 
-    TicketingType, 
+import { UserStatus, OrganizationRole, UserDTO } from '@/dal/dto/user.dto';
+import {
+    EventStatus,
+    TicketingType,
     MusicGenres,
     EventDTO,
 } from '@/dal/dto/event.dto';
@@ -18,9 +18,9 @@ export async function createMockData() {
         await connectToDatabase();
         await attendeeService.clear();
         await eventService.clear();
-        await organizationService.clear();
-        await userService.clear();
         await ticketsService.clear();
+        await userService.clear();
+        await organizationService.clear();
 
         // Create organization data without ID to let MongoDB generate it
         const organizationData: OrganizationDTO = {
@@ -129,56 +129,56 @@ export async function createMockData() {
         console.log("Found user by id", userById)
 
 
-    const events: EventDTO[] = [];
+        const events: EventDTO[] = [];
 
-    for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 10; i++) {
 
-        const event = await eventService.createEvent({
-            geo_area_name: 'San Francisco',
-            music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
-            ticketing_type: TicketingType.FIRST_PARTY,
-            third_party_ticketing_details: {
-                provider_name: 'Ticketmaster',
-                event_id: 'tm123456',
-                event_page_url: 'https://www.ticketmaster.com/event/123456789',
-                min_price: 10,
-                max_price: 100
-            },
-            location: {
-                name: 'San Francisco',
-                address: '123 Main St',
-                city: 'San Francisco',
-                state: 'CA',
-                zip_code: '94101',
-                coordinates: {
-                    latitude: 37.7749,
-                    longitude: -122.4194
+            const event = await eventService.createEvent({
+                geo_area_name: 'San Francisco',
+                music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
+                ticketing_type: TicketingType.FIRST_PARTY,
+                third_party_ticketing_details: {
+                    provider_name: 'Ticketmaster',
+                    event_id: 'tm123456',
+                    event_page_url: 'https://www.ticketmaster.com/event/123456789',
+                    min_price: 10,
+                    max_price: 100
                 },
-    
-            },
-            status: EventStatus.ACTIVE,
-            is_event_series: false,
-            is_scrapped: false,
-            featured: 1 % 3 === 0,
-            name: 'Mock Event ' + i,
-            description: 'This is mock event number ' + i,
-            event_times: {
-                start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
-                end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
-                timezone: 'America/Los_Angeles'
-            },
-            organization_id: organization.id,
-            created_by_id: user.id,
-            flyer_image_id: 'img_12345',
-            web_links: ['https://example.com/event' + i]
-        });
-        
-        if (!event?.id) {
-            throw new Error('Failed to create event: missing event ID');
+                location: {
+                    name: 'San Francisco',
+                    address: '123 Main St',
+                    city: 'San Francisco',
+                    state: 'CA',
+                    zip_code: '94101',
+                    coordinates: {
+                        latitude: 37.7749,
+                        longitude: -122.4194
+                    },
+
+                },
+                status: EventStatus.ACTIVE,
+                is_event_series: false,
+                is_scrapped: false,
+                featured: 1 % 3 === 0,
+                name: 'Mock Event ' + i,
+                description: 'This is mock event number ' + i,
+                event_times: {
+                    start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
+                    end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
+                    timezone: 'America/Los_Angeles'
+                },
+                organization_id: organization!.id!,
+                created_by_id: user!.id!,
+                flyer_image_id: 'img_12345',
+                web_links: ['https://example.com/event' + i]
+            });
+
+            if (!event?.id) {
+                throw new Error('Failed to create event: missing event ID');
+            }
+            events.push(event);
+            console.log('Created mock event', event);
         }
-        events.push(event);
-        console.log('Created mock event', event);
-    }
 
     const attendees: AttendeeDTO[] = [{
         phone_number: '+16505564141',
