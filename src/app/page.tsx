@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic'
+
 import { eventService } from "@/dal/services/event-service";
 import { ConsumerEventsGrid } from "./_components/consumer-events-grid";
 

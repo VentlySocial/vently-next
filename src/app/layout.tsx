@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Vently',
-  description: 'Vently is a platform for managing events and communities.',
+  title: 'Vently :: SF Nightlife Events',
+  description: 'Discover the best nightlife events in SF.',
   icons: {
     icon: '/fav.ico',
     shortcut: '/favicon.png',
@@ -25,14 +25,14 @@ export const metadata: Metadata = {
   },
   manifest: '/site.webmanifest',
   openGraph: {
-    title: 'Vently',
-    description: 'Vently is a platform for managing events and communities.',
+    title: 'Vently :: SF Nightlife Events',
+    description: 'Discover the best nightlife events in SF.',
     images: '/logo.png',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Vently',
-    description: 'Vently is a platform for managing events and communities.',
+    title: 'Vently :: SF Nightlife Events',
+    description: 'Discover the best nightlife events in SF.',
     images: '/logo.png',
   },
   metadataBase: new URL('https://www.vently.com'),
@@ -53,7 +53,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <div className='min-h-screen bg-neutral-950 flex flex-col'>
           <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px] flex-1'>
-            {session && <Navbar session={session || undefined} />}
+            <Navbar session={session || undefined} />
             <main className='bg-neutral-950 w-full flex-1'>{children}</main>
           </div>
           <Footer />

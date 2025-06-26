@@ -1,4 +1,4 @@
-'use client';
+'use client'
 
 import { Button } from '@/components/ui/button';
 import { UserMenu } from '../events/_components/user-menu';
@@ -31,6 +31,7 @@ function NavItem({
 }
 
 export function Navbar({ session }: { session?: SessionPayload }) {
+
   const pathname = usePathname();
   const isProtectedRoute =
     pathname.startsWith('/events') ||
@@ -47,7 +48,11 @@ export function Navbar({ session }: { session?: SessionPayload }) {
           <Link href='/' className="hidden md:block">
             <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
-          {isDiscoverRoute && <ConsumerNavBar />}
+          {isDiscoverRoute && (
+            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-200`}>
+              <ConsumerNavBar />
+            </div>
+          )}
           {isProtectedRoute && (
             <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
               <Link href='/events'>
@@ -81,9 +86,9 @@ export function Navbar({ session }: { session?: SessionPayload }) {
           )}
           {!isProtectedRoute && (
             <div className='items-center gap-4 hidden md:flex'>
-             <a href="https://about.vently.com/" target="_blank" rel="noopener noreferrer">
-              <VentlyButton>About Vently</VentlyButton>
-             </a>
+              <Link href="https://about.vently.com/" target="_blank">
+                <VentlyButton>About Vently</VentlyButton>
+              </Link>
             </div>
           )}
         </div>

@@ -1,9 +1,8 @@
 'use client'
 
-import { ConsumerEventCard } from "./consumer-event-card";
 import { EventDTO, MusicGenres } from "@/dal/dto/event.dto";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ConsumerEventTime } from "./consumer-event-time";
 
 interface EventsGridProps {
   events: EventDTO[];
@@ -12,32 +11,69 @@ interface EventsGridProps {
 export function ConsumerEventsGrid({ events }: EventsGridProps) {
 
   const searchParams = useSearchParams()
-  const genre = searchParams.get('genre')
-  const date = searchParams.get('date')
+
+  const genre = searchParams.get('genre') || 'all'
+
+  const date = searchParams.get('date') || 'all'
 
   const today = new Date()
-  const thisWeek = new Date()
+  today.setHours(0, 0, 0, 0)
+  
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  
+  const endOfWeek = new Date(today)
+  endOfWeek.setDate(endOfWeek.getDate() + 7)
+  
+  const nextWeekStart = new Date(endOfWeek)
+  nextWeekStart.setDate(nextWeekStart.getDate() + 1)
+  
+  const nextWeekEnd = new Date(nextWeekStart)
+  nextWeekEnd.setDate(nextWeekEnd.getDate() + 7)
+  
+  const thisWeek = new Date(today)
   thisWeek.setDate(thisWeek.getDate() + 7)
-  const thisMonth = new Date()
+  
+  const thisMonth = new Date(today)
   thisMonth.setMonth(thisMonth.getMonth() + 1)
 
   const filteredEvents = events.filter((event) => {
     if (genre && genre !== 'all') {
       return event.music_genres?.includes(genre as MusicGenres)
     }
-    if (date && date !== 'all') {
-      const eventDate = new Date(event.event_times.start_date)
-      if (date === 'today') {
-        return eventDate >= today && eventDate <= today
-      } else if (date === 'this-week') {
-        return eventDate >= today && eventDate <= thisWeek
-      } else if (date === 'this-month') {
-        return eventDate >= today && eventDate <= thisMonth
-      }
-      return true
-    }
     return true
   })
+
+  const todaysEvents = filteredEvents.filter((event) => {
+    const eventDate = new Date(event.event_times.start_date)
+    eventDate.setHours(0, 0, 0, 0)
+    return eventDate.getTime() === today.getTime()
+  })
+
+  const tomorrowsEvents = filteredEvents.filter((event) => {
+    const eventDate = new Date(event.event_times.start_date)
+    eventDate.setHours(0, 0, 0, 0)
+    return eventDate.getTime() === tomorrow.getTime()
+  })
+
+  const restOfWeekEvents = filteredEvents.filter((event) => {
+    const eventDate = new Date(event.event_times.start_date)
+    eventDate.setHours(0, 0, 0, 0)
+    return eventDate > tomorrow && eventDate <= endOfWeek
+  })
+
+  const nextWeekEvents = filteredEvents.filter((event) => {
+    const eventDate = new Date(event.event_times.start_date)
+    eventDate.setHours(0, 0, 0, 0)
+    return eventDate >= nextWeekStart && eventDate <= nextWeekEnd
+  })
+
+  const beyondNextWeeksEvents = filteredEvents.filter((event) => {
+    const eventDate = new Date(event.event_times.start_date)
+    eventDate.setHours(0, 0, 0, 0)
+    return eventDate > nextWeekEnd
+  })
+
 
   if (filteredEvents.length === 0) {
     return (
@@ -47,17 +83,19 @@ export function ConsumerEventsGrid({ events }: EventsGridProps) {
     );
   }
 
+  const showToday = date === 'today' || date === 'all'
+  const showTomorrow = date === 'tomorrow' || date === 'all'
+  const showThisWeek = date === 'this-week' || date === 'all'
+  const showNextWeek = date === 'next-week' || date === 'all'
+  const showBeyondNextWeek = date === 'beyond-next-week' || date === 'all'
+
   return (
-    <div className="space-y-6 w-full max-w-[1232px]">
-      {Array.from({ length: Math.ceil(filteredEvents.length / 4) }).map((_, rowIndex) => (
-        <div key={rowIndex} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredEvents.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
-            <Link href={event.third_party_ticketing_details?.event_page_url || `/e/${event.id}`} key={event.id}>
-              <ConsumerEventCard evt={event} />
-            </Link>
-          ))}
-        </div>
-      ))}
+    <div className="space-y-6 w-full max-w-[1232px] gap-6 w-full">
+      {showToday && todaysEvents.length > 0 && <ConsumerEventTime events={todaysEvents} title="Today" />}
+      {showTomorrow && tomorrowsEvents.length > 0 && <ConsumerEventTime events={tomorrowsEvents} title="Tomorrow" />}
+      {showThisWeek && restOfWeekEvents.length > 0 && <ConsumerEventTime events={restOfWeekEvents} title="This Week" />}
+      {showNextWeek && nextWeekEvents.length > 0 && <ConsumerEventTime events={nextWeekEvents} title="Next Week" />}
+      {showBeyondNextWeek && beyondNextWeeksEvents.length > 0 && <ConsumerEventTime events={beyondNextWeeksEvents} title="Beyond Next Week" />}
     </div>
   );
 }
