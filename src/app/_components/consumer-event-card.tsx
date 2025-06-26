@@ -46,7 +46,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
             {evt.name}
           </h3>
           <Separator />
-          <div className='flex flex-col gap-2 pt-2'>
+          <div className='flex flex-col gap-2'>
             <div className='flex w-full justify-between items-start'>
               <div className='flex items-start gap-2'>
                 <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />

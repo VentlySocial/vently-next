@@ -27,7 +27,7 @@ export default function ConsumerNavBar() {
               params.set('genre', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-full h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <SelectTrigger className="w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -44,7 +44,7 @@ export default function ConsumerNavBar() {
               params.set('date', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-full h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <SelectTrigger className="w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
