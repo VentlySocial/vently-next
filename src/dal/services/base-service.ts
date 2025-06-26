@@ -43,6 +43,10 @@ export abstract class BaseService<
         this.toDocument = toDocument;
     }
 
+    async findAll(): Promise<B[]> {
+        return this.repository.findAll();
+    }
+
     async clear(): Promise<void> {
         await this.repository.clear();
     }

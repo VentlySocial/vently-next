@@ -21,7 +21,8 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
 
     async createUser(userData: UserDTO): Promise<UserDTO> {
         await this.ensureConnection();
-        return this.create(userData);
+        const user = await this.create(userData);
+        return user;
     }
 
     /**

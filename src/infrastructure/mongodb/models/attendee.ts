@@ -11,7 +11,7 @@ import { toMongooseId } from '../utils/mongooseId';
 export interface AttendeeEventTransactionDocument {
     _id: Types.ObjectId;
     event_id: Types.ObjectId;
-    transaction_id: Types.ObjectId;
+    transaction_id: string;
     transaction_date: Date;
 }
 
@@ -88,7 +88,7 @@ const eventTransactionSchema = new Schema<AttendeeEventTransactionDocument>({
         index: true
     },
     transaction_id: { 
-        type: Schema.Types.ObjectId, 
+        type: String, 
         required: true,
         index: true 
     },
@@ -150,7 +150,6 @@ const attendeeSchema = new Schema<AttendeeDocument, AttendeeModelType>({
     phone_number: {
         type: String,
         required: true,
-        unique: true,
     },
     first_name: {
         type: String,
@@ -204,6 +203,8 @@ const attendeeSchema = new Schema<AttendeeDocument, AttendeeModelType>({
     timestamps: true,
 });
 
+// Add sparse unique index on phone_number
+attendeeSchema.index({ phone_number: 1 }, { unique: true, sparse: true });
 
 // Set date_created only on new documents
 attendeeSchema.pre('save', function (next) {
@@ -233,7 +234,7 @@ export const AttendeeDocumentToDTO = (attendee: AttendeeDocument): AttendeeDTO =
             event_transactions: rel.event_transactions?.map(tx => ({
                 id: tx._id?.toString() ?? '',
                 event_id: tx.event_id.toString(),
-                transaction_id: tx.transaction_id.toString(),
+                transaction_id: tx.transaction_id,
                 transaction_date: tx.transaction_date
             }))
         })),

@@ -1,0 +1,103 @@
+"use server"
+
+import { revalidatePath } from "next/cache"
+import { eventService } from "@/dal/services/event-service"
+import { EventDTO, TicketingType, EventStatus, MusicGenres } from "@/dal/dto/event.dto"
+import { redirect } from "next/navigation"
+import { getSession } from "@/lib/session"
+
+export interface DevCreateEventFormData {
+    name: string
+    genres: string
+    start_date: string
+    flyer_image_id: string
+    platform: string
+    ticket_url: string
+    location: string
+}
+
+export async function getEvents() {
+    return await eventService.getAllUpcomingActiveEvents()
+}
+
+export async function createEvent(formData: DevCreateEventFormData) {
+    try {
+        const session = await getSession()
+
+        if (!session) {
+            redirect('/dev/login')
+        }
+
+        console.log(formData)
+
+        const genres_strings = formData.genres
+        const genres = genres_strings.split(',').map(genre => genre.trim() as MusicGenres)
+
+
+        const eventData: EventDTO = {
+            name: formData.name,
+            description: "Imported event",
+            flyer_image_id: formData.flyer_image_id,
+            event_times: {
+                start_date: new Date(formData.start_date),
+                timezone: "PST",
+            },
+            location: {
+                name: formData.location,
+                address: "123 main street",
+                city: 'Unknown',
+                state: 'Unknown',
+                zip_code: '00000',
+                coordinates: {
+                    latitude: 120,
+                    longitude: 120,
+                },
+            },
+            organization_id: session!.currentOrganization!.id!,
+            created_by_id: session!.userId!,
+            is_event_series: false,
+            is_scrapped: true,
+            music_genres: genres,
+            web_links: [],
+            ticketing_type: TicketingType.THIRD_PARTY,
+            geo_area_name: 'San Francisco',
+            status: EventStatus.ACTIVE,
+            third_party_ticketing_details: {
+                provider_name: formData.platform,
+                event_page_url: formData.ticket_url,
+            }
+        };
+
+        await eventService.createEvent(eventData)
+
+        revalidatePath('/dev/events')
+        revalidatePath('/')
+
+        return { success: true }
+    } catch (error) {
+        console.error('Error creating event:', error)
+        return { success: false, error: error instanceof Error ? error.message : 'Failed to create event' }
+    }
+}
+
+export async function deleteEvent(eventId: string) {
+    try {
+        if (!eventId) {
+            throw new Error('Event ID is required')
+        }
+
+        await eventService.updateEvent(eventId, {
+            status: EventStatus.DELETED,
+        })
+
+        revalidatePath('/dev/events')
+        revalidatePath('/')
+
+        redirect('/dev/events')
+
+        return { success: true }
+    } catch (error) {
+        console.error('Error deleting event:', error)
+        return { success: false, error: error instanceof Error ? error.message : 'Failed to delete event' }
+    }
+}
