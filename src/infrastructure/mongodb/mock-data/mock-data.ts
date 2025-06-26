@@ -46,11 +46,40 @@ export async function createMockData() {
         };
         
         const organization = await organizationService.createOrganization(organizationData);
+
+        const organizationData2: OrganizationDTO = {
+            name: 'Vently2', 
+            status: OrganizationStatus.ACTIVE, 
+            date_created: new Date(),
+            primary_location: {
+                name: 'Vently2',
+                address: '123 Main St',
+                city: 'San Francisco',
+                state: 'CA',
+                zip_code: '94101',
+                coordinates: {
+                    latitude: 37.7749,
+                    longitude: -122.4194
+                }
+            },
+            stripe_integration_settings: {
+                status: StripeIntegrationStatus.ACTIVE,
+                stripe_account_id: 'acct_123456789',
+            },
+            logo_url: 'https://example.com/logo.png',
+        }; 
+        
+        const organization2 = await organizationService.createOrganization(organizationData2);
         
         if (!organization?.id) {
             throw new Error('Failed to create organization: missing organization ID');
         }
         console.log('Created mock organization', organization);
+
+        if (!organization2?.id) {
+            throw new Error('Failed to create organization2: missing organization ID');
+        }
+        console.log('Created mock organization2', organization2);
 
         // Create mock users (hosts)
         const user = await userService.createUser({
@@ -69,6 +98,23 @@ export async function createMockData() {
             throw new Error('Failed to create user: missing user ID');
         }
         console.log('Created mock user', user);
+
+        const user2 = await userService.createUser({
+            phone_number: '+16692049364',
+            date_created: new Date(),
+            first_name: 'Aaron',
+            last_name: 'Lee',
+            status: UserStatus.ACTIVE,
+            organizations: [{
+                organization_id: organization2.id,
+                role: OrganizationRole.OWNER
+            }]
+        });
+
+        if (!user2?.id) {
+            throw new Error('Failed to create user2: missing user ID');
+        }
+        console.log('Created mock user2', user2);
 
         const userByPhoneNumber = await userService.getUserByPhoneNumber(
             '+16505564141'
@@ -134,58 +180,74 @@ export async function createMockData() {
         console.log('Created mock event', event);
     }
 
-        const attendees: AttendeeDTO[] = [{
-            phone_number: '+16505564141',
-            first_name: 'Brian',
-            last_name: 'Hamachek',
-            status: AttendeeStatus.ACTIVE,
-            date_created: new Date(),
-            last_active: new Date(),
-        },
-        {
-            phone_number: '+16692049364',
-            first_name: 'Aaron',
-            last_name: 'Lee',
-            status: AttendeeStatus.ACTIVE,
-            date_created: new Date(),
-            last_active: new Date(),
-        },
-        {
-            phone_number: '+16282259675',
-            first_name: 'Cal',
-            status: AttendeeStatus.ACTIVE,
-            date_created: new Date(),
-            last_active: new Date(),
-        },
-        {
-            phone_number: '+14083388377',
-            first_name: 'Gargi',
-            last_name: 'Kand',
-            status: AttendeeStatus.ACTIVE,
-            date_created: new Date(),
-            last_active: new Date(),
-        }]
+    const attendees: AttendeeDTO[] = [{
+        phone_number: '+16505564141',
+        first_name: 'Brian',
+        last_name: 'Hamachek',
+        status: AttendeeStatus.ACTIVE,
+        date_created: new Date(),
+        last_active: new Date(),
+    },
+    {
+        phone_number: '+16692049364',
+        first_name: 'Aaron',
+        last_name: 'Lee',
+        status: AttendeeStatus.ACTIVE,
+        date_created: new Date(),
+        last_active: new Date(),
+    },
+    {
+        phone_number: '+16282259675',
+        first_name: 'Cal',
+        status: AttendeeStatus.ACTIVE,
+        date_created: new Date(),
+        last_active: new Date(),
+    },
+    {
+        phone_number: '+14083388377',
+        first_name: 'Gargi',
+        last_name: 'Kand',
+        status: AttendeeStatus.ACTIVE,
+        date_created: new Date(),
+        last_active: new Date(),
+    },
+    {
+        phone_number: '+19257758626',
+        first_name: 'Nicolas',
+        last_name: 'Khonaysser',
+        status: AttendeeStatus.ACTIVE,
+        date_created: new Date(),
+        last_active: new Date(),
+    }]
 
-        const allAttendees: AttendeeDTO[] = [];
-        for (const attendee of attendees) {
-            const createdAttendee = await attendeeService.createAttendee(attendee);
-            allAttendees.push(createdAttendee);
-        }
+    const allAttendees: AttendeeDTO[] = [];
+    for (const attendee of attendees) {
+        const createdAttendee = await attendeeService.createAttendee(attendee);
+        allAttendees.push(createdAttendee);
+    }
 
-        console.log("All attendees", allAttendees)
+    console.log("All attendees", allAttendees)
 
+    for (let i = 0; i < 100; i++) {
         // Ticket purchasing with stripe hasn't been implemented yet, so we'll just use fake transaction data
-        const ticketSale = await ticketsService.processTicketSale({
-            phoneNumber: '+16692049364',
-            firstName: 'Aaron',
-            lastName: 'Lee',
+        const randomIndex = Math.floor(Math.random() * allAttendees.length);
+        const randomEventIndex = Math.floor(Math.random() * events.length);
+        const purchaser = await ticketsService.processTicketSale({
+            phoneNumber: allAttendees[randomIndex]!.phone_number,
+            firstName: allAttendees[randomIndex]!.first_name,
+            lastName: allAttendees[randomIndex]!.last_name,
             organizationId: organization.id,
-            eventId: events[0]!.id!,
-            transactionId: '1234567890',
+            eventId: events[randomEventIndex]!.id!,
+            transactionId: '',
             transactionDate: new Date(),
         })
+        
+        console.log("Purchaser", purchaser)
+    }
 
-        console.log("Ticket sale", ticketSale)
+    const tickets = await ticketsService.findAll();
+
+    console.log("Tickets", tickets)
 
     } catch (error) {
         console.error('Error creating mock data:\n', error);
