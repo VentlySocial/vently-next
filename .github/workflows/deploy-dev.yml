@@ -9,7 +9,7 @@ env:
     #TODO: Update this information once the ECS cluster is created
     AWS_REGION: us-west-2
     ECR_REPOSITORY: vently/vently-next
-    ECS_CLUSTER: vently-ecs-dev
+    ECS_CLUSTER: vently
     ECS_SERVICE: vently-next
     ECS_TASK_DEFINITION: .aws/task-definition-dev.json
     WEB_APP_URL: https://dev.ventlylabs.com
