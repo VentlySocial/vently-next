@@ -120,7 +120,11 @@ export async function upsertEvent(
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
   } finally {
-    redirect('/events')
+    if(eventId){
+      redirect(`/events/${eventId}`);
+    } else {
+      redirect('/events');
+    }
   }
 }
 
