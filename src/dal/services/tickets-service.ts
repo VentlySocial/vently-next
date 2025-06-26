@@ -54,7 +54,7 @@ export class TicketsService extends BaseService<
                 smsOptIn = false,
                 emailOptIn = false,
                 pushOptIn = false,
-                ticketTierId = '1' // Default to '1' if not provided for backward compatibility
+                ticketTierId = '' // Default to '1' if not provided for backward compatibility
             } = params;
 
             // Check if attendee exists
@@ -153,8 +153,6 @@ export class TicketsService extends BaseService<
                 console.error('Cannot create ticket: Missing attendee or attendee ID');
                 throw new ServiceError('Cannot create ticket: Missing attendee information');
             }
-
-            return attendee;
         } catch (error) {
             if (error instanceof ServiceError) {
                 throw error;
