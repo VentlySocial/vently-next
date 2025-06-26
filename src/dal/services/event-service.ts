@@ -24,7 +24,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             
             const upcomingActiveEvents = allEvents.filter(event => {
                 // Check if event is active (not draft)
-                const isActive = event.status !== EventStatus.DRAFT;
+                const isActive = event.status !== EventStatus.DRAFT && event.status !== EventStatus.DELETED;
                 
                 // Check if event is upcoming (start date is in the future)
                 const isUpcoming = event.event_times.start_date > currentDate;
