@@ -13,7 +13,7 @@ import { DatePicker } from '@/components/date-picker';
 import { LocationPicker } from '@/components/location-picker';
 import { useState, useCallback, useEffect } from 'react';
 import StaticMap from '@/components/static-map';
-interface EventFormProps {
+export interface EventFormProps {
   apiKey: string;
   apiMapsKey: string;
   initialData?: {
@@ -26,9 +26,11 @@ interface EventFormProps {
     latitude?: number;
     longitude?: number;
     featured?: boolean;
+    flyerImageId?: string | null;
   };
   onSubmit: FormAction;
   submitButtonText?: string;
+  flyerImageId?: string | null;
 }
 
 export function EventForm({ 
@@ -36,7 +38,8 @@ export function EventForm({
   apiMapsKey, 
   initialData = {},
   onSubmit,
-  submitButtonText = 'Save & Continue'
+  submitButtonText = 'Save & Continue',
+  flyerImageId
 }: EventFormProps) {
   const [address, setAddress] = useState(initialData.address || '');
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
@@ -141,6 +144,7 @@ export function EventForm({
       <input type="hidden" name="longitude" value={coordinates?.lng || ''} />
       <input type="hidden" name="address" value={address} />
       <input type="hidden" name="featured" value={isFeatured ? 'on' : 'off'} />
+      <input type="hidden" name="imageId" value={flyerImageId || ''} />
 
       <div className="flex flex-col gap-4">
         <Input

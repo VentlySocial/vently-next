@@ -124,8 +124,8 @@ const config: Config = {
     mapsApiKey: process.env.GOOGLE_MAPS_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
   },
   aws: {
-    region: process.env.AWS_REGION || 'us-west-1',
-    bucketName: process.env.AWS_BUCKET_NAME || 'vently-source-images-bucket-dev',
+    region: process.env.AWS_REGION || 'us-west-2',
+    bucketName: process.env.AWS_BUCKET_NAME || 'vently-raw-images-dev',
     accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
   },

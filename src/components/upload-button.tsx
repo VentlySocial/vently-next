@@ -5,7 +5,7 @@ import { ImageUpload } from "./image-upload";
 
 interface UploadButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
-  onImageUpload: (imageId: string) => void;
+  onImageUpload: (imageId: string, imageBlob: Blob) => void;
 }
 
 export function UploadButton({ className, onImageUpload }: UploadButtonProps) {

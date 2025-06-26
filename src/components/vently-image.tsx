@@ -17,6 +17,10 @@ interface FallbackImageProps extends ImageProps {
     fallbackSrc: string;
 }
 
+export function getVentlyImageUrl(id: string, size: ImageSizes) {
+  return getImageUrl(id, size)
+}
+
 import React, { useState } from 'react';
 import Image, { ImageProps } from 'next/image';
 
