@@ -11,7 +11,7 @@ import { SignedUploadRequest } from '@/infrastructure/aws/image-upload'
 import Image from 'next/image';
 
 interface ImageUploadProps {
-  onImageUpload: (imageId: string) => void
+  onImageUpload: (imageId: string, imageBlob: Blob) => void
   className?: string
   buttonText?: string
 }
@@ -46,19 +46,17 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   }
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
-    const formData = new FormData()
     console.log(uploadData)
-    // Add the file
-    formData.append('file', file)
-    
-    // Add any additional fields from the signed URL response
-    Object.entries(uploadData.fields || {}).forEach(([key, value]) => {
-      formData.append(key, value as string)
-    })
+
+
+    console.log(uploadData.url)
 
     const response = await fetch(uploadData.url, {
-      method: 'POST',
-      body: formData,
+      method: 'PUT',
+      body: file,
+      headers: {
+        'Content-Type': file.type,
+      },
     })
 
     if (!response.ok) {
@@ -163,7 +161,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       );
 
       await uploadToS3(selectedFile, uploadData);
-      onImageUpload(uploadData.imageId);
+      onImageUpload(uploadData.imageId, selectedFile);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);

@@ -1,18 +1,14 @@
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import { EventForm, EventFormContainer } from '../_components';
-import { manageEvent } from './_server-actions/manage-event';
 import { config } from '@/configs/config';
 import { FormState } from '@/types/form-state';
 import { eventService } from '@/dal/services/event-service';
+import { EventFormContainer } from '../../_components/edit/event-form-container';
+import { upsertEvent } from '../../_actions/event';
 
-interface ManageEventPageProps {
-  searchParams: Promise<{ id?: string }>;
-}
-
-export default async function ManageEventPage({ searchParams }: ManageEventPageProps) {
+export default async function EditEventPage({ params }: { params: Promise<{ id?: string }> }) {
   const session = await getSession();
-  const eventId = (await searchParams).id;
+  const eventId = (await params).id;
 
   if (!eventId) {
     // If no event ID is provided, redirect to create page
@@ -48,20 +44,18 @@ export default async function ManageEventPage({ searchParams }: ManageEventPageP
   };
 
   // Create a wrapper function to pass the event ID to the server action
-  const handleManageEvent = async ( prevState: FormState | null, formData: FormData) => {
+  const handleEditEvent = async ( prevState: FormState | null, formData: FormData) => {
     'use server';
-    return manageEvent(eventId, prevState, formData);
+    return upsertEvent(eventId, prevState, formData);
   };
 
   return (
-    <EventFormContainer>
-      <EventForm 
-        apiKey={config.googleMaps.apiKey}
-        apiMapsKey={config.googleMaps.mapsApiKey}
-        onSubmit={handleManageEvent}
-        initialData={initialData}
-        submitButtonText="Update Event"
-      />
-    </EventFormContainer>
+    <EventFormContainer eventFormProps={{
+      apiKey: config.googleMaps.apiKey,
+      apiMapsKey: config.googleMaps.mapsApiKey,
+      onSubmit: handleEditEvent,
+      initialData: initialData,
+      submitButtonText: "Update Event"
+    }} />
   );
 }

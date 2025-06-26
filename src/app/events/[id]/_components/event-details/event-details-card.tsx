@@ -83,7 +83,7 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 
 function EditButton({ id }: { id: string }) {
   return (
-    <Link href={`/events/manage?id=${id}`}>
+    <Link href={`/events/${id}/edit`}>
     <Button variant="outline" className="standard-card-button">
       <div className="relative shrink-0 size-4 mr-2" data-name="Icon / Pen">
         <Pen className="size-4" />
