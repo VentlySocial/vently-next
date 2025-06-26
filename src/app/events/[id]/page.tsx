@@ -18,7 +18,6 @@ export default async function ManageEventPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
   const evt = await eventService.getEventById(id as string);
   if (!evt) {
     redirect('/events');

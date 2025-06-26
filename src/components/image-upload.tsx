@@ -1,12 +1,14 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react';
+
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Upload } from 'lucide-react';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { SignedUploadRequest } from '@/infrastructure/aws/image-upload'
+import Image from 'next/image';
 
 interface ImageUploadProps {
   onImageUpload: (imageId: string) => void
@@ -45,7 +47,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
     const formData = new FormData()
-    
+    console.log(uploadData)
     // Add the file
     formData.append('file', file)
     
@@ -94,10 +96,24 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0])
-      setIsCropDialogOpen(true)
+      setSelectedFile(e.target.files[0]);
+      setImagePreview(URL.createObjectURL(e.target.files[0]));
+      setIsCropDialogOpen(true);
+      // Reset the input value to allow re-selecting the same file
+      if (e.target) {
+        e.target.value = '';
+      }
     }
-  }
+  };
+
+  // Clean up object URLs when component unmounts or image changes
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   const handleCropComplete = async () => {
     if (!completedCrop || !imgRef.current || !previewCanvasRef.current) {
@@ -205,10 +221,14 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
                       minHeight={133}
                       className="w-full h-full"
                     >
-                      <img
+                      <Image
                         ref={imgRef}
                         src={imagePreview || URL.createObjectURL(selectedFile)}
                         alt="Preview"
+
+                      width={600}
+                      height={800}
+                sizes="(max-width: 768px) 100vw, 800px"
                         style={{
                           maxWidth: '100%',
                           maxHeight: '100%',
