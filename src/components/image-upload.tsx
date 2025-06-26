@@ -210,6 +210,10 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
                         ref={imgRef}
                         src={imagePreview || URL.createObjectURL(selectedFile)}
                         alt="Preview"
+
+                      width={600}
+                      height={800}
+                sizes="(max-width: 768px) 100vw, 800px"
                         style={{
                           maxWidth: '100%',
                           maxHeight: '100%',
