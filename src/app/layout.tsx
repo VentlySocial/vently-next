@@ -4,6 +4,7 @@ import './globals.css';
 import { Navbar } from './_components/navbar';
 import { getSession } from '@/lib/session';
 import { Footer } from './_components/footer';
+import MixpanelInitializer from '@/components/mixpanel-initializer';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -49,6 +50,7 @@ export default async function RootLayout({
 
   return (
     <html lang='en' className='dark'>
+              <MixpanelInitializer />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <div className='min-h-screen bg-neutral-950 flex flex-col'>
