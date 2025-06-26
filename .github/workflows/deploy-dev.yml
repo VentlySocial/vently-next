@@ -58,7 +58,7 @@ jobs:
             uses: aws-actions/amazon-ecs-render-task-definition@v1
             with:
                 task-definition: ${{ env.ECS_TASK_DEFINITION }}
-                container-name: vently-web-app-dev
+                container-name: vently-next
                 image: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:dev-latest
 
         -   name: Deploy Amazon ECS task definition
