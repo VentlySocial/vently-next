@@ -93,17 +93,14 @@ export async function createEvent(
     await eventService.createEvent(eventData);
     
     // Revalidate the events page
-    revalidatePath('/events');
-    
-    return { 
-      success: true, 
-      message: 'Event created successfully!',
-    };
+    revalidatePath('/events'); 
   } catch (error) {
     console.error('Error creating event:', error);
     return { 
       success: false, 
       message: error instanceof Error ? error.message : 'Failed to create event',
     };
+  } finally {
+    redirect('/events');
   }
 }

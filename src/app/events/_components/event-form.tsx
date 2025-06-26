@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { Input } from '@/components/ui/input';
 import { ArrowRightIcon, Calendar, MapIcon } from 'lucide-react';
 import { FormAction } from '@/types/form-state';
@@ -79,12 +79,6 @@ export function EventForm({
     endDateTime.setHours(eventEndTime.getHours(), eventEndTime.getMinutes());
   }
 
-  // Show success message and redirect
-  useEffect(() => {
-    if (state.success) {
-      window.location.href = '/events';
-    }
-  }, [state.success]);
 
   return (
     <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
