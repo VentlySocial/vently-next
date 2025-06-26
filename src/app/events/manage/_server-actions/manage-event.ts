@@ -42,6 +42,15 @@ export async function manageEvent(
     if (!address) errors.address = ['Address is required'];
     if (isNaN(latitude) || isNaN(longitude)) errors.coordinates = ['Valid location is required'];
 
+    if(startDate >= endDate) {
+      errors.startDate = ['Start date must be before end date'];
+      return {
+        success: false,
+        message: 'Validation failed from date',
+        errors,
+      };
+    }
+
     if (Object.keys(errors).length > 0) {
       return {
         success: false,

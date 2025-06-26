@@ -11,7 +11,7 @@ import { VentlyButton } from '@/components/vently-button';
 import { TimePicker } from '@/components/time-picker';
 import { DatePicker } from '@/components/date-picker';
 import { LocationPicker } from '@/components/location-picker';
-import { useState } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import StaticMap from '@/components/static-map';
 interface EventFormProps {
   apiKey: string;
@@ -65,10 +65,39 @@ export function EventForm({
   
   const [eventTimezone, setEventTimezone] = useState<string>(initialData.timezone || 'PST');
   const [isFeatured] = useState(initialData.featured || false);
-
+  const [timeError, setTimeError] = useState<string | null>(null);
   const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
-  // Combine date and time for form submission
+  // Validate times whenever they change
+  const validateTimes = useCallback(() => {
+    if (!eventStartTime || !eventEndTime) return true;
+    
+    const start = new Date(eventStartTime);
+    const end = new Date(eventEndTime);
+    
+    if (start >= end) {
+      setTimeError('End time must be after start time');
+      return false;
+    }
+    setTimeError(null);
+    return true;
+  }, [eventStartTime, eventEndTime]);
+
+  // Handle time changes with validation
+  const handleStartTimeChange = (date: Date | null) => {
+    setEventStartTime(date);
+  };
+
+  const handleEndTimeChange = (date: Date | null) => {
+    setEventEndTime(date);
+  };
+
+  // Validate on time changes
+  useEffect(() => {
+    validateTimes();
+  }, [eventStartTime, eventEndTime, validateTimes]);
+
+  // Combine date and time for form submission with validation
   const startDateTime = eventDate ? new Date(eventDate) : new Date();
   if (eventStartTime) {
     startDateTime.setHours(eventStartTime.getHours(), eventStartTime.getMinutes());
@@ -77,11 +106,34 @@ export function EventForm({
   const endDateTime = eventDate ? new Date(eventDate) : new Date();
   if (eventEndTime) {
     endDateTime.setHours(eventEndTime.getHours(), eventEndTime.getMinutes());
+    
+    // If end time is before or equal to start time, assume it's the next day
+    if (endDateTime <= startDateTime) {
+      endDateTime.setDate(endDateTime.getDate() + 1);
+    }
   }
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    if (!validateTimes()) {
+      return;
+    }
+    
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    
+    // Update the hidden input values
+    formData.set('startDate', startDateTime.toISOString());
+    formData.set('endDate', endDateTime.toISOString());
+    
+    // Submit the form
+    formAction(formData);
+  };
 
 
   return (
-    <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
       <input type="hidden" name="startDate" value={startDateTime.toISOString()} />
       <input type="hidden" name="endDate" value={endDateTime.toISOString()} />
       <input type="hidden" name="timezone" value={eventTimezone} />
@@ -116,19 +168,22 @@ export function EventForm({
                 className="start-timepicker" 
                 placeholder="Start Time" 
                 date={eventStartTime} 
-                setDate={setEventStartTime} 
+                setDate={handleStartTimeChange} 
               />
             </div>
             <div className="flex-shrink flex items-center">
               <ArrowRightIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
             </div>
             <div className="flex-1">
-              <TimePicker 
-                className="end-timepicker" 
-                placeholder="End Time" 
-                date={eventEndTime} 
-                setDate={setEventEndTime} 
-              />
+              <div className="w-full">
+                <TimePicker 
+                  className="end-timepicker w-full" 
+                  placeholder="End Time" 
+                  date={eventEndTime} 
+                  setDate={handleEndTimeChange} 
+                />
+          
+              </div>
             </div>
             <div className="flex-shrink">
               <TimezonePicker value={eventTimezone} setValue={setEventTimezone} />
@@ -181,6 +236,13 @@ export function EventForm({
 
         </div>
       </div>
+
+      {state.message && !state.success && (
+        <div className="text-red-500">{state.message}</div>
+      )}
+            {timeError && (
+                  <p className="text-sm text-red-500 mt-1">{timeError}</p>
+                )}
       
       <VentlyButton type="submit" disabled={isPending}>
         {isPending ? 'Saving...' : submitButtonText}
