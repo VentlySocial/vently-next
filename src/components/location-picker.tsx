@@ -62,9 +62,10 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
     }, [setAddress, setCoordinates, apiKey]);
 
     return (
-      <div className="relative">
+      <div className="relative h-10">
         <Input
           type="text"
+          className="h-10"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           ref={inputRef}
