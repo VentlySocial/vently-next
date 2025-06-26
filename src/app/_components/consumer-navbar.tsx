@@ -51,6 +51,7 @@ export default function ConsumerNavBar() {
                 <SelectItem value="all">Anytime</SelectItem>
                 <SelectItem value="today">Today</SelectItem>
                 <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                <SelectItem value="this-week">This Week</SelectItem>
                 <SelectItem value="next-week">Next Week</SelectItem>
                 <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
               </SelectContent>
