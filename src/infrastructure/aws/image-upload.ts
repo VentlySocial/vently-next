@@ -71,7 +71,7 @@ export async function generateSignedUploadRequest(
     fields: {
       'Content-Type': contentType
     },
-    imageId
+    imageId: s3Key
   };
 }
 

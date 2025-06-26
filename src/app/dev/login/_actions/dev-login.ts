@@ -14,6 +14,6 @@ export async function devLogin(formData: FormData) {
         await login('+16505564141')
 
     } else {
-        redirect("/")
+        redirect("/dev/events")
     }
 }
