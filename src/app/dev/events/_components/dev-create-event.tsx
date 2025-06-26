@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import {
   Sheet,
   SheetContent,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -25,6 +26,7 @@ import { UploadButton } from '@/components/upload-button';
 import { DatePicker } from '@/components/date-picker';
 import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -93,10 +95,11 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           Create Event
         </Button>
       </SheetTrigger>
-      <SheetContent className='w-[800px] sm:w-[540px] p-4'>
+      <SheetContent className='w-[800px] sm:w-[540px] p-4 flex flex-col bg-neutral-900'>
         <SheetHeader>
           <SheetTitle>Create New Event</SheetTitle>
         </SheetHeader>
+        <ScrollArea  className="flex-grow max-h-[calc(100vh-200px)]">
         <form
           onSubmit={handleSubmit}
           className='space-y-4 mt-6 flex flex-col gap-4'>
@@ -202,7 +205,11 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             />
           </div>
 
-          <div className='flex gap-2 pt-4'>
+         
+        </form>
+        </ScrollArea>
+        <SheetFooter className="px-6 py-4 border-t">
+        <div className='flex gap-2 pt-4'>
             <VentlyButton type='submit' disabled={isLoading} className='flex-1'>
               {isLoading ? 'Creating...' : 'Create Event'}
             </VentlyButton>
@@ -214,7 +221,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               Cancel
             </Button>
           </div>
-        </form>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
