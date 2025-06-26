@@ -4,13 +4,15 @@ import { EventDTO } from '@/dal/dto/event.dto';
 import { eventService } from '@/dal/services/event-service';
 import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
+
+import { redirect } from 'next/navigation';
 import { FormState } from '@/types/form-state';
 
 export async function manageEvent(
   eventId: string,
-  prevState: FormState | null,
+  prevState: FormState   | null,
   formData: FormData
-): Promise<FormState> {
+){
   try {
     const session = await getSession();
     if (!session) {
@@ -82,15 +84,15 @@ export async function manageEvent(
     revalidatePath('/events');
     revalidatePath(`/events/${eventId}`);
     
-    return { 
-      success: true, 
-      message: 'Event updated successfully!',
-    };
+
+  
   } catch (error) {
     console.error('Error updating event:', error);
     return { 
       success: false, 
       message: error instanceof Error ? error.message : 'Failed to update event',
     };
+  } finally {
+    redirect(`/events/${eventId}`);
   }
 }

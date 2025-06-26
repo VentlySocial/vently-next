@@ -48,7 +48,7 @@ export default async function ManageEventPage({ searchParams }: ManageEventPageP
   };
 
   // Create a wrapper function to pass the event ID to the server action
-  const handleManageEvent = async (prevState: FormState, formData: FormData) => {
+  const handleManageEvent = async ( prevState: FormState | null, formData: FormData) => {
     'use server';
     return manageEvent(eventId, prevState, formData);
   };
