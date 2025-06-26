@@ -105,7 +105,6 @@ export async function upsertEvent(
         organization_id: organizationId!,
         created_by_id: userId!,
         is_event_series: false,
-        
         is_scrapped: false,
         music_genres: [],
         web_links: [],
