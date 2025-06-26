@@ -11,8 +11,10 @@ env:
     ECR_REPOSITORY: vently/vently-next
     ECS_CLUSTER: vently-ecs-dev
     ECS_SERVICE: vently-next
-    ECS_TASK_DEFINITION: aws/task-definition-dev.json
+    ECS_TASK_DEFINITION: .aws/task-definition-dev.json
     WEB_APP_URL: https://dev.ventlylabs.com
+    AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
 jobs:
     build-and-push:
