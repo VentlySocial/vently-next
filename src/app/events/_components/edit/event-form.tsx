@@ -116,27 +116,10 @@ export function EventForm({
     }
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    
-    if (!validateTimes()) {
-      return;
-    }
-    
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    
-    // Update the hidden input values
-    formData.set('startDate', startDateTime.toISOString());
-    formData.set('endDate', endDateTime.toISOString());
-    
-    // Submit the form
-    formAction(formData);
-  };
-
+  
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+    <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
       <input type="hidden" name="startDate" value={startDateTime.toISOString()} />
       <input type="hidden" name="endDate" value={endDateTime.toISOString()} />
       <input type="hidden" name="timezone" value={eventTimezone} />
