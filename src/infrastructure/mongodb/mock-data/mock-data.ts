@@ -2,10 +2,10 @@ import 'server-only';
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
 import { OrganizationStatus, StripeIntegrationStatus, type OrganizationDTO } from '@/dal/dto/organization.dto';
-import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
-import { 
-    EventStatus, 
-    TicketingType, 
+import { UserStatus, OrganizationRole, UserDTO } from '@/dal/dto/user.dto';
+import {
+    EventStatus,
+    TicketingType,
     MusicGenres,
     EventDTO,
 } from '@/dal/dto/event.dto';
@@ -18,121 +18,116 @@ export async function createMockData() {
         await connectToDatabase();
         await attendeeService.clear();
         await eventService.clear();
-        await organizationService.clear();
-        await userService.clear();
         await ticketsService.clear();
 
-        // Create organization data without ID to let MongoDB generate it
-        const organizationData: OrganizationDTO = {
-            name: 'Vently', 
-            status: OrganizationStatus.ACTIVE, 
-            date_created: new Date(),
-            primary_location: {
+
+        let user: UserDTO | null = await userService.getUserByPhoneNumber("+16505564141")
+
+        let organization: OrganizationDTO | null = null
+
+        if (!user) {
+
+            // Create organization data without ID to let MongoDB generate it
+            const organizationData: OrganizationDTO = {
                 name: 'Vently',
-                address: '123 Main St',
-                city: 'San Francisco',
-                state: 'CA',
-                zip_code: '94101',
-                coordinates: {
-                    latitude: 37.7749,
-                    longitude: -122.4194
-                }
-            },
-            stripe_integration_settings: {
-                status: StripeIntegrationStatus.ACTIVE,
-                stripe_account_id: 'acct_123456789',
-            },
-            logo_url: 'https://example.com/logo.png',
-        };
-        
-        const organization = await organizationService.createOrganization(organizationData);
-        
-        if (!organization?.id) {
-            throw new Error('Failed to create organization: missing organization ID');
-        }
-        console.log('Created mock organization', organization);
-
-        // Create mock users (hosts)
-        const user = await userService.createUser({
-            phone_number: '+16505564141',
-            date_created: new Date(),
-            first_name: 'Brian',
-            last_name: 'Hamachek',
-            status: UserStatus.ACTIVE,
-            organizations: [{
-                organization_id: organization.id,
-                role: OrganizationRole.OWNER
-            }]
-        });
-        
-        if (!user?.id) {
-            throw new Error('Failed to create user: missing user ID');
-        }
-        console.log('Created mock user', user);
-
-        const userByPhoneNumber = await userService.getUserByPhoneNumber(
-            '+16505564141'
-        )
-        
-        console.log("Found user by phone number", userByPhoneNumber)
-
-        const userById= await userService.getUserById(
-            user.id
-        )
-
-        console.log("Found user by id", userById)
-
-
-    const events: EventDTO[] = [];
-
-    for (let i = 0; i < 10; i++) {
-
-        const event = await eventService.createEvent({
-            geo_area_name: 'San Francisco',
-            music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
-            ticketing_type: TicketingType.FIRST_PARTY,
-            third_party_ticketing_details: {
-                provider_name: 'Ticketmaster',
-                event_id: 'tm123456',
-                event_page_url: 'https://www.ticketmaster.com/event/123456789',
-                min_price: 10,
-                max_price: 100
-            },
-            location: {
-                name: 'San Francisco',
-                address: '123 Main St',
-                city: 'San Francisco',
-                state: 'CA',
-                zip_code: '94101',
-                coordinates: {
-                    latitude: 37.7749,
-                    longitude: -122.4194
+                status: OrganizationStatus.ACTIVE,
+                date_created: new Date(),
+                primary_location: {
+                    name: 'Vently',
+                    address: '123 Main St',
+                    city: 'San Francisco',
+                    state: 'CA',
+                    zip_code: '94101',
+                    coordinates: {
+                        latitude: 37.7749,
+                        longitude: -122.4194
+                    }
                 },
-    
-            },
-            status: EventStatus.ACTIVE,
-            is_event_series: false,
-            is_scrapped: false,
-            featured: 1 % 3 === 0,
-            name: 'Mock Event ' + i,
-            description: 'This is mock event number ' + i,
-            event_times: {
-                start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
-                end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
-                timezone: 'America/Los_Angeles'
-            },
-            organization_id: organization.id,
-            created_by_id: user.id,
-            flyer_image_id: 'img_12345',
-            web_links: ['https://example.com/event' + i]
-        });
-        
-        if (!event?.id) {
-            throw new Error('Failed to create event: missing event ID');
+                stripe_integration_settings: {
+                    status: StripeIntegrationStatus.ACTIVE,
+                    stripe_account_id: 'acct_123456789',
+                },
+                logo_url: 'https://example.com/logo.png',
+            };
+
+            organization = await organizationService.createOrganization(organizationData);
+
+            if (!organization?.id) {
+                throw new Error('Failed to create organization: missing organization ID');
+            }
+            console.log('Created mock organization', organization);
+
+            user = await userService.createUser({
+                phone_number: '+16505564141',
+                date_created: new Date(),
+                first_name: 'Brian',
+                last_name: 'Hamachek',
+                status: UserStatus.ACTIVE,
+                organizations: [{
+                    organization_id: organization.id,
+                    role: OrganizationRole.OWNER,
+                }]
+            });
+
+            if (!user?.id) {
+                throw new Error('Failed to create user: missing user ID');
+            }
+            console.log('Created mock user', user);
+        } else {
+            organization = await organizationService.getOrganizationById(user!.organizations![0].organization_id)
         }
-        events.push(event);
-        console.log('Created mock event', event);
-    }
+
+
+        const events: EventDTO[] = [];
+
+        for (let i = 0; i < 10; i++) {
+
+            const event = await eventService.createEvent({
+                geo_area_name: 'San Francisco',
+                music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
+                ticketing_type: TicketingType.FIRST_PARTY,
+                third_party_ticketing_details: {
+                    provider_name: 'Ticketmaster',
+                    event_id: 'tm123456',
+                    event_page_url: 'https://www.ticketmaster.com/event/123456789',
+                    min_price: 10,
+                    max_price: 100
+                },
+                location: {
+                    name: 'San Francisco',
+                    address: '123 Main St',
+                    city: 'San Francisco',
+                    state: 'CA',
+                    zip_code: '94101',
+                    coordinates: {
+                        latitude: 37.7749,
+                        longitude: -122.4194
+                    },
+
+                },
+                status: EventStatus.ACTIVE,
+                is_event_series: false,
+                is_scrapped: false,
+                featured: 1 % 3 === 0,
+                name: 'Mock Event ' + i,
+                description: 'This is mock event number ' + i,
+                event_times: {
+                    start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
+                    end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
+                    timezone: 'America/Los_Angeles'
+                },
+                organization_id: organization!.id!,
+                created_by_id: user!.id!,
+                flyer_image_id: 'img_12345',
+                web_links: ['https://example.com/event' + i]
+            });
+
+            if (!event?.id) {
+                throw new Error('Failed to create event: missing event ID');
+            }
+            events.push(event);
+            console.log('Created mock event', event);
+        }
 
         const attendees: AttendeeDTO[] = [{
             phone_number: '+16505564141',
@@ -179,7 +174,7 @@ export async function createMockData() {
             phoneNumber: '+16692049364',
             firstName: 'Aaron',
             lastName: 'Lee',
-            organizationId: organization.id,
+            organizationId: organization!.id!,
             eventId: events[0]!.id!,
             transactionId: '1234567890',
             transactionDate: new Date(),

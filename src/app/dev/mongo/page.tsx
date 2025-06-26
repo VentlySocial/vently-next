@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { VentlyButton } from '@/components/vently-button';
 import { databaseClient } from '@/infrastructure/mongodb/database-client';
 import { createMockDataAction } from './_actions/mock-data';
 import { Suspense } from 'react';
@@ -33,7 +33,7 @@ export default async function MongoTestPage() {
           </Suspense>
         </div>
 
-        <Button onClick={createMockDataAction}>Create Mock Data</Button>
+        <VentlyButton onClick={createMockDataAction}>Create Mock Data</VentlyButton>
       </div>
     </div>
   );
