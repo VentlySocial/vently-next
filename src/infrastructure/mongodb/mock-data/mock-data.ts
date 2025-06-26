@@ -9,6 +9,7 @@ import {
     MusicGenres,
 } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
+import { AttendeeDTO, AttendeeStatus } from '@/dal/dto/attendee.dto';
 
 
 export async function createMockData() {
@@ -56,7 +57,6 @@ export async function createMockData() {
             date_created: new Date(),
             first_name: 'Brian',
             last_name: 'Hamachek',
-            email: 'brian@hamachek.com',
             status: UserStatus.ACTIVE,
             organizations: [{
                 organization_id: organization.id,
@@ -80,10 +80,6 @@ export async function createMockData() {
         )
 
         console.log("Found user by id", userById)
-
-
-
-
 
         const event = await eventService.createEvent({
             geo_area_name: 'San Francisco',
@@ -129,8 +125,59 @@ export async function createMockData() {
         }
         console.log('Created mock event', event);
 
-    
-    
+        const attendees: AttendeeDTO[] = [{
+            phone_number: '+16505564141',
+            first_name: 'Brian',
+            last_name: 'Hamachek',
+            status: AttendeeStatus.ACTIVE,
+            date_created: new Date(),
+            last_active: new Date(),
+        },
+        {
+            phone_number: '+16692049364',
+            first_name: 'Aaron',
+            last_name: 'Lee',
+            status: AttendeeStatus.ACTIVE,
+            date_created: new Date(),
+            last_active: new Date(),
+        },
+        {
+            phone_number: '+16282259675',
+            first_name: 'Cal',
+            status: AttendeeStatus.ACTIVE,
+            date_created: new Date(),
+            last_active: new Date(),
+        },
+        {
+            phone_number: '+14083388377',
+            first_name: 'Gargi',
+            last_name: 'Kand',
+            status: AttendeeStatus.ACTIVE,
+            date_created: new Date(),
+            last_active: new Date(),
+        }]
+
+        const allAttendees: AttendeeDTO[] = [];
+        for (const attendee of attendees) {
+            const createdAttendee = await attendeeService.createAttendee(attendee);
+            allAttendees.push(createdAttendee);
+        }
+
+        console.log("All attendees", allAttendees)
+
+        // Ticket purchasing with stripe hasn't been implemented yet, so we'll just use fake transaction data
+        const ticketSale = await ticketsService.processTicketSale({
+            phoneNumber: '+16692049364',
+            firstName: 'Aaron',
+            lastName: 'Lee',
+            organizationId: organization.id,
+            eventId: event.id,
+            transactionId: '1234567890',
+            transactionDate: new Date(),
+        })
+
+        console.log("Ticket sale", ticketSale)
+
     } catch (error) {
         console.error('Error creating mock data:\n', error);
         throw error;
