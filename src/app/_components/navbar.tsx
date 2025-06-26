@@ -44,7 +44,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
     <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
-          <Link href='/'>
+          <Link href='/' className="hidden md:block">
             <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
           {isDiscoverRoute && <ConsumerNavBar />}
@@ -77,6 +77,13 @@ export function Navbar({ session }: { session?: SessionPayload }) {
                   </UserMenu>
                 </div>
               )}
+            </div>
+          )}
+          {!isProtectedRoute && (
+            <div className='items-center gap-4 hidden md:flex'>
+             <a href="https://about.vently.com/" target="_blank" rel="noopener noreferrer">
+              <VentlyButton>About Vently</VentlyButton>
+             </a>
             </div>
           )}
         </div>

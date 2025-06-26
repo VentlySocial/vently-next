@@ -52,7 +52,7 @@ export function ConsumerEventsGrid({ events }: EventsGridProps) {
       {Array.from({ length: Math.ceil(filteredEvents.length / 4) }).map((_, rowIndex) => (
         <div key={rowIndex} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredEvents.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
-            <Link href={`/e/${event.id}`} key={event.id}>
+            <Link href={event.third_party_ticketing_details?.event_page_url || `/e/${event.id}`} key={event.id}>
               <ConsumerEventCard evt={event} />
             </Link>
           ))}
