@@ -36,3 +36,4 @@ export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload:
     </div>
   </div>
   );
+}

@@ -21,13 +21,13 @@ export default function ConsumerNavBar() {
     <header className="p-4 w-full">
       <nav className="mx-auto flex max-w-sm items-center justify-between rounded-full border border-zinc-600 bg-neutral-900 p-2 backdrop-blur-lg w-full">
         <div className="flex items-center gap-1 w-full">
-          <div className="items-center w-full gap-1 flex">
+          <div className="flex items-center w-full gap-1">
             <Select value={genre} onValueChange={(value) => {
               const params = new URLSearchParams(searchParams)
               params.set('genre', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-48 h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <SelectTrigger className="w-full h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -44,14 +44,15 @@ export default function ConsumerNavBar() {
               params.set('date', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-32 h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <SelectTrigger className="w-full h-9 bg-transparent border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Anytime</SelectItem>
                 <SelectItem value="today">Today</SelectItem>
-                <SelectItem value="this-week">This week</SelectItem>
-                <SelectItem value="this-month">This Month</SelectItem>
+                <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                <SelectItem value="next-week">Next Week</SelectItem>
+                <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
               </SelectContent>
             </Select>
           </div>
