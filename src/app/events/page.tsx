@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { getSession } from '@/lib/session';
 import DashboardContainer from './_components/dashboard-container';
 import { redirect } from 'next/navigation';

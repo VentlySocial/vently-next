@@ -1,43 +1,52 @@
-import { Calendar, Clock } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, MapPin } from 'lucide-react';
+import { EventDTO } from '@/dal/dto/event.dto';
+import { VentlyImage } from '@/components/vently-image';
+import moment from 'moment';
 
-export function ConsumerEventCard({evt}: {evt: EventDTO}) {
-
+export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
   return (
-    <Card
-      className={`relative py-0 bg-neutral-900 w-full overflow-hidden  transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] hover:bg-neutral-800 cursor-pointer border border-dashed border-white/40`}>
-      <div className='relative'>
-        <div
-          className='aspect-[1200/1800] bg-cover bg-center bg-no-repeat'
-          style={{ backgroundImage: `url(/mock/${evt.flyer_image_id})` }}
+    <Card className='relative py-0 w-full rounded-2xl border bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] hover:bg-neutral-800'>
+      <div className='relative h-[435px]'>
+        <VentlyImage
+          id={evt.flyer_image_id || ''}
+          alt='Event Image'
+          fill
+          className='object-cover h-[435px]'
         />
-        {(evt.status === EventStatus.DRAFT) && (
-          <div className='absolute inset-0 bg-black/60' />
-        )}
+        <div className='absolute top-4 left-4 flex flex-col gap-2'>
+          {evt.featured ? (
+            <Badge
+              variant='outline'
+              className='bg-yellow-400/80 text-black h-7 px-2.5  text-lg font-large'>
+              Vently Pick
+            </Badge>
+          ) : null}
+        </div>
       </div>
-
-      <CardContent className='p-6 flex flex-col gap-3'>
-        {/* Event Title */}
-        <div>
-          <h3 className='text-xl font-semibold text-neutral-50 mb-1.5 leading-none truncate'>
+      <CardContent className='p-3'>
+        <div className='flex flex-col gap-4'>
+          <h3 className='text-base font-semibold text-card-foreground leading-tight text-ellipsis overflow-hidden'>
             {evt.name}
           </h3>
-
-          {/* Date and Time */}
-          <div className='flex items-center gap-2 text-sm text-neutral-400'>
-            <div className='flex items-center gap-2'>
-              <Calendar className='size-4' strokeWidth={1.5} />
-              <span>{evt.event_times.start_date.toLocaleDateString()}</span>
+          <Separator />
+          <div className='flex flex-col gap-2 pt-2'>
+            <div className='flex w-full justify-between items-start'>
+              <div className='flex items-start gap-2'>
+                <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
+                <p className='text-sm text-muted-foreground'>
+                  {moment(evt.event_times.start_date).calendar()}
+                </p>
+              </div>
             </div>
             <div className='flex items-center gap-2'>
-              <Clock className='size-4' strokeWidth={1.5} />
-              <span>{evt.event_times.start_date.toLocaleTimeString()}</span>
+              <MapPin className='h-4 w-4 text-muted-foreground flex-shrink-0' />
+              <p className='text-sm text-muted-foreground'>1015 Folsom</p>
             </div>
           </div>
         </div>
-
-       
       </CardContent>
     </Card>
   );

@@ -7,6 +7,7 @@ import {
     EventStatus, 
     TicketingType, 
     MusicGenres,
+    EventDTO,
 } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
 import { AttendeeDTO, AttendeeStatus } from '@/dal/dto/attendee.dto';
@@ -81,6 +82,11 @@ export async function createMockData() {
 
         console.log("Found user by id", userById)
 
+
+    const events: EventDTO[] = [];
+
+    for (let i = 0; i < 10; i++) {
+
         const event = await eventService.createEvent({
             geo_area_name: 'San Francisco',
             music_genres: [MusicGenres.TECHNO, MusicGenres.HOUSE],
@@ -107,23 +113,26 @@ export async function createMockData() {
             status: EventStatus.ACTIVE,
             is_event_series: false,
             is_scrapped: false,
-            name: 'Mock Event',
-            description: 'This is a mock event',
+            featured: 1 % 3 === 0,
+            name: 'Mock Event ' + i,
+            description: 'This is mock event number ' + i,
             event_times: {
-                start_date: new Date(),
-                end_date: new Date(new Date().getTime() + 60 * 60 * 1000),
+                start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
+                end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
                 timezone: 'America/Los_Angeles'
             },
             organization_id: organization.id,
             created_by_id: user.id,
             flyer_image_id: 'img_12345',
-            web_links: ['https://example.com/event1']
+            web_links: ['https://example.com/event' + i]
         });
         
         if (!event?.id) {
             throw new Error('Failed to create event: missing event ID');
         }
+        events.push(event);
         console.log('Created mock event', event);
+    }
 
         const attendees: AttendeeDTO[] = [{
             phone_number: '+16505564141',
@@ -171,7 +180,7 @@ export async function createMockData() {
             firstName: 'Aaron',
             lastName: 'Lee',
             organizationId: organization.id,
-            eventId: event.id,
+            eventId: events[0]!.id!,
             transactionId: '1234567890',
             transactionDate: new Date(),
         })

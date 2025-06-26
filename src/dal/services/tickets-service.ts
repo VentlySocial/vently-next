@@ -2,7 +2,7 @@ import { BaseService, ServiceError } from './base-service';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
 import { TicketDocument, TicketModel, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
 import { TicketsRepository, ticketsRepository } from '../repositories/tickets-repository';
-import { attendeeService } from '.';
+import { attendeeService } from './attendee-service';
 import { AttendeeDTO, AttendeeStatus } from '../dto/attendee.dto';
 
 export class TicketsService extends BaseService<
@@ -18,6 +18,11 @@ export class TicketsService extends BaseService<
 
     async checkInTickets(eventId: string, attendeeId: string, ticketTierId: string, checkInCount: number): Promise<TicketDTO | null> {
         return this.repository.checkInTickets(eventId, attendeeId, ticketTierId, checkInCount);
+    }
+
+
+    async getTicketsByEvent(eventId: string): Promise<TicketDTO[]> {
+        return this.repository.getTicketsByEvent(eventId);
     }
 
     async getTicketsByAttendeeAndEvent(attendeeId: string, eventId: string): Promise<TicketDTO[]> {

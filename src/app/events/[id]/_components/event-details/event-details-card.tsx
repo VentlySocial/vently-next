@@ -8,8 +8,10 @@ import { Calendar, MoreVertical, ShareIcon, Pen, TrashIcon, CopyIcon, MapPin, Ch
 import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import Link from "next/link";
 
 interface EventDetailsCardProps {
+  id: string;
   name: string;
   image_url: string | null;
   description: string;
@@ -79,14 +81,16 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 
 
 
-function EditButton() {
+function EditButton({ id }: { id: string }) {
   return (
+    <Link href={`/events/${id}/edit`}>
     <Button variant="outline" className="standard-card-button">
       <div className="relative shrink-0 size-4 mr-2" data-name="Icon / Pen">
         <Pen className="size-4" />
       </div>
       Edit
     </Button>
+    </Link>
   );
 }
 
@@ -251,6 +255,7 @@ function EventDescription({ description }: { description: string }) {
 }
 
 export default function EventDetailsCard({
+  id,
   name,
   image_url,
   description,
@@ -283,7 +288,7 @@ export default function EventDetailsCard({
                           </div>
                           <div className="opacity-60 relative shrink-0">
                             <div className="box-border content-stretch flex flex-row items-center justify-start p-0 relative gap-2">
-                              <EditButton />
+                              <EditButton id={id} />
                               <MoreOptionsButton />
                             </div>
                           </div>

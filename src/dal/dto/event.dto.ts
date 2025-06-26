@@ -48,37 +48,18 @@ export enum TicketTransactionStatus {
 }
 
 export enum MusicGenres {
-    TECHNO = 'techno',
-    HOUSE = 'house',
-    TRANCE = 'trance',
-    DUBSTEP = 'dubstep',
-    DRUM_AND_BASS = 'drum_and_bass',
-    AMBIENT = 'ambient',
-    ELECTRONIC = 'electronic',
-    HIP_HOP = 'hip_hop',
-    RAP = 'rap',
-    ROCK = 'rock',
-    METAL = 'metal',
-    PUNK = 'punk',
-    JAZZ = 'jazz',
-    BLUES = 'blues',
-    COUNTRY = 'country',
-    FOLK = 'folk',
-    POP = 'pop',
-    R_AND_B = 'r_and_b',
-    REGGAE = 'reggae',
-    DANCEHALL = 'dancehall',
-    WORLD = 'world',
-    CLASSICAL = 'classical',
-    EXPERIMENTAL = 'experimental',
-    INDUSTRIAL = 'industrial',
-    HARDCORE = 'hardcore',
-    BREAKBEAT = 'breakbeat',
-    GARAGE = 'garage',
-    GRIME = 'grime',
-    TRAP = 'trap',
-    FUTURE_BASS = 'future_bass',
-    OTHER = 'other'
+    COUNTRY = 'Country',
+    DUBSTEP = 'Dubstep',
+    ELECTRONIC = 'Electronic',
+    HIP_HOP = 'Hip Hop',
+    HOUSE = 'House',
+    JAZZ = 'Jazz',
+    POP = 'Pop',
+    R_AND_B = 'R&B',
+    REGGAE = 'Reggae',
+    ROCK = 'Rock',
+    TECHNO = 'Techno',
+    OTHER = 'Other'
 }
 
 export interface LineupEntry {
@@ -122,7 +103,7 @@ export interface TicketTier {
 
 export interface TicketTransaction {
     id: string;
-    user_id: string;
+    attendee_id: string;
     transaction_status: TicketTransactionStatus;
     payment_provider: PaymentProvider;
     external_transaction_id?: string;
@@ -172,4 +153,5 @@ export interface EventDTO extends BaseDTO {
     event_series_parent_id?: string;
     is_scrapped: boolean;
     created_by_id: string;
+    featured?: boolean;
 }
