@@ -62,6 +62,9 @@ export interface Config {
   },
   mixpanel: {
     token: string;
+  },
+  openai: {
+    key: string;
   }
 }
 
@@ -137,6 +140,9 @@ const config: Config = {
   },
   mixpanel: {
     token: "b6459499719e3ec58e05053cf82db316"
+  },
+  openai: {
+    key: process.env.OPENAI_KEY || '',
   }
 };
 

@@ -1,20 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverComponentsHmrCache: false,
+  },
   output: "standalone",
   images: {
-    domains: [
-      'maps.googleapis.com',
-      'maps.gstatic.com',
-      'lh3.googleusercontent.com',
-      'maps.google.com',
-      '*.googleapis.com',
-      '*.gstatic.com',
-      '*.google.com',
-      '*.googleusercontent.com',
-      'images.dev.vently.com',  // Add your main domain here
-    '*.vently.com'     
-    ],
     remotePatterns: [
       {
         protocol: 'https',
