@@ -7,6 +7,7 @@ import { Calendar, MapPin } from 'lucide-react';
 import { EventDTO } from '@/dal/dto/event.dto';
 import { VentlyImage } from '@/components/vently-image';
 import moment from 'moment';
+import { ImageSizes } from '@/lib/images';
 
 export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
 
@@ -28,6 +29,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
           id={evt.flyer_image_id || ''}
           alt='Event Image'
           fill
+          size={ImageSizes.LARGE}
           className='object-cover h-[435px]'
         />
         <div className='absolute top-4 left-4 flex flex-col gap-2'>
