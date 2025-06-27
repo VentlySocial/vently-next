@@ -160,8 +160,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         selectedFile.size
       );
 
-      await uploadToS3(selectedFile, uploadData);
-      onImageUpload(uploadData.imageId, selectedFile);
+      const id = await uploadToS3(selectedFile, uploadData);
+      onImageUpload(id, selectedFile);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);
