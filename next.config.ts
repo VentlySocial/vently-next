@@ -36,10 +36,7 @@ const nextConfig: NextConfig = {
         hostname: '**.vently.com',  // Specific to your domain
       }
     ],
-  },
-  env: {
-    IMAGES_BASE_URL: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
-  },
+  }
 };
 
 export default nextConfig;
