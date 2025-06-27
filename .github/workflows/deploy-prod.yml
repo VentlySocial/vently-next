@@ -1,7 +1,9 @@
 name: Deploy to Development ECR
 
 on:
-    workflow_dispatch:
+    push:
+        branches:
+        - main
 
 env:
     AWS_REGION: us-west-2
