@@ -1,6 +1,6 @@
 import mixpanel from 'mixpanel-browser';
  
-const MIXPANEL_TOKEN = "b6459499719e3ec58e05053cf82db316"
+const MIXPANEL_TOKEN = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
  
 export const initMixpanel = () => {
   if (!MIXPANEL_TOKEN) {
