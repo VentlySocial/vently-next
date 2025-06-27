@@ -39,6 +39,7 @@ const userSchema = new Schema<UserDocument, UserModelType>({
   email: {
     type: String,
     required: false,
+    sparse: true,
   },
   first_name: { 
     type: String,
