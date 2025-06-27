@@ -29,7 +29,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: new URL(process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/').hostname,
+        hostname: 'images.dev.vently.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.vently.com',
       },
       {
         protocol: 'https',
