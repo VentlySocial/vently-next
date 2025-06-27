@@ -6,7 +6,7 @@ export enum ImageSizes {
 }
 
 const getImageUrl = (id: string, size: ImageSizes) : string => {
-    return `${process.env.IMAGES_BASE_URL}${size}/${id}.jpg`
+    return `${process.env.IMAGES_BASE_URL}${size}/${id}`
 }
 
 export { getImageUrl }

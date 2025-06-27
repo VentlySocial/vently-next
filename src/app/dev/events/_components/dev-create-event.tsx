@@ -148,7 +148,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           Create Event
         </Button>
       </SheetTrigger>
-      <SheetContent className='w-[800px] sm:w-[540px] p-4 flex flex-col bg-neutral-900'>
+      <SheetContent className='p-4 flex flex-col bg-neutral-900'>
         <SheetHeader>
           <SheetTitle>Create New Event</SheetTitle>
         </SheetHeader>
