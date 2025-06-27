@@ -2,9 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { UploadFlyer } from "./upload-flyer";
-import { EventForm, EventFormProps } from "./event-form";
-import { getVentlyImageUrl } from "@/components/vently-image";
-import { ImageSizes } from "@/lib/images";
+import { EventFormProps } from "./event-form";
+import EventForm from "./event-form";
 
 export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormProps}){
   const [imageUrl, setImageUrl] = useState<string>("/create-event.jpg");
