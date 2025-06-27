@@ -11,7 +11,9 @@ const nextConfig: NextConfig = {
       '*.googleapis.com',
       '*.gstatic.com',
       '*.google.com',
-      '*.googleusercontent.com'
+      '*.googleusercontent.com',
+      'images.dev.vently.com',  // Add your main domain here
+    '*.vently.com'     
     ],
     remotePatterns: [
       {
@@ -38,6 +40,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: new URL(process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/').hostname,
       },
+      {
+        protocol: 'https',
+        hostname: '**',  // This allows all HTTPS domains
+      },
+      {
+        protocol: 'https',
+        hostname: '**.vently.com',  // Specific to your domain
+      }
     ],
   },
   env: {
