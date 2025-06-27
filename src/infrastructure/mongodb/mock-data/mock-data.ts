@@ -2,7 +2,7 @@ import 'server-only';
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
 import { OrganizationStatus, StripeIntegrationStatus, type OrganizationDTO } from '@/dal/dto/organization.dto';
-import { UserStatus, OrganizationRole, UserDTO } from '@/dal/dto/user.dto';
+import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import {
     EventStatus,
     TicketingType,
