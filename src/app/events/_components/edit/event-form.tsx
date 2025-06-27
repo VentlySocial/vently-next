@@ -2,17 +2,20 @@
 
 import { useActionState } from 'react';
 import { Input } from '@/components/ui/input';
-import { ArrowRightIcon, Calendar, MapIcon } from 'lucide-react';
 import { FormAction } from '@/types/form-state';
-import { Textarea } from '@/components/ui/textarea';
-import { TimezonePicker } from '@/components/timezone-picker';
-import { Clock, MapPin, TextIcon } from 'lucide-react';
 import { VentlyButton } from '@/components/vently-button';
-import { TimePicker } from '@/components/time-picker';
-import { DatePicker } from '@/components/date-picker';
-import { LocationPicker } from '@/components/location-picker';
-import { useState, useCallback, useEffect } from 'react';
-import StaticMap from '@/components/static-map';
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, useForm } from "react-hook-form"
+import { z } from 'zod';
+import { FormField,
+  FormControl,
+  FormDescription,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+
 export interface EventFormProps {
   apiKey: string;
   apiMapsKey: string;
@@ -33,6 +36,15 @@ export interface EventFormProps {
   flyerImageId?: string | null;
 }
 
+const eventFormSchema = z.object({
+  eventName: z.string().min(1, {
+    message: "Event name is required",
+  }).max(50, {
+    message: "Event name must be less than 50 characters",
+  }),
+});
+
+
 export function EventForm({ 
   apiKey, 
   apiMapsKey, 
@@ -41,36 +53,17 @@ export function EventForm({
   submitButtonText = 'Save & Continue',
   flyerImageId
 }: EventFormProps) {
-  const [address, setAddress] = useState(initialData.address || '');
-  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
-    initialData.latitude && initialData.longitude 
-      ? { lat: initialData.latitude, lng: initialData.longitude } 
-      : null
-  );
-  
-  const [eventDate, setEventDate] = useState<Date | null>(initialData.startDate || (() => {
-    const now = new Date();
-    now.setHours(12, 0, 0, 0);
-    return now;
-  }));
-  
-  const [eventStartTime, setEventStartTime] = useState<Date | null>(initialData.startDate || (() => {
-    const now = new Date();
-    now.setHours(12, 0, 0, 0);
-    return now;
-  }));
-  
-  const [eventEndTime, setEventEndTime] = useState<Date | null>(initialData.endDate || (() => {
-    const now = new Date();
-    now.setHours(14, 0, 0, 0);
-    return now;
-  }));
-  
-  const [eventTimezone, setEventTimezone] = useState<string>(initialData.timezone || 'PST');
-  const [isFeatured] = useState(initialData.featured || false);
-  const [timeError, setTimeError] = useState<string | null>(null);
+
+  const form = useForm<z.infer<typeof eventFormSchema>>({
+    resolver: zodResolver(eventFormSchema),
+    defaultValues: {
+      eventName: initialData.name || "",
+    },
+  })
+
   const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
+<<<<<<< Updated upstream
   // Validate times whenever they change
   const validateTimes = useCallback(() => {
     if (!eventStartTime || !eventEndTime) return true;
@@ -251,23 +244,61 @@ export function EventForm({
             </div>
           </div>
 
+=======
+  function onSubmitForm(values: z.infer<typeof eventFormSchema>) {
+    try {
+      const formData = new FormData();
+      formData.set('eventName', values.eventName);
+      formData.set('latitude', initialData.latitude?.toString() || '');
+      formData.set('longitude', initialData.longitude?.toString() || '');
+      formData.set('featured', initialData.featured ? 'on' : 'off');
+      formData.set('imageId', initialData.flyerImageId || '');
+      
+      formAction(formData);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  try {
+    return (
+      <Form {...form} key="event-form">
+        <form onSubmit={form.handleSubmit(onSubmitForm)} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+          <FormField
+            control={form.control}
+            name="eventName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Event Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Event Name" type="text" {...field} />
+                  </FormControl>
+                  <FormDescription>Input your event name</FormDescription>
+                  <FormMessage />
+              </FormItem>
+            )}
+          />
+          <VentlyButton type="submit" disabled={isPending}>
+            {isPending ? 'Saving...' : submitButtonText}
+          </VentlyButton>
+        </form>
+      </Form>
+    );
+  } catch (error) {
+    console.error('Form context error:', error);
+    return (
+      <div className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+        <div className="text-center">
+          <p>Form is loading...</p>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="mt-4 px-4 py-2 bg-blue-500 text-white rounded"
+          >
+            Retry
+          </button>
+>>>>>>> Stashed changes
         </div>
       </div>
-
-      {state.message && !state.success && (
-        <div className="text-red-500">{state.message}</div>
-      )}
-            {timeError && (
-                  <p className="text-sm text-red-500 mt-1">{timeError}</p>
-                )}
-      
-      <VentlyButton type="submit" disabled={isPending}>
-        {isPending ? 'Saving...' : submitButtonText}
-      </VentlyButton>
-      
-      {state.message && !state.success && (
-        <div className="text-red-500">{state.message}</div>
-      )}
-    </form>
-  );
+    );
+  }
 }
