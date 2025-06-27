@@ -8,6 +8,7 @@ import { getSession } from "@/lib/session"
 import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from 'uuid';
+import { setTimeout } from "timers/promises";
 
 export interface DevCreateEventFormData {
     name: string
@@ -125,6 +126,7 @@ export async function getImage(prompt: string) : Promise<string | null> {
             },
           })
 
+        await setTimeout(10000)
 
         console.log(response);
         if (response.ok) {
