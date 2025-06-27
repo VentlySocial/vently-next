@@ -130,9 +130,9 @@ export interface EventDTO extends BaseDTO {
     music_genres?: MusicGenres[];
     ticketing_type?: TicketingType;
     third_party_ticketing_details?: {
-        provider_name: string;
+        provider_name?: string;
         event_id?: string;
-        event_page_url: string;
+        event_page_url?: string;
         min_price?: number;
         max_price?: number;
     };

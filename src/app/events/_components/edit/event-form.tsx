@@ -77,11 +77,17 @@ export function EventForm({
     
     const start = new Date(eventStartTime);
     const end = new Date(eventEndTime);
+    console.log(start)
+    console.log(end)
+    // If end time is in AM and start time is in PM, it's valid (next day)
+    const isEndNextDay = end.getHours() < 12 && start.getHours() >= 12;
     
-    if (start >= end) {
+    // If times are on the same day, end time must be after start time
+    if (!isEndNextDay && start >= end) {
       setTimeError('End time must be after start time');
       return false;
     }
+    
     setTimeError(null);
     return true;
   }, [eventStartTime, eventEndTime]);
@@ -101,44 +107,50 @@ export function EventForm({
   }, [eventStartTime, eventEndTime, validateTimes]);
 
   // Combine date and time for form submission with validation
-  const startDateTime = eventDate ? new Date(eventDate) : new Date();
+  const now = new Date();
+  const startDateTime = eventDate ? new Date(eventDate) : new Date(now);
+  
   if (eventStartTime) {
-    startDateTime.setHours(eventStartTime.getHours(), eventStartTime.getMinutes());
+    startDateTime.setHours(
+      eventStartTime.getHours(),
+      eventStartTime.getMinutes(),
+      0,
+      0
+    );
   }
 
-  const endDateTime = eventDate ? new Date(eventDate) : new Date();
+  const endDateTime = eventDate ? new Date(eventDate) : new Date(now);
+  
   if (eventEndTime) {
-    endDateTime.setHours(eventEndTime.getHours(), eventEndTime.getMinutes());
+    endDateTime.setHours(
+      eventEndTime.getHours(),
+      eventEndTime.getMinutes(),
+      0,
+      0
+    );
     
-    // If end time is before or equal to start time, assume it's the next day
-    if (endDateTime <= startDateTime) {
+    // If end time is in AM and start time is in PM, assume it's the next day
+    const isEndNextDay = eventEndTime.getHours() < 12 && 
+                        eventStartTime && 
+                        eventStartTime.getHours() >= 12;
+    
+    if (isEndNextDay || endDateTime <= startDateTime) {
       endDateTime.setDate(endDateTime.getDate() + 1);
     }
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    
-    if (!validateTimes()) {
-      return;
-    }
-    
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    
-    // Update the hidden input values
-    formData.set('startDate', startDateTime.toISOString());
-    formData.set('endDate', endDateTime.toISOString());
-    
-    // Submit the form
-    formAction(formData);
+
+
+  // Ensure dates are valid before rendering
+  const formatDateForInput = (date: Date | null) => {
+    if (!date || isNaN(date.getTime())) return '';
+    return date.toISOString();
   };
 
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
-      <input type="hidden" name="startDate" value={startDateTime.toISOString()} />
-      <input type="hidden" name="endDate" value={endDateTime.toISOString()} />
+    <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+      <input type="hidden" name="startDate" value={formatDateForInput(startDateTime)} />
+      <input type="hidden" name="endDate" value={formatDateForInput(endDateTime)} />
       <input type="hidden" name="timezone" value={eventTimezone} />
       <input type="hidden" name="latitude" value={coordinates?.lat || ''} />
       <input type="hidden" name="longitude" value={coordinates?.lng || ''} />
