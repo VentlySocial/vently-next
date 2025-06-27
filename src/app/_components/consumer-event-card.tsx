@@ -42,7 +42,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
       </div>
       <CardContent className='p-3'>
         <div className='flex flex-col gap-4'>
-          <h3 className='text-base font-semibold text-card-foreground leading-tight text-ellipsis overflow-hidden'>
+          <h3 className='text-base font-semibold text-card-foreground leading-tight truncate'>
             {evt.name}
           </h3>
           <Separator />
