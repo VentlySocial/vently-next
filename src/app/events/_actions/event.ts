@@ -110,7 +110,7 @@ export async function upsertEvent(
       };
       await eventService.createEvent(createData as EventDTO);
       revalidatePath('/events');
-      redirect('/events');
+
     }
     // Should never reach here
     return { success: true, message: 'Success' };
@@ -120,6 +120,8 @@ export async function upsertEvent(
       success: false,
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
+  } finally {
+    redirect('/events');
   }
 }
 
