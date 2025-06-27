@@ -164,15 +164,7 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
     },
     required: false,
     default: null,
-    validate: {
-      validator: function(v: any) {
-        if (this.ticketing_type === TicketingType.THIRD_PARTY) {
-          return v && v.provider_name && v.event_page_url;
-        }
-        return true;
-      },
-      message: 'Provider name and event page URL are required for third-party ticketing'
-    }
+
   },
   event_times: {
     start_date: { type: Date, required: true },
