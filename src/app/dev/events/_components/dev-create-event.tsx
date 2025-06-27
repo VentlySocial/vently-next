@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,65 +27,118 @@ import { DatePicker } from '@/components/date-picker';
 import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useState, useCallback, useEffect } from 'react';
+
+interface FormState {
+  success: boolean;
+  message: string;
+  errors?: Record<string, string[]>;
+}
+
+interface EventFormData {
+  name: string;
+  genres: string;
+  start_date: string;
+  flyer_image_id: string;
+  platform: string;
+  ticket_url: string;
+  location: string;
+}
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
   const [imageUrl, setImageUrl] = useState<string>('/create-event.jpg');
   const [imageId, setImageId] = useState<string>('');
   const [startDate, setStartDate] = useState<Date>(new Date());
-  const [startTime, setStartTime] = useState<Date>(new Date());
+  const [startTime, setStartTime] = useState<Date>(() => {
+    const now = new Date();
+    now.setHours(12, 0, 0, 0);
+    return now;
+  });
+  const [endTime, setEndTime] = useState<Date>(() => {
+    const now = new Date();
+    now.setHours(14, 0, 0, 0);
+    return now;
+  });
+  const [timeError, setTimeError] = useState<string | null>(null);
+  
+  const handleFormSubmit = async (prevState: FormState, formData: FormData): Promise<FormState> => {
+    try {
+      if (!validateTimes()) {
+        return { success: false, message: 'Please fix the validation errors' };
+      }
 
-  const [startDateTime, setStartDateTime] = useState<Date>(new Date());
 
+      const formDataObj = Object.fromEntries(formData.entries());
+      const data: EventFormData = {
+        name: formDataObj.name as string,
+        genres: formDataObj.genres as string,
+        start_date: formatDateForInput(combineDateAndTime(startDate, startTime)),
+        flyer_image_id: imageId,
+        platform: formDataObj.platform as string,
+        ticket_url: formDataObj.ticket_url as string,
+        location: formDataObj.location as string,
+      };
 
-  const updateDate = (date: Date) => {
-    setStartDate(date)
-    
-    const combinedDateTime = new Date(startDate);
-    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
-    setStartDateTime(combinedDateTime);
-  }
+      const result = await createEvent(data);
+      
+      if (result.success) {
+        onChange();
+        setIsOpen(false);
+        return { success: true, message: 'Event created successfully' };
+      }
 
-  const updateTime = (date: Date) => {
-    setStartTime(date)
-    
-    const combinedDateTime = new Date(startDate);
-    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
-    setStartDateTime(combinedDateTime);
-  }
-
-  const onImageUploaded = (imageId: string, imageBlob: Blob) => {
-    setImageUrl(URL.createObjectURL(imageBlob));
-    setImageId(imageId);
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsLoading(true);
-
-    const formData = new FormData(event.currentTarget);
-
-    const result = await createEvent({
-      name: formData.get('name') as string,
-      genres: formData.get('genres') as string,
-      start_date: formData.get('start_date') as string,
-      flyer_image_id: formData.get('flyer_image_id') as string,
-      platform: formData.get('platform') as string,
-      ticket_url: formData.get('ticket_url') as string,
-      location: formData.get('location') as string,
-    });
-
-    if (result.success) {
-      setIsOpen(false);
-      onChange()
-    } else {
-      console.error('Failed to create event:', result.error);
+      return { success: false, message: result.error || 'Failed to create event' };
+    } catch (error) {
+      console.error('Error creating event:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'An error occurred while creating the event',
+      };
     }
+  };
 
-    setIsLoading(false);
-  }
+  const [state, formAction, isPending] = useActionState(handleFormSubmit, { success: false, message: '' });
+
+  const validateTimes = useCallback(() => {
+    if (!startTime || !endTime) return true;
+    
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    
+    // If end time is in AM and start time is in PM, it's valid (next day)
+    const isEndNextDay = end.getHours() < 12 && start.getHours() >= 12;
+    
+    // If times are on the same day, end time must be after start time
+    if (!isEndNextDay && start >= end) {
+      setTimeError('End time must be after start time');
+      return false;
+    }
+    
+    setTimeError(null);
+    return true;
+  }, [startTime, endTime]);
+
+  useEffect(() => {
+    validateTimes();
+  }, [startTime, endTime, validateTimes]);
+
+  const onImageUploaded = (newImageId: string, imageBlob: Blob) => {
+    setImageUrl(URL.createObjectURL(imageBlob));
+    setImageId(newImageId);
+  };
+
+  const formatDateForInput = (date: Date | null) => {
+    if (!date || isNaN(date.getTime())) return '';
+    return date.toISOString();
+  };
+
+  const combineDateAndTime = (date: Date, time: Date) => {
+    const combined = new Date(date);
+    combined.setHours(time.getHours(), time.getMinutes(), 0, 0);
+    return combined;
+  };
+
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -99,10 +152,21 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
         <SheetHeader>
           <SheetTitle>Create New Event</SheetTitle>
         </SheetHeader>
-        <ScrollArea  className="flex-grow max-h-[calc(100vh-200px)]">
-        <form
-          onSubmit={handleSubmit}
-          className='space-y-4 mt-6 flex flex-col gap-4'>
+        <ScrollArea className="flex-grow max-h-[calc(100vh-200px)]">
+          <form 
+            action={formAction}
+            className='space-y-4 mt-6 flex flex-col gap-4'
+            id="event-form"
+    
+          >
+                 <VentlyButton 
+              type='submit' 
+              form='event-form' 
+
+              className='flex-1'
+            >
+              {isPending ? 'Creating...' : 'Create Event'}
+            </VentlyButton>
           <div className='space-y-2'>
             <Label htmlFor='name'>Event Name</Label>
             <Input
@@ -133,25 +197,28 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           </div>
 
           <div className='space-y-2'>
-          <Label htmlFor='start_date'>Date</Label>
+            <Label htmlFor='start_date'>Date & Time</Label>
             <div className='flex flex-row gap-2 w-full'>
-
               <DatePicker
                 date={startDate}
-                setDate={(e) => updateDate(e ?? new Date())}
+                setDate={(date) => date && setStartDate(date)}
                 className='w-full'
               />
               <TimePicker
                 date={startTime}
-                setDate={(e) => updateTime(e ?? new Date())}
+                setDate={(date) => date && setStartTime(date)}
                 className='w-full'
                 placeholder='Start Time'
               />
-              <Input
-                type='hidden'
-                name='start_date'
-                value={startDateTime.toISOString()}
+              <TimePicker
+                date={endTime}
+                setDate={(date) => date && setEndTime(date)}
+                className='w-full'
+                placeholder='End Time'
               />
+              {timeError && (
+                <p className="text-sm text-red-500 col-span-3">{timeError}</p>
+              )}
             </div>
           </div>
 
@@ -206,21 +273,25 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           </div>
 
          
-        </form>
+          </form>
         </ScrollArea>
         <SheetFooter className="px-6 py-4 border-t">
-        <div className='flex gap-2 pt-4'>
-            <VentlyButton type='submit' disabled={isLoading} className='flex-1'>
-              {isLoading ? 'Creating...' : 'Create Event'}
-            </VentlyButton>
+          <div className='flex gap-2 pt-4 w-full'>
+       
             <Button
               type='button'
               variant='outline'
               onClick={() => setIsOpen(false)}
-              disabled={isLoading}>
+              disabled={isPending}
+            >
               Cancel
             </Button>
           </div>
+          {state.message && (
+            <div className={`text-sm mt-2 ${state.success ? 'text-green-500' : 'text-red-500'}`}>
+              {state.message}
+            </div>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>
