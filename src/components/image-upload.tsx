@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Upload } from 'lucide-react';
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { SignedUploadRequest } from '@/infrastructure/aws/image-upload'
+import { SignedUploadRequest } from '@/lib/images'
 import Image from 'next/image';
 
 interface ImageUploadProps {

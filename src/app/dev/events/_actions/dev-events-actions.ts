@@ -96,8 +96,6 @@ export async function deleteEvent(eventId: string) {
         revalidatePath('/dev/events')
         revalidatePath('/')
 
-        redirect('/dev/events')
-
         return { success: true }
     } catch (error) {
         console.error('Error deleting event:', error)

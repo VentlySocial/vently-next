@@ -14,7 +14,7 @@ interface VentlyImageProps {
 }
 
 interface FallbackImageProps extends ImageProps {
-    fallbackSrc: string;
+    fallbackSrc: string | null;
 }
 
 export function getVentlyImageUrl(id: string, size: ImageSizes) {
@@ -23,6 +23,8 @@ export function getVentlyImageUrl(id: string, size: ImageSizes) {
 
 import React, { useState } from 'react';
 import Image, { ImageProps } from 'next/image';
+import { useEffect } from 'react';
+import { Skeleton } from './ui/skeleton'
 
 const ImageWithFallback = (props: FallbackImageProps) => {
     const { src, fallbackSrc, alt, ...rest } = props;
@@ -33,8 +35,11 @@ const ImageWithFallback = (props: FallbackImageProps) => {
             {...rest}
             alt={alt || 'Vently Image'}
             src={imgSrc}
+            unoptimized={true}
             onError={() => {
+              if (fallbackSrc) {
                 setImgSrc(fallbackSrc);
+              }
             }}
         />
     );
@@ -52,8 +57,18 @@ export function VentlyImage({
   width,
   height
 }: VentlyImageProps) {
-  const imageUrl = getImageUrl(id, size)
-  const fallbackUrl = `/mock/${Math.floor(Math.random() * 8) + 1}.jpg`
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>("/mock/1.jpg");
+
+  useEffect(() => {
+    const imageUrl = getImageUrl(id, size)
+    setImageUrl(imageUrl)
+    setFallbackUrl(fallbackUrl)
+  }, [id, size, fallbackUrl])
+
+  if (!imageUrl) {
+    return <Skeleton className='w-full h-auto' />
+  }
 
   if (fill) {
     return (
@@ -79,5 +94,5 @@ export function VentlyImage({
       className={className}
       priority={priority}
     />
-  )
+  ) 
 }

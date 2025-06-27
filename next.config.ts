@@ -33,10 +33,6 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '**',  // This allows all HTTPS domains
-      },
-      {
-        protocol: 'https',
         hostname: '**.vently.com',  // Specific to your domain
       }
     ],
