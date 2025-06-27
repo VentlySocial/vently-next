@@ -57,7 +57,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
             </div>
             <div className='flex items-center gap-2'>
               <MapPin className='h-4 w-4 text-muted-foreground flex-shrink-0' />
-              <p className='text-sm text-muted-foreground'>1015 Folsom</p>
+              <p className='text-sm text-muted-foreground'>{evt.location.name!}</p>
             </div>
           </div>
         </div>
