@@ -59,6 +59,9 @@ export interface Config {
   }
   images: {
     baseUrl: string;
+  },
+  mixpanel: {
+    token: string;
   }
 }
 
@@ -131,6 +134,9 @@ const config: Config = {
   },
   images: {
     baseUrl: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
+  },
+  mixpanel: {
+    token: "b6459499719e3ec58e05053cf82db316"
   }
 };
 
