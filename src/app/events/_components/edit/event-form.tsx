@@ -2,7 +2,7 @@
 
 import { toast } from "sonner"
 import { useForm } from "react-hook-form"
-import { useActionState, useEffect } from "react"
+import { useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import {
@@ -80,8 +80,6 @@ const formSchema = z.object({
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
 
-  const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -116,7 +114,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   return (
     <Form {...form}>
-      <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+      <form onSubmit={form.handleSubmit(onSubmitForm)} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
         
         <div className="flex flex-col gap-4">
 
@@ -293,7 +291,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               <FormItem>
                 <FormControl>
                   <Textarea 
-                    placeholder="Description..." 
+                    placeholder="Description" 
                     rows={3}
                     className="min-h-[100px] h-10"
                     {...field}
@@ -304,9 +302,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             )}
           />
         </div>
-        <VentlyButton type="submit" disabled={isPending}>
-          {isPending ? 'Saving...' : submitButtonText}
-        </VentlyButton>
+        <VentlyButton type="submit"> {submitButtonText} </VentlyButton>
       </form>
     </Form>
   )
