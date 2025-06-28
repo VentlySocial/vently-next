@@ -9,6 +9,7 @@ interface VentlyImageProps {
   className?: string
   priority?: boolean
   fill?: boolean
+  keepAspectRatio?: boolean
   width?: number
   height?: number
 }
@@ -30,6 +31,7 @@ export function VentlyImage({
   className,
   priority = false,
   fill = false,
+  keepAspectRatio = true,
   width,
   height
 }: VentlyImageProps) {
@@ -61,10 +63,10 @@ export function VentlyImage({
     <Image
       src={imageUrl}
       alt={alt || 'Vently Image'}
-      width={width || size}
-      height={height || size}
       className={className}
       priority={priority}
+      width={keepAspectRatio ? size * 0.75 : width || size}
+      height={keepAspectRatio ? size : height || size}
     />
   ) 
 }
