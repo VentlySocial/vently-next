@@ -2,7 +2,7 @@
 
 import { toast } from "sonner"
 import { useForm } from "react-hook-form"
-import { useEffect } from "react"
+import { useActionState, useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import {
@@ -58,10 +58,29 @@ const formSchema = z.object({
     lat: z.number(),
     lng: z.number(),
   }),
-  eventDescription: z.string().min(1, { message: "Event description is required" }).max(500, { message: "Event description must be less than 500 characters" }),
-  });
+  eventDescription: z.string().min(0).max(500, { message: "Event description must be less than 500 characters" }),
+}).refine((data) => {
+  // Combine date with times for comparison
+  const startDateTime = new Date(data.eventDate);
+  startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
+  
+  const endDateTime = new Date(data.eventDate);
+  endDateTime.setHours(data.eventEndTime.getHours(), data.eventEndTime.getMinutes(), 0, 0);
+  
+  // If end time is before start time, assume it's the next day
+  if (endDateTime <= startDateTime) {
+    endDateTime.setDate(endDateTime.getDate() + 1);
+  }
+  
+  return startDateTime < endDateTime;
+}, {
+  message: "End time must be after start time",
+  path: ["eventEndTime"], // This will show the error on the end time field
+});
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
+
+  const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,6 +101,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
   function onSubmitForm(values: z.infer<typeof formSchema>) {
     try {
       console.log(values);
+      console.log("submitted successfully")
       toast(
         <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
           <code className="text-white">{JSON.stringify(values, null, 2)}</code>
@@ -96,29 +116,27 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmitForm)} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+      <form action={formAction} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
         
         <div className="flex flex-col gap-4">
 
-          <div className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10">
-            <FormField
-              control={form.control}
-              name="eventName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Input 
-                    placeholder="Event Name..."
-                    type="text"
-                    {...field} />
-                  </FormControl>
-                  {/**TODO: change to be conditional and only show up */}
-                  <FormDescription>Input your event name</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+          <FormField
+            control={form.control}
+            name="eventName"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <Input 
+                  placeholder="Event Name..."
+                  className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
+                  type="text"
+                  {...field} />
+                </FormControl>
+                {/**TODO: change to be conditional and only show up */}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <div className="space-y-6">
             {/* Date Picker */}
@@ -275,9 +293,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               <FormItem>
                 <FormControl>
                   <Textarea 
-                    placeholder="Description" 
-                    rows={3} 
-                    required
+                    placeholder="Description..." 
+                    rows={3}
                     className="min-h-[100px] h-10"
                     {...field}
                   />
@@ -287,7 +304,9 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             )}
           />
         </div>
-        <VentlyButton type="submit">Save and Continue </VentlyButton>
+        <VentlyButton type="submit" disabled={isPending}>
+          {isPending ? 'Saving...' : submitButtonText}
+        </VentlyButton>
       </form>
     </Form>
   )
