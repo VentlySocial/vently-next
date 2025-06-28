@@ -1,14 +1,20 @@
-// components/analytics/MixpanelInitializer.tsx
 'use client';
 
 import { useEffect } from 'react';
 import { initMixpanel } from '@/lib/mixpanel';
+import mixpanel from 'mixpanel-browser';  
 
 export default function MixpanelInitializer() {
+
   useEffect(() => {
-    initMixpanel();
-    // Optionally track initial page load
-    // mixpanel.track("Page Loaded");
+    if (typeof window !== 'undefined') {
+      const currentDomain = window.location.origin;
+      initMixpanel();
+      mixpanel.register({
+        environment: currentDomain.includes('dev.vently.com') ? 'dev' : 'prod',
+      });
+      mixpanel.track('Page Loaded');
+    }
   }, []);
 
   return null;

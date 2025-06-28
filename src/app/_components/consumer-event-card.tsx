@@ -24,13 +24,12 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
 
   return (
     <Card className='relative py-0 w-full rounded-2xl border bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] hover:bg-neutral-800'>
-      <div className='relative h-[435px]'>
+      <div className='relative'>
         <VentlyImage
           id={evt.flyer_image_id || ''}
           alt='Event Image'
-          fill
           size={ImageSizes.LARGE}
-          className='object-cover h-[435px]'
+          className='object-cover aspect-[3/4] w-full'
         />
         <div className='absolute top-4 left-4 flex flex-col gap-2'>
           {evt.featured ? (
