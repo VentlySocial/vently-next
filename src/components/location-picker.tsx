@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { Loader } from "@googlemaps/js-api-loader";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 
 // Add type declarations for Google Maps
@@ -26,17 +26,23 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
 
     const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const [isInitialized, setIsInitialized] = useState(false);
+    const loaderRef = useRef<Loader | null>(null);
 
     useEffect(() => {    
+      // Only initialize once
+      if (isInitialized || loaderRef.current) {
+        return;
+      }
 
-      const loader = new Loader({
+      loaderRef.current = new Loader({
         apiKey: apiKey,
         version: "weekly",
         libraries: ["places"],
       });
 
-      loader.importLibrary("places").then(() => {
-        if (inputRef.current) {
+      loaderRef.current.importLibrary("places").then(() => {
+        if (inputRef.current && !autocompleteRef.current) {
   
           autocompleteRef.current = new google.maps.places.Autocomplete(inputRef.current, {
             types: ['establishment', "geocode"],
@@ -45,13 +51,18 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
           autocompleteRef.current.addListener('place_changed', () => {
             const place = autocompleteRef.current?.getPlace();
             if (place?.geometry?.location) {
-              setAddress(place.formatted_address || '');
-              setCoordinates({
+              const formattedAddress = place.formatted_address || '';
+              const coords = {
                 lat: place.geometry.location.lat(),
                 lng: place.geometry.location.lng()
-              });
+              };
+              
+              setAddress(formattedAddress);
+              setCoordinates(coords);
             }
           });
+          
+          setIsInitialized(true);
   
         } else {
           console.error('Google Maps API not loaded correctly');
@@ -59,7 +70,26 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
       }).catch(error => {
         console.error('Error loading Google Maps API:', error);
       });
-    }, [setAddress, setCoordinates, apiKey]);
+
+      // Cleanup function
+      return () => {
+        if (autocompleteRef.current) {
+          google.maps.event.clearInstanceListeners(autocompleteRef.current);
+          autocompleteRef.current = null;
+        }
+        setIsInitialized(false);
+      };
+    }, [apiKey]); // Remove setAddress and setCoordinates from dependencies
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setAddress(value);
+    };
+
+    const handleInputClick = () => {
+      // If there's already an address, don't clear it on click
+      // This prevents the dropdown from closing when clicking on existing text
+    };
 
     return (
       <div className="relative h-10">
@@ -67,8 +97,10 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
           type="text"
           className="h-10"
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={handleInputChange}
+          onClick={handleInputClick}
           ref={inputRef}
+          placeholder="Enter location..."
         />
       </div>
     )
