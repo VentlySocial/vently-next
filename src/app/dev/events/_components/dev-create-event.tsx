@@ -62,18 +62,13 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   }
 
   const updateTime = (date: Date) => {
-    setStartTime(date)
+    setStartTime(date);
     
-    console.log(date);
-    console.log(startTime);
-
     const combinedDateTime = new Date(startDate);
-    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
-
-
-    console.log(combinedDateTime);
+    combinedDateTime.setHours(date.getHours(), date.getMinutes(), 0, 0);
+    
     setStartDateTime(combinedDateTime);
-  }
+}
 
   const onImageUploaded = (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
