@@ -18,8 +18,7 @@ const MainSection = ({ event, organization }: { event: EventDTO , organization: 
     // Handle image load
     const handleImageLoad = async () => {
         try {
-            const gradient = await extractColorFromImage(imageUrl)
-            setBgStyle({ background: gradient })
+            setBgStyle({ background: event.primary_color })
         } catch (error) {
             console.error('Error extracting colors:', error)
             setBgStyle({
