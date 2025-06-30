@@ -2,11 +2,10 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 import { ImageUpload } from "./image-upload";
-import { SignedUploadRequest } from "@/lib/images";
 
 interface UploadButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
-  onImageUpload: (uploadData: string, imageBlob: Blob) => void;
+  onImageUpload: (imageId: string, imageBlob: Blob) => void;
 }
 
 export function UploadButton({ className, onImageUpload }: UploadButtonProps) {
