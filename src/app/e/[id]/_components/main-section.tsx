@@ -8,8 +8,9 @@ import GenreBadge from "./genre-badge"
 import { EventDTO } from "@/dal/dto/event.dto"
 import { useEffect, useRef, useState } from "react"
 import { extractColorFromImage } from "@/app/events/_actions/colors"
+import { OrganizationDTO } from "@/dal/dto/organization.dto"
 
-const MainSection = ({ event }: { event: EventDTO }) => {
+const MainSection = ({ event, organization }: { event: EventDTO , organization: OrganizationDTO}) => {
     const [bgStyle, setBgStyle] = useState({})
     const imageUrl = 'https://images.dev.vently.com/680/' + event.flyer_image_id
     const imgRef = useRef<HTMLImageElement>(null)
@@ -57,7 +58,7 @@ const MainSection = ({ event }: { event: EventDTO }) => {
                         </div>
                     </div>
                     <div className="flex-1 flex justify-center flex-col gap-6">
-                        <OrganizationSection />
+                        <OrganizationSection name={organization.name} logo={organization.logo_url} />
                         <h1 className="text-4xl font-extrabold text-white drop-shadow-md">
                             {event.name}
                         </h1>

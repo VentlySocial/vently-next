@@ -73,10 +73,10 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     setStartDateTime(combinedDateTime);
 }
 
-  const onImageUploaded = (uploadData: SignedUploadRequest, imageBlob: Blob) => {
+  const onImageUploaded = (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
-    setImageId(uploadData.imageId);
-    setImageLink(uploadData.url)
+    setImageId(imageId);
+    setImageLink(getImageUrl(imageId, ImageSizes.MEDIUM))
   }
 
     function clear() {
