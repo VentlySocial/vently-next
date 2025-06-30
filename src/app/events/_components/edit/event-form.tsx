@@ -2,7 +2,6 @@
 
 import { toast } from "sonner"
 import { useForm } from "react-hook-form"
-import { useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import {
@@ -72,6 +71,16 @@ const formSchema = z.object({
 }, {
   message: "End time must be after start time",
   path: ["eventEndTime"], // This will show the error on the end time field
+}).refine((data) => {
+  return data.address !== "";
+}, {
+  message: "Please input an address",
+  path: ["address"],
+}).refine((data) => {
+  return data.coordinates.lat !== 0 && data.coordinates.lng !== 0;
+}, {
+  message: "Please select a valid address from the dropdown",
+  path: ["address"],
 });
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
@@ -94,13 +103,12 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   function onSubmitForm(values: z.infer<typeof formSchema>) {
     try {
-      console.log(values);
-      console.log("submitted successfully")
-      toast(
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(values, null, 2)}</code>
-        </pre>
-      );
+        toast(
+          <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
+            <code className="text-white">{JSON.stringify(values, null, 2)}</code>
+          </pre>
+        );
+        console.log("submitted successfully")
     } catch (error) {
       console.error("Form submission error", error);
       toast.error("Failed to submit the form. Please try again.");
@@ -159,7 +167,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             />
 
             {/* Time Pickers */}
-            <div className="flex flex-col gap-0">
+            <div className="flex flex-col">
             <div className="flex items-center gap-4">
               <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
                 <Clock className="h-4 w-4 text-muted-foreground" />
@@ -252,6 +260,11 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                           address={field.value} 
                           setAddress={(address) => {
                             field.onChange(address);
+                            form.setValue("coordinates", { lat: 0, lng: 0 }, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                              shouldTouch: true
+                            });
                           }} 
                           setCoordinates={(coordinates) => {
                             if (coordinates) {
@@ -261,6 +274,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                                 shouldDirty: true,
                                 shouldTouch: true
                               });
+                              // Trigger validation to clear any existing errors
+                              form.trigger("address");
                             }
                           }} 
                         />
