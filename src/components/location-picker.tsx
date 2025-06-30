@@ -56,7 +56,7 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
                 lat: place.geometry.location.lat(),
                 lng: place.geometry.location.lng()
               };
-              
+
               setAddress(formattedAddress);
               setCoordinates(coords);
             }
@@ -100,7 +100,7 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
           onChange={handleInputChange}
           onClick={handleInputClick}
           ref={inputRef}
-          placeholder="Enter location..."
+          placeholder="Enter a location"
         />
       </div>
     )

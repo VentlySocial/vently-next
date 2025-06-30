@@ -67,12 +67,8 @@ const formSchema = z.object({
   const endDateTime = new Date(data.eventDate);
   endDateTime.setHours(data.eventEndTime.getHours(), data.eventEndTime.getMinutes(), 0, 0);
   
-  // If end time is before start time, assume it's the next day
-  if (endDateTime <= startDateTime) {
-    endDateTime.setDate(endDateTime.getDate() + 1);
-  }
-  
-  return startDateTime < endDateTime;
+  // End time must be after start time on the same day
+  return endDateTime > startDateTime;
 }, {
   message: "End time must be after start time",
   path: ["eventEndTime"], // This will show the error on the end time field
@@ -125,7 +121,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               <FormItem>
                 <FormControl>
                   <Input 
-                  placeholder="Event Name..."
+                  placeholder="Event Name"
                   className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
                   type="text"
                   {...field} />
@@ -163,6 +159,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             />
 
             {/* Time Pickers */}
+            <div className="flex flex-col gap-0">
             <div className="flex items-center gap-4">
               <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
                 <Clock className="h-4 w-4 text-muted-foreground" />
@@ -203,7 +200,6 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                         setDate={(date) => field.onChange(date || new Date())} 
                       />
                     </FormControl>
-                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -224,8 +220,21 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                   </FormItem>
                 )}
                 />
-              </div>
+                </div>
+
+              {/* Time validation error message */}
+              <FormField
+                control={form.control}
+                name="eventEndTime"
+                render={() => (
+                  <FormItem>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
+
+
             {/* Location Picker */}
             <FormField
               control={form.control}
@@ -242,11 +251,9 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                           apiKey={apiKey} 
                           address={field.value} 
                           setAddress={(address) => {
-                            console.log('Setting address:', address);
                             field.onChange(address);
                           }} 
                           setCoordinates={(coordinates) => {
-                            console.log('Setting coordinates:', coordinates);
                             if (coordinates) {
                               // Use form.setValue to ensure immediate update
                               form.setValue("coordinates", coordinates, { 
@@ -265,42 +272,49 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               )}
             />
 
-          {/* Map Preview */}
-          {(() => {
-            const coordinates = form.watch("coordinates");
-            return coordinates && coordinates.lat !== 0 && coordinates.lng !== 0 ? (
-              <div className="flex gap-4">
-                <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
-                  <MapIcon className="h-4 w-4 text-muted-foreground" />
+            {/* Map Preview */}
+            {(() => {
+              const coordinates = form.watch("coordinates");
+              return coordinates && coordinates.lat !== 0 && coordinates.lng !== 0 ? (
+                <div className="flex gap-4">
+                  <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
+                    <MapIcon className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <StaticMap 
+                      lat={coordinates.lat} 
+                      long={coordinates.lng} 
+                      mapsApiKey={apiMapsKey} 
+                    />
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <StaticMap 
-                    lat={coordinates.lat} 
-                    long={coordinates.lng} 
-                    mapsApiKey={apiMapsKey} 
-                  />
-                </div>
-              </div>
-            ) : null;
-          })()}
-          {/* Description */}
-          <FormField
-            control={form.control}
-            name="eventDescription"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <Textarea 
-                    placeholder="Description" 
-                    rows={3}
-                    className="min-h-[100px] h-10"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              ) : null;
+            })()}
+
+            {/* Description */}
+            <FormField
+              control={form.control}
+              name="eventDescription"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <div className="flex gap-4">
+                      <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
+                        <TextIcon className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <Textarea 
+                        placeholder="Description" 
+                        rows={3}
+                        className="min-h-[100px] max-w-full"
+                        {...field}
+                      />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
         <VentlyButton type="submit"> {submitButtonText} </VentlyButton>
       </form>
