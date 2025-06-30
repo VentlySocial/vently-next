@@ -1,15 +1,16 @@
 'use client'
 
 import { UploadButton } from "@/components/upload-button";
+import { SignedUploadRequest } from "@/lib/images";
 import { useCallback, useState } from "react";
 
-export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (imageId: string, imageBlob: Blob) => void, defaultImageUrl: string }) => {
+export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (uploadData: SignedUploadRequest, imageBlob: Blob) => void, defaultImageUrl: string }) => {
   const [imageUrl, setImageUrl] = useState<string>(defaultImageUrl);
 
 
-  const onImageUploaded = useCallback((imageId: string, imageBlob: Blob) => {
+  const onImageUploaded = useCallback((uploadData: SignedUploadRequest, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
-    onImageUpload(imageId, imageBlob);
+    onImageUpload(uploadData, imageBlob);
   }, [onImageUpload]);
 
   return (

@@ -9,6 +9,7 @@ import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from 'uuid';
 import { setTimeout } from "timers/promises";
+import { extractColorFromImage } from "@/app/events/_actions/colors"
 
 export interface DevCreateEventFormData {
     name: string
@@ -17,6 +18,7 @@ export interface DevCreateEventFormData {
     flyer_image_id: string
     ticket_url: string
     location: string
+    image_link: string
 }
 
 export async function getEvents() {
@@ -36,11 +38,13 @@ export async function createEvent(formData: DevCreateEventFormData) {
         const genres_strings = formData.genres
         const genres = genres_strings.split(',').map(genre => genre.trim() as MusicGenres)
 
+        const primaryColor = await extractColorFromImage(formData.image_link)
 
         const eventData: EventDTO = {
             name: formData.name,
             description: "Imported event",
             flyer_image_id: formData.flyer_image_id,
+            primary_color: primaryColor,
             event_times: {
                 start_date: new Date(formData.start_date),
                 timezone: "PST",

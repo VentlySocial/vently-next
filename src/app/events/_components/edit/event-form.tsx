@@ -27,10 +27,12 @@ export interface EventFormProps {
     longitude?: number;
     featured?: boolean;
     flyerImageId?: string | null;
+    imageLink?: string;
   };
   onSubmit: FormAction;
   submitButtonText?: string;
   flyerImageId?: string | null;
+  imageLink?: string;
 }
 
 export function EventForm({ 
@@ -39,7 +41,8 @@ export function EventForm({
   initialData = {},
   onSubmit,
   submitButtonText = 'Save & Continue',
-  flyerImageId
+  flyerImageId,
+  imageLink
 }: EventFormProps) {
   const [address, setAddress] = useState(initialData.address || '');
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
@@ -157,7 +160,7 @@ export function EventForm({
       <input type="hidden" name="address" value={address} />
       <input type="hidden" name="featured" value={isFeatured ? 'on' : 'off'} />
       <input type="hidden" name="imageId" value={flyerImageId || ''} />
-
+      <input type="hidden" name="imageLink" value={imageLink} />
       <div className="flex flex-col gap-4">
         <Input
           name="eventName"

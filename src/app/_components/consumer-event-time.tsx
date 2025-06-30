@@ -32,8 +32,8 @@ export function ConsumerEventTime({
               {events.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
                 <Link
                   href={
-                    event.third_party_ticketing_details?.event_page_url ||
-                    `/e/${event.id}`
+              
+                    `/e/${event.id}` 
                   }
                   key={event.id}>
                   <ConsumerEventCard evt={event} />
