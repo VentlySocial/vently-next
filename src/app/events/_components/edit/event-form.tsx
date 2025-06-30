@@ -25,6 +25,10 @@ import { TimezonePicker } from "@/components/timezone-picker"
 import StaticMap from "@/components/static-map"
 import { LocationPicker } from "@/components/location-picker"
 import { Textarea } from "@/components/ui/textarea"
+import { useActionState } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, startTransition } from "react"
+import { EventFormState } from "@/types/event-form-state"
 
 export interface EventFormProps {
   apiKey: string;
@@ -51,13 +55,11 @@ const formSchema = z.object({
   eventDate: z.date(),
   eventStartTime: z.date(),
   eventEndTime: z.date(),
-  eventTimezone: z.string(),
+  timezone: z.string(),
   address: z.string(),
-  coordinates: z.object({
-    lat: z.number(),
-    lng: z.number(),
-  }),
-  eventDescription: z.string().min(0).max(500, { message: "Event description must be less than 500 characters" }),
+  latitude: z.number(),
+  longitude: z.number(),
+  eventDescription: z.string().min(1, { message: "Event description is required" }).max(500, { message: "Event description must be less than 500 characters" }),
 }).refine((data) => {
   // Combine date with times for comparison
   const startDateTime = new Date(data.eventDate);
@@ -77,7 +79,7 @@ const formSchema = z.object({
   message: "Please input an address",
   path: ["address"],
 }).refine((data) => {
-  return data.coordinates.lat !== 0 && data.coordinates.lng !== 0;
+  return data.latitude !== 0 && data.longitude !== 0;
 }, {
   message: "Please select a valid address from the dropdown",
   path: ["address"],
@@ -85,40 +87,87 @@ const formSchema = z.object({
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
 
+  const [state, formAction, isPending] = useActionState<EventFormState, FormData>(onSubmit, { success: false, message: '' });
+  const router = useRouter();
+  
+  // Handle redirects and success/error messages
+  useEffect(() => {
+    if (state.success) {
+      toast.success(state.message || "Event saved successfully!");
+      
+      // Redirect after a short delay to show the success message
+      setTimeout(() => {
+        router.push("/events");
+      }, 1500);
+    } else if (state.message && !state.success) {
+      toast.error(state.message);
+    }
+  }, [state, router]);
+
+  // Handle form submission with validation
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    // Validate the form
+    const isValid = await form.trigger();
+    
+    if (!isValid) {
+      toast.error("Please fix the validation errors before submitting.");
+      return;
+    }
+    
+    // If valid, submit the form
+    const formValues = form.getValues();
+    const formData = new FormData();
+    
+    // Map form fields to server action expected fields
+    const startDateTime = new Date(formValues.eventDate);
+    startDateTime.setHours(formValues.eventStartTime.getHours(), formValues.eventStartTime.getMinutes(), 0, 0);
+    
+    const endDateTime = new Date(formValues.eventDate);
+    endDateTime.setHours(formValues.eventEndTime.getHours(), formValues.eventEndTime.getMinutes(), 0, 0);
+    
+    formData.append("eventName", formValues.eventName);
+    formData.append("eventDescription", formValues.eventDescription);
+    formData.append("startDate", startDateTime.toISOString());
+    formData.append("endDate", endDateTime.toISOString());
+    formData.append("timezone", formValues.timezone);
+    formData.append("address", formValues.address);
+    formData.append("latitude", String(formValues.latitude));
+    formData.append("longitude", String(formValues.longitude));
+    formData.append("imageId", flyerImageId || "");
+    
+    startTransition(() => {
+      formAction(formData);
+    });
+  };
+
+  useEffect(() => {
+    if (state.eventId) {
+      router.push(`/e/${state.eventId}`);
+    }
+  }, [state.eventId, router]);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       eventName: initialData?.name || "",
+      eventDescription: initialData?.description || "",
       eventDate: initialData?.startDate || new Date(),
       eventStartTime: initialData?.startDate || new Date(),
       eventEndTime: initialData?.endDate || new Date(),
-      eventTimezone: initialData?.timezone || "PST",
+      timezone: initialData?.timezone || "PST",
       address: initialData?.address || "",
-      coordinates: initialData?.latitude && initialData?.longitude 
-        ? { lat: initialData.latitude, lng: initialData.longitude }
-        : { lat: 0, lng: 0 },
-      eventDescription: initialData?.description || "",
+      latitude: initialData?.latitude || 0,
+      longitude: initialData?.longitude || 0,
     },
   })
 
-  function onSubmitForm(values: z.infer<typeof formSchema>) {
-    try {
-        toast(
-          <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-            <code className="text-white">{JSON.stringify(values, null, 2)}</code>
-          </pre>
-        );
-        console.log("submitted successfully")
-    } catch (error) {
-      console.error("Form submission error", error);
-      toast.error("Failed to submit the form. Please try again.");
-    }
-  }
   //talk to call about styling for errors
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmitForm)} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
         
         <div className="flex flex-col gap-4">
 
@@ -214,7 +263,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               
               <FormField
                 control={form.control}
-                name="eventTimezone"
+                name="timezone"
                 render={({ field }) => (
                   <FormItem className="flex-1 min-w-0">
                     <FormControl>
@@ -260,7 +309,12 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                           address={field.value} 
                           setAddress={(address) => {
                             field.onChange(address);
-                            form.setValue("coordinates", { lat: 0, lng: 0 }, {
+                            form.setValue("latitude", 0, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                              shouldTouch: true
+                            });
+                            form.setValue("longitude", 0, {
                               shouldValidate: true,
                               shouldDirty: true,
                               shouldTouch: true
@@ -269,13 +323,18 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                           setCoordinates={(coordinates) => {
                             if (coordinates) {
                               // Use form.setValue to ensure immediate update
-                              form.setValue("coordinates", coordinates, { 
+                              form.setValue("latitude", coordinates.lat, { 
+                                shouldValidate: true,
+                                shouldDirty: true,
+                                shouldTouch: true
+                              });
+                              form.setValue("longitude", coordinates.lng, {
                                 shouldValidate: true,
                                 shouldDirty: true,
                                 shouldTouch: true
                               });
                               // Trigger validation to clear any existing errors
-                              form.trigger("address");
+                              form.trigger("latitude");
                             }
                           }} 
                         />
@@ -289,16 +348,17 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
             {/* Map Preview */}
             {(() => {
-              const coordinates = form.watch("coordinates");
-              return coordinates && coordinates.lat !== 0 && coordinates.lng !== 0 ? (
+              const latitude = form.watch("latitude");
+              const longitude = form.watch("longitude");
+              return latitude !== 0 && longitude !== 0 ? (
                 <div className="flex gap-4">
                   <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
                     <MapIcon className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
                     <StaticMap 
-                      lat={coordinates.lat} 
-                      long={coordinates.lng} 
+                      lat={latitude} 
+                      long={longitude} 
                       mapsApiKey={apiMapsKey} 
                     />
                   </div>
@@ -331,7 +391,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             />
           </div>
         </div>
-        <VentlyButton type="submit"> {submitButtonText} </VentlyButton>
+        <VentlyButton type="submit"> {isPending ? "Saving..." : submitButtonText} </VentlyButton>
       </form>
     </Form>
   )

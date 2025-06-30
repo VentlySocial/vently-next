@@ -5,6 +5,7 @@ import { eventService } from '@/dal/services/event-service';
 import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { EventFormState } from '@/types/event-form-state';
 import { FormState } from '@/types/form-state';
 
 
@@ -12,7 +13,7 @@ export async function upsertEvent(
   eventId: string | undefined,
   prevState: FormState | null,
   formData: FormData
-): Promise<FormState> {
+): Promise<EventFormState> {
   try {
     const session = await getSession();
     if (!session) {
@@ -91,9 +92,7 @@ export async function upsertEvent(
       if (!updatedEvent) {
         throw new Error('Failed to update event');
       }
-      revalidatePath('/events');
-      revalidatePath(`/events/${eventId}`);
-      redirect(`/events/${eventId}`);
+      return { success: true, message: 'Event updated successfully', eventId: eventId };
     } else {
       // Create event
       const createData = {
@@ -108,9 +107,8 @@ export async function upsertEvent(
         music_genres: [],
         web_links: [],
       };
-      await eventService.createEvent(createData as EventDTO);
-      revalidatePath('/events');
-      redirect('/events');
+      const createdEvent = await eventService.createEvent(createData as EventDTO);
+      return { success: true, message: 'Event created successfully', eventId: createdEvent.id };
     }
     // Should never reach here
     return { success: true, message: 'Success' };
