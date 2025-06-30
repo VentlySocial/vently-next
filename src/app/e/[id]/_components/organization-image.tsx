@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { Building2, ChevronRight } from "lucide-react";
+
+import { Building2 } from "lucide-react";
 
 const OrganizationImage = ({logo}: {logo: string}) => {
     if (!logo) {

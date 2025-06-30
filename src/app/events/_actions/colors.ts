@@ -1,4 +1,4 @@
-'server only'
+
 
 import { extractColors } from 'extract-colors'
 

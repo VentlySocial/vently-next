@@ -46,10 +46,6 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   }
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
-    console.log(uploadData)
-
-
-    console.log(uploadData.url)
 
     const response = await fetch(uploadData.url, {
       method: 'PUT',
@@ -63,7 +59,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       throw new Error('Failed to upload to S3')
     }
 
-    return uploadData.imageId
+    return uploadData
   }
 
   const onImageLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -160,8 +156,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         selectedFile.size
       );
 
-      const id = await uploadToS3(selectedFile, uploadData);
-      onImageUpload(id, selectedFile);
+      await uploadToS3(selectedFile, uploadData);
+      onImageUpload(uploadData.id, selectedFile);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);
