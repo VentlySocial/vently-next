@@ -74,6 +74,7 @@ export interface EventDocument extends Document {
     min_price?: number;
     max_price?: number;
   };
+  primary_color: string;
   event_times: {
     start_date: Date;
     end_date?: Date;
@@ -171,6 +172,7 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
     end_date: { type: Date, required: false, default: null },
     timezone: { type: String, required: true },
   },
+  primary_color: { type: String, required: false, default: '#000000' },
   status: { type: String, required: true, enum: Object.values(EventStatus), default: EventStatus.UNKNOWN },
   geo_area_name: { type: String, required: false, default: '' },
   location: { type: PhysicalLocationSchema, required: false, default: null },
@@ -193,6 +195,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     id: event._id.toString(),
     organization_id: event.organization_id.toString(),
     name: event.name,
+    primary_color: event.primary_color,
     flyer_image_id: event.flyer_image_id ?? undefined,
     description: event.description,
     music_genres: event.music_genres,

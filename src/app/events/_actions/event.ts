@@ -6,6 +6,7 @@ import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { FormState } from '@/types/form-state';
+import { extractColorFromImage } from './colors';
 
 
 export async function upsertEvent(
@@ -33,6 +34,7 @@ export async function upsertEvent(
     const longitude = parseFloat(formData.get('longitude') as string);
     const organizationId = session?.currentOrganization?.organization_id;
     const flyerImageId = formData.get('imageId') as string;
+    const imageLink = formData.get('imageLink') as string;
     const userId = session?.userId;
 
     // Basic validation
@@ -62,6 +64,8 @@ export async function upsertEvent(
       redirect('/login');
     }
 
+
+    const color = await extractColorFromImage(imageLink)
     // Shared event data
     const eventData: Partial<EventDTO> = {
       name: eventName!,
@@ -83,7 +87,10 @@ export async function upsertEvent(
           longitude: longitude,
         },
       },
+      primary_color: color
     };
+
+    
 
     if (eventId) {
       // Edit event
