@@ -59,7 +59,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       throw new Error('Failed to upload to S3')
     }
 
-    return uploadData
+    return uploadData.imageId
   }
 
   const onImageLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
