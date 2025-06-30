@@ -17,6 +17,7 @@ export interface DevCreateEventFormData {
     flyer_image_id: string
     ticket_url: string
     location: string
+    primary_color: string
 }
 
 export async function getEvents() {
@@ -36,11 +37,11 @@ export async function createEvent(formData: DevCreateEventFormData) {
         const genres_strings = formData.genres
         const genres = genres_strings.split(',').map(genre => genre.trim() as MusicGenres)
 
-
         const eventData: EventDTO = {
             name: formData.name,
             description: "Imported event",
             flyer_image_id: formData.flyer_image_id,
+            primary_color: formData.primary_color,
             event_times: {
                 start_date: new Date(formData.start_date),
                 timezone: "PST",
