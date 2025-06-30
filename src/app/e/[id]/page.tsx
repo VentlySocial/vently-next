@@ -35,7 +35,8 @@ export default async function EventPage({ params }: EventPageProps) {
    <div className='flex flex-col gap-[16px]'>
     <MainSection event={event} />
     <DescriptionSection description={event.description} />
-    <LineupSection lineup={event.lineup} />
+    {event.lineup && event.lineup.length > 0 ?     <LineupSection lineup={event.lineup} />: <> </>}
+
 
    </div>
   );

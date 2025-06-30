@@ -10,18 +10,7 @@ const DescriptionSection = ({description}: {description: string}) => {
         </h2>
       </div>
       <p className="whitespace-pre-wrap text-lg text-muted-foreground">
-        {`🌴 Rick & Roxy: Miami After Dark
-Neon lights. Coastal energy. Late-night drinks.
-Inspired by warm nights and waterfront city vibes, this is the kind of party where the energy builds fast and doesn't slow down.
-
-🍸 What’s included:
-    •    3-HOUR OPEN BAR from 9 PM–12 AM
-    •    Two rooms with rotating DJs and different sounds
-    •    Access to the VIP area
-    •    Great music, strong drinks, and immaculate vibes
-
-Dress clean. Think pastels, gold chains, or whatever feels like late-night Miami. No rules — just good music, good drinks, and good people.
-Doors open at 9 PM. Let the night take it from there`}
+        { description }
       </p>
     </div>
   );
