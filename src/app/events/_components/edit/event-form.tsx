@@ -13,7 +13,6 @@ import { DatePicker } from '@/components/date-picker';
 import { LocationPicker } from '@/components/location-picker';
 import { useState, useCallback, useEffect } from 'react';
 import StaticMap from '@/components/static-map';
-import { extractColorFromImage } from '../../_actions/colors';
 export interface EventFormProps {
   apiKey: string;
   apiMapsKey: string;

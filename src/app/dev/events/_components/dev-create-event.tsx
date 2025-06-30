@@ -77,6 +77,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     console.log(uploadData)
     setImageUrl(URL.createObjectURL(imageBlob));
     setImageBlob(imageBlob);
+    setImageId(uploadData)
     
   }
 
