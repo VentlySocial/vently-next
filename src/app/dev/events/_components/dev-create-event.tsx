@@ -28,7 +28,7 @@ import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
-import { getImageUrl, ImageSizes } from '@/lib/images'
+import { getImageUrl, ImageSizes, SignedUploadRequest } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
 import { extractColorFromImage } from '@/app/events/_actions/colors';
 
@@ -48,6 +48,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [ticketUrl, setTicketUrl] = useState<string>('');
   const [location, setLocation] = useState<string>('');
   const [genres, setGenres] = useState<string>('');
+
+  const [imageLink, setImageLink] = useState('')
 
   const updateDate = (date: Date) => {
     setStartDate(date)
@@ -71,9 +73,10 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     setStartDateTime(combinedDateTime);
 }
 
-  const onImageUploaded = (imageId: string, imageBlob: Blob) => {
+  const onImageUploaded = (uploadData: SignedUploadRequest, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
-    setImageId(imageId);
+    setImageId(uploadData.imageId);
+    setImageLink(uploadData.url)
   }
 
     function clear() {

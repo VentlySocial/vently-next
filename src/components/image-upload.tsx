@@ -11,7 +11,7 @@ import { SignedUploadRequest } from '@/lib/images'
 import Image from 'next/image';
 
 interface ImageUploadProps {
-  onImageUpload: (imageId: string, imageBlob: Blob) => void
+  onImageUpload: (uploadData: string, imageBlob: Blob) => void
   className?: string
   buttonText?: string
 }

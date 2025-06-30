@@ -1,5 +1,4 @@
 
-
 import { extractColors } from 'extract-colors'
 
 export async function extractColorFromImage(imageUrl: string): Promise<string> {
