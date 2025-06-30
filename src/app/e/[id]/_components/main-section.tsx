@@ -15,7 +15,7 @@ const MainSection = ({ event }: { event: EventDTO }) => {
     const imgRef = useRef<HTMLImageElement>(null)
 
     // Handle image load
-    const handleImageLoad = async (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const handleImageLoad = async () => {
         try {
             const gradient = await extractColorFromImage(imageUrl)
             setBgStyle({ background: gradient })
@@ -30,7 +30,7 @@ const MainSection = ({ event }: { event: EventDTO }) => {
     // Handle cases where image is already loaded (cached)
     useEffect(() => {
         if (imgRef.current?.complete) {
-            handleImageLoad({ currentTarget: imgRef.current } as React.SyntheticEvent<HTMLImageElement>)
+            handleImageLoad()
         }
     }, [imageUrl])
 
@@ -65,7 +65,6 @@ const MainSection = ({ event }: { event: EventDTO }) => {
                             <LocationDetails location={event.location} />
                             <DateDetails 
                                 start_date={event.event_times.start_date} 
-                                end_date={event.event_times.end_date} 
                             />
                         </div>
                         <GenreBadge genre={event.music_genres?.[0] || 'all'} />

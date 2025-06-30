@@ -1,6 +1,6 @@
 import { Calendar } from "lucide-react"
 
-const DateDetails = ({start_date, end_date}: {start_date: Date, end_date?: Date}) => {
+const DateDetails = ({start_date}: {start_date: Date}) => {
     console.log(start_date)
     return (
         <div className="flex gap-[16px]">

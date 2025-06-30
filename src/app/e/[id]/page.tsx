@@ -22,12 +22,6 @@ export default async function EventPage({ params }: EventPageProps) {
   const event = await eventService.getEventById(id);
   if (!event) notFound();
 
-  // Fetch organization name
-  const organization = await organizationService.getOrganizationById(event.organization_id);
-
-  // Use first ticket tier for price/capacity
-  const ticketTier = event.ticket_tiers && event.ticket_tiers.length > 0 ? event.ticket_tiers[0] : null;
-
   // Image URL (placeholder logic, update as needed)
 
 
