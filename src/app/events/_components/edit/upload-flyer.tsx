@@ -3,13 +3,13 @@
 import { UploadButton } from "@/components/upload-button";
 import { useCallback, useState } from "react";
 
-export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (uploadData: string, imageBlob: Blob) => void, defaultImageUrl: string }) => {
+export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (imageId: string, imageBlob: Blob) => void, defaultImageUrl: string }) => {
   const [imageUrl, setImageUrl] = useState<string>(defaultImageUrl);
 
 
-  const onImageUploaded = useCallback((uploadData:string, imageBlob: Blob) => {
+  const onImageUploaded = useCallback((imageId:string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
-    onImageUpload(uploadData, imageBlob);
+    onImageUpload(imageId, imageBlob);
   }, [onImageUpload]);
 
   return (

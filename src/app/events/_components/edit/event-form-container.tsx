@@ -14,6 +14,7 @@ export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormP
   const onImageUpload = useCallback(async (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
     setFlyerImageId(imageId);
+    console.log(imageBlob)
     setImageBlob(imageBlob);
     const primaryColor = await extractColorFromImage(imageBlob)
     setPrimaryColor(primaryColor)
