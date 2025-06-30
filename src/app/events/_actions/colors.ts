@@ -1,15 +1,22 @@
 
 import { extractColors } from 'extract-colors'
 
-export async function extractColorFromImage(imageUrl: string): Promise<string> {
+export async function extractColorFromImage(imageInput: string | Blob): Promise<string> {
     try {
-        // Fetch the image
-        const response = await fetch(imageUrl)
-        const arrayBuffer = await response.arrayBuffer()
-        const buffer = Buffer.from(arrayBuffer)
+        let arrayBuffer: ArrayBuffer;
         
+        if (typeof imageInput === 'string') {
+            // Handle URL string
+            const response = await fetch(imageInput);
+            arrayBuffer = await response.arrayBuffer();
+        } else {
+            // Handle Blob directly
+            arrayBuffer = await imageInput.arrayBuffer();
+        }
+        
+        const buffer = Buffer.from(arrayBuffer);
         // Convert buffer to Uint8Array
-        const data = new Uint8Array(buffer)
+        const data = new Uint8Array(buffer);
         
         // Get image dimensions (simplified - in a real app, you'd want to get actual dimensions)
         // For now, we'll use a reasonable default size

@@ -4,16 +4,19 @@ import { useCallback, useState } from "react";
 import { UploadFlyer } from "./upload-flyer";
 import { EventForm, EventFormProps } from "./event-form";
 import { getVentlyImageUrl } from "@/components/vently-image";
-import { ImageSizes, SignedUploadRequest } from "@/lib/images";
+import { ImageSizes,  } from "@/lib/images";
+import { extractColorFromImage } from "../../_actions/colors";
 export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormProps}){
   const [imageUrl, setImageUrl] = useState<string>(eventFormProps.flyerImageId ? `${getVentlyImageUrl(eventFormProps.flyerImageId, ImageSizes.LARGE)}` : "/create-event.jpg");
   const [flyerImageId, setFlyerImageId] = useState<string | null>(eventFormProps.flyerImageId || null);
-  const [imageLink, setImageLink] = useState('')
-  const onImageUpload = useCallback((imageId: string, imageBlob: Blob) => {
+  const [imageBlob, setImageBlob] = useState<Blob | null>(null)
+  const [primaryColor, setPrimaryColor] = useState('')
+  const onImageUpload = useCallback(async (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
     setFlyerImageId(imageId);
-    const imageUrl = getVentlyImageUrl(imageId, ImageSizes.MEDIUM)
-    setImageLink(imageUrl)
+    setImageBlob(imageBlob);
+    const primaryColor = await extractColorFromImage(imageBlob)
+    setPrimaryColor(primaryColor)
   }, []);
 
   return (
@@ -28,7 +31,7 @@ export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormP
               initialData={eventFormProps.initialData}
               submitButtonText={eventFormProps.submitButtonText}
               flyerImageId={flyerImageId}
-              imageLink={imageLink}
+              primaryColor={primaryColor}
             />
           </div>
           <UploadFlyer onImageUpload={onImageUpload} defaultImageUrl={imageUrl} />

@@ -33,7 +33,8 @@ export interface EventFormProps {
   onSubmit: FormAction;
   submitButtonText?: string;  
   flyerImageId?: string | null;
-  imageLink?: string;
+  primaryColor?: string;
+
 }
 
 export function EventForm({ 
@@ -43,7 +44,7 @@ export function EventForm({
   onSubmit,
   submitButtonText = 'Save & Continue',
   flyerImageId,
-  imageLink
+  primaryColor
 }: EventFormProps) {
   const [address, setAddress] = useState(initialData.address || '');
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
@@ -73,22 +74,9 @@ export function EventForm({
   const [eventTimezone, setEventTimezone] = useState<string>(initialData.timezone || 'PST');
   const [isFeatured] = useState(initialData.featured || false);
   const [timeError, setTimeError] = useState<string | null>(null);
-  const [primaryColor, setPrimaryColor] = useState('')
   const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
 
-useEffect(() => {
-  const getImageColor = async () => {
-    if(imageLink) {
-      const color = await extractColorFromImage(imageLink)
-      setPrimaryColor(color)
-    }
-
-  }
-  if (imageLink && imageLink !== '' && primaryColor === '') {
-    getImageColor()
-  }
-}, [imageLink, primaryColor])
     
   // Validate times whenever they change
   const validateTimes = useCallback(() => {
