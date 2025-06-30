@@ -1,7 +1,6 @@
 'use client'
 
 import { UploadButton } from "@/components/upload-button";
-import { SignedUploadRequest } from "@/lib/images";
 import { useCallback, useState } from "react";
 
 export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (uploadData: string, imageBlob: Blob) => void, defaultImageUrl: string }) => {

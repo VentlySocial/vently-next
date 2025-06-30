@@ -6,7 +6,6 @@ import { getSession } from '@/lib/session';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { FormState } from '@/types/form-state';
-import { extractColorFromImage } from './colors';
 
 
 export async function upsertEvent(
