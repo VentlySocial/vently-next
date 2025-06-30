@@ -1,7 +1,9 @@
 
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { VentlyImage } from "@/components/vently-image";
 import { Building2 } from "lucide-react";
 
-const OrganizationImage = ({logo}: {logo: string}) => {
+const OrganizationImage = ({name, logo}: {name :string, logo: string}) => {
     if (!logo) {
         return (
             <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center">
@@ -11,10 +13,13 @@ const OrganizationImage = ({logo}: {logo: string}) => {
     }
 
     return (
-        <div className="w-8 h-8 bg-neutral-900 rounded-full flex items-center justify-center overflow-hidden">
-            <p className="text-base font-medium text-neutral-400">A</p>
+        <Avatar>
+        {logo && <VentlyImage id={logo} className="w-8 h-8 bg-neutral-900 rounded-full flex items-center justify-center overflow-hidden">
+           
             
-        </div>
+        </VentlyImage>}
+        <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+        </Avatar>
     );
 };
 

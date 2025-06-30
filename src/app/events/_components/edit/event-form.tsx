@@ -28,6 +28,7 @@ export interface EventFormProps {
     longitude?: number;
     featured?: boolean;
     flyerImageId?: string | null;
+    imageLink?: string;
   };
   onSubmit: FormAction;
   submitButtonText?: string;  
