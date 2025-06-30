@@ -22,12 +22,15 @@ export default async function EventPage({ params }: EventPageProps) {
   const event = await eventService.getEventById(id);
   if (!event) notFound();
 
+  const organization = await organizationService.getOrganizationById(event.organization_id);
+  if (!organization) notFound();
+
   // Image URL (placeholder logic, update as needed)
 
 
   return (
    <div className='flex flex-col gap-[16px]'>
-    <MainSection event={event} />
+    <MainSection event={event} organization={organization} />
     <DescriptionSection description={event.description} />
     {event.lineup && event.lineup.length > 0 ?     <LineupSection lineup={event.lineup} />: <> </>}
 

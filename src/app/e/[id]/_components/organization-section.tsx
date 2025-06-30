@@ -1,10 +1,10 @@
 import { ChevronRight } from "lucide-react"
 import OrganizationImage from "./organization-image"
 
-const OrganizationSection = () => {
+const OrganizationSection = ({name, logo}: {name: string, logo?: string}) => {
     return (
         <div className="flex items-center gap-[12px]">
-            <OrganizationImage logo="https://images.dev.vently.com/680/" />
+            <OrganizationImage name={name} logo={logo} />
             <div className="flex flex-col">
 
             {/**TODO: make clickable to lead to organization page */}
