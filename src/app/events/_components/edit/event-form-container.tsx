@@ -9,12 +9,11 @@ import { extractColorFromImage } from "../../_actions/colors";
 export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormProps}){
   const [imageUrl, setImageUrl] = useState<string>(eventFormProps.flyerImageId ? `${getVentlyImageUrl(eventFormProps.flyerImageId, ImageSizes.LARGE)}` : "/create-event.jpg");
   const [flyerImageId, setFlyerImageId] = useState<string | null>(eventFormProps.flyerImageId || null);
-  const [imageBlob, setImageBlob] = useState<Blob | null>(null)
+  const [_, setImageBlob] = useState<Blob | null>(null)
   const [primaryColor, setPrimaryColor] = useState('')
   const onImageUpload = useCallback(async (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
     setFlyerImageId(imageId);
-    console.log(imageBlob)
     setImageBlob(imageBlob);
     const primaryColor = await extractColorFromImage(imageBlob)
     setPrimaryColor(primaryColor)
