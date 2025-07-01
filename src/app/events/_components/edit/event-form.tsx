@@ -7,10 +7,8 @@ import { z } from "zod"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form"
 import {
@@ -162,8 +160,6 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
       longitude: initialData?.longitude || 0,
     },
   })
-
-  //talk to call about styling for errors
 
   return (
     <Form {...form}>

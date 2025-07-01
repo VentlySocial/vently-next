@@ -3,7 +3,6 @@
 import { EventDTO, EventStatus, TicketingType } from '@/dal/dto/event.dto';
 import { eventService } from '@/dal/services/event-service';
 import { getSession } from '@/lib/session';
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { EventFormState } from '@/types/event-form-state';
 import { FormState } from '@/types/form-state';

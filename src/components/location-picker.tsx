@@ -29,6 +29,7 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
     const [isInitialized, setIsInitialized] = useState(false);
     const loaderRef = useRef<Loader | null>(null);
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {    
       // Only initialize once
       if (isInitialized || loaderRef.current) {
@@ -79,7 +80,7 @@ const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey:
         }
         setIsInitialized(false);
       };
-    }, [apiKey]); // Remove setAddress and setCoordinates from dependencies
+    }, [apiKey]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
