@@ -7,9 +7,10 @@ export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload:
   const [imageUrl, setImageUrl] = useState<string>(defaultImageUrl);
 
 
-  const onImageUploaded = useCallback((imageId: string, imageBlob: Blob) => {
+  const onImageUploaded = useCallback((imageId:string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
     onImageUpload(imageId, imageBlob);
+    console.log(imageId)
   }, [onImageUpload]);
 
   return (

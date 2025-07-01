@@ -33,6 +33,7 @@ export async function upsertEvent(
     const longitude = parseFloat(formData.get('longitude') as string);
     const organizationId = session?.currentOrganization?.organization_id;
     const flyerImageId = formData.get('imageId') as string;
+    const primaryColor = formData.get('primaryColor') as string;
     const userId = session?.userId;
 
     // Basic validation
@@ -62,6 +63,7 @@ export async function upsertEvent(
       redirect('/login');
     }
 
+    
     // Shared event data
     const eventData: Partial<EventDTO> = {
       name: eventName!,
@@ -83,7 +85,10 @@ export async function upsertEvent(
           longitude: longitude,
         },
       },
+      primary_color: primaryColor
     };
+
+    
 
     if (eventId) {
       // Edit event

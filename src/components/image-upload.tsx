@@ -11,7 +11,7 @@ import { SignedUploadRequest } from '@/lib/images'
 import Image from 'next/image';
 
 interface ImageUploadProps {
-  onImageUpload: (imageId: string, imageBlob: Blob) => void
+  onImageUpload: (uploadData: string, imageBlob: Blob) => void
   className?: string
   buttonText?: string
 }
@@ -46,10 +46,6 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   }
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
-    console.log(uploadData)
-
-
-    console.log(uploadData.url)
 
     const response = await fetch(uploadData.url, {
       method: 'PUT',
@@ -160,8 +156,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         selectedFile.size
       );
 
-      const id = await uploadToS3(selectedFile, uploadData);
-      onImageUpload(id, selectedFile);
+      const imageId = await uploadToS3(selectedFile, uploadData);
+      onImageUpload(imageId, selectedFile);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);

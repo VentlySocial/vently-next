@@ -27,10 +27,13 @@ export interface EventFormProps {
     longitude?: number;
     featured?: boolean;
     flyerImageId?: string | null;
+    imageLink?: string;
   };
   onSubmit: FormAction;
-  submitButtonText?: string;
+  submitButtonText?: string;  
   flyerImageId?: string | null;
+  primaryColor?: string;
+
 }
 
 export function EventForm({ 
@@ -39,7 +42,8 @@ export function EventForm({
   initialData = {},
   onSubmit,
   submitButtonText = 'Save & Continue',
-  flyerImageId
+  flyerImageId,
+  primaryColor
 }: EventFormProps) {
   const [address, setAddress] = useState(initialData.address || '');
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(
@@ -71,6 +75,8 @@ export function EventForm({
   const [timeError, setTimeError] = useState<string | null>(null);
   const [state, formAction, isPending] = useActionState(onSubmit, { success: false, message: '' });
 
+
+    
   // Validate times whenever they change
   const validateTimes = useCallback(() => {
     if (!eventStartTime || !eventEndTime) return true;
@@ -157,6 +163,7 @@ export function EventForm({
       <input type="hidden" name="address" value={address} />
       <input type="hidden" name="featured" value={isFeatured ? 'on' : 'off'} />
       <input type="hidden" name="imageId" value={flyerImageId || ''} />
+      <input type="hidden" name="primaryColor" value={  primaryColor || ''} />
 
       <div className="flex flex-col gap-4">
         <Input

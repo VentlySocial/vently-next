@@ -28,7 +28,7 @@ import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
-import { getImageUrl, ImageSizes } from '@/lib/images'
+import { extractColorFromImage, getImageUrl, ImageSizes } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
@@ -47,6 +47,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [ticketUrl, setTicketUrl] = useState<string>('');
   const [location, setLocation] = useState<string>('');
   const [genres, setGenres] = useState<string>('');
+
+  const [imageBlob, setImageBlob] = useState<Blob>()
 
   const updateDate = (date: Date) => {
     setStartDate(date)
@@ -70,9 +72,12 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     setStartDateTime(combinedDateTime);
 }
 
-  const onImageUploaded = (imageId: string, imageBlob: Blob) => {
+  const onImageUploaded = async (uploadData: string, imageBlob: Blob) => {
+    console.log(uploadData)
     setImageUrl(URL.createObjectURL(imageBlob));
-    setImageId(imageId);
+    setImageBlob(imageBlob);
+    setImageId(uploadData)
+    
   }
 
     function clear() {
@@ -89,7 +94,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
   async function handleSubmit() {
     setIsLoading(true);
-
+    if (!imageBlob) return;
+    const primaryColor = await extractColorFromImage(imageBlob)
     const result = await createEvent({
       name: name,
       genres: genres,
@@ -97,6 +103,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
       flyer_image_id: imageId,
       ticket_url: ticketUrl,
       location: location,
+      primary_color: primaryColor
     });
 
     if (result.success) {

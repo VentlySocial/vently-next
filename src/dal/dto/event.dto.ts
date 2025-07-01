@@ -153,5 +153,6 @@ export interface EventDTO extends BaseDTO {
     event_series_parent_id?: string;
     is_scrapped: boolean;
     created_by_id: string;
+    primary_color: string;
     featured?: boolean;
 }
