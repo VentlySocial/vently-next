@@ -27,58 +27,81 @@ import { DatePicker } from '@/components/date-picker';
 import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getImage } from '../_actions/dev-events-actions';
+import { getImageUrl, ImageSizes } from '@/lib/images'
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [name, setName] = useState<string>('');
   const [imageUrl, setImageUrl] = useState<string>('/create-event.jpg');
   const [imageId, setImageId] = useState<string>('');
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [startTime, setStartTime] = useState<Date>(new Date());
 
   const [startDateTime, setStartDateTime] = useState<Date>(new Date());
+  const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
 
+  const [ticketUrl, setTicketUrl] = useState<string>('');
+  const [location, setLocation] = useState<string>('');
+  const [genres, setGenres] = useState<string>('');
 
   const updateDate = (date: Date) => {
     setStartDate(date)
     
-    const combinedDateTime = new Date(startDate);
+    console.log(date);
+    console.log(startTime);
+
+    const combinedDateTime = new Date(date);
     combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
+
+    console.log(combinedDateTime);
     setStartDateTime(combinedDateTime);
   }
 
   const updateTime = (date: Date) => {
-    setStartTime(date)
+    setStartTime(date);
     
     const combinedDateTime = new Date(startDate);
-    combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
+    combinedDateTime.setHours(date.getHours(), date.getMinutes(), 0, 0);
+    
     setStartDateTime(combinedDateTime);
-  }
+}
 
   const onImageUploaded = (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
     setImageId(imageId);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    function clear() {
+        setName('');
+        setImageUrl('/create-event.jpg');
+        setImageId('');
+        setStartDate(new Date());
+        setStartTime(new Date());
+        setStartDateTime(new Date());
+        setTicketUrl('');
+        setLocation('');
+        setGenres('');
+    }
+
+  async function handleSubmit() {
     setIsLoading(true);
 
-    const formData = new FormData(event.currentTarget);
-
     const result = await createEvent({
-      name: formData.get('name') as string,
-      genres: formData.get('genres') as string,
-      start_date: formData.get('start_date') as string,
-      flyer_image_id: formData.get('flyer_image_id') as string,
-      platform: formData.get('platform') as string,
-      ticket_url: formData.get('ticket_url') as string,
-      location: formData.get('location') as string,
+      name: name,
+      genres: genres,
+      start_date: startDateTime.toISOString(),
+      flyer_image_id: imageId,
+      ticket_url: ticketUrl,
+      location: location,
     });
 
     if (result.success) {
       setIsOpen(false);
+      clear();
       onChange()
     } else {
       console.error('Failed to create event:', result.error);
@@ -100,9 +123,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           <SheetTitle>Create New Event</SheetTitle>
         </SheetHeader>
         <ScrollArea  className="flex-grow max-h-[calc(100vh-200px)]">
-        <form
-          onSubmit={handleSubmit}
-          className='space-y-4 mt-6 flex flex-col gap-4'>
+          
+          <div className='space-y-4 mt-6 flex flex-col gap-4'>
           <div className='space-y-2'>
             <Label htmlFor='name'>Event Name</Label>
             <Input
@@ -110,12 +132,14 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               name='name'
               placeholder='Enter event name'
               required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
 
           <div className='space-y-2'>
             <Label htmlFor='genres'>Music Genres</Label>
-            <Select name='genres' required>
+            <Select name='genres' required value={genres} onValueChange={(e) => setGenres(e)}>
               <SelectTrigger className='w-full'>
                 <SelectValue
                   placeholder='Select music genres'
@@ -147,41 +171,51 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
                 className='w-full'
                 placeholder='Start Time'
               />
-              <Input
-                type='hidden'
-                name='start_date'
-                value={startDateTime.toISOString()}
-              />
+            
             </div>
           </div>
 
           <div className='space-y-2'>
-            <Label htmlFor='flyer_image_id'>Flyer</Label>
-            <img src={imageUrl} alt='Flyer' className='w-full h-auto' />
-            <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />
+            <Label htmlFor='location'>Location</Label>
             <Input
-              type='hidden'
-              name='flyer_image_id'
-              value={imageId}
+              id='location'
+              name='location'
+              placeholder='Enter venue name'
+              required
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
             />
           </div>
 
+
           <div className='space-y-2'>
-            <Label htmlFor='platform'>Platform</Label>
-            <Select name='platform' required>
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select platform' className='w-full' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='Eventbrite'>Eventbrite</SelectItem>
-                <SelectItem value='Ticketmaster'>Ticketmaster</SelectItem>
-                <SelectItem value='StubHub'>StubHub</SelectItem>
-                <SelectItem value='Vivid Seats'>Vivid Seats</SelectItem>
-                <SelectItem value='SeatGeek'>SeatGeek</SelectItem>
-                <SelectItem value='AXS'>AXS</SelectItem>
-                <SelectItem value='Other'>Other</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor='flyer_image_id'>Flyer</Label>
+            {isGeneratingImage ? (
+              <Skeleton className='w-full h-auto w-[300px] h-[400px]' />
+            ) : (
+              <img src={imageUrl} alt='Flyer' className='w-full h-auto' width={300} height={400} />
+            )}
+           <div className='flex flex-row gap-2'>
+            <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />
+            <Button  
+              type='button'
+              disabled={isGeneratingImage}
+              onClick={async (e) => {
+                setIsGeneratingImage(true);
+                e.preventDefault();
+                const prompt = `Create a ${genres} nightlife flyer for an event in San Francisco named ${name} on ${startDateTime.toLocaleDateString()} at ${location}.`;
+                
+                const imageId = await getImage(prompt);
+                if (imageId) {
+                  setImageId(imageId);
+                  setImageUrl(getImageUrl(imageId, ImageSizes.LARGE));
+                }
+                setIsGeneratingImage(false);
+              }}
+            >
+              Generate Image
+            </Button>
+            </div>
           </div>
 
           <div className='space-y-2'>
@@ -192,34 +226,20 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               type='url'
               placeholder='https://...'
               required
-            />
-          </div>
-
-          <div className='space-y-2'>
-            <Label htmlFor='location'>Location</Label>
-            <Input
-              id='location'
-              name='location'
-              placeholder='Enter venue name'
-              required
+              value={ticketUrl}
+              onChange={(e) => setTicketUrl(e.target.value)}
             />
           </div>
 
          
-        </form>
+         
+        </div>
         </ScrollArea>
         <SheetFooter className="px-6 py-4 border-t">
         <div className='flex gap-2 pt-4'>
-            <VentlyButton type='submit' disabled={isLoading} className='flex-1'>
+            <VentlyButton type='button' disabled={isLoading || isGeneratingImage} className='flex-1' onClick={() => handleSubmit()}>
               {isLoading ? 'Creating...' : 'Create Event'}
             </VentlyButton>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={() => setIsOpen(false)}
-              disabled={isLoading}>
-              Cancel
-            </Button>
           </div>
         </SheetFooter>
       </SheetContent>

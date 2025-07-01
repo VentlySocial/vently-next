@@ -118,6 +118,8 @@ export async function upsertEvent(
       success: false,
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
+  } finally {
+    redirect('/events');
   }
 }
 

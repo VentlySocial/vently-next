@@ -9,12 +9,9 @@ interface VentlyImageProps {
   className?: string
   priority?: boolean
   fill?: boolean
+  keepAspectRatio?: boolean
   width?: number
   height?: number
-}
-
-interface FallbackImageProps extends ImageProps {
-    fallbackSrc: string;
 }
 
 export function getVentlyImageUrl(id: string, size: ImageSizes) {
@@ -22,25 +19,10 @@ export function getVentlyImageUrl(id: string, size: ImageSizes) {
 }
 
 import React, { useState } from 'react';
-import Image, { ImageProps } from 'next/image';
+import Image from 'next/image';
+import { useEffect } from 'react';
+import { Skeleton } from './ui/skeleton'
 
-const ImageWithFallback = (props: FallbackImageProps) => {
-    const { src, fallbackSrc, alt, ...rest } = props;
-    const [imgSrc, setImgSrc] = useState(src);
-
-    return (
-        <Image
-            {...rest}
-            alt={alt || 'Vently Image'}
-            src={imgSrc}
-            onError={() => {
-                setImgSrc(fallbackSrc);
-            }}
-        />
-    );
-};
-
-export default ImageWithFallback;
 
 export function VentlyImage({
   id,
@@ -49,18 +31,26 @@ export function VentlyImage({
   className,
   priority = false,
   fill = false,
+  keepAspectRatio = true,
   width,
   height
 }: VentlyImageProps) {
-  const imageUrl = getImageUrl(id, size)
-  const fallbackUrl = `/mock/${Math.floor(Math.random() * 8) + 1}.jpg`
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const imageUrl = getImageUrl(id, size)
+    setImageUrl(imageUrl)
+  }, [id, size])
+
+  if (!imageUrl) {
+    return <Skeleton className='w-full h-auto' />
+  }
 
   if (fill) {
     return (
-      <ImageWithFallback
+      <Image
         src={imageUrl}
         alt={alt || 'Vently Image'}
-        fallbackSrc={fallbackUrl}
         fill
         className={className}
         priority={priority}
@@ -70,14 +60,13 @@ export function VentlyImage({
   }
 
   return (
-    <ImageWithFallback
+    <Image
       src={imageUrl}
       alt={alt || 'Vently Image'}
-      fallbackSrc={fallbackUrl}
-      width={width || size}
-      height={height || size}
       className={className}
       priority={priority}
+      width={keepAspectRatio ? size * 0.75 : width || size}
+      height={keepAspectRatio ? size : height || size}
     />
-  )
+  ) 
 }

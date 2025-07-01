@@ -86,9 +86,9 @@ export function Navbar({ session }: { session?: SessionPayload }) {
           )}
           {!isProtectedRoute && (
             <div className='items-center gap-4 hidden md:flex'>
-              
+              <a href='https://about.vently.com/'>
                 <VentlyButton>About Vently</VentlyButton>
-
+              </a>
             </div>
           )}
         </div>

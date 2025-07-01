@@ -28,13 +28,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Vently :: SF Nightlife Events',
     description: 'Discover the best nightlife events in SF.',
-    images: '/logo.png',
+    images: '/socialmedia.png',
   },
+  applicationName: 'Vently',
   twitter: {
     card: 'summary_large_image',
     title: 'Vently :: SF Nightlife Events',
     description: 'Discover the best nightlife events in SF.',
-    images: '/logo.png',
+    images: '/socialmedia.png',
   },
   metadataBase: new URL('https://www.vently.com'),
 };
@@ -50,7 +51,7 @@ export default async function RootLayout({
 
   return (
     <html lang='en' className='dark'>
-              <MixpanelInitializer />
+      <MixpanelInitializer />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <div className='min-h-screen bg-neutral-950 flex flex-col'>

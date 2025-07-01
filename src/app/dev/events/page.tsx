@@ -1,5 +1,6 @@
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 1000;
 
 import { getSession } from "@/lib/session"
 import { redirect } from "next/navigation"

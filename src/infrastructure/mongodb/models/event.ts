@@ -156,14 +156,15 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   ticketing_type: { type: String, enum: Object.values(TicketingType), required: false, default: TicketingType.NONE },
   third_party_ticketing_details: {
     type: {
-      provider_name: { type: String, required: true },
+      provider_name: { type: String, required: false },
       event_id: { type: String, required: false, default: null },
-      event_page_url: { type: String, required: true },
+      event_page_url: { type: String, required: false },
       min_price: { type: Number, required: false, default: null },
       max_price: { type: Number, required: false, default: null },
     },
     required: false,
-    default: undefined
+    default: null,
+
   },
   event_times: {
     start_date: { type: Date, required: true },
