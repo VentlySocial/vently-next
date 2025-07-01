@@ -168,9 +168,9 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
-        
         <div className="flex flex-col gap-4">
 
+          {/* Event Name */}
           <FormField
             control={form.control}
             name="eventName"
@@ -178,12 +178,12 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               <FormItem>
                 <FormControl>
                   <Input 
-                  placeholder="Event Name"
-                  className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
-                  type="text"
-                  {...field} />
+                    placeholder="Event Name"
+                    className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
+                    type="text"
+                    {...field} 
+                  />
                 </FormControl>
-                {/**TODO: change to be conditional and only show up */}
                 <FormMessage />
               </FormItem>
             )}
@@ -217,66 +217,66 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
             {/* Time Pickers */}
             <div className="flex flex-col">
-            <div className="flex items-center gap-4">
-              <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-              </div>
-              
-              <FormField
-                control={form.control}
-                name="eventStartTime"
-                render={({ field }) => (
-                  <FormItem className="flex-1 min-w-0">
-                    <FormControl>
-                      <TimePicker
-                        className="w-full" 
-                        placeholder="Start" 
-                        date={field.value} 
-                        setDate={(date) => field.onChange(date || new Date())} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <div className="flex-shrink-0 flex items-center justify-center h-10 w-6">
-                <ArrowRightIcon className="h-4 w-4 text-muted-foreground" />
-              </div>
-              
-              <FormField
-                control={form.control}
-                name="eventEndTime"
-                render={({ field }) => (
-                  <FormItem className="flex-1 min-w-0">
-                    <FormControl>
-                      <TimePicker 
-                        className="w-full"
-                        placeholder="End" 
-                        date={field.value} 
-                        setDate={(date) => field.onChange(date || new Date())} 
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="timezone"
-                render={({ field }) => (
-                  <FormItem className="flex-1 min-w-0">
-                    <FormControl>
-                      <TimezonePicker 
-                        value={field.value} 
-                        setValue={(timezone) => field.onChange(timezone)}
-                        className="w-full"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+              <div className="flex items-center gap-4">
+                <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                </div>
+                
+                <FormField
+                  control={form.control}
+                  name="eventStartTime"
+                  render={({ field }) => (
+                    <FormItem className="flex-1 min-w-0">
+                      <FormControl>
+                        <TimePicker
+                          className="w-full" 
+                          placeholder="Start" 
+                          date={field.value} 
+                          setDate={(date) => field.onChange(date || new Date())} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
+                
+                <div className="flex-shrink-0 flex items-center justify-center h-10 w-6">
+                  <ArrowRightIcon className="h-4 w-4 text-muted-foreground" />
+                </div>
+                
+                <FormField
+                  control={form.control}
+                  name="eventEndTime"
+                  render={({ field }) => (
+                    <FormItem className="flex-1 min-w-0">
+                      <FormControl>
+                        <TimePicker 
+                          className="w-full"
+                          placeholder="End" 
+                          date={field.value} 
+                          setDate={(date) => field.onChange(date || new Date())} 
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem className="flex-1 min-w-0">
+                      <FormControl>
+                        <TimezonePicker 
+                          value={field.value} 
+                          setValue={(timezone) => field.onChange(timezone)}
+                          className="w-full"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                  />
                 </div>
 
               {/* Time validation error message */}
