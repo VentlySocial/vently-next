@@ -273,6 +273,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     flyer_image_id: eventDTO.flyer_image_id ?? null,
     description: eventDTO.description,
     music_genres: eventDTO.music_genres,
+    primary_color: eventDTO.primary_color,
     ticketing_type: eventDTO.ticketing_type,
     third_party_ticketing_details: eventDTO.third_party_ticketing_details
       ? {

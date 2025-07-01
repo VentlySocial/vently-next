@@ -39,6 +39,7 @@ export class EventRepository extends BaseRepository<EventDocument, EventDTO, typ
             status: 'string',
             geo_area_name: 'string',
             location: 'object',
+            primary_color: 'string',
             is_event_series: 'boolean',
             is_scrapped: 'boolean',
             third_party_ticketing_details: 'object'

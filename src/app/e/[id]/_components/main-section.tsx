@@ -7,7 +7,6 @@ import DateDetails from "./date-details"
 import GenreBadge from "./genre-badge"
 import { EventDTO } from "@/dal/dto/event.dto"
 import { useEffect, useRef, useState } from "react"
-import { extractColorFromImage } from "@/app/events/_actions/colors"
 import { OrganizationDTO } from "@/dal/dto/organization.dto"
 
 const MainSection = ({ event, organization }: { event: EventDTO , organization: OrganizationDTO}) => {
@@ -18,7 +17,7 @@ const MainSection = ({ event, organization }: { event: EventDTO , organization: 
     // Handle image load
     const handleImageLoad = async () => {
         try {
-            setBgStyle({ background: event.primary_color })
+            setBgStyle({ background: `linear-gradient(to bottom, ${event.primary_color} 0%, transparent 100%)` })
         } catch (error) {
             console.error('Error extracting colors:', error)
             setBgStyle({
