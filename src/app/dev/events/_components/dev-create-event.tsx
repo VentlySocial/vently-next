@@ -28,9 +28,8 @@ import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
-import { getImageUrl, ImageSizes } from '@/lib/images'
+import { extractColorFromImage, getImageUrl, ImageSizes } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
-import { extractColorFromImage } from '@/app/events/_actions/colors';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -97,7 +96,6 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     setIsLoading(true);
     if (!imageBlob) return;
     const primaryColor = await extractColorFromImage(imageBlob)
-
     const result = await createEvent({
       name: name,
       genres: genres,

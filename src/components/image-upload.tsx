@@ -156,8 +156,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         selectedFile.size
       );
 
-      await uploadToS3(selectedFile, uploadData);
-      onImageUpload(uploadData.id, selectedFile);
+      const imageId = await uploadToS3(selectedFile, uploadData);
+      onImageUpload(imageId, selectedFile);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);
