@@ -31,7 +31,6 @@ function NavItem({
 }
 
 export function Navbar({ session }: { session?: SessionPayload }) {
-
   const pathname = usePathname();
   const isProtectedRoute =
     pathname.startsWith('/events') ||
@@ -49,7 +48,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
             <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
           {isDiscoverRoute && (
-            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-200`}>
+            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-20`}>
               <ConsumerNavBar />
             </div>
           )}
@@ -64,8 +63,8 @@ export function Navbar({ session }: { session?: SessionPayload }) {
             </div>
           )}
 
-          {isProtectedRoute && (
-            <div className='flex items-center gap-4'>
+          {isProtectedRoute ? (
+            <div className='flex items-center gap-4 relative z-60'>
               {session && (
                 <div className='flex items-center gap-4'>
                   {!isProtectedRoute && (
@@ -83,9 +82,8 @@ export function Navbar({ session }: { session?: SessionPayload }) {
                 </div>
               )}
             </div>
-          )}
-          {!isProtectedRoute && (
-            <div className='items-center gap-4 hidden md:flex'>
+          ) : (
+            <div className='items-center gap-4 hidden md:flex relative z-60'>
               <a href='https://about.vently.com/'>
                 <VentlyButton>About Vently</VentlyButton>
               </a>
