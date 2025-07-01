@@ -62,6 +62,9 @@ export interface Config {
   },
   mixpanel: {
     token: string;
+  },
+  openai: {
+    key: string;
   }
 }
 
@@ -133,10 +136,13 @@ const config: Config = {
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
   },
   images: {
-    baseUrl: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
+    baseUrl: process.env.IMAGES_BASE_URL || 'https://images.vently.com/',
   },
   mixpanel: {
     token: "b6459499719e3ec58e05053cf82db316"
+  },
+  openai: {
+    key: process.env.OPENAI_KEY || '',
   }
 };
 

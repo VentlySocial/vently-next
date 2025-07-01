@@ -5,13 +5,16 @@ import { eventService } from "@/dal/services/event-service"
 import { EventDTO, TicketingType, EventStatus, MusicGenres } from "@/dal/dto/event.dto"
 import { redirect } from "next/navigation"
 import { getSession } from "@/lib/session"
+import { generateImage } from "@/infrastructure/openai/image-gen"
+import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
+import { v4 as uuidv4 } from 'uuid';
+import { setTimeout } from "timers/promises";
 
 export interface DevCreateEventFormData {
     name: string
     genres: string
     start_date: string
     flyer_image_id: string
-    platform: string
     ticket_url: string
     location: string
 }
@@ -63,7 +66,7 @@ export async function createEvent(formData: DevCreateEventFormData) {
             geo_area_name: 'San Francisco',
             status: EventStatus.ACTIVE,
             third_party_ticketing_details: {
-                provider_name: formData.platform,
+                provider_name: "Other",
                 event_page_url: formData.ticket_url,
             }
         };
@@ -93,11 +96,41 @@ export async function deleteEvent(eventId: string) {
         revalidatePath('/dev/events')
         revalidatePath('/')
 
-        redirect('/dev/events')
-
         return { success: true }
     } catch (error) {
         console.error('Error deleting event:', error)
         return { success: false, error: error instanceof Error ? error.message : 'Failed to delete event' }
     }
+}
+
+export async function getImage(prompt: string) : Promise<string | null> {
+    console.log(prompt);
+    const imageBuffer = await generateImage(prompt)
+    if (imageBuffer) {
+        const imageId = uuidv4()
+        const fileExtension = "jpg"
+        const s3Key = `${imageId}.${fileExtension}`
+        const imageUrl = await generateSignedUploadRequest({
+            fileName: s3Key,
+            contentType: "image/jpeg",
+            fileSize: imageBuffer.length,
+        })
+
+        const response = await fetch(imageUrl.url, {
+            method: 'PUT',
+            body: imageBuffer,
+            headers: {
+              'Content-Type': "image/jpeg",
+            },
+          })
+
+        await setTimeout(10000)
+
+        console.log(response);
+        if (response.ok) {
+            return imageUrl.imageId
+        }
+        return null
+    }
+    return null
 }

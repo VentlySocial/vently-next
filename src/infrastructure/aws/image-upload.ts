@@ -1,22 +1,12 @@
+import 'server-only'
+
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { v4 as uuidv4 } from 'uuid';
 import { config } from '@/configs/config';
-import { getImageUrl, ImageSizes } from '@/lib/images';
+import { getImageUrl, ImageSizes, SignedUploadRequest, GenerateSignedUploadRequestParams } from '@/lib/images';
 
-export interface SignedUploadRequest {
-  url: string;
-  fields: Record<string, string>;
-  imageId: string;
-}
 
-interface GenerateSignedUploadRequestParams {
-  fileName: string;
-  contentType: string;
-  fileSize: number;
-  maxFileSize?: number; // in bytes
-  allowedTypes?: string[];
-}
 
 /**
  * Generates a signed S3 upload request for image uploads

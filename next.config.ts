@@ -1,18 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverComponentsHmrCache: false,
+  },
   output: "standalone",
   images: {
-    domains: [
-      'maps.googleapis.com',
-      'maps.gstatic.com',
-      'lh3.googleusercontent.com',
-      'maps.google.com',
-      '*.googleapis.com',
-      '*.gstatic.com',
-      '*.google.com',
-      '*.googleusercontent.com'
-    ],
     remotePatterns: [
       {
         protocol: 'https',
@@ -36,13 +29,18 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: new URL(process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/').hostname,
+        hostname: 'images.dev.vently.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.vently.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.vently.com',  // Specific to your domain
+      }
     ],
-  },
-  env: {
-    IMAGES_BASE_URL: process.env.IMAGES_BASE_URL || 'https://images.dev.vently.com/',
-  },
+  }
 };
 
 export default nextConfig;
