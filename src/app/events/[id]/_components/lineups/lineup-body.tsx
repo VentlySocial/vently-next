@@ -26,6 +26,7 @@ export default function LineupBody({ lineupEntry, onLineupEntryUpdate }: { lineu
   }, [name, photoId, lineupEntry, onLineupEntryUpdate]);
 
   const handleImageUpload = (imageId: string) => {
+    console.log(imageId)
     setPhotoId(imageId);
   };
 
