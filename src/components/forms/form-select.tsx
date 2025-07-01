@@ -40,7 +40,7 @@ export function FormSelect({
           <Select onValueChange={field.onChange} value={field.value}>
             <SelectTrigger
               className={cn(
-                error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50',
+                error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
               )}
               aria-invalid={error ? 'true' : 'false'}
             >
