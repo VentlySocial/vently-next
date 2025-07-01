@@ -7,6 +7,7 @@ import { eventService, organizationService } from '@/dal/services';
 import MainSection from './_components/main-section';
 import DescriptionSection from './_components/description-section';
 import LineupSection from './_components/lineup-section';
+import { OrganizationDTO } from '@/dal/dto/organization.dto';
 interface EventPageProps {
   params: Promise<{
     id: string;
@@ -22,12 +23,7 @@ export default async function EventPage({ params }: EventPageProps) {
   const event = await eventService.getEventById(id);
   if (!event) notFound();
 
-  const organization = await organizationService.getOrganizationById(event.organization_id);
-  if (!organization) notFound();
-
-  // Image URL (placeholder logic, update as needed)
-
-
+   const organization = {name: 'Organization', logo: 'https://images.dev.vently.com/680/6fac371d-fb92-4d90-92a4-c59ced38ced0.png', date_created: new Date(), status: 'active'}
   return (
    <div className='flex flex-col gap-[16px]'>
     <MainSection event={event} organization={organization} />

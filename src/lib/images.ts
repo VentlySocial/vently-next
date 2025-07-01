@@ -56,13 +56,13 @@ export const extractColorFromImage = async (imageInput: string | Blob): Promise<
                 colorValidator: (r: number, g: number, b: number, a: number) => a > 200
             }
         )
-        
+        console.log(colors)
         // Return the second color or a fallback gradient
         return colors.length > 1 
-            ? `linear-gradient(to bottom, ${colors[1].hex} 0%, transparent 100%)`
-            : 'linear-gradient(to bottom, #1a1a1a 0%, transparent 100%)'
+            ? colors[1].hex
+            : '#1a1a1a'
     } catch (error) {
         console.error('Error extracting colors:', error)
-        return 'linear-gradient(to bottom, #1a1a1a 0%, transparent 100%)'
+        return '#1a1a1a'
     }
 }
