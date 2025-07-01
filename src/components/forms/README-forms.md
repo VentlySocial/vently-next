@@ -171,8 +171,8 @@ const schema = z.object({
 ## Styling
 
 The error icons and messages use Tailwind CSS classes:
-- Error icon: `text-red-500`
-- Error message: `text-sm text-red-500`
-- Error border: `border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50`
+- Error icon: `text-destructive`
+- Error message: `text-sm text-destructive`
+- Error border: `border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50`
 
 You can customize these by modifying the component styles or using the `className` prop. 

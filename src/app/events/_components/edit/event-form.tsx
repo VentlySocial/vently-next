@@ -11,9 +11,6 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form"
-import {
-  Input
-} from "@/components/ui/input"
 import { FormAction } from "@/types/form-state"
 import { VentlyButton } from "@/components/vently-button"
 import { DatePicker } from "@/components/date-picker"
@@ -27,6 +24,8 @@ import { useActionState } from "react"
 import { useRouter } from "next/navigation"
 import { useEffect, startTransition } from "react"
 import { EventFormState } from "@/types/event-form-state"
+import { FormInput } from "@/components/forms/form-input"
+import { FormDatePicker, FormTimePicker, FormLocationPicker, FormTextareaWithIcon } from "@/components/forms/form"
 
 export interface EventFormProps {
   apiKey: string;
@@ -72,15 +71,66 @@ const formSchema = z.object({
   message: "End time must be after start time",
   path: ["eventEndTime"], // This will show the error on the end time field
 }).refine((data) => {
-  return data.address !== "";
-}, {
-  message: "Please input an address",
-  path: ["address"],
-}).refine((data) => {
-  return data.latitude !== 0 && data.longitude !== 0;
+  // Check if address is provided and coordinates are valid
+  if (!data.address || data.address.trim() === "") {
+    return false;
+  }
+  
+  // Check if coordinates are valid (not 0,0)
+  if (data.latitude === 0 && data.longitude === 0) {
+    return false;
+  }
+  
+  return true;
 }, {
   message: "Please select a valid address from the dropdown",
   path: ["address"],
+}).refine((data) => {
+  // Check if date is not null/undefined
+  if (!data.eventDate) {
+    return false;
+  }
+  
+  // Get today's date at midnight for comparison
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  // Get the selected date at midnight for comparison
+  const selectedDate = new Date(data.eventDate);
+  selectedDate.setHours(0, 0, 0, 0);
+  
+  // Date must be today or in the future
+  return selectedDate >= today;
+}, {
+  message: "Event date must be today or in the future",
+  path: ["eventDate"],
+}).refine((data) => {
+  // Check if start time is valid
+  if (!data.eventStartTime) {
+    return false;
+  }
+  
+  // If event date is today, check if start time is in the future
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  const selectedDate = new Date(data.eventDate);
+  selectedDate.setHours(0, 0, 0, 0);
+  
+  // If event is today, start time must be in the future
+  if (selectedDate.getTime() === today.getTime()) {
+    const now = new Date();
+    const startDateTime = new Date(data.eventDate);
+    startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
+    
+    return startDateTime > now;
+  }
+  
+  // If event is in the future, any time is valid
+  return true;
+}, {
+  message: "Start time must be in the future for today's events",
+  path: ["eventStartTime"],
 });
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
@@ -134,6 +184,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
     formData.append("latitude", String(formValues.latitude));
     formData.append("longitude", String(formValues.longitude));
     formData.append("imageId", flyerImageId || "");
+
+    console.log(formData);
     
     startTransition(() => {
       formAction(formData);
@@ -148,6 +200,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    mode: 'onSubmit', // Only validate on submit
     defaultValues: {
       eventName: initialData?.name || "",
       eventDescription: initialData?.description || "",
@@ -161,100 +214,49 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
     },
   })
 
+
+
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
         <div className="flex flex-col gap-4">
 
           {/* Event Name */}
-          <FormField
-            control={form.control}
+          <FormInput
             name="eventName"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <Input 
-                    placeholder="Event Name"
-                    className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
-                    type="text"
-                    {...field} 
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            placeholder="Event Name"
+            className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
+            type="text"
+            required={true}
+          /> 
 
           <div className="space-y-6">
             {/* Date Picker */}
-            <FormField
-              control={form.control}
+            <FormDatePicker
               name="eventDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="flex items-center gap-4">
-                      <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <div className="flex-1">
-                        <DatePicker 
-                          date={field.value} 
-                          setDate={(date) => field.onChange(date || new Date())} 
-                          className="w-full" 
-                        />
-                      </div>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
             />
 
             {/* Time Pickers */}
             <div className="flex flex-col">
               <div className="flex items-center gap-4">
-                <div className="flex-shrink-0 flex items-center justify-center w-5 h-10">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                </div>
+
+                <Clock className="h-4 w-4 text-muted-foreground" />
                 
-                <FormField
-                  control={form.control}
+                <FormTimePicker
                   name="eventStartTime"
-                  render={({ field }) => (
-                    <FormItem className="flex-1 min-w-0">
-                      <FormControl>
-                        <TimePicker
-                          className="w-full" 
-                          placeholder="Start" 
-                          date={field.value} 
-                          setDate={(date) => field.onChange(date || new Date())} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  placeholder="Start"
+                  className="flex-1 min-w-0"
                 />
                 
                 <div className="flex-shrink-0 flex items-center justify-center h-10 w-6">
                   <ArrowRightIcon className="h-4 w-4 text-muted-foreground" />
                 </div>
                 
-                <FormField
-                  control={form.control}
+                <FormTimePicker
                   name="eventEndTime"
-                  render={({ field }) => (
-                    <FormItem className="flex-1 min-w-0">
-                      <FormControl>
-                        <TimePicker 
-                          className="w-full"
-                          placeholder="End" 
-                          date={field.value} 
-                          setDate={(date) => field.onChange(date || new Date())} 
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
+                  placeholder="End"
+                  className="flex-1 min-w-0"
                 />
                 
                 <FormField
@@ -272,74 +274,16 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
                       <FormMessage />
                     </FormItem>
                   )}
-                  />
-                </div>
-
-              {/* Time validation error message */}
-              <FormField
-                control={form.control}
-                name="eventEndTime"
-                render={() => (
-                  <FormItem>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                />
+              </div>
             </div>
 
 
             {/* Location Picker */}
-            <FormField
-              control={form.control}
+            <FormLocationPicker
               name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="flex items-center gap-4">
-                      <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <div className="flex-1">
-                        <LocationPicker 
-                          apiKey={apiKey} 
-                          address={field.value} 
-                          setAddress={(address) => {
-                            field.onChange(address);
-                            form.setValue("latitude", 0, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                              shouldTouch: true
-                            });
-                            form.setValue("longitude", 0, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                              shouldTouch: true
-                            });
-                          }} 
-                          setCoordinates={(coordinates) => {
-                            if (coordinates) {
-                              // Use form.setValue to ensure immediate update
-                              form.setValue("latitude", coordinates.lat, { 
-                                shouldValidate: true,
-                                shouldDirty: true,
-                                shouldTouch: true
-                              });
-                              form.setValue("longitude", coordinates.lng, {
-                                shouldValidate: true,
-                                shouldDirty: true,
-                                shouldTouch: true
-                              });
-                              // Trigger validation to clear any existing errors
-                              form.trigger("latitude");
-                            }
-                          }} 
-                        />
-                      </div>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              apiKey={apiKey}
+              icon={<MapPin className="h-4 w-4 text-muted-foreground" />}
             />
 
             {/* Map Preview */}
@@ -363,27 +307,11 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             })()}
 
             {/* Description */}
-            <FormField
-              control={form.control}
+            <FormTextareaWithIcon
               name="eventDescription"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="flex gap-4">
-                      <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
-                        <TextIcon className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <Textarea 
-                        placeholder="Description" 
-                        rows={3}
-                        className="min-h-[100px] max-w-full"
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              placeholder="Description"
+              rows={3}
+              icon={<TextIcon className="h-4 w-4 text-muted-foreground" />}
             />
           </div>
         </div>
