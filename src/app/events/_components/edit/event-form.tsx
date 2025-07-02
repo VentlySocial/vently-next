@@ -123,18 +123,6 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   const [state, formAction, isPending] = useActionState<EventFormState, FormData>(onSubmit, { success: false, message: '' });
   const router = useRouter();
-
-  const endTimeRef = useRef<HTMLDivElement>(null);
-  const [endTimeWidth, setEndTimeWidth] = useState<number>();
-
-  useLayoutEffect(() => {
-    if (!endTimeRef.current) return;
-    const update = () => setEndTimeWidth(endTimeRef.current!.offsetWidth);
-    update();
-    const ro = new window.ResizeObserver(update);
-    ro.observe(endTimeRef.current);
-    return () => ro.disconnect();
-  }, []);
   
   // Handle redirects and success/error messages
   useEffect(() => {
@@ -231,14 +219,14 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
           <div className="space-y-4">
             {/* Date, Time, and Timezone Pickers */}
               {/* First row on mobile: Date and Timezone */}
-              <div className="flex gap-4 md:col-span-2">
-                <div className="flex-1">
+              <div className="flex gap-4 min-w-0">
+                <div className="flex-1 min-w-0">
                   <FormDatePicker
                     name="eventDate"
                     icon={<Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
                   />
                 </div>
-                <div style={endTimeWidth ? { width: endTimeWidth } : undefined} className="flex-1">
+                <div className="flex-shrink-0 w-[100px]">
                   <FormField
                     control={form.control}
                     name="timezone"
