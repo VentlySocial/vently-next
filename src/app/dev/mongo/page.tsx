@@ -33,7 +33,9 @@ export default async function MongoTestPage() {
           </Suspense>
         </div>
 
-        <VentlyButton onClick={createMockDataAction}>Create Mock Data</VentlyButton>
+        {process.env.NODE_ENV === 'development' && (
+          <VentlyButton onClick={createMockDataAction}>Create Mock Data</VentlyButton>
+        )}
       </div>
     </div>
   );

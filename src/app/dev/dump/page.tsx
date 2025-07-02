@@ -3,13 +3,15 @@ export const dynamic = 'force-dynamic'
 import { eventRepository } from "@/dal/repositories/event-repository";
 import { userRepository } from "@/dal/repositories/user-repository";
 import { organizationRepository } from "@/dal/repositories/organization-repository";
+import { attendeeRepository } from "@/dal/repositories";
 
 export default async function DevDumpPage() {
   try {
-    const [events, users, organizations] = await Promise.all([
+    const [events, users, organizations, attendees] = await Promise.all([
       eventRepository.find({}),
       userRepository.find({}),
       organizationRepository.find({}),
+      attendeeRepository.find({})
     ]);
 
     return (
@@ -39,6 +41,13 @@ export default async function DevDumpPage() {
             </pre>
           </div>
         </div>
+
+        <div className="bg-neutral-900 rounded-lg p-4">
+            <h2 className="text-xl font-semibold mb-4">Attendees ({attendees.length})</h2>
+            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
+              {JSON.stringify(attendees, null, 2)}
+            </pre>
+          </div>
       </div>
     );
   } catch (error) {

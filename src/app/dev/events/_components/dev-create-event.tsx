@@ -30,6 +30,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
 import { getImageUrl, ImageSizes } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
+import { FastAverageColor } from 'fast-average-color';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,6 +38,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
   const [name, setName] = useState<string>('');
   const [imageUrl, setImageUrl] = useState<string>('/create-event.jpg');
+  const [primaryColor, setPrimaryColor] = useState<string>('#000000');
   const [imageId, setImageId] = useState<string>('');
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [startTime, setStartTime] = useState<Date>(new Date());
@@ -87,8 +89,18 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
         setGenres('');
     }
 
+  async function getDominantColor() {
+    const fac = new FastAverageColor();
+    const color = await fac.getColorAsync(document.getElementById('flyer-image') as HTMLImageElement);
+    return color.hex;
+  }
+
   async function handleSubmit() {
     setIsLoading(true);
+
+    if (imageId) {
+      setPrimaryColor(await getDominantColor());
+    }
 
     const result = await createEvent({
       name: name,
@@ -97,6 +109,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
       flyer_image_id: imageId,
       ticket_url: ticketUrl,
       location: location,
+      primary_color: primaryColor,
     });
 
     if (result.success) {
@@ -193,7 +206,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             {isGeneratingImage ? (
               <Skeleton className='w-full h-auto w-[300px] h-[400px]' />
             ) : (
-              <img src={imageUrl} alt='Flyer' className='w-full h-auto' width={300} height={400} />
+              <img id='flyer-image' src={imageUrl} alt='Flyer' className='w-full h-auto' width={300} height={400} />
             )}
            <div className='flex flex-row gap-2'>
             <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />
