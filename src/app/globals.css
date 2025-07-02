@@ -206,3 +206,21 @@ html {
 .standard-card-button {
   @apply bg-neutral-600 border-neutral-500 text-white hover:bg-neutral-700;
 }
+
+/* In globals.css or a CSS module */
+.vently-input input:-webkit-autofill,
+.vently-input input:-webkit-autofill:focus,
+.vently-input input:-webkit-autofill:hover,
+.vently-input input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #18181b inset !important;
+  box-shadow: 0 0 0 1000px #18181b inset !important;
+  -webkit-text-fill-color: #fff !important;
+  caret-color: #fff !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.vently-input input:-moz-autofill {
+  box-shadow: 0 0 0 1000px #18181b inset !important;
+  -moz-text-fill-color: #fff !important;
+  caret-color: #fff !important;
+}
