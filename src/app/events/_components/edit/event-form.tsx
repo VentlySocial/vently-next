@@ -51,72 +51,77 @@ const formSchema = z.object({
   eventName: z.string().min(1, { message: "Event name is required" }).max(50, { message: "Event name must be less than 50 characters" }),
   eventDate: z.date(),
   eventStartTime: z.date(),
-  eventEndTime: z.date(),
+  eventEndTime: z.date().optional().nullable(),
   timezone: z.string(),
   address: z.string(),
   latitude: z.number(),
   longitude: z.number(),
   eventDescription: z.string().min(1, { message: "Event description is required" }).max(500, { message: "Event description must be less than 500 characters" }),
-}).refine((data) => {
-  // Combine date with times for comparison
-  const startDateTime = new Date(data.eventDate);
-  startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
-  
-  const endDateTime = new Date(data.eventDate);
-  endDateTime.setHours(data.eventEndTime.getHours(), data.eventEndTime.getMinutes(), 0, 0);
-  
-  // End time must be after start time on the same day
-  return endDateTime > startDateTime;
-}, {
-  message: "End time must be after start time",
-  path: ["eventEndTime"], // This will show the error on the end time field
-}).refine((data) => {
-  // Check if address is provided and coordinates are valid
-  if (!data.address || data.address.trim() === "") {
-    return false;
+}).superRefine((data, ctx) => {
+  // 1. End time must be after start time (if provided)
+  if (data.eventEndTime) {
+    const startDateTime = new Date(data.eventDate);
+    startDateTime.setHours(data.eventStartTime?.getHours() ?? 0, data.eventStartTime?.getMinutes() ?? 0, 0, 0);
+    const endDateTime = new Date(data.eventDate);
+    endDateTime.setHours(data.eventEndTime.getHours(), data.eventEndTime.getMinutes(), 0, 0);
+    if (endDateTime <= startDateTime) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "End time must be after start time",
+        path: ["eventEndTime"],
+      });
+    }
   }
-  
-  // Check if coordinates are valid (not 0,0)
-  if (data.latitude === 0 && data.longitude === 0) {
-    return false;
+
+  // 2. Address and coordinates must be valid
+  if (!data.address || data.address.trim() === "" || (data.latitude === 0 && data.longitude === 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Select a valid address from the dropdown",
+      path: ["address"],
+    });
   }
-  
-  return true;
-}, {
-  message: "Select a valid address from the dropdown",
-  path: ["address"],
-}).refine((data) => {
-  // Check if date is not null/undefined
+
+  // 3. Event date must be today or in the future
   if (!data.eventDate) {
-    return false;
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Event date must be today or in the future",
+      path: ["eventDate"],
+    });
+  } else {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const selectedDate = new Date(data.eventDate);
+    selectedDate.setHours(0, 0, 0, 0);
+    if (selectedDate < today) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Event date must be today or in the future",
+        path: ["eventDate"],
+      });
+    }
   }
-  
-  // Get today's date at midnight for comparison
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  // Get the selected date at midnight for comparison
-  const selectedDate = new Date(data.eventDate);
-  selectedDate.setHours(0, 0, 0, 0);
-  
-  // Date must be today or in the future
-  return selectedDate >= today;
-}, {
-  message: "Event date must be today or in the future",
-  path: ["eventDate"],
-}).refine((data) => {
-  // Check if start time is valid
+
+  // 4. Start time must be in the future
   if (!data.eventStartTime) {
-    return false;
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Start time must be in the future",
+      path: ["eventStartTime"],
+    });
+  } else {
+    const now = new Date();
+    const startDateTime = new Date(data.eventDate);
+    startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
+    if (startDateTime <= now) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Start time must be in the future",
+        path: ["eventStartTime"],
+      });
+    }
   }
-  const now = new Date();
-  const startDateTime = new Date(data.eventDate);
-  startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
-  
-  return startDateTime > now;
-}, {
-  message: "Start time must be in the future",
-  path: ["eventStartTime"],
 });
 
 export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, submitButtonText, flyerImageId}: EventFormProps) {
@@ -158,18 +163,20 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
     const startDateTime = new Date(formValues.eventDate);
     startDateTime.setHours(formValues.eventStartTime.getHours(), formValues.eventStartTime.getMinutes(), 0, 0);
     
-    const endDateTime = new Date(formValues.eventDate);
-    endDateTime.setHours(formValues.eventEndTime.getHours(), formValues.eventEndTime.getMinutes(), 0, 0);
-    
     formData.append("eventName", formValues.eventName);
     formData.append("eventDescription", formValues.eventDescription);
     formData.append("startDate", startDateTime.toISOString());
-    formData.append("endDate", endDateTime.toISOString());
     formData.append("timezone", formValues.timezone);
     formData.append("address", formValues.address);
     formData.append("latitude", String(formValues.latitude));
     formData.append("longitude", String(formValues.longitude));
     formData.append("imageId", flyerImageId || "");
+
+    if (formValues.eventEndTime) {
+      const endDateTime = new Date(formValues.eventDate);
+      endDateTime.setHours(formValues.eventEndTime.getHours(), formValues.eventEndTime.getMinutes(), 0, 0);
+      formData.append("endDate", endDateTime.toISOString());
+    }
 
     console.log(formData);
     
