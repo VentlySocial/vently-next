@@ -38,7 +38,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
     pathname.startsWith('/analytics') ||
     pathname.startsWith('/settings');
 
-  const isDiscoverRoute = pathname === '/';
+  const isDiscoverRoute = pathname === '/' || pathname.startsWith('/e/');
 
   return (
     <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
@@ -48,7 +48,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
             <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
           {isDiscoverRoute && (
-            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-20`}>
+            <div className={`fixed top-[20px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
               <ConsumerNavBar />
             </div>
           )}
@@ -83,7 +83,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
               )}
             </div>
           ) : (
-            <div className='items-center gap-4 hidden md:flex relative z-60'>
+            <div className='items-center gap-4 hidden md:flex relative z-49'>
               <a href='https://about.vently.com/'>
                 <VentlyButton>About Vently</VentlyButton>
               </a>

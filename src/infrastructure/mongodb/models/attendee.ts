@@ -85,12 +85,10 @@ const eventTransactionSchema = new Schema<AttendeeEventTransactionDocument>({
         type: Schema.Types.ObjectId,
         ref: 'Event',
         required: true,
-        index: true
     },
     transaction_id: { 
         type: String, 
         required: true,
-        index: true 
     },
     transaction_date: { 
         type: Date, 
@@ -111,7 +109,6 @@ const attendeeOrganizationRelationshipSchema = new Schema<AttendeeOrganizationRe
         type: Schema.Types.ObjectId,
         ref: 'Organization',
         required: true,
-        index: true
     },
     event_transactions: {
         type: [eventTransactionSchema],
@@ -203,8 +200,22 @@ const attendeeSchema = new Schema<AttendeeDocument, AttendeeModelType>({
     timestamps: true,
 });
 
-// Add sparse unique index on phone_number
+// Database indexes for performance optimization
+// Unique sparse index on phone_number for fast lookups and uniqueness
 attendeeSchema.index({ phone_number: 1 }, { unique: true, sparse: true });
+
+// Compound index for organization relationship queries
+attendeeSchema.index({ 'organization_relationships.organization_id': 1 });
+
+// Index for push token queries by platform and active status
+attendeeSchema.index({ 'mobile_push_tokens.platform': 1, 'mobile_push_tokens.is_active': 1 });
+
+// Compound index for opt-in preferences queries
+attendeeSchema.index({ 
+    'organization_relationships.sms_opt_in': 1, 
+    'organization_relationships.email_opt_in': 1, 
+    'organization_relationships.push_opt_in': 1 
+});
 
 // Set date_created only on new documents
 attendeeSchema.pre('save', function (next) {

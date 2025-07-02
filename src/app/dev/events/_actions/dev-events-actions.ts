@@ -17,6 +17,7 @@ export interface DevCreateEventFormData {
     flyer_image_id: string
     ticket_url: string
     location: string
+    primary_color: string
 }
 
 export async function getEvents() {
@@ -68,7 +69,8 @@ export async function createEvent(formData: DevCreateEventFormData) {
             third_party_ticketing_details: {
                 provider_name: "Other",
                 event_page_url: formData.ticket_url,
-            }
+            },
+            primary_color: formData.primary_color,
         };
 
         await eventService.createEvent(eventData)
