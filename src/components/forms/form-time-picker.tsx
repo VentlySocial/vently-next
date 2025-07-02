@@ -46,7 +46,7 @@ export function FormTimePicker({
                 {icon}
               </div>
             )}
-            <div className="flex-1" ref={containerRef}>
+            <div className="flex-1">
               <TimePicker
                 className={cn(
                   error && '[&>input]:border-destructive [&>input]:focus-visible:border-destructive [&>input]:focus-visible:ring-destructive/50',
@@ -55,6 +55,7 @@ export function FormTimePicker({
                 placeholder={placeholder}
                 date={field.value} 
                 setDate={(date) => field.onChange(date || new Date())} 
+                containerRef={containerRef}
               />
             </div>
           </div>

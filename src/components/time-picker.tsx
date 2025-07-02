@@ -9,11 +9,12 @@ interface TimePickerProps {
   className?: string;
   date: Date | null;
   setDate: (date: Date | null) => void;
+  containerRef?: React.RefObject<HTMLDivElement>;
 }
 
-export function TimePicker({ placeholder, className = '', date, setDate }: TimePickerProps) {
+export function TimePicker({ placeholder, className = '', date, setDate, containerRef }: TimePickerProps) {
   return (
-    <div className={cn('h-10 flex items-center', className)}>
+    <div className={cn('h-10 flex items-center', className)} ref={containerRef}>
       <Input
         type='time'
         step='60'
