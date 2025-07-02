@@ -191,8 +191,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
       eventName: initialData?.name || "",
       eventDescription: initialData?.description || "",
       eventDate: initialData?.startDate || new Date(),
-      eventStartTime: initialData?.startDate || new Date(),
-      eventEndTime: initialData?.endDate || new Date(),
+      eventStartTime: initialData?.startDate || undefined,
+      eventEndTime: initialData?.endDate || undefined,
       timezone: initialData?.timezone || "PST",
       address: initialData?.address || "",
       latitude: initialData?.latitude || 0,
@@ -204,72 +204,71 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   return (
     <Form {...form}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-16 lg:gap-10 min-h-[60vh] justify-center">
-        <div className="flex flex-col gap-4">
-
+      <form onSubmit={handleSubmit} className="flex flex-col min-h-[60vh] justify-center">
+        <div className="flex flex-col gap-6">
           {/* Event Name */}
           <FormInput
             name="eventName"
             placeholder="Event Name"
-            className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mt-2 lg:mb-10"
+            className="h-10 border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-14 lg:text-4xl lg:font-normal"
             type="text"
             required={true}
           /> 
-
           <div className="space-y-4">
             {/* Date, Time, and Timezone Pickers */}
-              {/* First row on mobile: Date and Timezone */}
-              <div className="flex gap-4 min-w-0">
-                <div className="flex-1 min-w-0">
-                  <FormDatePicker
-                    name="eventDate"
-                    icon={<Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
-                  />
-                </div>
-                <div className="flex-shrink-0 w-[100px]">
-                  <FormField
-                    control={form.control}
-                    name="timezone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <TimezonePicker 
-                            value={field.value} 
-                            setValue={(timezone) => field.onChange(timezone)}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            {/* First row on mobile: Date and Timezone */}
+            <div className="flex gap-4 min-w-0">
+              <div className="flex-1 min-w-0">
+                <FormDatePicker
+                  name="eventDate"
+                  icon={<Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
+                />
               </div>
-              
-              {/* Second row on mobile: Start and End Time */}
-              <div className="flex gap-4 md:col-span-3">
-                <div className="flex-1 flex items-center">
-                  <FormTimePicker
-                    name="eventStartTime"
-                    placeholder="Start"
-                    className="w-full"
-                    icon={<Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
-                  />
-                </div>
-                <div className="flex-1">
-                  <FormTimePicker
-                    name="eventEndTime"
-                    placeholder="End"
-                    className="w-full"
-                    icon={<ArrowRightIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
-                  />
-                </div>
+              <div className="flex-shrink-0 w-[100px]">
+                <FormField
+                  control={form.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <TimezonePicker 
+                          value={field.value} 
+                          setValue={(timezone) => field.onChange(timezone)}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </div>
+            </div>
+            
+            {/* Second row on mobile: Start and End Time */}
+            <div className="flex gap-4 md:col-span-3 items-center">
+              <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
+                <Clock className="h-5 w-5 text-muted-foreground" />
+              </div> 
+              <div className="flex-1 flex items-center">
+                <FormTimePicker
+                  name="eventStartTime"
+                  placeholder="Start"
+                  className="w-full"
+                />
+              </div>
+              <div className="flex-1">
+                <FormTimePicker
+                  name="eventEndTime"
+                  placeholder="End"
+                  className="w-full"
+                />
+              </div>
+            </div>
 
 
             {/* Location Picker */}
             <FormLocationPicker
               name="address"
               apiKey={apiKey}
-              icon={<MapPin className="h-4 w-4 text-muted-foreground" />}
+              icon={<MapPin className="h-5 w-5 text-muted-foreground" />}
             />
 
             {/* Map Preview */}
@@ -300,8 +299,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
             />
           </div>
+          <VentlyButton type="submit"> {isPending ? "Saving..." : submitButtonText} </VentlyButton>
         </div>
-        <VentlyButton type="submit"> {isPending ? "Saving..." : submitButtonText} </VentlyButton>
       </form>
     </Form>
   )
