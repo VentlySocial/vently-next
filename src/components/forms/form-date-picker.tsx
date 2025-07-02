@@ -49,8 +49,10 @@ export function FormDatePicker({
                 setDate={(date) => field.onChange(date || new Date())} 
                 className="w-full"
                 buttonClassName={cn(
-                  error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50'
+                  error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
+                  className
                 )}
+                aria-invalid={error ? 'true' : 'false'}
               />
             </div>
           </div>

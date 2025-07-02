@@ -13,8 +13,6 @@ interface FormTimePickerProps {
   className?: string
   icon?: React.ReactNode
   placeholder?: string
-  // This is used to sync the width of the container with the width of the input, maybe better way to do this
-  containerRef?: React.RefObject<HTMLDivElement>
 }
 
 export function FormTimePicker({ 
@@ -24,7 +22,6 @@ export function FormTimePicker({
   className,
   icon,
   placeholder = "Select time",
-  containerRef
 }: FormTimePickerProps) {
   const { control, formState: { errors } } = useFormContext()
   const error = errors[name]?.message as string
@@ -55,7 +52,6 @@ export function FormTimePicker({
                 placeholder={placeholder}
                 date={field.value} 
                 setDate={(date) => field.onChange(date || new Date())} 
-                containerRef={containerRef}
               />
             </div>
           </div>
