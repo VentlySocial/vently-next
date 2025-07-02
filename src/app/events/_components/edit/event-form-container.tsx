@@ -18,7 +18,7 @@ export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormP
     <div className='w-full h-full space-y-6'>
       <div className='w-full h-full space-y-6'>
         <div className='flex flex-col lg:flex-row'>
-          <div className='order-2 w-full bg-black p-6 lg:order-1 lg:w-1/2 lg:bg-background lg:p-12'>
+          <div className='order-2 w-full bg-black lg:order-1 lg:w-1/2 lg:bg-background lg:p-12'>
             <EventForm 
               apiKey={eventFormProps.apiKey}
               apiMapsKey={eventFormProps.apiMapsKey}

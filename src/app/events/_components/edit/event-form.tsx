@@ -20,7 +20,7 @@ import { TimezonePicker } from "@/components/timezone-picker"
 import StaticMap from "@/components/static-map"
 import { LocationPicker } from "@/components/location-picker"
 import { Textarea } from "@/components/ui/textarea"
-import { useActionState } from "react"
+import { useActionState, useLayoutEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useEffect, startTransition } from "react"
 import { EventFormState } from "@/types/event-form-state"
@@ -83,7 +83,7 @@ const formSchema = z.object({
   
   return true;
 }, {
-  message: "Please select a valid address from the dropdown",
+  message: "Select a valid address from the dropdown",
   path: ["address"],
 }).refine((data) => {
   // Check if date is not null/undefined
@@ -109,27 +109,13 @@ const formSchema = z.object({
   if (!data.eventStartTime) {
     return false;
   }
+  const now = new Date();
+  const startDateTime = new Date(data.eventDate);
+  startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
   
-  // If event date is today, check if start time is in the future
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  const selectedDate = new Date(data.eventDate);
-  selectedDate.setHours(0, 0, 0, 0);
-  
-  // If event is today, start time must be in the future
-  if (selectedDate.getTime() === today.getTime()) {
-    const now = new Date();
-    const startDateTime = new Date(data.eventDate);
-    startDateTime.setHours(data.eventStartTime.getHours(), data.eventStartTime.getMinutes(), 0, 0);
-    
-    return startDateTime > now;
-  }
-  
-  // If event is in the future, any time is valid
-  return true;
+  return startDateTime > now;
 }, {
-  message: "Start time must be in the future for today's events",
+  message: "Start time must be in the future",
   path: ["eventStartTime"],
 });
 
@@ -137,6 +123,18 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
 
   const [state, formAction, isPending] = useActionState<EventFormState, FormData>(onSubmit, { success: false, message: '' });
   const router = useRouter();
+
+  const endTimeRef = useRef<HTMLDivElement>(null);
+  const [endTimeWidth, setEndTimeWidth] = useState<number>();
+
+  useLayoutEffect(() => {
+    if (!endTimeRef.current) return;
+    const update = () => setEndTimeWidth(endTimeRef.current!.offsetWidth);
+    update();
+    const ro = new window.ResizeObserver(update);
+    ro.observe(endTimeRef.current);
+    return () => ro.disconnect();
+  }, [endTimeRef]);
   
   // Handle redirects and success/error messages
   useEffect(() => {
@@ -225,58 +223,58 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
           <FormInput
             name="eventName"
             placeholder="Event Name"
-            className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mb-10"
+            className="h-auto border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-9 lg:text-4xl lg:font-normal mt-2 lg:mb-10"
             type="text"
             required={true}
           /> 
 
-          <div className="space-y-6">
-            {/* Date Picker */}
-            <FormDatePicker
-              name="eventDate"
-              icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
-            />
-
-            {/* Time Pickers */}
-            <div className="flex flex-col">
-              <div className="flex items-center gap-4">
-
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                
-                <FormTimePicker
-                  name="eventStartTime"
-                  placeholder="Start"
-                  className="flex-1 min-w-0"
-                />
-                
-                <div className="flex-shrink-0 flex items-center justify-center h-10 w-6">
-                  <ArrowRightIcon className="h-4 w-4 text-muted-foreground" />
+          <div className="space-y-4">
+            {/* Date, Time, and Timezone Pickers */}
+              {/* First row on mobile: Date and Timezone */}
+              <div className="flex gap-4 md:col-span-2">
+                <div className="flex-1">
+                  <FormDatePicker
+                    name="eventDate"
+                    icon={<Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
+                  />
                 </div>
-                
-                <FormTimePicker
-                  name="eventEndTime"
-                  placeholder="End"
-                  className="flex-1 min-w-0"
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="timezone"
-                  render={({ field }) => (
-                    <FormItem className="flex-1 min-w-0">
-                      <FormControl>
-                        <TimezonePicker 
-                          value={field.value} 
-                          setValue={(timezone) => field.onChange(timezone)}
-                          className="w-full"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div style={endTimeWidth ? { width: endTimeWidth } : undefined} className="flex-1">
+                  <FormField
+                    control={form.control}
+                    name="timezone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <TimezonePicker 
+                            value={field.value} 
+                            setValue={(timezone) => field.onChange(timezone)}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
-            </div>
+              
+              {/* Second row on mobile: Start and End Time */}
+              <div className="flex gap-4 md:col-span-3">
+                <div className="flex-1 flex items-center">
+                  <FormTimePicker
+                    name="eventStartTime"
+                    placeholder="Start"
+                    className="w-full"
+                    icon={<Clock className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
+                  />
+                </div>
+                <div className="flex-1">
+                  <FormTimePicker
+                    name="eventEndTime"
+                    placeholder="End"
+                    className="w-full"
+                    icon={<ArrowRightIcon className="h-5 w-5 flex-shrink-0 text-muted-foreground" />}
+                  />
+                </div>
+              </div>
 
 
             {/* Location Picker */}
@@ -293,7 +291,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               return latitude !== 0 && longitude !== 0 ? (
                 <div className="flex gap-4">
                   <div className="flex-shrink-0 flex items-start justify-center w-5 h-full pt-2">
-                    <MapIcon className="h-4 w-4 text-muted-foreground" />
+                    <MapIcon className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
                     <StaticMap 
@@ -311,7 +309,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
               name="eventDescription"
               placeholder="Description"
               rows={3}
-              icon={<TextIcon className="h-4 w-4 text-muted-foreground" />}
+              icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
             />
           </div>
         </div>
