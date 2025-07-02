@@ -134,7 +134,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
     const ro = new window.ResizeObserver(update);
     ro.observe(endTimeRef.current);
     return () => ro.disconnect();
-  }, [endTimeRef]);
+  }, []);
   
   // Handle redirects and success/error messages
   useEffect(() => {
