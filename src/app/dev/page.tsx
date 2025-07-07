@@ -37,6 +37,12 @@ export default async function DevPage() {
       icon: '🏢'
     },
     {
+        title: 'Users',
+        description: 'Manage users',
+        href: '/dev/users',
+        icon: '👤'
+      },
+    {
       title: 'Dev Login (disabled)',
       description: 'Debug session and authentication',
       href: '/dev/login',
