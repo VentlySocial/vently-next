@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { EventRepository, eventRepository } from '../repositories/event-repository';
 import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';

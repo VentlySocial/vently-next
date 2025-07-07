@@ -30,7 +30,7 @@ function NavItem({
   );
 }
 
-export function Navbar({ session }: { session?: SessionPayload }) {
+export function Navbar({ session, genres }: { session?: SessionPayload, genres: string[] }) {
   const pathname = usePathname();
   const isProtectedRoute =
     pathname.startsWith('/events') ||
@@ -49,7 +49,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
           </Link>
           {isDiscoverRoute && (
             <div className={`fixed top-[20px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
-              <ConsumerNavBar />
+              <ConsumerNavBar genres={genres} />
             </div>
           )}
           {isProtectedRoute && (

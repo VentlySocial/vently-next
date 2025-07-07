@@ -32,6 +32,12 @@ export class OrganizationRepository extends BaseRepository<OrganizationDocument,
         }
         return updatedOrg;
     }
+
+    async findVentlyOrganization(): Promise<OrganizationDTO | null> {
+        await this.ensureConnection();
+        const organization = await this.findFirstByCreatedDate();
+        return organization;
+    }
 }
 
 // Export a singleton instance

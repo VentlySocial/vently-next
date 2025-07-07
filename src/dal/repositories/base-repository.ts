@@ -80,6 +80,15 @@ export abstract class BaseRepository<
     }
 
     /**
+     * Find the first document sorted by created date
+     * @returns The first document sorted by created date
+     */
+    async findFirstByCreatedDate(): Promise<B | null> {
+        await this.ensureConnection();
+        const doc = await this.model.findOne({}).sort({ createdAt: 1 });
+        return doc ? this.toDTO(doc) : null;
+    }
+    /**
      * Find multiple documents by ID
      */
     async findByIds(ids: string[]): Promise<B[]> {

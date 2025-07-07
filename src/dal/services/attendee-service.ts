@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { AttendeeRepository, attendeeRepository } from '../repositories/attendee-repository';
 import { AttendeeModel, AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
