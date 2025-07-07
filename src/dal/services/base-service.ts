@@ -1,3 +1,5 @@
+import 'server-only'
+
 import mongoose, { Document, HydratedDocument } from 'mongoose';
 import { BaseRepository } from "../repositories/base-repository";
 import { BaseDTO } from '../dto/base.dto';

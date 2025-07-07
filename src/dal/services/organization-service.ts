@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { organizationRepository, OrganizationRepository } from '../repositories/organization-repository';
 import { OrganizationModel, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
@@ -35,6 +37,15 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
         } catch (error) {
             console.error('Failed to get organization by ID', error);
             throw new ServiceError('Failed to get organization by ID');
+        }
+    }
+
+    async getVentlyOrganization(): Promise<OrganizationDTO | null> {
+        try {
+            return await this.repository.findVentlyOrganization();
+        } catch (error) {
+            console.error('Failed to get vently organization', error);
+            throw new ServiceError('Failed to get vently organization');
         }
     }
 

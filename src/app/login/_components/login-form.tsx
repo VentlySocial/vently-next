@@ -1,39 +1,17 @@
 'use client';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
 import { VentlyLogo } from '@/components/vently-logo';
-import { useActionState } from 'react';
+import Link from 'next/link';
+import { useState } from 'react';
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from '@/components/ui/input-otp';
-import Link from 'next/link';
-import { VerifyCode } from '../_actions/auth';
-import { useForm, FormProvider } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { FormInput } from '@/components/forms/form-input';
-import { FormField } from '@/components/forms/form-field';
-
-// Validation schemas
-const phoneSchema = z.object({
-  phoneNumber: z
-    .string()
-    .min(1, 'Phone number is required')
-    .regex(/^[\+]?[1-9][\d]{0,15}$/, 'Please enter a valid phone number'),
-});
-
-const codeSchema = z.object({
-  code: z
-    .string()
-    .min(6, 'Verification code must be 6 digits')
-    .max(6, 'Verification code must be 6 digits'),
-});
-
-type PhoneFormData = z.infer<typeof phoneSchema>;
-type CodeFormData = z.infer<typeof codeSchema>;
+import { Input } from '@/components/ui/input';
+import { SendVerificationCode, VerifyCode } from '../_actions/auth';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export function LoginForm({
   className,
@@ -41,49 +19,46 @@ export function LoginForm({
 }: React.ComponentProps<'div'>) {
   const [showVerification, setShowVerification] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [state, action, pending] = useActionState(VerifyCode, undefined);
+  const [code, setCode] = useState('');
+  const [isPending, setIsPending] = useState(false);
+  const [invalidCode, setInvalidCode] = useState(false);
+  const searchParams = useSearchParams();
+  const redirectPath = searchParams.get('redirect');
 
-  // Phone form
-  const phoneForm = useForm<PhoneFormData>({
-    resolver: zodResolver(phoneSchema),
-    defaultValues: {
-      phoneNumber: '',
-    },
-  });
+  const router = useRouter();
 
-  // Code form
-  const codeForm = useForm<CodeFormData>({
-    resolver: zodResolver(codeSchema),
-    defaultValues: {
-      code: '',
-    },
-  });
-
-  const handleSendCode = async (data: PhoneFormData) => {
+  const handleSendCode = async (phone: string) => {
     try {
-      const response = await fetch('/api/auth/send', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ phoneNumber: data.phoneNumber }),
-      });
+      setIsPending(true);
+      const response = await SendVerificationCode(phone);
 
-      if (!response.ok) {
+      if (!response.success) {
         throw new Error('Failed to send verification code');
       }
-      setPhoneNumber(data.phoneNumber);
       setShowVerification(true);
     } catch (error) {
       console.error('Error sending verification code:', error);
+    } finally {
+      setIsPending(false);
     }
   };
 
-  const handleVerifyCode = async (data: CodeFormData) => {
-    const formData = new FormData();
-    formData.append('phoneNumber', phoneNumber);
-    formData.append('code', data.code);
-    action(formData);
+  const handleVerifyCode = async (phone: string, code: string) => {
+    try {
+      setIsPending(true);
+      setInvalidCode(false);
+      const response = await VerifyCode(phone, code);
+
+      if (!response.success) {
+        throw new Error('Failed to verify code');
+      }
+      router.push(redirectPath || '/events');
+    } catch (error) {
+      console.error('Error sending verification code:', error);
+      setInvalidCode(true);
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -96,71 +71,64 @@ export function LoginForm({
             </div>
             <span className='sr-only'>Vently</span>
           </a>
-          <h1 className='text-xl font-bold'>Welcome to Vently</h1>
+          <h1 className='text-xl font-bold'>Host login</h1>
         </div>
-        
+
         {!showVerification ? (
           <div id='step1'>
-            <FormProvider {...phoneForm}>
-              <form onSubmit={phoneForm.handleSubmit(handleSendCode)} className='flex flex-col gap-6'>
-                <FormInput
-                  name="phoneNumber"
-                  label="Phone number"
-                  type="tel"
-                  placeholder="555-555-5555"
-                  required
-                />
-                <Button type="submit" className='w-full' disabled={phoneForm.formState.isSubmitting}>
-                  {phoneForm.formState.isSubmitting ? 'Sending...' : 'Login'}
-                </Button>
-              </form>
-            </FormProvider>
+            <form className='flex flex-col gap-6'>
+              <Input
+                name='phoneNumber'
+                type='tel'
+                placeholder='555-555-5555'
+                required
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+              <Button
+                type='button'
+                className='w-full'
+                disabled={isPending}
+                onClick={() => handleSendCode(phoneNumber)}>
+                {isPending ? 'Sending...' : 'Login'}
+              </Button>
+            </form>
           </div>
         ) : (
           <div id='step2'>
-            <FormProvider {...codeForm}>
-              <form onSubmit={codeForm.handleSubmit(handleVerifyCode)} className='flex flex-col gap-6'>
-                <input type="hidden" name="phoneNumber" value={phoneNumber} />
-                
-                <FormField 
-                  label="Verification Code" 
-                  required
-                  error={codeForm.formState.errors.code?.message}
-                >
-                  <InputOTP 
-                    maxLength={6} 
-                    containerClassName="group flex items-center has-[:disabled]:opacity-30 w-full"
-                    onComplete={(value) => {
-                      codeForm.setValue('code', value);
-                      if (value.length === 6) {
-                        codeForm.handleSubmit(handleVerifyCode)();
-                      }
-                    }}
-                  >
-                    <InputOTPGroup className="w-full justify-between">
-                      <InputOTPSlot className='flex-1' index={0} />
-                      <InputOTPSlot className='flex-1' index={1} />
-                      <InputOTPSlot className='flex-1' index={2} />
-                      <InputOTPSlot className='flex-1' index={3} />
-                      <InputOTPSlot className='flex-1' index={4} />
-                      <InputOTPSlot className='flex-1' index={5} />
-                    </InputOTPGroup>
-                  </InputOTP>
-                </FormField>
-                
-                <Button 
-                  type="submit" 
-                  className='w-full' 
-                  disabled={pending || codeForm.formState.isSubmitting}
-                >
-                  {pending || codeForm.formState.isSubmitting ? 'Verifying...' : 'Verify'}
-                </Button>
-                
-                {state?.success === false && (
-                  <p className="text-sm text-red-500">Incorrect verification code</p>
-                )}
-              </form>
-            </FormProvider>
+            <form id='cf' className='flex flex-col gap-6'>
+              <InputOTP
+                maxLength={5}
+                containerClassName='group flex items-center has-[:disabled]:opacity-30 w-full'
+                onComplete={(value) => {
+                  setCode(value);
+                  if (value.length === 5) {
+                    handleVerifyCode(phoneNumber, value);
+                  }
+                }}>
+                <InputOTPGroup className='w-full justify-between'>
+                  <InputOTPSlot className='flex-1' index={0} />
+                  <InputOTPSlot className='flex-1' index={1} />
+                  <InputOTPSlot className='flex-1' index={2} />
+                  <InputOTPSlot className='flex-1' index={3} />
+                  <InputOTPSlot className='flex-1' index={4} />
+                </InputOTPGroup>
+              </InputOTP>
+
+              <Button
+                type='submit'
+                className='w-full'
+                disabled={isPending}
+                onClick={() => handleVerifyCode(phoneNumber, code)}>
+                {isPending ? 'Verifying...' : 'Verify'}
+              </Button>
+
+              {invalidCode && (
+                <p className='text-sm text-red-500'>
+                  Incorrect verification code
+                </p>
+              )}
+            </form>
           </div>
         )}
       </div>

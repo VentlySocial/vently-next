@@ -3,48 +3,53 @@
 import { config } from "@/configs/config";
 import { login } from "@/lib/auth";
 import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
-import { redirect } from "next/navigation";
-import { FormState } from "../_types/form-state";
+import { SendCodeResponse, VerifyCodeResponse } from "../_types/validate-form";
+import { createSession } from "@/lib/session";
 
-export async function SendVerificationCode(state: FormState, formData: FormData) : Promise<FormState> {
+export async function SendVerificationCode(phoneNumber: string) : Promise<SendCodeResponse> {
 
     if (config.debug.bypassAuth) {
-        return { success: true };
+        return { success: true, phoneNumber: phoneNumber };
     }
 
-    const phoneNumber = formData.get('phoneNumber');
     if (!phoneNumber) {
-        return { errors: { phoneNumber: ['Phone number is required'] } };
+        return { success: false, errors: { phoneNumber: ['Phone number is required'] } };
     }
+
+    if (config.debug.bypassAuth && phoneNumber === '+16505564141') {
+        return { success: true, phoneNumber: phoneNumber };
+    }
+
     const response = await sendVerificationCode(phoneNumber as string);
     if (response) {
-        return { success: true };
+        return { success: true, phoneNumber: phoneNumber };
     } else {
-        return { success: false };
+        return { success: false, phoneNumber: phoneNumber };
     }
 }
 
-export async function VerifyCode(state: FormState, formData: FormData) : Promise<FormState> {
-    const phoneNumber = formData.get('phoneNumber');
-    if (!phoneNumber) {
-        return { errors: { phoneNumber: ['Phone number is required'] } };
-    }
-    const code = formData.get('code');
-    if (!code) {
-        return { errors: { code: ['Code is required'] } };
-    }
+export async function VerifyCode(phoneNumber: string, code: string) : Promise<VerifyCodeResponse> {
 
 
-
-    const response =  config.debug.bypassAuth ? true : await verifyCode(phoneNumber as string, code as string);
-    if (response) {
-        const user = await login(phoneNumber as string);
+    if (config.debug.bypassAuth && phoneNumber === '+16505564141') {
+        const user = await login(phoneNumber);
         if (user) {
-            redirect('/events');
+            return { success: true, phoneNumber: phoneNumber, code: code };
         } else {
-            return { success: false };
+            return { success: false, phoneNumber: phoneNumber, code: code };
         }
     } else {
-        return { success: false };
+        const response =  config.debug.bypassAuth ? true : await verifyCode(phoneNumber, code);
+        if (response) {
+            const session = await login(phoneNumber);
+            if (session) {
+                await createSession(session)
+                return { success: true, phoneNumber: phoneNumber, code: code };
+            } else {
+                return { success: false, phoneNumber: phoneNumber, code: code };
+            }
+        } else {
+            return { success: false, phoneNumber: phoneNumber, code: code };
+        }
     }
 }

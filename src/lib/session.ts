@@ -10,6 +10,7 @@ export type SessionPayload = {
     userId: string
     organizations: OrganizationMembership[]
     currentOrganization: OrganizationMembership | null
+    isVentlyAdmin?: boolean
 }
  
 const encodedKey = new TextEncoder().encode(config.jwt.secret)

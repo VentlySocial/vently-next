@@ -24,13 +24,11 @@ const ticketSchema = new Schema<TicketDocument, TicketModelType>({
         type: Schema.Types.ObjectId,
         ref: 'Attendee',
         required: true,
-        index: true,
     },
     event_id: {
         type: Schema.Types.ObjectId,
         ref: 'Event',
         required: true,
-        index: true,
     },
     ticket_tier_id: {
         type: Schema.Types.ObjectId,
@@ -39,7 +37,6 @@ const ticketSchema = new Schema<TicketDocument, TicketModelType>({
     transaction_id: {
         type: Schema.Types.ObjectId,
         required: true,
-        index: true,
     },
     is_checked_in: {
         type: Boolean,
