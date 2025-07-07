@@ -1,9 +1,13 @@
-import { devLogin } from './_actions/dev-login'
+/*import { devLogin } from './_actions/dev-login'
 import { VentlyButton } from '@/components/vently-button'
-import { VentlyLogo } from '@/components/vently-logo'
+import { VentlyLogo } from '@/components/vently-logo'*/
+import { redirect } from 'next/navigation'
 
 export default function LoginPage() {
-  return (
+
+  redirect('/login')
+
+  /*return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full space-y-8 flex flex-col items-center">
           <VentlyLogo />
@@ -18,5 +22,5 @@ export default function LoginPage() {
           </p>
       </div>
     </div>
-  )
+  )*/
 }

@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { EventService } from './event-service';
 import { OrganizationService } from './organization-service';
 import { UserService } from './user-service';

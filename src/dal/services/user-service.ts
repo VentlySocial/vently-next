@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { UserRepository, userRepository } from '../repositories/user-repository';
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError } from '@/dal/services/base-service';

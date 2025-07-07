@@ -22,3 +22,4 @@ export function createModel<T>(modelName: string, schema: Schema<T>): Model<T> {
     return model<T>(modelName, schema)
 }
 
+initializeDatabase();

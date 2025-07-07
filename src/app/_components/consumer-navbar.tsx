@@ -9,10 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { MusicGenres } from "@/dal/dto/event.dto"
 import { useSearchParams } from "next/navigation"
 
-export default function ConsumerNavBar() {
+export default function ConsumerNavBar({ genres }: { genres: string[] }) {
   const searchParams = useSearchParams()
   const genre = searchParams.get('genre') || 'all'
   const date = searchParams.get('date') || 'all'
@@ -32,7 +31,7 @@ export default function ConsumerNavBar() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Genres</SelectItem>
-                {Object.values(MusicGenres).map((genreOption: string) => (
+                {genres.map((genreOption: string) => (
                   <SelectItem key={genreOption} value={genreOption}>
                     {genreOption}
                   </SelectItem>

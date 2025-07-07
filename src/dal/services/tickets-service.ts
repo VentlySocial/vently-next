@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { BaseService, ServiceError } from './base-service';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
 import { TicketDocument, TicketModel, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';

@@ -30,7 +30,7 @@ export function ConsumerEventTime({
               key={rowIndex}
               className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full'>
               {events.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
-                <Link
+                <Link target='_blank'
                   href={event.third_party_ticketing_details ? event.third_party_ticketing_details.event_page_url ?? `/e/${event.id}` : `/e/${event.id}`}
                   key={event.id}>
                   <ConsumerEventCard evt={event} />
