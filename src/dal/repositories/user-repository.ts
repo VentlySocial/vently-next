@@ -25,6 +25,11 @@ export class UserRepository extends BaseRepository<UserDocument, UserDTO, typeof
         return user;
     }
 
+    async findByOrganization(organizationId: string): Promise<UserDTO[]> {
+        await this.ensureConnection();
+        return this.find({"organizations.organization_id": toMongooseId(organizationId)});
+    }
+
     /**
      * Add an organization to a user
      * @param userId - The ID of the user

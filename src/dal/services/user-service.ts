@@ -26,6 +26,21 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
     }
 
     /**
+     * Get all users for a specific organization
+     * @param organizationId - The ID of the organization
+     * @returns Array of users in the organization
+     */
+    async getUsersByOrganization(organizationId: string): Promise<UserDTO[]> {
+        try {
+            const users = await this.repository.findByOrganization(organizationId);
+            return users;
+        } catch (error) {
+            console.error('Failed to get users by organization', error);
+            throw new ServiceError('Failed to get users by organization');
+        }
+    }
+
+    /**
      * Create a new user
      * @param userData - The user data to create
      * @returns The created user
