@@ -92,6 +92,7 @@ export interface EventDocument extends Document {
   is_scrapped: boolean;
   created_by_id: Types.ObjectId;
   featured?: boolean;
+  primary_color?: string;
 }
 
 type EventModelType = Model<EventDocument>;
@@ -184,9 +185,13 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   is_scrapped: { type: Boolean, required: true, default: false },
   created_by_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
   featured: { type: Boolean, required: false, default: false },
+  primary_color: { type: String, required: false, default: '#000000' },
 }, { timestamps: true });
 
+// Indexes for better query performance
 eventSchema.index({ organization_id: 1 });
+eventSchema.index({ status: 1 });
+eventSchema.index({ 'event_times.start_date': 1 });
 
 export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
   return {
@@ -259,6 +264,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     is_scrapped: event.is_scrapped,
     created_by_id: event.created_by_id.toString(),
     featured: event.featured ?? false,
+    primary_color: '#4F46E5',
   };
 };
 
@@ -343,6 +349,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     is_scrapped: eventDTO.is_scrapped,
     created_by_id: toMongooseId(eventDTO.created_by_id),
     featured: eventDTO.featured ?? false,
+    primary_color: eventDTO.primary_color ?? '#4F46E5',
   });
   return doc;
 };

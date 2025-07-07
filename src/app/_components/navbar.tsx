@@ -30,8 +30,7 @@ function NavItem({
   );
 }
 
-export function Navbar({ session }: { session?: SessionPayload }) {
-
+export function Navbar({ session, genres }: { session?: SessionPayload, genres: string[] }) {
   const pathname = usePathname();
   const isProtectedRoute =
     pathname.startsWith('/events') ||
@@ -39,7 +38,7 @@ export function Navbar({ session }: { session?: SessionPayload }) {
     pathname.startsWith('/analytics') ||
     pathname.startsWith('/settings');
 
-  const isDiscoverRoute = pathname === '/';
+  const isDiscoverRoute = pathname === '/' || pathname.startsWith('/e/');
 
   return (
     <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
@@ -49,8 +48,8 @@ export function Navbar({ session }: { session?: SessionPayload }) {
             <VentlyLogo isWhite={isDiscoverRoute} />
           </Link>
           {isDiscoverRoute && (
-            <div className={`fixed top-[20px] left-0 right-0 z-50 opacity-85 transition-transform duration-200`}>
-              <ConsumerNavBar />
+            <div className={`fixed top-[20px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
+              <ConsumerNavBar genres={genres} />
             </div>
           )}
           {isProtectedRoute && (
@@ -64,8 +63,8 @@ export function Navbar({ session }: { session?: SessionPayload }) {
             </div>
           )}
 
-          {isProtectedRoute && (
-            <div className='flex items-center gap-4'>
+          {isProtectedRoute ? (
+            <div className='flex items-center gap-4 relative z-60'>
               {session && (
                 <div className='flex items-center gap-4'>
                   {!isProtectedRoute && (
@@ -83,9 +82,8 @@ export function Navbar({ session }: { session?: SessionPayload }) {
                 </div>
               )}
             </div>
-          )}
-          {!isProtectedRoute && (
-            <div className='items-center gap-4 hidden md:flex'>
+          ) : (
+            <div className='items-center gap-4 hidden md:flex relative z-49'>
               <a href='https://about.vently.com/'>
                 <VentlyButton>About Vently</VentlyButton>
               </a>

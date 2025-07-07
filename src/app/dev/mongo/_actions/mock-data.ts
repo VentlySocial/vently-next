@@ -8,6 +8,10 @@ export async function createMockDataAction() {
 
     "use server"
 
+    if (process.env.NODE_ENV !== 'development') {
+        return
+    }
+
     await createMockData()
 
     await login('+16505564141')

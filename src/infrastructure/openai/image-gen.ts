@@ -1,3 +1,5 @@
+import 'server-only'
+
 import OpenAI from "openai";
 import { config } from "@/configs/config";
 

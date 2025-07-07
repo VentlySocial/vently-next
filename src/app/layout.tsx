@@ -5,6 +5,7 @@ import { Navbar } from './_components/navbar';
 import { getSession } from '@/lib/session';
 import { Footer } from './_components/footer';
 import MixpanelInitializer from '@/components/mixpanel-initializer';
+import { eventService } from '@/dal/services/event-service';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -49,6 +50,18 @@ export default async function RootLayout({
 }>) {
   const session = await getSession();
 
+  const genres = await eventService
+    .getAllUpcomingActiveEvents()
+    .then(async (events) => {
+      const genres = new Set<string>();
+      events.forEach((event) => {
+        event.music_genres?.forEach((genre) => {
+          genres.add(genre);
+        });
+      });
+      return Array.from(genres);
+    });
+
   return (
     <html lang='en' className='dark'>
       <MixpanelInitializer />
@@ -56,7 +69,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <div className='min-h-screen bg-neutral-950 flex flex-col'>
           <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px] flex-1'>
-            <Navbar session={session || undefined} />
+            <Navbar session={session || undefined} genres={genres} />
             <main className='bg-neutral-950 w-full flex-1'>{children}</main>
           </div>
           <Footer />

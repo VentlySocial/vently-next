@@ -1,7 +1,15 @@
+import { getSession } from '@/lib/session'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
+
+    const session = await getSession()
+
+    if (!session?.isVentlyAdmin) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const envVars = Object.keys(process.env).map(key => ({
       name: key,
       value: process.env[key] || ''
