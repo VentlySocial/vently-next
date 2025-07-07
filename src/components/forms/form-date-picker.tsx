@@ -20,8 +20,7 @@ export function FormDatePicker({
   label, 
   required = false,
   className,
-  icon,
-  placeholder = "Select date"
+  icon
 }: FormDatePickerProps) {
   const { control, formState: { errors } } = useFormContext()
   const error = errors[name]?.message as string

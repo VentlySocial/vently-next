@@ -24,7 +24,6 @@ export function FormLocationPicker({
   required = false,
   className,
   icon,
-  placeholder = "Enter a location",
   apiKey,
   onAddressChange,
   onCoordinatesChange
