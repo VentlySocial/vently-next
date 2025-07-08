@@ -207,7 +207,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             {isGeneratingImage ? (
               <Skeleton className='w-full h-auto w-[300px] h-[400px]' />
             ) : (
-              <Image src={imageUrl} alt='Flyer' className='w-full h-auto' width={300} height={400} />
+              <Image src={imageUrl} alt='Flyer' crossOrigin="anonymous" className='w-full h-auto' width={300} height={400} />
             )}
            <div className='flex flex-row gap-2'>
             <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />
