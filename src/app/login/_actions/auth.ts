@@ -5,6 +5,7 @@ import { login } from "@/lib/auth";
 import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { SendCodeResponse, VerifyCodeResponse } from "../_types/validate-form";
 import { createSession } from "@/lib/session";
+import { normalizePhoneNumber } from "@/lib/phoneNumber";
 
 export async function SendVerificationCode(phoneNumber: string) : Promise<SendCodeResponse> {
 
@@ -39,7 +40,7 @@ export async function VerifyCode(phoneNumber: string, code: string) : Promise<Ve
             return { success: false, phoneNumber: phoneNumber, code: code };
         }
     } else {
-        const response =  config.debug.bypassAuth ? true : await verifyCode(phoneNumber, code);
+        const response =  config.debug.bypassAuth ? true : await verifyCode(normalizePhoneNumber(phoneNumber), code);
         if (response) {
             const session = await login(phoneNumber);
             if (session) {
