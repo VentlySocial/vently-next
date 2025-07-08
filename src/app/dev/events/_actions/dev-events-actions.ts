@@ -9,6 +9,7 @@ import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from 'uuid';
 import { setTimeout } from "timers/promises";
+import { generateEventPop } from "@/infrastructure/openai/event-pop"
 
 export interface DevCreateEventFormData {
     name: string
@@ -105,34 +106,53 @@ export async function deleteEvent(eventId: string) {
     }
 }
 
-export async function getImage(prompt: string) : Promise<string | null> {
+export async function getImage(prompt: string): Promise<string | null> {
     console.log(prompt);
     const imageBuffer = await generateImage(prompt)
     if (imageBuffer) {
-        const imageId = uuidv4()
-        const fileExtension = "jpg"
-        const s3Key = `${imageId}.${fileExtension}`
-        const imageUrl = await generateSignedUploadRequest({
-            fileName: s3Key,
-            contentType: "image/jpeg",
-            fileSize: imageBuffer.length,
-        })
+        return await uploadImage(imageBuffer)
+    }
+    return null;
+}
 
-        const response = await fetch(imageUrl.url, {
-            method: 'PUT',
-            body: imageBuffer,
-            headers: {
-              'Content-Type': "image/jpeg",
-            },
-          })
+export async function uploadImage(imageBuffer: Buffer) {
+    const imageId = uuidv4()
+    const fileExtension = "jpg"
+    const s3Key = `${imageId}.${fileExtension}`
+    const imageUrl = await generateSignedUploadRequest({
+        fileName: s3Key,
+        contentType: "image/jpeg",
+        fileSize: imageBuffer.length,
+    })
 
-        await setTimeout(10000)
+    const response = await fetch(imageUrl.url, {
+        method: 'PUT',
+        body: imageBuffer,
+        headers: {
+            'Content-Type': "image/jpeg",
+        },
+    })
 
-        console.log(response);
-        if (response.ok) {
-            return imageUrl.imageId
-        }
-        return null
+    await setTimeout(10000)
+
+    console.log(response);
+    if (response.ok) {
+        return imageUrl.imageId
     }
     return null
+}
+
+export async function parseTicketingUrl(url: string) {
+    const eventDetails = await generateEventPop(url);
+
+    console.log(eventDetails);
+
+    if (eventDetails) {
+        const imageId = await getImage(eventDetails.image_url);
+        if (imageId) {
+            eventDetails.image_url = imageId;
+        }
+        return eventDetails;
+    }
+    return null;
 }
