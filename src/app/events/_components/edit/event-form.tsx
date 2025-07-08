@@ -1,15 +1,8 @@
 "use client"
 
-import { toast } from "sonner"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-} from "@/components/ui/form"
 import { FormAction } from "@/types/form-state"
 import { VentlyButton } from "@/components/vently-button"
 import { Calendar, Clock, MapIcon, MapPin, TextIcon } from "lucide-react"
@@ -127,14 +120,14 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
   // Handle redirects and success/error messages
   useEffect(() => {
     if (state.success) {
-      toast.success(state.message || "Event saved successfully!");
+      //toast.success(state.message || "Event saved successfully!");
       
       // Redirect after a short delay to show the success message
       setTimeout(() => {
         router.push("/events");
       }, 1500);
     } else if (state.message && !state.success) {
-      toast.error(state.message);
+      //toast.error(state.message);
     }
   }, [state, router]);
 
@@ -146,7 +139,7 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
     const isValid = await form.trigger();
     
     if (!isValid) {
-      toast.error("Please fix the validation errors before submitting.");
+      //toast.error("Please fix the validation errors before submitting.");
       return;
     }
     
@@ -211,10 +204,10 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
           {/* Event Name */}
           <FormInput
             name="eventName"
-            placeholder="Event Name"
-            className="h-10 border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-14 lg:text-4xl lg:font-normal"
-            type="text"
-            required={true}
+            //placeholder="Event Name"
+            //className="h-10 border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-14 lg:text-4xl lg:font-normal"
+            //type="text"
+            //required={true}
           /> 
           <div className="space-y-4">
             {/* Date, Time, and Timezone Pickers */}
@@ -296,8 +289,8 @@ export default function EventForm({apiKey, apiMapsKey, initialData, onSubmit, su
             {/* Description */}
             <FormTextareaWithIcon
               name="eventDescription"
-              placeholder="Description"
-              rows={3}
+              //placeholder="Description"
+              //rows={3}
               icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
             />
           </div>
