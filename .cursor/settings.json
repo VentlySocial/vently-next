@@ -1,0 +1,45 @@
+{
+    "workbench.colorTheme": "Default Dark Modern",
+    "cursor.chat.showSuggestedFiles": true,
+    "cursor.general.gitGraphIndexing": "enabled",
+    "cursor.chat.showPremiumChatHistory": false,
+    "cursor.cpp.enablePartialAccepts": true,
+    "typescript.updateImportsOnFileMove.enabled": "always",
+    "prettier.bracketSameLine": true,
+    "prettier.jsxSingleQuote": true,
+    "prettier.singleQuote": true,
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+        "editor.defaultFormatter": "vscode.json-language-features"
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "vscode.typescript-language-features"
+    },
+    "githubPullRequests.pullBranch": "never",
+    "cursor.diffs.useCharacterLevelDiffs": true,
+    "cursor.terminal.usePreviewBox": true,
+    "files.autoSave": "onFocusChange",
+    "cursor.chat.smoothStreaming": true,
+    "[html]": {
+        "editor.defaultFormatter": "vscode.html-language-features"
+    },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[css]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "vs-kubernetes": {
+        "vscode-kubernetes.helm-path-mac": "/Users/brianhamachek/.vs-kubernetes/tools/helm/darwin-arm64/helm",
+        "vscode-kubernetes.kubectl-path-mac": "/Users/brianhamachek/.vs-kubernetes/tools/kubectl/kubectl",
+        "vscode-kubernetes.minikube-path-mac": "/Users/brianhamachek/.vs-kubernetes/tools/minikube/darwin-arm64/minikube"
+    },
+    "[yaml]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "javascript.updateImportsOnFileMove.enabled": "always",
+    "vue.server.hybridMode": false,
+    "update.releaseTrack": "prerelease"
+}
