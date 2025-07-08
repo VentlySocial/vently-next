@@ -14,9 +14,9 @@ export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload:
 
   return (
   <div 
-              className={`items-center justify-center flex order-1 min-h-[60vh] w-full h-full rounded-b-2xl bg-zinc-900/80 p-6 lg:order-2 lg:w-1/2 lg:rounded-xl lg:p-12 bg-cover bg-center bg-no-repeat bg-blend-overlay`}
-              style={{ backgroundImage: `url(${imageUrl})` }}
-            >
+    className={`items-center justify-center flex order-1 min-h-[60vh] w-full h-full rounded-b-2xl bg-zinc-900/80 p-6 lg:order-2 lg:w-1/2 lg:rounded-xl lg:p-12 bg-cover bg-center bg-no-repeat bg-blend-overlay`}
+    style={{ backgroundImage: `url(${imageUrl})` }}
+  >
   
   <div 
       className="flex h-full flex-col items-center justify-center space-y-4 text-center"

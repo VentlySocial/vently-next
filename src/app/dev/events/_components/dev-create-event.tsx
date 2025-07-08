@@ -30,6 +30,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
 import { getImageUrl, ImageSizes } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 import { FastAverageColor } from 'fast-average-color';
 
 export function DevCreateEvent({ onChange }: { onChange: () => void }) {
@@ -206,7 +207,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             {isGeneratingImage ? (
               <Skeleton className='w-full h-auto w-[300px] h-[400px]' />
             ) : (
-              <img id='flyer-image' crossOrigin="anonymous" src={imageUrl} alt='Flyer' className='w-full h-auto' width={300} height={400} />
+              <Image src={imageUrl} alt='Flyer' crossOrigin="anonymous" className='w-full h-auto' width={300} height={400} />
             )}
            <div className='flex flex-row gap-2'>
             <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />

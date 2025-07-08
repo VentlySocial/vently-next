@@ -38,7 +38,7 @@ export function FormTextarea({
             {...field}
             {...props}
             className={cn(
-              error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50',
+              error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
               className
             )}
             aria-invalid={error ? 'true' : 'false'}
