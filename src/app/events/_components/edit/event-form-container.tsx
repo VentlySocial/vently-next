@@ -4,10 +4,16 @@ import { useCallback, useState } from "react";
 import { UploadFlyer } from "./upload-flyer";
 import { EventFormProps } from "./event-form";
 import EventForm from "./event-form";
+import { getVentlyImageUrl } from '@/components/vently-image';
+import { ImageSizes } from '@/lib/images';
 
 export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormProps}){
-  const [imageUrl, setImageUrl] = useState<string>("/create-event.jpg");
-  const [flyerImageId, setFlyerImageId] = useState<string | null>(null);
+  const initialFlyerImageId = eventFormProps.flyerImageId || eventFormProps.initialData?.flyerImageId || null;
+  const initialImageUrl = initialFlyerImageId
+    ? getVentlyImageUrl(initialFlyerImageId, ImageSizes.LARGE)
+    : "/create-event.jpg";
+  const [imageUrl, setImageUrl] = useState<string>(initialImageUrl);
+  const [flyerImageId, setFlyerImageId] = useState<string | null>(initialFlyerImageId);
 
   const onImageUpload = useCallback((imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
