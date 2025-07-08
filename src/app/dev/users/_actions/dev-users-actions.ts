@@ -5,6 +5,7 @@ import { userService } from '@/dal/services/user-service';
 import { revalidatePath } from 'next/cache';
 import { organizationService } from '@/dal/services/organization-service';
 import { OrganizationRole, UserStatus } from '@/dal/dto/user.dto';
+import { normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export async function createUser(firstName: string, lastName: string, phoneNumber: string) {
   try {
@@ -21,7 +22,7 @@ export async function createUser(firstName: string, lastName: string, phoneNumbe
     const ventlyOrg = await organizationService.getVentlyOrganization();
 
     // Check if attendee already exists
-    const userExists = await userService.getUserByPhoneNumber(phoneNumber);
+    const userExists = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber));
     if (userExists) {
         const ventlyOrgMembership = userExists.organizations?.find(o => o.organization_id === ventlyOrg?.id)
         if (ventlyOrgMembership) {
@@ -33,7 +34,7 @@ export async function createUser(firstName: string, lastName: string, phoneNumbe
         await userService.createUser({
             first_name: firstName,
             last_name: lastName,
-            phone_number: phoneNumber,
+            phone_number: normalizePhoneNumber(phoneNumber),
             organizations: [{
                 organization_id: ventlyOrg!.id!,
                 role: OrganizationRole.ADMIN,
