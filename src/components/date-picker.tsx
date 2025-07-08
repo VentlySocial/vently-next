@@ -15,9 +15,10 @@ interface DatePickerProps {
   date: Date | null;
   setDate: (date: Date | null) => void;
   className?: string;
+  buttonClassName?: string;
 }
 
-export function DatePicker({ date, setDate, className = '' }: DatePickerProps) {
+export function DatePicker({ date, setDate, className = '', buttonClassName = '' }: DatePickerProps) {
   return (
     <div className={cn('h-10', className)}>
       <Popover>
@@ -25,9 +26,12 @@ export function DatePicker({ date, setDate, className = '' }: DatePickerProps) {
           <Button
             variant="outline"
             data-empty={!date}
-            className="h-10 text-base w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+            className={cn(
+              "h-10 text-base w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+              buttonClassName
+            )}
           >
-            {date ? format(date, "M/d/yy") : <span>Date</span>}
+            {date ? format(date, "MMM d, yyyy") : <span>Date</span>}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
