@@ -18,7 +18,8 @@ export async function generateEventPop(uri: string) : Promise<z.infer<typeof Eve
     const client = new OpenAI({apiKey: config.openai.key});
 
     const response = await client.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o-search-preview",
+        web_search_options: {},
         messages: [
             { role: "system", content: "You are a helpful assistant that generates event information from a ticketing URL." },
             { role: "user", content: `Generate event information from the following ticketing URL: ${uri}` }
