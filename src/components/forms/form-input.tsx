@@ -15,17 +15,15 @@ export function FormInput<T extends FieldValues>(props: UseControllerProps<T>) {
       error={fieldState.error?.message} 
       label={props.name} 
     >
-
-          <Input
-            {...field}
-            {...props}
-            {...control.register(props.name)}
-            className={cn(
-              fieldState.error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50',
-            )}
-            aria-invalid={fieldState.error ? 'true' : 'false'}
-          />
-
+      <Input
+        {...field}
+        {...props}
+        {...control.register(props.name)}
+        className={cn(
+          fieldState.error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50',
+        )}
+        aria-invalid={fieldState.error ? 'true' : 'false'}
+      />
     </FormField>
   )
 } 
