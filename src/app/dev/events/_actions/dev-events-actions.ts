@@ -142,13 +142,31 @@ export async function uploadImage(imageBuffer: Buffer) {
     return null
 }
 
+export async function processImageUrl(imageUrl: string) {
+    let imageId: string | null = null
+    try {
+        const response = await fetch(imageUrl)
+        if (!response.ok) return null
+        const arrayBuffer = await response.arrayBuffer()
+        const buffer = Buffer.from(arrayBuffer)
+        imageId = await uploadImage(buffer)
+    } catch (error) {
+        console.error('Error processing image URL:', error)
+        return null
+    }
+    if (imageId) {
+        return imageId;
+    }
+    return null;
+}
+
 export async function parseTicketingUrl(url: string) {
     const eventDetails = await generateEventPop(url);
 
     console.log(eventDetails);
 
     if (eventDetails) {
-        const imageId = await getImage(eventDetails.image_url);
+        const imageId = await processImageUrl(eventDetails.image_url);
         if (imageId) {
             eventDetails.image_url = imageId;
         }
