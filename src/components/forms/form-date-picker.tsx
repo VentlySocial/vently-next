@@ -45,7 +45,7 @@ export function FormDatePicker({
             <div className="flex-1">
               <DatePicker 
                 date={field.value} 
-                setDate={(date) => field.onChange(date || new Date())} 
+                setDate={field.onChange} 
                 className="w-full"
                 buttonClassName={cn(
                   error && '!border-destructive focus-visible:!border-destructive focus-visible:!ring-destructive/50',

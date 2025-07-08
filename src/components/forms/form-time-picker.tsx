@@ -51,7 +51,7 @@ export function FormTimePicker({
                 )}
                 placeholder={placeholder}
                 date={field.value} 
-                setDate={(date) => field.onChange(date || new Date())} 
+                setDate={field.onChange} 
               />
             </div>
           </div>
