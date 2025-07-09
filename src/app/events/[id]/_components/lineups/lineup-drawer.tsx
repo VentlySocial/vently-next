@@ -25,7 +25,6 @@ export default function LineupDrawer({ isNew, lineupEntry, children }: { isNew: 
 
   const saveLineupEntry = () => {
     // TODO: Implement save logic
-    console.log("Saving:", editedLineupEntry);
     setIsOpen(false);
   };
 

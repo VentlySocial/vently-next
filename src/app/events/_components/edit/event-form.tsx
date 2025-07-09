@@ -110,12 +110,6 @@ function EventFormContent({
     }
   }, [initialData]);
 
-  // useEffect(() => {
-  //   if (form.formState.isSubmitSuccessful) {
-  //     router.push(`/events/${form.getValues("eventId")}`);
-  //   }
-  // }, [form.formState.isSubmitSuccessful, router]);
-  
   return (
     <div className="flex flex-col gap-6">
       {/* Event Name */}

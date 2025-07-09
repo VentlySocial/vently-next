@@ -26,12 +26,10 @@ export function ServerForm<T extends FieldValues>({
   const onSubmit = methods.handleSubmit(async (data) => {
     const result = await serverAction(data);
     if (result.success) {
-      console.log(result.data);
     } else {
       for (const [key, value] of Object.entries(result.errors)) {
         methods.setError(key as Path<T>, { message: value as string });
       }
-      console.log(result.errors);
     }
   });
 

@@ -182,7 +182,7 @@ function LocationDetails({ location }: { location: PhysicalLocation }) {
         <MapPin className="w-[18px] h-[20px] text-[#A3A3A3]" />
         <div className="flex flex-col gap-[4px]">
         <p className="font-sans text-sm font-medium text-[#A3A3A3]">{location.name}</p>
-            <p className="font-sans text-sm font-medium text-[#A3A3A3]">{location.address}, {location.city}, {location.state}</p>
+            <p className="font-sans text-sm font-medium text-[#A3A3A3]">{location.address}</p>
         </div>
     </div>
 );

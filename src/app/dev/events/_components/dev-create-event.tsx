@@ -53,14 +53,10 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
   const updateDate = (date: Date) => {
     setStartDate(date)
-    
-    console.log(date);
-    console.log(startTime);
 
     const combinedDateTime = new Date(date);
     combinedDateTime.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
 
-    console.log(combinedDateTime);
     setStartDateTime(combinedDateTime);
   }
 
