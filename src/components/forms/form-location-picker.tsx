@@ -11,17 +11,16 @@ export function FormLocationPicker<T extends FieldValues>({
   onCoordinatesChange,
   icon,
   apiKey,
-  label,
   required = false,
   className,
   ...props
 }: UseControllerProps<T> & {
-  label?: string
   required?: boolean
   className?: string
   icon?: React.ReactNode
   placeholder?: string
   apiKey: string
+  includeLabel?: boolean
   onAddressChange?: (address: string) => void
   onCoordinatesChange?: (coordinates: { lat: number, lng: number } | null) => void
 }) {
@@ -31,7 +30,7 @@ export function FormLocationPicker<T extends FieldValues>({
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={label}
+      label={props.includeLabel ? props.name : undefined}
       className={className}
     >
       <div className="flex items-center gap-4">

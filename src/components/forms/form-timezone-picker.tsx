@@ -29,6 +29,7 @@ const timezones = [
 export function FormTimezonePicker<T extends FieldValues>(
     props: UseControllerProps<T> & {
         className?: string;
+        includeLabel?: boolean;
     }
 ) {
     const { field, fieldState } = useController(props);
@@ -37,7 +38,7 @@ export function FormTimezonePicker<T extends FieldValues>(
     return (
         <FormField
             error={fieldState.error?.message}
-            label={props.name}
+            label={props.includeLabel ? props.name : undefined}
             className={props.className}>
             <TimezonePicker
                 {...field}

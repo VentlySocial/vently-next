@@ -10,6 +10,7 @@ export function FormSelect<T extends FieldValues>(props: UseControllerProps<T> &
   className?: string
   placeholder?: string
   options: Array<{ value: string; label: string }>
+  includeLabel?: boolean
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
@@ -18,7 +19,7 @@ export function FormSelect<T extends FieldValues>(props: UseControllerProps<T> &
   return (
     <FormField
       error={fieldState.error?.message}
-      label={props.name}
+      label={props.includeLabel ? props.name : undefined}
       className={className}
     >
       <Select
