@@ -7,21 +7,18 @@ import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 
 export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<T> & {
-  label?: string
-  required?: boolean
   className?: string
   icon?: React.ReactNode
   placeholder?: string
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
-  const { label, required = false, className, icon, placeholder = "Select time" } = props
+  const { className, icon, placeholder = "Select time" } = props
 
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={label} 
-      required={required}
+      label={props.name}
       className={className}
     >
       <div className="flex items-center gap-4">

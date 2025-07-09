@@ -7,20 +7,18 @@ import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 
 export function FormTextareaWithIcon<T extends FieldValues>(props: UseControllerProps<T> & {
-  label?: string
-  required?: boolean
   className?: string
+  rows?: number
   icon?: React.ReactNode
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
-  const { label, required = false, className, icon, ...rest } = props
+  const { className, icon, rows } = props
 
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={label} 
-      required={required}
+      label={props.name}
       className={className}
     >
       <div className="flex gap-4">
@@ -33,7 +31,7 @@ export function FormTextareaWithIcon<T extends FieldValues>(props: UseController
           <Textarea 
             {...field}
             {...control.register(props.name)}
-            {...rest}
+            rows={rows}
             className={cn(
               fieldState.error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
               'min-h-[100px] max-w-full',
