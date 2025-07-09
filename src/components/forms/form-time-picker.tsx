@@ -10,6 +10,7 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
   className?: string
   icon?: React.ReactNode
   placeholder?: string
+  includeLabel?: boolean
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
@@ -18,7 +19,7 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={props.name}
+      label={props.includeLabel ? props.name : undefined}
       className={className}
     >
       <div className="flex items-center gap-4">
@@ -32,7 +33,7 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
             {...field}
             {...control.register(props.name)}
             className={cn(
-              fieldState.error && '[&>input]:border-destructive [&>input]:focus-visible:border-destructive [&>input]:focus-visible:ring-destructive/50',
+              fieldState.error && 'h-10 [&>input]:border-destructive [&>input]:focus-visible:border-destructive [&>input]:focus-visible:ring-destructive/50',
               'w-full'
             )}
             placeholder={placeholder}

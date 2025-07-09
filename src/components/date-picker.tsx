@@ -20,7 +20,7 @@ interface DatePickerProps {
 
 export function DatePicker({ date, setDate, className = '', buttonClassName = '' }: DatePickerProps) {
   return (
-    <div className={cn('h-10', className)}>
+    <div className={cn('h-10 flex items-center', className)}>
       <Popover>
         <PopoverTrigger asChild>
           <Button

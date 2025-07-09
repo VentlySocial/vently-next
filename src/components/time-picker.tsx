@@ -28,7 +28,7 @@ export function TimePicker({ placeholder, className = '', date, setDate }: TimeP
           setDate(newDate);
         }}
         value={date ? `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}` : ''}
-        className={cn('h-10 w-full bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none', !entered && 'text-transparent')}
+        className={cn('h-10 text-base w-full bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none', !entered && 'text-transparent')}
       />
       {!entered && (
         <span className={cn('absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none')}>
