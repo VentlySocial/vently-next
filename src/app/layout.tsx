@@ -4,7 +4,6 @@ import './globals.css';
 import { Navbar } from './_components/navbar';
 import { getSession } from '@/lib/session';
 import { Footer } from './_components/footer';
-import MixpanelInitializer from '@/components/mixpanel-initializer';
 import { eventService } from '@/dal/services/event-service';
 import { GoogleAnalytics } from '@next/third-parties/google'
 
