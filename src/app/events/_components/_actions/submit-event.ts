@@ -3,7 +3,7 @@
 import { formSchema, EventFormShape } from "../edit/event-form-schema"
 import { FormAction, FormState } from "@/types/form-state";
 
-    export async function submitForm(formData: EventFormShape, onSubmit: FormAction, prevState: FormState) : Promise<{ success: boolean, data: EventFormShape, errors: Partial<EventFormShape> }> {
+export async function submitForm(formData: EventFormShape, onSubmit: FormAction, prevState: FormState): Promise<{ success: boolean, data: EventFormShape, errors: Partial<EventFormShape> }> {
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {
@@ -22,10 +22,10 @@ import { FormAction, FormState } from "@/types/form-state";
 
     submitData.append("eventName", eventName)
     submitData.append("eventDescription", eventDescription)
-    submitData.append("startDate", startDate.toISOString())    
+    submitData.append("startDate", startDate.toISOString())
     if (eventEndTime) {
-    const endDate = new Date(eventDate)
-    endDate.setHours(eventEndTime?.getHours() || 0, eventEndTime?.getMinutes() || 0, 0, 0)
+        const endDate = new Date(eventDate)
+        endDate.setHours(eventEndTime?.getHours() || 0, eventEndTime?.getMinutes() || 0, 0, 0)
         submitData.append("endDate", endDate.toISOString())
     }
     submitData.append("timezone", timezone)

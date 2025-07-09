@@ -20,7 +20,7 @@ import { FormControl } from "@/components/ui/form";
 import { FormTimePicker } from "@/components/forms/form-time-picker";
 import { FormLocationPicker } from "@/components/forms/form-location-picker";
 import { FormTextareaWithIcon } from "@/components/forms/form-textarea-with-icon";
-import { formSchema, EventFormShape  } from "./event-form-schema";
+import { formSchema, EventFormShape } from "./event-form-schema";
 import { ServerForm } from "@/components/forms/server-form";
 import { submitForm } from "../_actions/submit-event";
 import { FormTimezonePicker } from "@/components/forms/form-timezone-picker";
@@ -68,9 +68,9 @@ export default function EventForm({
         latitude: initialData?.latitude || 0,
         longitude: initialData?.longitude || 0,
       }}
-      serverAction={(formData) => submitForm(formData, props.onSubmit, {success: false, message: ""})}
+      serverAction={(formData) => submitForm(formData, props.onSubmit, { success: false, message: "" })}
     >
-      <EventFormContent 
+      <EventFormContent
         apiKey={apiKey}
         apiMapsKey={apiMapsKey}
         initialData={initialData}
@@ -80,13 +80,13 @@ export default function EventForm({
 }
 
 // Child component that can access form context
-function EventFormContent({ 
-  apiKey, 
+function EventFormContent({
+  apiKey,
   apiMapsKey,
   initialData
-}: { 
-  apiKey: string; 
-  apiMapsKey: string; 
+}: {
+  apiKey: string;
+  apiMapsKey: string;
   initialData?: {
     name?: string;
     description?: string;
