@@ -31,8 +31,7 @@ export function FormLocationPicker<T extends FieldValues>({
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={label} 
-      required={required}
+      label={label}
       className={className}
     >
       <div className="flex items-center gap-4">

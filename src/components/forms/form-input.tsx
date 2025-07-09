@@ -6,7 +6,9 @@ import { Input } from '../ui/input'
 import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 
-export function FormInput<T extends FieldValues>(props: UseControllerProps<T>) {
+export function FormInput<T extends FieldValues>(props: UseControllerProps<T> & {
+  className?: string;
+}) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
 
@@ -17,10 +19,12 @@ export function FormInput<T extends FieldValues>(props: UseControllerProps<T>) {
     >
       <Input
         {...field}
-        {...props}
         {...control.register(props.name)}
+        value={field.value || ''}
+        onChange={field.onChange}
         className={cn(
           fieldState.error && 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/50',
+          props.className
         )}
         aria-invalid={fieldState.error ? 'true' : 'false'}
       />

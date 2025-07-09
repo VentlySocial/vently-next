@@ -7,21 +7,18 @@ import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 
 export function FormSelect<T extends FieldValues>(props: UseControllerProps<T> & {
-  label?: string
-  required?: boolean
   className?: string
   placeholder?: string
   options: Array<{ value: string; label: string }>
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
-  const { label, required = false, className, placeholder = 'Select an option', options } = props
+  const { className, placeholder = 'Select an option', options } = props
 
   return (
     <FormField
       error={fieldState.error?.message}
-      label={label}
-      required={required}
+      label={props.name}
       className={className}
     >
       <Select

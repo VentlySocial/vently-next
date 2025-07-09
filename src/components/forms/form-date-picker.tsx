@@ -7,20 +7,17 @@ import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 
 export function FormDatePicker<T extends FieldValues>(props: UseControllerProps<T> & {
-  label?: string
-  required?: boolean
   className?: string
   icon?: React.ReactNode
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
-  const { label, required = false, className, icon } = props
+  const { className, icon } = props
 
   return (
     <FormField 
       error={fieldState.error?.message} 
-      label={label} 
-      required={required}
+      label={props.name}
       className={className}
     >
       <div className="flex items-center gap-4">

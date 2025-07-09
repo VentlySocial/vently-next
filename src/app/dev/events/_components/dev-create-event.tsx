@@ -244,9 +244,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               onChange={(e) => setTicketUrl(e.target.value)}
             />
           </div>
-
-         
-         
+          
         </div>
         </ScrollArea>
         <SheetFooter className="px-6 py-4 border-t">
