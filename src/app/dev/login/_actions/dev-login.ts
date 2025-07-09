@@ -8,7 +8,6 @@ export async function devLogin(formData: FormData) {
 
     "use server"
 
-    console.log(formData)
     if (config.debug.bypassAuth) {
 
         await login('+16505564141')

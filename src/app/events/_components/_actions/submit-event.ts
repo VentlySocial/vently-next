@@ -16,15 +16,13 @@ import { FormAction, FormState } from "@/types/form-state";
 
     const { eventName, eventDescription, eventDate, eventStartTime, eventEndTime, timezone, address, latitude, longitude } = validatedFields.data
 
-    console.log(eventName, eventDescription, eventDate, eventStartTime, eventEndTime, timezone, address, latitude, longitude)
-
     const submitData = new FormData()
     const startDate = new Date(eventDate)
     startDate.setHours(eventStartTime.getHours(), eventStartTime.getMinutes(), 0, 0)
 
     submitData.append("eventName", eventName)
     submitData.append("eventDescription", eventDescription)
-    submitData.append("eventDate", startDate.toISOString())    
+    submitData.append("startDate", startDate.toISOString())    
     if (eventEndTime) {
     const endDate = new Date(eventDate)
     endDate.setHours(eventEndTime?.getHours() || 0, eventEndTime?.getMinutes() || 0, 0, 0)
@@ -36,7 +34,6 @@ import { FormAction, FormState } from "@/types/form-state";
     submitData.append("longitude", longitude.toString())
 
     const response = await onSubmit(prevState, submitData)
-    console.log(response)
 
     return {
         success: response.success,

@@ -46,10 +46,6 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   }
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
-    console.log(uploadData)
-
-
-    console.log(uploadData.url)
 
     const response = await fetch(uploadData.url, {
       method: 'PUT',

@@ -32,7 +32,6 @@ export async function createEvent(formData: DevCreateEventFormData) {
             redirect('/dev/login')
         }
 
-        console.log(formData)
 
         const genres_strings = formData.genres
         const genres = genres_strings.split(',').map(genre => genre.trim() as MusicGenres)
@@ -106,7 +105,6 @@ export async function deleteEvent(eventId: string) {
 }
 
 export async function getImage(prompt: string) : Promise<string | null> {
-    console.log(prompt);
     const imageBuffer = await generateImage(prompt)
     if (imageBuffer) {
         const imageId = uuidv4()
@@ -128,7 +126,6 @@ export async function getImage(prompt: string) : Promise<string | null> {
 
         await setTimeout(10000)
 
-        console.log(response);
         if (response.ok) {
             return imageUrl.imageId
         }

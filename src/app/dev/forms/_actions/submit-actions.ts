@@ -15,8 +15,6 @@ import { formSchema, FormData } from "../_types/form-state"
 
     const { firstName, lastName, email, phone, company, role, message } = validatedFields.data
 
-    console.log(firstName, lastName, email, phone, company, role, message)
-
     return {
         success: false,
         data: validatedFields.data,
