@@ -44,3 +44,4 @@ export * from './organization-repository';
 export * from './tickets-repository';
 export * from './event-repository';
 export * from './attendee-repository';
+export * from './ad-landing-page-repository';

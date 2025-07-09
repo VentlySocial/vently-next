@@ -9,6 +9,15 @@ export default async function middleware(req: NextRequest) {
   // 2. Check if the current route is protected or public
   const path = req.nextUrl.pathname
 
+  // Match /a/{path}
+  if (path.startsWith('/a/')) {
+    const aPath = path.substring(3); // remove '/a/'
+    const url = req.nextUrl.clone();
+    url.pathname = '/';
+    url.searchParams.set('path', aPath);
+    return NextResponse.rewrite(url);
+  }
+
   const isProtectedRoute = protectedRoutes.some(route => {
     if (route.endsWith('*')) {
       const baseRoute = route.slice(0, -1);
