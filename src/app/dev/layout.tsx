@@ -6,7 +6,7 @@ interface DevLayoutProps {
   children: ReactNode;
 }
 
-export function DevLayout({ children }: DevLayoutProps) {
+export default async function DevLayout({ children }: DevLayoutProps) {
   return (
     <div className="min-h-screen bg-muted flex flex-col">
       <header className="w-full px-4 py-3 border-b flex items-center gap-2 bg-background">
@@ -23,5 +23,3 @@ export function DevLayout({ children }: DevLayoutProps) {
     </div>
   );
 }
-
-export default DevLayout;
