@@ -35,23 +35,27 @@ const userSchema = new Schema<UserDocument, UserModelType>({
   phone_number: {
     type: String,
     required: true,
+    trim: true,
   },
   email: {
     type: String,
     required: false,
     sparse: true,
+    trim: true,
   },
   first_name: { 
     type: String,
     required: true,
     minlength: 1,
     maxlength: 20,
+    trim: true,
   },
   last_name: { 
     type: String, 
     required: false,
     minlength: 1,
     maxlength: 20,
+    trim: true,
   },
   profile_photo_id: {
     type: String,

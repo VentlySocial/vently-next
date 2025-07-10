@@ -32,11 +32,13 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         required: true,
         minlength: 1,
         maxlength: 50,
+        trim: true,
     },
     logo_url: {
         type: String,
         required: false,
         default: null,
+        trim: true,
     },
     created_by_id: {
         type: Schema.Types.ObjectId,
@@ -69,6 +71,7 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         stripe_account_id: {
             type: String,
             required: true,
+            trim: true,
         },
     },
 }, { timestamps: true });
