@@ -6,6 +6,7 @@ import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { EventFormState } from '@/types/event-form-state';
 import { FormState } from '@/types/form-state';
+import { sanitizeForDatabase } from '@/lib/text-sanitization';
 
 
 export async function upsertEvent(
@@ -26,7 +27,7 @@ export async function upsertEvent(
     const eventName = formData.get('eventName') as string;
     const eventDescription = formData.get('eventDescription') as string;
     const startDate = new Date(formData.get('startDate') as string);
-    const endDate = new Date(formData.get('endDate') as string);
+    const endDate = formData.get('endDate') ? new Date(formData.get('endDate') as string) : undefined;
     const timezone = formData.get('timezone') as string;
     const address = formData.get('address') as string;
     const latitude = parseFloat(formData.get('latitude') as string);
@@ -39,17 +40,9 @@ export async function upsertEvent(
     const errors: Record<string, string[]> = {};
     if (!eventName) errors.eventName = ['Event name is required'];
     if (!startDate || isNaN(startDate.getTime())) errors.startDate = ['Valid start date is required'];
-    if (!endDate || isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
+    if (endDate && isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
     if (!address) errors.address = ['Address is required'];
-    if (isNaN(latitude) || isNaN(longitude)) errors.coordinates = ['Valid location is required'];
-    if (startDate >= endDate) {
-      errors.startDate = ['Start date must be before end date'];
-      return {
-        success: false,
-        message: 'Validation failed from date',
-        errors,
-      };
-    }
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) errors.coordinates = ['Valid location is required'];
     if (Object.keys(errors).length > 0) {
       return {
         success: false,
@@ -64,17 +57,17 @@ export async function upsertEvent(
 
     // Shared event data
     const eventData: Partial<EventDTO> = {
-      name: eventName!,
-      description: eventDescription,
-      flyer_image_id: flyerImageId,
+      name: sanitizeForDatabase(eventName!, 50),
+      description: sanitizeForDatabase(eventDescription, 500),
+      flyer_image_id: sanitizeForDatabase(flyerImageId),
       event_times: {
         start_date: startDate,
         end_date: endDate,
-        timezone: timezone,
+        timezone: sanitizeForDatabase(timezone),
       },
       location: {
-        name: address,
-        address: address,
+        name: sanitizeForDatabase(address, 50),
+        address: sanitizeForDatabase(address, 100),
         city: 'Unknown',
         state: 'Unknown',
         zip_code: '00000',
@@ -117,8 +110,6 @@ export async function upsertEvent(
       success: false,
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
-  } finally {
-    redirect('/events');
   }
 }
 

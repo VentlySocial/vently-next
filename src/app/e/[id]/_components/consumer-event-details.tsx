@@ -38,8 +38,8 @@ function DateTimeDetails({ event_times }: { event_times: EventTimes }) {
         </p>
         <p className='font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
-        )} - ${
-          event_times.end_date ? formatTime(event_times.end_date) : ''
+        )} ${
+          event_times.end_date ? `- ${formatTime(event_times.end_date)}` : ''
         }`}</p>
       </div>
     </div>
