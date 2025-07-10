@@ -44,9 +44,6 @@ export async function upsertEvent(
     if (endDate && isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
     if (!address) errors.address = ['Address is required'];
     if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) errors.coordinates = ['Valid location is required'];
-    if (endDate && startDate && startDate >= endDate) {
-      errors.startDate = ['Start date must be before end date'];
-    }
     console.log("errors", errors)
     if (Object.keys(errors).length > 0) {
       return {

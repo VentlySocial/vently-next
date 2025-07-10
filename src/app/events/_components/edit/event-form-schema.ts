@@ -11,22 +11,7 @@ export const formSchema = z.object({
     longitude: z.number(),
     eventDescription: z.string().min(1, { message: "Event description is required" }).max(500, { message: "Event description must be less than 500 characters" }),
 }).superRefine((data, ctx) => {
-// 1. End time must be after start time (if provided)
-if (data.eventEndTime) {
-    const startDateTime = new Date(data.eventDate);
-    startDateTime.setHours(data.eventStartTime?.getHours() ?? 0, data.eventStartTime?.getMinutes() ?? 0, 0, 0);
-    const endDateTime = new Date(data.eventDate);
-    endDateTime.setHours(data.eventEndTime.getHours(), data.eventEndTime.getMinutes(), 0, 0);
-    if (endDateTime <= startDateTime) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "End time must be after start time",
-            path: ["eventEndTime"],
-        });
-    }
-}
-
-// 2. Address and coordinates must be valid
+// 1. Address and coordinates must be valid
 if (!data.address || data.address.trim() === "" || (data.latitude === 360 && data.longitude === 360)) {
     ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -35,7 +20,7 @@ if (!data.address || data.address.trim() === "" || (data.latitude === 360 && dat
     });
 }
 
-// 3. Event date must be today or in the future
+// 2. Event date must be today or in the future
 if (!data.eventDate) {
     ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -56,7 +41,7 @@ if (!data.eventDate) {
     }
 }
 
-// 4. Start time must be in the future
+// 3. Start time must be in the future
 if (!data.eventStartTime) {
     ctx.addIssue({
         code: z.ZodIssueCode.custom,
