@@ -1,14 +1,13 @@
 import { ValidationError } from '@/dal/services/base-service';
+import { sanitizePhoneNumber } from './text-sanitization';
 
 export const normalizePhoneNumber = (phoneNumber: string): string => {
-    // Implement the normalization logic here
-    let normalizedNumber = phoneNumber.replace(/\D/g, ''); // Remove non-digit characters
-    if (normalizedNumber.length === 10) {
-        normalizedNumber = `+1${normalizedNumber}`; // Add country code for US numbers
-    } else if (normalizedNumber.length === 11 && normalizedNumber.startsWith('1')) {
-        normalizedNumber = `+${normalizedNumber}`; // Add '+' for US numbers with country code
-    } else {
+    // First sanitize the input
+    const sanitized = sanitizePhoneNumber(phoneNumber);
+    
+    if (!sanitized) {
         throw new ValidationError('Phone number must start with a US phone number');
     }
-    return normalizedNumber;
+    
+    return sanitized;
 }
