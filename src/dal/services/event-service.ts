@@ -5,6 +5,7 @@ import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
+import { sanitizeSearchText } from '@/lib/text-sanitization';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
 
@@ -355,7 +356,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
             // Delegate to repository
             const result = await this.repository.searchForEventByName(
-                searchText.trim(),
+                sanitizeSearchText(searchText),
                 organizationId,
                 page,
                 limit
