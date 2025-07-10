@@ -168,7 +168,7 @@ export async function parseTicketingUrl(url: string) {
         if (imageId) {
             eventDetails.image_url = imageId;
         } else {
-            const imageId = await getImage(`Create a ${eventDetails.genres} nightlife flyer for an event in San Francisco named ${eventDetails.name} on ${eventDetails.start_date} at ${eventDetails.location}.`)
+            const imageId = await getImage(`Create a ${eventDetails.genres} nightlife flyer for an event in San Francisco named ${eventDetails.name} on ${eventDetails.start_date} at ${eventDetails.venue_name}.`)
             if (imageId) {
                 eventDetails.image_url = imageId;
             }

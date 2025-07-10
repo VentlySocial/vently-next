@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Sheet,
   SheetContent,
+  SheetHeader,
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { ArrowRight, Plus } from 'lucide-react';
@@ -25,7 +27,7 @@ import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
-import { getImageUrl, ImageSizes } from '@/lib/images'
+import { getImageUrl } from '@/lib/images'
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
 import { FastAverageColor } from 'fast-average-color';
@@ -47,6 +49,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
   const [ticketUrl, setTicketUrl] = useState<string>('');
   const [location, setLocation] = useState<string>('');
   const [genres, setGenres] = useState<string>('');
+
+  const imageRef = useRef<HTMLImageElement>(null);
 
   const updateDate = (date: Date) => {
     setStartDate(date)
@@ -85,7 +89,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
   async function getDominantColor() {
     const fac = new FastAverageColor();
-    const color = await fac.getColorAsync(document.getElementById('flyer-image') as HTMLImageElement);
+    const color = await fac.getColorAsync(imageRef.current);
     return color.hex;
   }
 
@@ -124,10 +128,17 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
       setName(eventDetails.name);
       setGenres(eventDetails.genres);
       setStartDate(new Date(eventDetails.start_date));
-      setStartTime(new Date(eventDetails.start_date));
-      setLocation(eventDetails.location);
+      setStartTime(
+        (() => {
+          const [hours, minutes] = eventDetails.start_time.split(':').map(Number)
+          const date = new Date()
+          date.setHours(hours, minutes, 0, 0)
+          return date
+        })()
+      )
+      setLocation(`${eventDetails.venue_name}`);
       setImageId(eventDetails.image_url);
-      setImageUrl(getImageUrl(eventDetails.image_url, ImageSizes.LARGE));
+      setImageUrl(getImageUrl(eventDetails.image_url));
     }
     setIsLoading(false);
   } 
@@ -139,10 +150,14 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           Create Event
         </Button>
       </SheetTrigger>
-      <SheetContent className='w-[800px] sm:w-[540px] p-4 flex flex-col bg-neutral-900 h-full'>
+      <SheetContent className='p-4 flex flex-col bg-neutral-900 h-full'>
+
         <ScrollArea className="flex-1 h-full">
-          <h2 className='text-2xl font-bold mb-4'>Create New Event</h2>
-        <div className="flex items-end items-center gap-2">
+          <SheetHeader>
+            <SheetTitle>Create New Event</SheetTitle>
+          </SheetHeader>
+          
+        <div className="flex items-end items-center gap-2 mt-4">
           <div className="flex-1 space-y-2">
             <Label htmlFor="ticket_url">Ticket URL</Label>
             <Input
@@ -237,7 +252,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             {isGeneratingImage ? (
               <Skeleton className='w-full h-auto w-[300px] h-[400px]' />
             ) : (
-              <Image src={imageUrl} alt='Flyer' crossOrigin="anonymous" className='w-full h-auto' width={300} height={400} />
+              <Image ref={imageRef} src={imageUrl} alt='Flyer' crossOrigin="anonymous" className='w-full h-auto' width={300} height={400} />
             )}
            <div className='flex flex-row gap-2'>
             <UploadButton disabled={isLoading} className='text-lg w-full' onImageUpload={onImageUploaded} />
@@ -252,7 +267,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
                 const imageId = await getImage(prompt);
                 if (imageId) {
                   setImageId(imageId);
-                  setImageUrl(getImageUrl(imageId, ImageSizes.LARGE));
+                  setImageUrl(getImageUrl(imageId));
                 }
                 setIsGeneratingImage(false);
               }}

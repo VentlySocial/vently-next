@@ -5,12 +5,11 @@ import { UploadFlyer } from "./upload-flyer";
 import { EventFormProps } from "./event-form";
 import EventForm from "./event-form";
 import { getVentlyImageUrl } from '@/components/vently-image';
-import { ImageSizes } from '@/lib/images';
 
 export function EventFormContainer({eventFormProps}: {eventFormProps: EventFormProps}){
   const initialFlyerImageId = eventFormProps.flyerImageId || eventFormProps.initialData?.flyerImageId || null;
   const initialImageUrl = initialFlyerImageId
-    ? getVentlyImageUrl(initialFlyerImageId, ImageSizes.LARGE)
+    ? getVentlyImageUrl(initialFlyerImageId)
     : "/create-event.jpg";
   const [imageUrl, setImageUrl] = useState<string>(initialImageUrl);
   const [flyerImageId, setFlyerImageId] = useState<string | null>(initialFlyerImageId);

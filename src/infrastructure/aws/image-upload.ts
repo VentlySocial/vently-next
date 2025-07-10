@@ -4,7 +4,7 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { v4 as uuidv4 } from 'uuid';
 import { config } from '@/configs/config';
-import { getImageUrl, ImageSizes, SignedUploadRequest, GenerateSignedUploadRequestParams } from '@/lib/images';
+import { getImageUrl, SignedUploadRequest, GenerateSignedUploadRequestParams } from '@/lib/images';
 
 
 
@@ -71,8 +71,8 @@ export async function generateSignedUploadRequest(
  * @param fileExtension - The file extension (optional, defaults to jpg)
  * @returns The public URL for the image
  */
-export function getImagePublicUrl(imageId: string, size: ImageSizes): string {
-  return getImageUrl(imageId, size);
+export function getImagePublicUrl(imageId: string): string {
+  return getImageUrl(imageId);
 }
 
 /**

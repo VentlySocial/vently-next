@@ -81,9 +81,6 @@ const userSchema = new Schema<UserDocument, UserModelType>({
 // Add sparse unique index on phone_number
 userSchema.index({ phone_number: 1 }, { unique: true, sparse: true });
 
-// Add sparse unique index on email (only indexes non-null values)
-userSchema.index({ email: 1 }, { unique: true, sparse: true });
-
 // Add index on organizations array
 userSchema.index({ 'organizations.organization_id': 1 });
 

@@ -3,7 +3,6 @@ export interface SignedUploadRequest {
     fields: Record<string, string>;
     imageId: string;
 }
-
 export interface GenerateSignedUploadRequestParams {
     fileName: string;
     contentType: string;
@@ -12,13 +11,6 @@ export interface GenerateSignedUploadRequestParams {
     allowedTypes?: string[];
 }
 
-export enum ImageSizes {
-    SMALL = 120,
-    MEDIUM = 240,
-    LARGE = 680,
-    XLARGE = 1200
-}
-
-export const getImageUrl = (id: string, size: ImageSizes): string => {
-    return `${process.env.NEXT_PUBLIC_IMAGES_BASE_URL}${size}/${id}`
+export const getImageUrl = (id: string): string => {
+    return `${process.env.NEXT_PUBLIC_IMAGES_BASE_URL}${id}`
 }
