@@ -45,13 +45,18 @@ export default function EventForm({
   const router = useRouter()
 
   const onSubmit = async (formData: EventFormShape): Promise<{ success: boolean, data: EventFormShape, errors: Partial<EventFormShape> }> => {
-    const response = await submitForm(formData, props.onSubmit, { success: false, message: "" })
-    if (response.success) {
-      router.push(`/events`)
-      return { success: true, data: response.data, errors: {} }
-    } else {
-      console.log(response.errors)
-      return { success: false, data: response.data, errors: response.errors }
+    try {
+      const response = await submitForm(formData, props.onSubmit, { success: false, message: "" })
+      if (response.success) {
+        router.push(`/events`)
+        return { success: true, data: response.data, errors: {} }
+      } else {
+        console.log(response.errors)
+        return { success: false, data: response.data, errors: response.errors }
+      }
+    } catch (error) {
+      console.log(error)
+      return { success: false, data: formData, errors: {} }
     }
   }
 

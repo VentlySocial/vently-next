@@ -49,7 +49,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
         try {
             const events = await this.repository.findByOrganization(organizationId);
-            console.log(events);
+            // console.log(events);
             return events;
         } catch {
             throw new ServiceError('Failed to get community events');

@@ -13,6 +13,7 @@ export async function upsertEvent(
   prevState: FormState | null,
   formData: FormData
 ): Promise<EventFormState> {
+  console.log("upsertEvent", eventId, prevState, formData)
   try {
     const session = await getSession();
     if (!session) {
@@ -21,12 +22,13 @@ export async function upsertEvent(
         message: 'Unauthorized',
       };
     }
+    console.log("session", session)
 
     // Get all form data
     const eventName = formData.get('eventName') as string;
     const eventDescription = formData.get('eventDescription') as string;
     const startDate = new Date(formData.get('startDate') as string);
-    const endDate = new Date(formData.get('endDate') as string);
+    const endDate = formData.get('endDate') ? new Date(formData.get('endDate') as string) : undefined;
     const timezone = formData.get('timezone') as string;
     const address = formData.get('address') as string;
     const latitude = parseFloat(formData.get('latitude') as string);
@@ -41,15 +43,11 @@ export async function upsertEvent(
     if (!startDate || isNaN(startDate.getTime())) errors.startDate = ['Valid start date is required'];
     if (endDate && isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
     if (!address) errors.address = ['Address is required'];
-    if (isNaN(latitude) || isNaN(longitude)) errors.coordinates = ['Valid location is required'];
-    if (startDate >= endDate) {
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) errors.coordinates = ['Valid location is required'];
+    if (endDate && startDate && startDate >= endDate) {
       errors.startDate = ['Start date must be before end date'];
-      return {
-        success: false,
-        message: 'Validation failed from date',
-        errors,
-      };
     }
+    console.log("errors", errors)
     if (Object.keys(errors).length > 0) {
       return {
         success: false,
@@ -120,8 +118,6 @@ export async function upsertEvent(
       success: false,
       message: error instanceof Error ? error.message : 'Failed to upsert event',
     };
-  } finally {
-    redirect('/events');
   }
 }
 
