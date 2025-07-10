@@ -1,22 +1,11 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { FormAction } from "@/types/form-state";
 import { VentlyButton } from "@/components/vently-button";
-import { Calendar, Clock, MapIcon, MapPin, TextIcon } from "lucide-react";
-import { TimezonePicker } from "@/components/timezone-picker";
-import StaticMap from "@/components/static-map";
-import { useActionState } from "react";
-import { useRouter } from "next/navigation";
-import { useEffect, startTransition, useState } from "react";
-import { EventFormState } from "@/types/event-form-state";
+import { Calendar, Clock, MapPin, TextIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { FormInput } from "@/components/forms/form-input";
 import { FormDatePicker } from "@/components/forms/form-date-picker";
-import { FormField } from "@/components/ui/form";
-import { FormItem } from "@/components/ui/form";
-import { FormControl } from "@/components/ui/form";
 import { FormTimePicker } from "@/components/forms/form-time-picker";
 import { FormLocationPicker } from "@/components/forms/form-location-picker";
 import { FormTextareaWithIcon } from "@/components/forms/form-textarea-with-icon";
