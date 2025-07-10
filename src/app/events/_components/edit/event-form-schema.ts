@@ -27,7 +27,7 @@ if (data.eventEndTime) {
 }
 
 // 2. Address and coordinates must be valid
-if (!data.address || data.address.trim() === "" || (data.latitude === 0 && data.longitude === 0)) {
+if (!data.address || data.address.trim() === "" || (data.latitude === 360 && data.longitude === 360)) {
     ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Select a valid address from the dropdown",

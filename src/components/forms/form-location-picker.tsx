@@ -49,12 +49,12 @@ export function FormLocationPicker<T extends FieldValues>({
               setAddress={(address) => {
                 field.onChange(address);
                 onAddressChange?.(address);
-                setValue("latitude", 0, {
+                setValue("latitude", 360, {
                   shouldValidate: true,
                   shouldDirty: true,
                   shouldTouch: true
                 });
-                setValue("longitude", 0, {
+                setValue("longitude", 360, {
                   shouldValidate: true,
                   shouldDirty: true,
                   shouldTouch: true
