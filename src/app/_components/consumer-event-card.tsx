@@ -28,6 +28,8 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
           id={evt.flyer_image_id || ''}
           alt='Event Image'
           keepAspectRatio={true}
+          height={378}
+          width={284}
           className='object-cover aspect-[3/4] w-full'
         />
         <div className='absolute top-4 left-4 flex flex-col gap-2'>
