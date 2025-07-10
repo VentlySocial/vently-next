@@ -63,8 +63,8 @@ export function VentlyImage({
       alt={alt || 'Vently Image'}
       className={className}
       priority={priority}
-      width={keepAspectRatio ? (height ?? 100) * 0.75 : width || height || 100}
-      height={keepAspectRatio ? height ?? 100 : width || height || 100}
+      width={width ?? (keepAspectRatio ? (height ?? 100) * 0.75 : width || height || 100)}
+      height={height ?? (keepAspectRatio ? (width ?? 100) * 1.33 : width || height || 100)}
     />
   ) 
 }
