@@ -50,6 +50,7 @@ export function VentlyImage({
         src={imageUrl}
         alt={alt || 'Vently Image'}
         fill
+        quality={90}
         className={className}
         priority={priority}
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -63,8 +64,9 @@ export function VentlyImage({
       alt={alt || 'Vently Image'}
       className={className}
       priority={priority}
-      width={width ?? (keepAspectRatio ? (height ?? 100) * 0.75 : width || height || 100)}
-      height={height ?? (keepAspectRatio ? (width ?? 100) * 1.33 : width || height || 100)}
+      quality={90}
+      width={width ?? (keepAspectRatio ? (height ?? 1200) * 0.75 : width || height || 1200)}
+      height={height ?? (keepAspectRatio ? (width ?? 1200) * 1.33 : width || height || 1200)}
     />
   ) 
 }
