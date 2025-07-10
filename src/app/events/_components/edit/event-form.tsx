@@ -57,6 +57,7 @@ export default function EventForm({
         return { success: false, data: response.data, errors: response.errors }
       }
     } catch (error) {
+      console.log(error)
       setIsSubmitting(false);
       return { success: false, data: formData, errors: {} }
     }

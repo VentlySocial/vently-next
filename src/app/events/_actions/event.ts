@@ -14,7 +14,6 @@ export async function upsertEvent(
   prevState: FormState | null,
   formData: FormData
 ): Promise<EventFormState> {
-  console.log("upsertEvent", eventId, prevState, formData)
   try {
     const session = await getSession();
     if (!session) {
@@ -23,7 +22,6 @@ export async function upsertEvent(
         message: 'Unauthorized',
       };
     }
-    console.log("session", session)
 
     // Get all form data
     const eventName = formData.get('eventName') as string;
@@ -45,7 +43,6 @@ export async function upsertEvent(
     if (endDate && isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
     if (!address) errors.address = ['Address is required'];
     if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) errors.coordinates = ['Valid location is required'];
-    console.log("errors", errors)
     if (Object.keys(errors).length > 0) {
       return {
         success: false,
@@ -80,11 +77,9 @@ export async function upsertEvent(
         },
       },
     };
-    console.log("eventData", eventData)
 
     if (eventId) {
       // Edit event
-      console.log("eventId", eventId, eventData)
       const updatedEvent = await eventService.updateEvent(eventId, eventData);
       if (!updatedEvent) {
         throw new Error('Failed to update event');
@@ -104,7 +99,6 @@ export async function upsertEvent(
         music_genres: [],
         web_links: [],
       };
-      console.log("createData", createData)
       const createdEvent = await eventService.createEvent(createData as EventDTO);
       return { success: true, message: 'Event created successfully', eventId: createdEvent.id };
     }

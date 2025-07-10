@@ -7,7 +7,7 @@ import { login } from "@/lib/auth"
 export async function devLogin(formData: FormData) {
 
     "use server"
-    console.log("formData", formData)
+    console.log(formData)
 
     if (config.debug.bypassAuth) {
 

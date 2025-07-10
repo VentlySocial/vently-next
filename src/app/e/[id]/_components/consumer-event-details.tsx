@@ -12,7 +12,6 @@ interface EventTimes {
 }
 
 function DateTimeDetails({ event_times }: { event_times: EventTimes }) {
-  console.log("event_times", event_times)
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',

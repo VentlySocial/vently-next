@@ -134,7 +134,6 @@ export async function uploadImage(imageBuffer: Buffer) {
 
     await setTimeout(10000)
 
-    console.log(response);
     if (response.ok) {
         return imageUrl.imageId
     }
@@ -161,8 +160,6 @@ export async function processImageUrl(imageUrl: string) {
 
 export async function parseTicketingUrl(url: string) {
     const eventDetails = await generateEventPop(url);
-
-    console.log(eventDetails);
 
     if (eventDetails) {
         const imageId = await processImageUrl(eventDetails.image_url);
