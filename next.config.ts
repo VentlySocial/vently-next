@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
     serverComponentsHmrCache: false,
   },
   output: "standalone",
+  rewrites: async () => {
+    return [
+      {
+        source: '/a/:path*',
+        destination: '/',
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
@@ -38,6 +46,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: '**.vently.com',  // Specific to your domain
+      },
+      {
+        protocol: 'http',
+        hostname: '*.vently.com',
       }
     ],
   }

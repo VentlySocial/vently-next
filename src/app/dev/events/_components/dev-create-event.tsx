@@ -7,13 +7,10 @@ import { Label } from '@/components/ui/label';
 import {
   Sheet,
   SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Plus } from 'lucide-react';
-import { createEvent } from '../_actions/dev-events-actions';
+import { ArrowRight, Plus } from 'lucide-react';
+import { createEvent, parseTicketingUrl } from '../_actions/dev-events-actions';
 import {
   Select,
   SelectTrigger,
@@ -120,6 +117,20 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
     setIsLoading(false);
   }
 
+  async function populateEvent() {
+    setIsLoading(true);
+    const eventDetails = await parseTicketingUrl(ticketUrl);
+    if (eventDetails) {
+      setName(eventDetails.name);
+      setGenres(eventDetails.genres);
+      setStartDate(new Date(eventDetails.start_date));
+      setStartTime(new Date(eventDetails.start_date));
+      setLocation(eventDetails.location);
+      setImageId(eventDetails.image_url);
+      setImageUrl(getImageUrl(eventDetails.image_url, ImageSizes.LARGE));
+    }
+    setIsLoading(false);
+  } 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
@@ -128,12 +139,32 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           Create Event
         </Button>
       </SheetTrigger>
-      <SheetContent className='w-[800px] sm:w-[540px] p-4 flex flex-col bg-neutral-900'>
-        <SheetHeader>
-          <SheetTitle>Create New Event</SheetTitle>
-        </SheetHeader>
-        <ScrollArea  className="flex-grow max-h-[calc(100vh-200px)]">
-          
+      <SheetContent className='w-[800px] sm:w-[540px] p-4 flex flex-col bg-neutral-900 h-full'>
+        <ScrollArea className="flex-1 h-full">
+          <h2 className='text-2xl font-bold mb-4'>Create New Event</h2>
+        <div className="flex items-end items-center gap-2">
+          <div className="flex-1 space-y-2">
+            <Label htmlFor="ticket_url">Ticket URL</Label>
+            <Input
+              id="ticket_url"
+              name="ticket_url"
+              type="url"
+              placeholder="https://..."
+              required
+              value={ticketUrl}
+              onChange={e => setTicketUrl(e.target.value)}
+            />
+          </div>
+          <Button
+            type="button"
+            onClick={() => populateEvent()}
+            disabled={isLoading}
+            className="mb-1"
+          >
+            <ArrowRight className='h-4 w-4' />
+          </Button>
+        </div>
+
           <div className='space-y-4 mt-6 flex flex-col gap-4'>
           <div className='space-y-2'>
             <Label htmlFor='name'>Event Name</Label>
@@ -142,6 +173,8 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               name='name'
               placeholder='Enter event name'
               required
+              disabled={isLoading}
+              maxLength={50}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -149,7 +182,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
           <div className='space-y-2'>
             <Label htmlFor='genres'>Music Genres</Label>
-            <Select name='genres' required value={genres} onValueChange={(e) => setGenres(e)}>
+            <Select disabled={isLoading} name='genres' required value={genres} onValueChange={(e) => setGenres(e)}>
               <SelectTrigger className='w-full'>
                 <SelectValue
                   placeholder='Select music genres'
@@ -188,6 +221,7 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
           <div className='space-y-2'>
             <Label htmlFor='location'>Location</Label>
             <Input
+              disabled={isLoading}
               id='location'
               name='location'
               placeholder='Enter venue name'
@@ -206,10 +240,10 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
               <Image src={imageUrl} alt='Flyer' crossOrigin="anonymous" className='w-full h-auto' width={300} height={400} />
             )}
            <div className='flex flex-row gap-2'>
-            <UploadButton className='text-lg w-full' onImageUpload={onImageUploaded} />
+            <UploadButton disabled={isLoading} className='text-lg w-full' onImageUpload={onImageUploaded} />
             <Button  
               type='button'
-              disabled={isGeneratingImage}
+              disabled={isGeneratingImage || isLoading}
               onClick={async (e) => {
                 setIsGeneratingImage(true);
                 e.preventDefault();
@@ -228,28 +262,19 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
             </div>
           </div>
 
-          <div className='space-y-2'>
-            <Label htmlFor='ticket_url'>Ticket URL</Label>
-            <Input
-              id='ticket_url'
-              name='ticket_url'
-              type='url'
-              placeholder='https://...'
-              required
-              value={ticketUrl}
-              onChange={(e) => setTicketUrl(e.target.value)}
-            />
-          </div>
-          
+         
+
+         
+         
         </div>
-        </ScrollArea>
-        <SheetFooter className="px-6 py-4 border-t">
+
+
         <div className='flex gap-2 pt-4'>
             <VentlyButton type='button' disabled={isLoading || isGeneratingImage} className='flex-1' onClick={() => handleSubmit()}>
-              {isLoading ? 'Creating...' : 'Create Event'}
+              Create Event
             </VentlyButton>
           </div>
-        </SheetFooter>
+       </ScrollArea>
       </SheetContent>
     </Sheet>
   );
