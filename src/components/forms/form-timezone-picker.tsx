@@ -7,25 +7,10 @@ import {
     FieldValues,
     useFormContext,
 } from 'react-hook-form';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '../ui/select';
 import { FormField } from './form-field';
 import { cn } from '@/lib/utils';
 import { TimezonePicker } from '../timezone-picker';
 
-const timezones = [
-    { value: 'PST', label: 'Pacific Time (PT)' },
-    { value: 'MST', label: 'Mountain Time (MT)' },
-    { value: 'CST', label: 'Central Time (CT)' },
-    { value: 'EST', label: 'Eastern Time (ET)' },
-    { value: 'AKST', label: 'Alaska Time (AKT)' },
-    { value: 'HST', label: 'Hawaii Time (HT)' }
-];
 export function FormTimezonePicker<T extends FieldValues>(
     props: UseControllerProps<T> & {
         className?: string;

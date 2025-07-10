@@ -26,6 +26,7 @@ export function FormLocationPicker<T extends FieldValues>({
 }) {
   const { field, fieldState } = useController(props)
   const { setValue, trigger, control } = useFormContext()
+  console.log("is required", required)
 
   return (
     <FormField 
