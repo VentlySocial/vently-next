@@ -6,6 +6,7 @@ import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { EventFormState } from '@/types/event-form-state';
 import { FormState } from '@/types/form-state';
+import { sanitizeForDatabase } from '@/lib/text-sanitization';
 
 
 export async function upsertEvent(
@@ -59,17 +60,17 @@ export async function upsertEvent(
 
     // Shared event data
     const eventData: Partial<EventDTO> = {
-      name: eventName!,
-      description: eventDescription,
-      flyer_image_id: flyerImageId,
+      name: sanitizeForDatabase(eventName!, 50),
+      description: sanitizeForDatabase(eventDescription, 500),
+      flyer_image_id: sanitizeForDatabase(flyerImageId),
       event_times: {
         start_date: startDate,
         end_date: endDate,
-        timezone: timezone,
+        timezone: sanitizeForDatabase(timezone),
       },
       location: {
-        name: address,
-        address: address,
+        name: sanitizeForDatabase(address, 50),
+        address: sanitizeForDatabase(address, 100),
         city: 'Unknown',
         state: 'Unknown',
         zip_code: '00000',

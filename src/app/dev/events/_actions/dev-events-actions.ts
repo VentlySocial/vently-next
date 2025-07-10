@@ -10,6 +10,7 @@ import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from 'uuid';
 import { setTimeout } from "timers/promises";
 import { generateEventPop } from "@/infrastructure/openai/event-pop"
+import { sanitizeForDatabase } from "@/lib/text-sanitization"
 
 export interface DevCreateEventFormData {
     name: string
@@ -35,20 +36,20 @@ export async function createEvent(formData: DevCreateEventFormData) {
 
 
         const genres_strings = formData.genres
-        const genres = genres_strings.split(',').map(genre => genre.trim() as MusicGenres)
+        const genres = genres_strings.split(',').map(genre => sanitizeForDatabase(genre.trim()) as MusicGenres)
 
 
         const eventData: EventDTO = {
-            name: formData.name,
-            description: "Imported event",
-            flyer_image_id: formData.flyer_image_id,
+            name: sanitizeForDatabase(formData.name, 50),
+            description: sanitizeForDatabase("Imported event", 500),
+            flyer_image_id: sanitizeForDatabase(formData.flyer_image_id),
             event_times: {
                 start_date: new Date(formData.start_date),
-                timezone: "PST",
+                timezone: sanitizeForDatabase("PST"),
             },
             location: {
-                name: formData.location,
-                address: "123 main street",
+                name: sanitizeForDatabase(formData.location, 50),
+                address: sanitizeForDatabase("123 main street", 100),
                 city: 'Unknown',
                 state: 'Unknown',
                 zip_code: '00000',
@@ -64,13 +65,13 @@ export async function createEvent(formData: DevCreateEventFormData) {
             music_genres: genres,
             web_links: [],
             ticketing_type: TicketingType.THIRD_PARTY,
-            geo_area_name: 'San Francisco',
+            geo_area_name: sanitizeForDatabase('San Francisco'),
             status: EventStatus.ACTIVE,
             third_party_ticketing_details: {
-                provider_name: "Other",
-                event_page_url: formData.ticket_url,
+                provider_name: sanitizeForDatabase("Other"),
+                event_page_url: sanitizeForDatabase(formData.ticket_url),
             },
-            primary_color: formData.primary_color,
+            primary_color: sanitizeForDatabase(formData.primary_color),
         };
 
         await eventService.createEvent(eventData)
