@@ -12,6 +12,7 @@ interface EventTimes {
 }
 
 function DateTimeDetails({ event_times }: { event_times: EventTimes }) {
+  console.log("event_times", event_times)
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',
@@ -38,8 +39,8 @@ function DateTimeDetails({ event_times }: { event_times: EventTimes }) {
         </p>
         <p className='font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
-        )} - ${
-          event_times.end_date ? formatTime(event_times.end_date) : ''
+        )} ${
+          event_times.end_date ? `- ${formatTime(event_times.end_date)}` : ''
         }`}</p>
       </div>
     </div>
