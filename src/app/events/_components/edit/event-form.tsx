@@ -102,7 +102,6 @@ function EventFormContent({
 }) {
   const form = useFormContext<EventFormShape>();
   const [edit, setEdit] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     if (initialData) {
