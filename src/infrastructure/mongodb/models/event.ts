@@ -99,15 +99,15 @@ type EventModelType = Model<EventDocument>;
 
 const lineupItemSchema = new Schema<LineupEntryItemDocument>({
   _id: { type: Schema.Types.ObjectId, required: true },
-  name: { type: String, required: true },
+  name: { type: String, required: true, trim: true },
   lineup_type: { type: String, enum: Object.values(LineupEntryType), required: true },
-  photo_id: { type: String, required: false },
+  photo_id: { type: String, required: false, trim: true },
   index: { type: Number, required: false },
 });
 
 const promoCodeSchema = new Schema<PromoCodeDocument>({
   _id: { type: Schema.Types.ObjectId, required: true },
-  code: { type: String, required: true },
+  code: { type: String, required: true, trim: true },
   discount_type: { type: String, enum: ['percentage', 'fixed_amount'], required: true },
   discount_value: { type: Number, required: true },
   max_uses: { type: Number, required: false },
@@ -122,8 +122,8 @@ const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
   attendee_id: { type: Schema.Types.ObjectId, required: true, ref: 'Attendee' },
   transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
   payment_provider: { type: String, enum: Object.values(PaymentProvider), required: true },
-  external_transaction_id: { type: String, required: false },
-  external_customer_id: { type: String, required: false },
+  external_transaction_id: { type: String, required: false, trim: true },
+  external_customer_id: { type: String, required: false, trim: true },
   total_amount: { type: Number, required: false },
   total_tax: { type: Number, required: false },
   total_fee: { type: Number, required: true },
@@ -135,8 +135,8 @@ const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
 
 const ticketTierSchema = new Schema<TicketTierDocument>({
   _id: { type: Schema.Types.ObjectId, required: true },
-  name: { type: String, required: false, minlength: 0, maxlength: 50, default: '' },
-  description: { type: String, required: false, minlength: 0, maxlength: 500, default: '' },
+  name: { type: String, required: false, minlength: 0, maxlength: 50, default: '', trim: true },
+  description: { type: String, required: false, minlength: 0, maxlength: 500, default: '', trim: true },
   sold: { type: Number, required: true, default: 0, min: 0 },
   price: { type: Number, required: false, default: null, min: 0 },
   capacity: { type: Number, required: false, default: null, min: 0 },
@@ -144,22 +144,22 @@ const ticketTierSchema = new Schema<TicketTierDocument>({
   sales_window: {
     start_date: { type: Date, required: true },
     end_date: { type: Date, required: false },
-    timezone: { type: String, required: true },
+    timezone: { type: String, required: true, trim: true },
   },
 }, { _id: false });
 
 const eventSchema = new Schema<EventDocument, EventModelType>({
   organization_id: { type: Schema.Types.ObjectId, required: true, ref: 'Organization' },
-  name: { type: String, required: true, minlength: 1, maxlength: 50 },
-  flyer_image_id: { type: String, required: false, default: null },
-  description: { type: String, required: true, minlength: 1, maxlength: 500, default: '' },
+  name: { type: String, required: true, minlength: 1, maxlength: 50, trim: true },
+  flyer_image_id: { type: String, required: false, default: null, trim: true },
+  description: { type: String, required: true, minlength: 1, maxlength: 500, default: '', trim: true },
   music_genres: { type: [String], enum: Object.values(MusicGenres), required: false, default: [] },
   ticketing_type: { type: String, enum: Object.values(TicketingType), required: false, default: TicketingType.NONE },
   third_party_ticketing_details: {
     type: {
-      provider_name: { type: String, required: false },
-      event_id: { type: String, required: false, default: null },
-      event_page_url: { type: String, required: false },
+      provider_name: { type: String, required: false, trim: true },
+      event_id: { type: String, required: false, default: null, trim: true },
+      event_page_url: { type: String, required: false, trim: true },
       min_price: { type: Number, required: false, default: null },
       max_price: { type: Number, required: false, default: null },
     },
@@ -170,10 +170,10 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   event_times: {
     start_date: { type: Date, required: true },
     end_date: { type: Date, required: false, default: null },
-    timezone: { type: String, required: true },
+    timezone: { type: String, required: true, trim: true },
   },
   status: { type: String, required: true, enum: Object.values(EventStatus), default: EventStatus.UNKNOWN },
-  geo_area_name: { type: String, required: false, default: '' },
+  geo_area_name: { type: String, required: false, default: '', trim: true },
   location: { type: PhysicalLocationSchema, required: false, default: null },
   ticket_tiers: { type: [ticketTierSchema], default: [], required: false },
   ticket_transactions: { type: [ticketTransactionSchema], default: [], required: false },

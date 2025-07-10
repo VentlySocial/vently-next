@@ -1,18 +1,29 @@
 import { useForm, UseFormProps, FieldValues, Path } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { sanitizeText, sanitizeEmail, sanitizePhoneNumber } from '@/lib/text-sanitization'
 
-// Common validation patterns
+// Common validation patterns with sanitization
 export const validationPatterns =  {
-  email: z.string().email('Please enter a valid email address'),
-  phone: z.string().regex(/^[\+]?[1-9][\d]{0,15}$/, 'Please enter a valid phone number'),
+  email: z.string()
+    .email('Please enter a valid email address')
+    .transform(sanitizeEmail),
+  phone: z.string()
+    .regex(/^[\+]?[1-9][\d]{0,15}$/, 'Please enter a valid phone number')
+    .transform(sanitizePhoneNumber),
   url: z.string().url('Please enter a valid URL'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
-  required: (fieldName: string) => z.string().min(1, `${fieldName} is required`),
+  required: (fieldName: string) => z.string()
+    .min(1, `${fieldName} is required`)
+    .transform(sanitizeText),
   minLength: (min: number, fieldName: string) => 
-    z.string().min(min, `${fieldName} must be at least ${min} characters`),
+    z.string()
+      .min(min, `${fieldName} must be at least ${min} characters`)
+      .transform(sanitizeText),
   maxLength: (max: number, fieldName: string) => 
-    z.string().max(max, `${fieldName} must be less than ${max} characters`),
+    z.string()
+      .max(max, `${fieldName} must be less than ${max} characters`)
+      .transform(sanitizeText),
 }
 
 // Custom hook for form validation

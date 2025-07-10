@@ -12,9 +12,9 @@ import { FormTextareaWithIcon } from "@/components/forms/form-textarea-with-icon
 import { formSchema, EventFormShape } from "./event-form-schema";
 import { ServerForm } from "@/components/forms/server-form";
 import { submitForm } from "../_actions/submit-event";
-import { FormTimezonePicker } from "@/components/forms/form-timezone-picker";
 import { VentlyMap } from "@/components/ui/map";
 import { useFormContext } from "react-hook-form";
+import { useRouter } from "next/navigation";
 
 export interface EventFormProps {
   apiKey: string;
@@ -42,6 +42,26 @@ export default function EventForm({
   initialData,
   ...props
 }: EventFormProps) {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const onSubmit = async (formData: EventFormShape): Promise<{ success: boolean, data: EventFormShape, errors: Partial<EventFormShape> }> => {
+    try {
+      setIsSubmitting(true);
+      const response = await submitForm(formData, props.onSubmit, { success: false, message: "" })
+      if (response.success) {
+        router.push(`/events`)
+        return { success: true, data: response.data, errors: {} }
+      } else {
+        setIsSubmitting(false);
+        return { success: false, data: response.data, errors: response.errors }
+      }
+    } catch (error) {
+      console.log(error)
+      setIsSubmitting(false);
+      return { success: false, data: formData, errors: {} }
+    }
+  }
 
   return (
     <ServerForm<EventFormShape>
@@ -57,12 +77,13 @@ export default function EventForm({
         latitude: initialData?.latitude || 360,
         longitude: initialData?.longitude || 360,
       }}
-      serverAction={(formData) => submitForm(formData, props.onSubmit, { success: false, message: "" })}
+      serverAction={(formData) => onSubmit(formData)}
     >
       <EventFormContent
         apiKey={apiKey}
         apiMapsKey={apiMapsKey}
         initialData={initialData}
+        isSubmitting={isSubmitting}
       />
     </ServerForm>
   );
@@ -72,7 +93,8 @@ export default function EventForm({
 function EventFormContent({
   apiKey,
   apiMapsKey,
-  initialData
+  initialData,
+  isSubmitting
 }: {
   apiKey: string;
   apiMapsKey: string;
@@ -88,6 +110,7 @@ function EventFormContent({
     featured?: boolean;
     flyerImageId?: string | null;
   };
+  isSubmitting: boolean;
 }) {
   const form = useFormContext<EventFormShape>();
   const [edit, setEdit] = useState(false);
@@ -118,11 +141,12 @@ function EventFormContent({
               }
             />
           </div>
-          <div className="flex-shrink-0 w-[100px]">
+          {/* TODO: Add timezone picker back in when supporting multiple timezones*/}
+          {/* <div className="flex-shrink-0 w-[100px]">
             <FormTimezonePicker
               name="timezone"
             />
-          </div>
+          </div> */}
         </div>
 
         {/* Second row on mobile: Start and End Time */}
@@ -169,7 +193,7 @@ function EventFormContent({
           icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
         />
       </div>
-      <VentlyButton type="submit">
+      <VentlyButton type="submit" disabled={isSubmitting}>
         {edit ? "Update Event" : "Create Event"}
       </VentlyButton>
     </div>
