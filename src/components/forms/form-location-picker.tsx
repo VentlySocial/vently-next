@@ -32,6 +32,7 @@ export function FormLocationPicker<T extends FieldValues>({
       error={fieldState.error?.message} 
       label={props.includeLabel ? props.name : undefined}
       className={className}
+      required={required}
     >
       <div className="flex items-center gap-4">
         {icon && (

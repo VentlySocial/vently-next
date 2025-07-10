@@ -41,9 +41,7 @@ export const formSchema = z.object({
             path: ["eventDate"],
         });
     } else {
-        console.log("data.eventDate", data.eventDate)
         const today = new Date();
-        console.log("today", today)
         today.setHours(0, 0, 0, 0);
         const selectedDate = new Date(data.eventDate);
         selectedDate.setHours(0, 0, 0, 0);
