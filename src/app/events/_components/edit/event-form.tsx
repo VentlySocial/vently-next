@@ -61,12 +61,12 @@ export default function EventForm({
         eventName: initialData?.name || "",
         eventDescription: initialData?.description || "",
         eventDate: initialData?.startDate || new Date(),
-        eventStartTime: initialData?.startDate || new Date(),
-        eventEndTime: initialData?.endDate || new Date(),
+        eventStartTime: initialData?.startDate || undefined,
+        eventEndTime: initialData?.endDate || undefined,
         timezone: initialData?.timezone || "PST",
         address: initialData?.address || "",
-        latitude: initialData?.latitude || 0,
-        longitude: initialData?.longitude || 0,
+        latitude: initialData?.latitude || 360,
+        longitude: initialData?.longitude || 360,
       }}
       serverAction={(formData) => submitForm(formData, props.onSubmit, { success: false, message: "" })}
     >
@@ -167,8 +167,8 @@ function EventFormContent({
         {/* Map Preview */}
         <VentlyMap
           props={{
-            lat: form.watch("latitude") || 0,
-            long: form.watch("longitude") || 0,
+            lat: form.watch("latitude") || 360,
+            long: form.watch("longitude") || 360,
             mapsApiKey: apiMapsKey,
           }}
         />
