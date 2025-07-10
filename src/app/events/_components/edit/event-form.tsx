@@ -43,19 +43,21 @@ export default function EventForm({
   ...props
 }: EventFormProps) {
   const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onSubmit = async (formData: EventFormShape): Promise<{ success: boolean, data: EventFormShape, errors: Partial<EventFormShape> }> => {
     try {
+      setIsSubmitting(true);
       const response = await submitForm(formData, props.onSubmit, { success: false, message: "" })
       if (response.success) {
         router.push(`/events`)
         return { success: true, data: response.data, errors: {} }
       } else {
-        console.log(response.errors)
+        setIsSubmitting(false);
         return { success: false, data: response.data, errors: response.errors }
       }
     } catch (error) {
-      console.log(error)
+      setIsSubmitting(false);
       return { success: false, data: formData, errors: {} }
     }
   }
@@ -80,6 +82,7 @@ export default function EventForm({
         apiKey={apiKey}
         apiMapsKey={apiMapsKey}
         initialData={initialData}
+        isSubmitting={isSubmitting}
       />
     </ServerForm>
   );
@@ -89,7 +92,8 @@ export default function EventForm({
 function EventFormContent({
   apiKey,
   apiMapsKey,
-  initialData
+  initialData,
+  isSubmitting
 }: {
   apiKey: string;
   apiMapsKey: string;
@@ -105,6 +109,7 @@ function EventFormContent({
     featured?: boolean;
     flyerImageId?: string | null;
   };
+  isSubmitting: boolean;
 }) {
   const form = useFormContext<EventFormShape>();
   const [edit, setEdit] = useState(false);
@@ -187,7 +192,7 @@ function EventFormContent({
           icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
         />
       </div>
-      <VentlyButton type="submit" disabled={form.formState.isSubmitting}>
+      <VentlyButton type="submit" disabled={isSubmitting}>
         {edit ? "Update Event" : "Create Event"}
       </VentlyButton>
     </div>
