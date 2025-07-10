@@ -1,11 +1,10 @@
 'use client'
 
-import { getImageUrl, ImageSizes } from '@/lib/images'
+import { getImageUrl } from '@/lib/images'
 
 interface VentlyImageProps {
   id: string
   alt?: string
-  size?: ImageSizes
   className?: string
   priority?: boolean
   fill?: boolean
@@ -14,8 +13,8 @@ interface VentlyImageProps {
   height?: number
 }
 
-export function getVentlyImageUrl(id: string, size: ImageSizes) {
-  return getImageUrl(id, size)
+export function getVentlyImageUrl(id: string) {
+  return getImageUrl(id)
 }
 
 import React, { useState } from 'react';
@@ -27,7 +26,6 @@ import { Skeleton } from './ui/skeleton'
 export function VentlyImage({
   id,
   alt,
-  size = ImageSizes.MEDIUM,
   className,
   priority = false,
   fill = false,
@@ -38,9 +36,9 @@ export function VentlyImage({
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const imageUrl = getImageUrl(id, size)
+    const imageUrl = getImageUrl(id)
     setImageUrl(imageUrl)
-  }, [id, size])
+  }, [id])
 
   if (!imageUrl) {
     return <Skeleton className='w-full h-auto' />
@@ -65,8 +63,8 @@ export function VentlyImage({
       alt={alt || 'Vently Image'}
       className={className}
       priority={priority}
-      width={keepAspectRatio ? size * 0.75 : width || size}
-      height={keepAspectRatio ? size : height || size}
+      width={keepAspectRatio ? (height ?? 100) * 0.75 : width || height || 100}
+      height={keepAspectRatio ? height ?? 100 : width || height || 100}
     />
   ) 
 }

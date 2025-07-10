@@ -7,7 +7,6 @@ import { Calendar, MapPin } from 'lucide-react';
 import { EventDTO } from '@/dal/dto/event.dto';
 import { VentlyImage } from '@/components/vently-image';
 import moment from 'moment';
-import { ImageSizes } from '@/lib/images';
 
 export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
 
@@ -28,7 +27,6 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
         <VentlyImage
           id={evt.flyer_image_id || ''}
           alt='Event Image'
-          size={ImageSizes.LARGE}
           keepAspectRatio={true}
           className='object-cover aspect-[3/4] w-full'
         />

@@ -44,8 +44,6 @@ const adLandingPageSchema = new Schema<AdLandingPageDocument, AdLandingPageModel
   timestamps: true,
 });
 
-adLandingPageSchema.index({ path: 1 }, { unique: true });
-
 export const AdLandingPageDocumentToDTO = (doc: AdLandingPageDocument): AdLandingPageDTO => ({
   id: doc._id.toString(),
   keyword: doc.keyword,
