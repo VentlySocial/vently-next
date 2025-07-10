@@ -39,7 +39,7 @@ export async function upsertEvent(
     const errors: Record<string, string[]> = {};
     if (!eventName) errors.eventName = ['Event name is required'];
     if (!startDate || isNaN(startDate.getTime())) errors.startDate = ['Valid start date is required'];
-    if (!endDate || isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
+    if (endDate && isNaN(endDate.getTime())) errors.endDate = ['Valid end date is required'];
     if (!address) errors.address = ['Address is required'];
     if (isNaN(latitude) || isNaN(longitude)) errors.coordinates = ['Valid location is required'];
     if (startDate >= endDate) {
@@ -84,9 +84,11 @@ export async function upsertEvent(
         },
       },
     };
+    console.log("eventData", eventData)
 
     if (eventId) {
       // Edit event
+      console.log("eventId", eventId, eventData)
       const updatedEvent = await eventService.updateEvent(eventId, eventData);
       if (!updatedEvent) {
         throw new Error('Failed to update event');
@@ -106,6 +108,7 @@ export async function upsertEvent(
         music_genres: [],
         web_links: [],
       };
+      console.log("createData", createData)
       const createdEvent = await eventService.createEvent(createData as EventDTO);
       return { success: true, message: 'Event created successfully', eventId: createdEvent.id };
     }
