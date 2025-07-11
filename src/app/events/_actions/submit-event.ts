@@ -2,12 +2,27 @@
 
 import { formSchema, FormData } from "../_types/form-data"
 import { eventService } from "@/dal/services/event-service";
+    import { getSession } from "@/lib/session";
+    import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
+
+const session = await getSession()
+
+if (!session || !session?.currentOrganization || !session?.userId) {
+    return {
+        success: false,
+        data: formData,
+        errors: {  }
+    }
+}
+
+
     console.log(formData)
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {
+        console.log(validatedFields.error)
         return {
             success: false,
             data: formData,
@@ -37,28 +52,51 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
         event.event_times.end_date = validatedFields.data.endTime ? validatedFields.data.endTime : undefined
         event.flyer_image_id = validatedFields.data.flyerImageId
 
-        if (validatedFields.data.id) {
-            const response = await eventService.updateEvent(validatedFields.data.id, event)
-            validatedFields.data.id = response.id
-            return {
-                success: true,
-                data: validatedFields.data,
-                errors: {}
-            }
-        } else {
-            const response = await eventService.createEvent(event)
-            validatedFields.data.id = response.id
-            return {
-                success: true,
-                data: validatedFields.data,
-                errors: {}
-            }
+        const response = await eventService.updateEvent(validatedFields.data.id, event)
+        validatedFields.data.id = response.id
+        return {
+            success: true,
+            data: validatedFields.data,
+            errors: {}
         }
-    }
 
-    return {
-        success: false,
-        data: validatedFields.data,
-        errors: {}
+    } else {
+
+        const event: EventDTO = {
+
+            organization_id: session.currentOrganization.organization_id,
+            name: validatedFields.data.eventName,
+            flyer_image_id: validatedFields.data.flyerImageId,
+            description: validatedFields.data.eventDescription,
+            music_genres: [],
+            ticketing_type: TicketingType.FIRST_PARTY,
+            event_times: {
+                start_date: validatedFields.data.eventDate,
+                end_date: validatedFields.data.endTime ? validatedFields.data.endTime : undefined,
+                timezone: "America/Los_Angeles"
+            },
+            status: EventStatus.ACTIVE,
+            geo_area_name: "San Francisco",
+            location: validatedFields.data.location,
+            ticket_tiers: [],
+            lineup: [],
+            ticket_transactions: [],
+            promo_codes: [],
+            web_links: [],
+            is_event_series: false,
+            event_series_parent_id: undefined,
+            is_scrapped: false,
+            created_by_id: session?.userId || "",
+            featured: false,
+            primary_color: validatedFields.data.primaryColor
+        }
+
+        const response = await eventService.createEvent(event)
+        validatedFields.data.id = response.id
+        return {
+            success: true,
+            data: validatedFields.data,
+            errors: {}
+        }
     }
 }

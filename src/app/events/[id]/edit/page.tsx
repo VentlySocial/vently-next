@@ -60,6 +60,7 @@ export default async function EditEventPage({
               longitude: eventData.location?.coordinates?.longitude,
             },
           },
+          primaryColor: eventData.primary_color || "#000000",
         },
       }}
     />

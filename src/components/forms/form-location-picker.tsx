@@ -1,14 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { useController, UseControllerProps, FieldValues, useFormContext } from 'react-hook-form'
+import { useController, UseControllerProps, FieldValues } from 'react-hook-form'
 import { LocationPicker } from '../location-picker'
 import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto'
 
 export function FormLocationPicker<T extends FieldValues>({
-  onLocationChange,
   icon,
   className,
   ...props
@@ -18,10 +17,10 @@ export function FormLocationPicker<T extends FieldValues>({
   icon?: React.ReactNode
   placeholder?: string
   includeLabel?: boolean
+  location?: PhysicalLocation | null
   onLocationChange?: (location: PhysicalLocation | null) => void
 }) {
   const { field, fieldState } = useController(props)
-  const { control } = useFormContext()
 
   return (
     <FormField 
@@ -43,16 +42,8 @@ export function FormLocationPicker<T extends FieldValues>({
           )}>
             <LocationPicker 
             location={field.value}
-            required={props.required}
-            
-
-        setLocation={(location) => {
-          field.onChange(location);
-          onLocationChange?.(location);
-        }}
-
-
-        {...control.register(props.name)}/>
+            setLocation={field.onChange}
+            />
 
           </div>
         </div>
