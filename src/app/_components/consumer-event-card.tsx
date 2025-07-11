@@ -52,7 +52,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
             <div className='flex w-full justify-between items-start'>
               <div className='flex items-start gap-2'>
                 <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
-                <p className='text-sm text-muted-foreground'>
+                <p className='text-sm text-muted-foreground' suppressHydrationWarning>
                   {moment(evt.event_times.start_date).calendar()} @ {moment(evt.event_times.start_date).format('h:mm A')}
                 </p>
               </div>
