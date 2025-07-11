@@ -13,7 +13,7 @@ export const PlaceAutocomplete = ({ onPlaceSelect, text }: { onPlaceSelect: (pla
       if (!places || !inputRef.current) return;
   
       const options = {
-        fields: ['geometry', 'name', 'formatted_address']
+        fields: ['geometry', 'name', 'formatted_address', 'place_id']
       };
   
       setPlaceAutocomplete(new places.Autocomplete(inputRef.current, options));
@@ -24,6 +24,7 @@ export const PlaceAutocomplete = ({ onPlaceSelect, text }: { onPlaceSelect: (pla
   
       placeAutocomplete.addListener('place_changed', () => {
         onPlaceSelect(placeAutocomplete.getPlace());
+        setInputText(placeAutocomplete.getPlace().name || placeAutocomplete.getPlace().formatted_address || '');
       });
     }, [onPlaceSelect, placeAutocomplete]);
   

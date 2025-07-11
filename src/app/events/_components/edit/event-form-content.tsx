@@ -15,7 +15,6 @@ import { APIProvider } from "@vis.gl/react-google-maps";
 // Child component that can access form context
 export function EventFormContent({
   apiKey,
-  apiMapsKey,
   isSubmitting,
   isEdit
 }: {
@@ -61,14 +60,14 @@ export function EventFormContent({
           </div>
           <div className="flex-1 flex items-center">
             <FormTimePicker
-              name="eventStartTime"
+              name="startTime"
               placeholder="Start"
               className="w-full"
             />
           </div>
           <div className="flex-1">
             <FormTimePicker
-              name="eventEndTime"
+              name="endTime"
               placeholder="End"
               className="w-full"
             />
@@ -78,17 +77,16 @@ export function EventFormContent({
       <APIProvider apiKey={apiKey}>
               {/* Location Picker */}
               <FormLocationPicker
-                name="address"
+                name="location"
                 icon={<MapPin className="h-5 w-5 text-muted-foreground" />}
               />
 
               {/* Map Preview */}
               <VentlyMap
                 props={{
-                  lat: form.watch("location.coordinates.latitude") || 360,
-                  long: form.watch("location.coordinates.longitude") || 360,
-                  visible: form.watch("location.coordinates.latitude") && form.watch("location.coordinates.longitude") ? true : false,
-                  mapsApiKey: apiMapsKey,
+                  lat: form.watch("location")?.coordinates.latitude || 360,
+                  long: form.watch("location")?.coordinates.longitude || 360,
+                  visible: form.watch("location")?.coordinates.latitude && form.watch("location")?.coordinates.longitude ? true : false,
                 }}
               />
       </APIProvider>
@@ -99,7 +97,12 @@ export function EventFormContent({
           icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
         />
       </div>
-      <VentlyButton type="submit" disabled={isSubmitting}>
+      <VentlyButton type="submit" disabled={isSubmitting} onClick={() => {
+        form.handleSubmit((data) => {
+          console.log("submit")
+          console.log(data)
+        })
+      }}>
         {isEdit ? "Update Event" : "Create Event"}
       </VentlyButton>
     </div>

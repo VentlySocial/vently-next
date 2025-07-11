@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import {
   useMap,
@@ -19,8 +18,6 @@ const LocationPicker = ({
   const map = useMap();
 
   const placesLib = useMapsLibrary('places');
-
-  const [text, setText] = useState(location?.name ?? location?.address ?? '');
 
   function getPhysicalLocationFromPlaceResult(
     result: google.maps.places.PlaceResult
@@ -60,19 +57,20 @@ const LocationPicker = ({
   }
 
   function updateFromPlace(place: google.maps.places.PlaceResult) {
+    console.log(place)
     if (!placesLib || !map || !place || !place.place_id) return;
 
     const svc = new placesLib.PlacesService(map);
     svc.getDetails(
       {
         placeId: place.place_id,
-        fields: ['address_components', 'formatted_address', 'geometry'],
+        fields: ['name', 'address_components', 'formatted_address', 'geometry'],
       },
       (result, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && result) {
           const newLocation = getPhysicalLocationFromPlaceResult(result);
+          console.log(newLocation)
           if (newLocation) {
-            setText(place.name || place.formatted_address || '');
             setLocation(newLocation);
           }
         }
@@ -83,7 +81,7 @@ const LocationPicker = ({
 
   return (
     <div className='relative h-10'>
-      <PlaceAutocomplete onPlaceSelect={updateFromPlace} text={text} />
+      <PlaceAutocomplete onPlaceSelect={updateFromPlace} text={location?.name ?? location?.address ?? ''} />
    
     </div>
   );

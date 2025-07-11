@@ -15,7 +15,18 @@ export default function CreateEventPage() {
         startTime: new Date(),
         eventDescription: "",
         flyerImageId: "",
-        location: undefined
+        primaryColor: "#000000",
+        location: {
+          name: "",
+          address: "",
+          city: "",
+          state: "",
+          zip_code: "",
+          coordinates: {
+            latitude: 0,
+            longitude: 0,
+          },
+        },
       }
     }} />
   );

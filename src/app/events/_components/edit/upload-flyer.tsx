@@ -4,15 +4,40 @@ import { UploadButton } from "@/components/upload-button";
 import { Controller, useFormContext } from "react-hook-form";
 import { FormData } from "../../_types/form-data";
 import { getImageUrl } from "@/lib/images";
+import { FastAverageColor } from 'fast-average-color';
 
 export const UploadFlyer = () => {
   const form = useFormContext<FormData>();
 
   const onImageUploaded = (imageId: string) => {
     form.setValue("flyerImageId", imageId);
+    getDominantColor().then((color) => {
+      form.setValue("primaryColor", color || "#000000");
+    });
   }
 
-  return (
+  async function getDominantColor(): Promise<string | undefined> {
+    const flyerImageId = form.getValues("flyerImageId")
+    if (!flyerImageId) return undefined
+
+    return new Promise((resolve, reject) => {
+      const imageElement = document.createElement('img')
+      imageElement.crossOrigin = 'anonymous'
+      imageElement.onload = async () => {
+        try {
+          const fac = new FastAverageColor()
+          const color = await fac.getColorAsync(imageElement)
+          resolve(color.hex)
+        } catch (err) {
+          reject(err)
+        }
+      }
+      imageElement.onerror = reject
+      imageElement.src = getImageUrl(flyerImageId)
+    })
+  }
+
+  return (<>
 <Controller
   control={form.control}
   name="flyerImageId"
@@ -39,6 +64,12 @@ export const UploadFlyer = () => {
   </div>
   )}
 />
+
+<Controller control={form.control} name="primaryColor" render={({ field }) => (
+    <input type="hidden" value={field.value} onChange={field.onChange} />
+)} />
+
+</>
 
   );
 }

@@ -10,22 +10,14 @@ export const formSchema = z.object({
     eventDate: z.date(),
     startTime: z.date(),
     endTime: z.date().optional(),
-    location: z.object({
-        name: z.string().optional().transform(sanitizeText),
-        address: z.string().optional().transform(sanitizeText),
-        city: z.string().optional().transform(sanitizeText),
-        state: z.string().max(2).optional().transform(sanitizeText),
-        zip_code: z.string().max(5).optional().transform(sanitizeText),
-        coordinates: z.object({
-            latitude: z.number().min(-90).max(90),
-            longitude: z.number().min(-180).max(180),
-        }),
-    }).optional(),
+    location: z.any(),
     eventDescription: z.string()
         .min(1, { message: "Event description is required" })
         .max(500, { message: "Event description must be less than 500 characters" })
         .transform(sanitizeText),
     flyerImageId: z.string(),
+    primaryColor: z.string()
+        .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, { message: "Primary color must be a valid hex code" })
 });
 
 export type FormData = z.infer<typeof formSchema>;
