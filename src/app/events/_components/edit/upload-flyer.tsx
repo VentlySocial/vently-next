@@ -1,23 +1,25 @@
 'use client'
 
 import { UploadButton } from "@/components/upload-button";
-import { useCallback, useState } from "react";
+import { Controller, useFormContext } from "react-hook-form";
+import { FormData } from "../../_types/form-data";
+import { getImageUrl } from "@/lib/images";
 
-export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload: (imageId: string, imageBlob: Blob) => void, defaultImageUrl: string }) => {
-  const [imageUrl, setImageUrl] = useState<string>(defaultImageUrl);
+export const UploadFlyer = () => {
+  const form = useFormContext<FormData>();
 
-
-  const onImageUploaded = useCallback((imageId: string, imageBlob: Blob) => {
-    setImageUrl(URL.createObjectURL(imageBlob));
-    onImageUpload(imageId, imageBlob);
-  }, [onImageUpload]);
+  const onImageUploaded = (imageId: string) => {
+    form.setValue("flyerImageId", imageId);
+  }
 
   return (
-  <div 
+<Controller
+  control={form.control}
+  name="flyerImageId"
+  render={({ field }) => (
+    <div 
     className={`items-center justify-center flex order-1 min-h-[60vh] w-full h-full rounded-b-2xl bg-zinc-900/80 p-6 lg:order-2 lg:w-1/2 lg:rounded-xl lg:p-12 bg-cover bg-center bg-no-repeat bg-blend-overlay`}
-    style={{ backgroundImage: `url(${imageUrl})` }}
-  >
-  
+    style={{ backgroundImage: `url(${field.value ? getImageUrl(field.value) : "/create-event.jpg"})` }}>
   <div 
       className="flex h-full flex-col items-center justify-center space-y-4 text-center"
     >
@@ -35,5 +37,9 @@ export const UploadFlyer = ({ onImageUpload, defaultImageUrl }: { onImageUpload:
       </div>
     </div>
   </div>
+  )}
+/>
+
   );
 }
+

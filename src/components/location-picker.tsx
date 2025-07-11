@@ -1,112 +1,94 @@
 'use client';
 
-import * as React from "react"
+import { useState } from 'react';
+import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import {
+  useMap,
+  useMapsLibrary,
+} from '@vis.gl/react-google-maps';
+import { PlaceAutocomplete } from './place-autocomplete';
 
-import { Loader } from "@googlemaps/js-api-loader";
-import { useEffect, useRef, useState } from "react";
-import { Input } from "@/components/ui/input";
 
-// Add type declarations for Google Maps
-declare global {
-  interface Window {
-    google: typeof google;
+const LocationPicker = ({
+  location,
+  setLocation,
+}: {
+  location: PhysicalLocation | null;
+  setLocation: (location: PhysicalLocation | null) => void;
+}) => {
+  const map = useMap();
+
+  const placesLib = useMapsLibrary('places');
+
+  const [text, setText] = useState(location?.name ?? location?.address ?? '');
+
+  function getPhysicalLocationFromPlaceResult(
+    result: google.maps.places.PlaceResult
+  ): PhysicalLocation | null {
+    const addressComponents = result?.address_components ?? [];
+    const location = result?.geometry?.location;
+    if (!location) return null;
+
+    function getComponent(type: string) {
+      return (
+        addressComponents.find((c) => c.types.includes(type))?.long_name || ''
+      );
+    }
+
+    const streetNumber = getComponent('street_number');
+    const route = getComponent('route');
+    const address = [streetNumber, route].filter(Boolean).join(' ');
+    const city =
+      getComponent('locality') ||
+      getComponent('sublocality') ||
+      getComponent('administrative_area_level_2');
+    const state = getComponent('administrative_area_level_1');
+    const zip_code = getComponent('postal_code');
+    const name = result?.name || '';
+
+    return {
+      name,
+      address,
+      city,
+      state,
+      zip_code,
+      coordinates: {
+        latitude: location.lat(),
+        longitude: location.lng(),
+      },
+    };
   }
-}
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
-    apiKey: string;
-    address: string;
-    coordinates: { lat: number, lng: number } | null;
-    setAddress: (address: string) => void;
-    setCoordinates: (coordinates: { lat: number, lng: number } | null) => void;
-  }
+  function updateFromPlace(place: google.maps.places.PlaceResult) {
+    if (!placesLib || !map || !place || !place.place_id) return;
 
-const LocationPicker =  ({apiKey, address, setAddress, setCoordinates}: {apiKey: string, address: string, setAddress: (address: string) => void, setCoordinates: (coordinates: { lat: number, lng: number } | null) => void}) => {
-
-    const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [isInitialized, setIsInitialized] = useState(false);
-    const loaderRef = useRef<Loader | null>(null);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => {    
-      // Only initialize once
-      if (isInitialized || loaderRef.current) {
-        return;
+    const svc = new placesLib.PlacesService(map);
+    svc.getDetails(
+      {
+        placeId: place.place_id,
+        fields: ['address_components', 'formatted_address', 'geometry'],
+      },
+      (result, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && result) {
+          const newLocation = getPhysicalLocationFromPlaceResult(result);
+          if (newLocation) {
+            setText(place.name || place.formatted_address || '');
+            setLocation(newLocation);
+          }
+        }
       }
-
-      loaderRef.current = new Loader({
-        apiKey: apiKey,
-        version: "weekly",
-        libraries: ["places"],
-      });
-
-      loaderRef.current.importLibrary("places").then(() => {
-        if (inputRef.current && !autocompleteRef.current) {
-  
-          autocompleteRef.current = new google.maps.places.Autocomplete(inputRef.current, {
-            types: ['establishment', "geocode"],
-          });
-  
-          autocompleteRef.current.addListener('place_changed', () => {
-            const place = autocompleteRef.current?.getPlace();
-            if (place?.geometry?.location) {
-              const formattedAddress = place.formatted_address || '';
-              const coords = {
-                lat: place.geometry.location.lat(),
-                lng: place.geometry.location.lng()
-              };
-
-              setAddress(formattedAddress);
-              setCoordinates(coords);
-            }
-          });
-          
-          setIsInitialized(true);
-  
-        } else {
-          console.error('Google Maps API not loaded correctly');
-        }
-      }).catch(error => {
-        console.error('Error loading Google Maps API:', error);
-      });
-
-      // Cleanup function
-      return () => {
-        if (autocompleteRef.current) {
-          google.maps.event.clearInstanceListeners(autocompleteRef.current);
-          autocompleteRef.current = null;
-        }
-        setIsInitialized(false);
-      };
-    }, [apiKey]);
-
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      setAddress(value);
-    };
-
-    const handleInputClick = () => {
-      // If there's already an address, don't clear it on click
-      // This prevents the dropdown from closing when clicking on existing text
-    };
-
-    return (
-      <div className="relative h-10">
-        <Input
-          type="text"
-          className="h-10"
-          value={address}
-          onChange={handleInputChange}
-          onClick={handleInputClick}
-          ref={inputRef}
-          placeholder="Enter a location"
-        />
-      </div>
-    )
+    );
   }
 
-LocationPicker.displayName = "LocationPicker"
 
-export { LocationPicker }
+  return (
+    <div className='relative h-10'>
+      <PlaceAutocomplete onPlaceSelect={updateFromPlace} text={text} />
+   
+    </div>
+  );
+};
+
+LocationPicker.displayName = 'LocationPicker';
+
+export { LocationPicker };

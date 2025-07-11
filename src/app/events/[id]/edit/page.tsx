@@ -1,10 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import { config } from '@/configs/config';
-import { FormState } from '@/types/form-state';
 import { eventService } from '@/dal/services/event-service';
 import { EventFormContainer } from '../../_components/edit/event-form-container';
-import { upsertEvent } from '../../_actions/event';
 
 export default async function EditEventPage({
   params,
@@ -36,38 +34,33 @@ export default async function EditEventPage({
     redirect('/events');
   }
 
-  // Format the event data for the form
-  const initialData = {
-    name: eventData.name,
-    description: eventData.description,
-    startDate: new Date(eventData.event_times.start_date),
-    endDate: eventData.event_times.end_date
-      ? new Date(eventData.event_times.end_date)
-      : undefined,
-    timezone: eventData.event_times.timezone,
-    address: eventData.location?.address || '',
-    latitude: eventData.location?.coordinates?.latitude,
-    longitude: eventData.location?.coordinates?.longitude,
-    featured: eventData.featured || false,
-  };
-
-  // Create a wrapper function to pass the event ID to the server action
-  const handleEditEvent = async (
-    prevState: FormState | null,
-    formData: FormData
-  ) => {
-    'use server';
-    return upsertEvent(eventId, prevState, formData);
-  };
-
   return (
     <EventFormContainer
       eventFormProps={{
         apiKey: config.googleMaps.apiKey,
         apiMapsKey: config.googleMaps.mapsApiKey,
-        onSubmit: handleEditEvent,
-        initialData: initialData,
-        submitButtonText: 'Update Event',
+        initialData: {
+          id: eventId,
+          eventName: eventData.name,
+          eventDate: new Date(eventData.event_times.start_date),
+          startTime: new Date(eventData.event_times.start_date),
+          eventDescription: eventData.description,
+          endTime: eventData.event_times.end_date
+            ? new Date(eventData.event_times.end_date)
+            : undefined,
+          flyerImageId: eventData.flyer_image_id || "",
+          location: {
+            name: eventData.location?.name || "",
+            address: eventData.location?.address || "",
+            city: eventData.location?.city || "",
+            state: eventData.location?.state || "",
+            zip_code: eventData.location?.zip_code || "",
+            coordinates: {
+              latitude: eventData.location?.coordinates?.latitude,
+              longitude: eventData.location?.coordinates?.longitude,
+            },
+          },
+        },
       }}
     />
   );

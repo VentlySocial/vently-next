@@ -1,0 +1,107 @@
+"use client";
+
+import { VentlyButton } from "@/components/vently-button";
+import { Calendar, Clock, MapPin, TextIcon } from "lucide-react";
+import { FormInput } from "@/components/forms/form-input";
+import { FormDatePicker } from "@/components/forms/form-date-picker";
+import { FormTimePicker } from "@/components/forms/form-time-picker";
+import { FormLocationPicker } from "@/components/forms/form-location-picker";
+import { FormTextareaWithIcon } from "@/components/forms/form-textarea-with-icon";
+import { VentlyMap } from "@/components/ui/map";
+import { useFormContext } from "react-hook-form";
+import { FormData } from "../../_types/form-data";
+import { APIProvider } from "@vis.gl/react-google-maps";
+
+// Child component that can access form context
+export function EventFormContent({
+  apiKey,
+  apiMapsKey,
+  isSubmitting,
+  isEdit
+}: {
+  apiKey: string;
+  apiMapsKey: string;
+  isSubmitting: boolean;
+  isEdit: boolean;
+}) {
+  const form = useFormContext<FormData>();
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Event Name */}
+      <FormInput
+        name="eventName"
+        className="h-10 border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-14 lg:text-4xl lg:font-normal pt-2"
+        placeholder="Event Name"
+      />
+      <div className="space-y-4">
+        {/* Date, Time, and Timezone Pickers */}
+        {/* First row on mobile: Date and Timezone */}
+        <div className="flex gap-4 min-w-0">
+          <div className="flex-1 min-w-0">
+            <FormDatePicker
+              name="eventDate"
+              icon={
+                <Calendar className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+              }
+            />
+          </div>
+          {/* TODO: Add timezone picker back in when supporting multiple timezones*/}
+          {/* <div className="flex-shrink-0 w-[100px]">
+            <FormTimezonePicker
+              name="timezone"
+            />
+          </div> */}
+        </div>
+
+        {/* Second row on mobile: Start and End Time */}
+        <div className="flex gap-4 md:col-span-3 items-center">
+          <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
+            <Clock className="h-5 w-5 text-muted-foreground" />
+          </div>
+          <div className="flex-1 flex items-center">
+            <FormTimePicker
+              name="eventStartTime"
+              placeholder="Start"
+              className="w-full"
+            />
+          </div>
+          <div className="flex-1">
+            <FormTimePicker
+              name="eventEndTime"
+              placeholder="End"
+              className="w-full"
+            />
+          </div>
+        </div>
+
+      <APIProvider apiKey={apiKey}>
+              {/* Location Picker */}
+              <FormLocationPicker
+                name="address"
+                icon={<MapPin className="h-5 w-5 text-muted-foreground" />}
+              />
+
+              {/* Map Preview */}
+              <VentlyMap
+                props={{
+                  lat: form.watch("location.coordinates.latitude") || 360,
+                  long: form.watch("location.coordinates.longitude") || 360,
+                  visible: form.watch("location.coordinates.latitude") && form.watch("location.coordinates.longitude") ? true : false,
+                  mapsApiKey: apiMapsKey,
+                }}
+              />
+      </APIProvider>
+        {/* Description */}
+        <FormTextareaWithIcon
+          name="eventDescription"
+          rows={3}
+          icon={<TextIcon className="h-5 w-5 text-muted-foreground" />}
+        />
+      </div>
+      <VentlyButton type="submit" disabled={isSubmitting}>
+        {isEdit ? "Update Event" : "Create Event"}
+      </VentlyButton>
+    </div>
+  );
+}

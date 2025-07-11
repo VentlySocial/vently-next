@@ -63,7 +63,7 @@ export default async function RootLayout({
     });
 
   return (
-    <html lang='en' className='dark'>
+    <html lang='en' className='dark' suppressHydrationWarning>
       <GoogleAnalytics gaId="G-DWCCDPDSSL" />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>

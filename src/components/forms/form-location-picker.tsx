@@ -5,12 +5,11 @@ import { useController, UseControllerProps, FieldValues, useFormContext } from '
 import { LocationPicker } from '../location-picker'
 import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
+import { PhysicalLocation } from '@/dal/dto/physical-location.dto'
 
 export function FormLocationPicker<T extends FieldValues>({
-  onAddressChange,
-  onCoordinatesChange,
+  onLocationChange,
   icon,
-  apiKey,
   className,
   ...props
 }: UseControllerProps<T> & {
@@ -18,13 +17,11 @@ export function FormLocationPicker<T extends FieldValues>({
   className?: string
   icon?: React.ReactNode
   placeholder?: string
-  apiKey: string
   includeLabel?: boolean
-  onAddressChange?: (address: string) => void
-  onCoordinatesChange?: (coordinates: { lat: number, lng: number } | null) => void
+  onLocationChange?: (location: PhysicalLocation | null) => void
 }) {
   const { field, fieldState } = useController(props)
-  const { setValue, trigger, control } = useFormContext()
+  const { control } = useFormContext()
 
   return (
     <FormField 
@@ -33,6 +30,7 @@ export function FormLocationPicker<T extends FieldValues>({
       className={className}
       required={props.required}
     >
+      
       <div className="flex items-center gap-4">
         {icon && (
           <div className="flex-shrink-0 flex items-center justify-center w-5 h-5">
@@ -44,41 +42,18 @@ export function FormLocationPicker<T extends FieldValues>({
             fieldState.error && '[&>div>input]:border-destructive [&>div>input]:focus-visible:border-destructive [&>div>input]:focus-visible:ring-destructive/50'
           )}>
             <LocationPicker 
-              apiKey={apiKey}
-              address={field.value} 
-              setAddress={(address) => {
-                field.onChange(address);
-                onAddressChange?.(address);
-                setValue("latitude", 360, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                  shouldTouch: true
-                });
-                setValue("longitude", 360, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                  shouldTouch: true
-                });
-              }} 
-              setCoordinates={(coordinates) => {
-                if (coordinates) {
-                  setValue("latitude", coordinates.lat, { 
-                    shouldValidate: true,
-                    shouldDirty: true,
-                    shouldTouch: true
-                  });
-                  setValue("longitude", coordinates.lng, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                    shouldTouch: true
-                  });
-                  trigger(["address", "latitude", "longitude"]);
-                }
-                onCoordinatesChange?.(coordinates);
-              }} 
-              {...field}
-              {...control.register(props.name)}
-            />
+            location={field.value}
+            required={props.required}
+            
+
+        setLocation={(location) => {
+          field.onChange(location);
+          onLocationChange?.(location);
+        }}
+
+
+        {...control.register(props.name)}/>
+
           </div>
         </div>
       </div>
