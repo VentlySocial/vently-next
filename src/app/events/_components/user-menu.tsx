@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LogOut, User } from 'lucide-react';
 import { logout } from '../_actions/logoff';
+import Link from 'next/link';
 
 export function UserMenu({ children }: { children: React.ReactNode }) {
   const handleLogout = async () => {
@@ -18,10 +19,12 @@ export function UserMenu({ children }: { children: React.ReactNode }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-30'>
+       <Link href='/host/profile'>
         <DropdownMenuItem className='cursor-pointer'>
           <User className='mr-2 size-4' />
           <span>Profile</span>
-        </DropdownMenuItem>
+        </DropdownMenuItem> 
+        </Link>
         <DropdownMenuItem
           className='cursor-pointer text-red-400'
           onSelect={handleLogout}>

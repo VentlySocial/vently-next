@@ -3,6 +3,7 @@ import { Card, CardContent } from '../../../components/ui/card';
 import { Progress } from '../../../components/ui/progress';
 import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 
+
 export function EventCard({evt}: {evt: EventDTO}) {
   const progressValue = 0;
 

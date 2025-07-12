@@ -14,7 +14,7 @@ interface TimePickerProps {
 
 export function TimePicker({ placeholder, className = '', date, setDate }: TimePickerProps) {
 
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(date ? true : false);
   return (
     <div className={cn('relative h-10 flex items-center', className)}>
       <Input

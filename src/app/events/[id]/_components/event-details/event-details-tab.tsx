@@ -12,6 +12,8 @@ import { TicketsTable } from '../ticket-tiers/ticket-tiers-table';
 import { LineupTable } from '../lineups/lineup-table';
 import { PromoCodesTable } from '../promo-codes/promo-codes-table';
 import { redirect } from 'next/navigation';
+import { isMvp } from '@/configs/client-flags';
+import ThirdPartyTicketing from '../ticket-tiers/third-party-ticketing';
 
 export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
   if (!evt || !evt.id) {
@@ -49,17 +51,20 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
         <TabsList className='m-4 mb-1'>
           <TabsTrigger value='tickets'>Tickets</TabsTrigger>
           <TabsTrigger value='lineup'>Lineup</TabsTrigger>
-          <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger>
+          { !isMvp() && <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger> }
         </TabsList>
         <TabsContent value='tickets'>
-          <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} />
+          { !isMvp() && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} /> }
+          { isMvp() && <ThirdPartyTicketing evt={evt} /> }
         </TabsContent>
         <TabsContent value='lineup'>
           <LineupTable items={evt.lineup ?? []} />
         </TabsContent>
-        <TabsContent value='promo-codes'>
-          <PromoCodesTable promoCodes={evt.promo_codes ?? []} ticketTiers={evt.ticket_tiers ?? []} />
-        </TabsContent>
+        { !isMvp() && (
+          <TabsContent value='promo-codes'>
+            <PromoCodesTable promoCodes={evt.promo_codes ?? []} ticketTiers={evt.ticket_tiers ?? []} />
+          </TabsContent>
+        )}
       </Tabs>
       </div>
     </div>

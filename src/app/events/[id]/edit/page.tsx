@@ -61,6 +61,7 @@ export default async function EditEventPage({
             },
           },
           primaryColor: eventData.primary_color || "#000000",
+          thirdPartyTicketUrl: eventData.third_party_ticketing_details?.event_page_url || "",
         },
       }}
     />

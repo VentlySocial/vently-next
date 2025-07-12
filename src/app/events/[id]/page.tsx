@@ -11,6 +11,9 @@ import { eventService } from '@/dal/services/event-service';
 import { redirect } from 'next/navigation';
 import AttendeeTabContainer from './_components/attendees/attendee-tab-container';
 import { Suspense } from 'react';
+import { isMvp } from '@/configs/client-flags';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 
 export default async function ManageEventPage({
   params,
@@ -25,21 +28,34 @@ export default async function ManageEventPage({
   } else {
     return (
       <div className='w-full max-w-[1232px] space-y-6'>
+         
         <UnderlinedTabs defaultValue='details'>
           <UnderlinedTabsList>
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-2 text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors mr-8"
+            aria-label="Back to events"
+          >
+<ArrowLeft className='size-4'/>Back
+          </Link>
             <UnderlinedTabsTrigger value='details'>
               Details
             </UnderlinedTabsTrigger>
-            <UnderlinedTabsTrigger value='people'>People</UnderlinedTabsTrigger>
+
+            { !isMvp () && (
+              <UnderlinedTabsTrigger value='people'>People</UnderlinedTabsTrigger>
+            )}
           </UnderlinedTabsList>
           <UnderlinedTabsContent value='details'>
             <div className='flex flex-col gap-[24px]'>
               <EventDetailsTab evt={evt} />
             </div>
           </UnderlinedTabsContent>
-          <UnderlinedTabsContent value='people'>
-            <Suspense><AttendeeTabContainer event={evt} /></Suspense>
-          </UnderlinedTabsContent>
+          { !isMvp () && (
+            <UnderlinedTabsContent value='people'>
+              <Suspense><AttendeeTabContainer event={evt} /></Suspense>
+            </UnderlinedTabsContent>
+          )}
         </UnderlinedTabs>
       </div>
     );

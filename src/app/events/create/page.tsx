@@ -27,6 +27,7 @@ export default function CreateEventPage() {
             longitude: 0,
           },
         },
+        thirdPartyTicketUrl: "",
       }
     }} />
   );

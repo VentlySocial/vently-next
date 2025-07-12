@@ -51,6 +51,9 @@ if (!session || !session?.currentOrganization || !session?.userId) {
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
         event.event_times.end_date = validatedFields.data.endTime ? validatedFields.data.endTime : undefined
         event.flyer_image_id = validatedFields.data.flyerImageId
+        event.third_party_ticketing_details = {
+            event_page_url: validatedFields.data.thirdPartyTicketUrl
+        }
 
         const response = await eventService.updateEvent(validatedFields.data.id, event)
         validatedFields.data.id = response.id
@@ -69,7 +72,7 @@ if (!session || !session?.currentOrganization || !session?.userId) {
             flyer_image_id: validatedFields.data.flyerImageId,
             description: validatedFields.data.eventDescription,
             music_genres: [],
-            ticketing_type: TicketingType.FIRST_PARTY,
+            ticketing_type: TicketingType.THIRD_PARTY,
             event_times: {
                 start_date: validatedFields.data.eventDate,
                 end_date: validatedFields.data.endTime ? validatedFields.data.endTime : undefined,
@@ -88,7 +91,10 @@ if (!session || !session?.currentOrganization || !session?.userId) {
             is_scrapped: false,
             created_by_id: session?.userId || "",
             featured: false,
-            primary_color: validatedFields.data.primaryColor
+            primary_color: validatedFields.data.primaryColor,
+            third_party_ticketing_details: {
+                event_page_url: validatedFields.data.thirdPartyTicketUrl
+            }
         }
 
         const response = await eventService.createEvent(event)

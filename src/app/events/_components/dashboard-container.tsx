@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { EventDTO } from '@/dal/dto/event.dto';
 import { StatCardProps } from './stats-cards';
 
-export default function DashboardContainer({ events, stats }: { events: EventDTO[], stats: StatCardProps[] }) {
+export default function DashboardContainer({ upcomingEvents, pastEvents, drafts, stats }: { upcomingEvents: EventDTO[], pastEvents: EventDTO[], drafts: EventDTO[], stats: StatCardProps[] }) {
   const [activeTab, setActiveTab] = useState('Upcoming');
 
   return (
@@ -18,7 +18,7 @@ export default function DashboardContainer({ events, stats }: { events: EventDTO
 
       <div className='w-full max-w-[1232px] space-y-6'>
         <EventsMenubar activeTab={activeTab} onTabChange={setActiveTab} />
-        <EventsGrid activeTab={activeTab} events={events} />
+        <EventsGrid activeTab={activeTab} events={activeTab === 'Upcoming' ? upcomingEvents : activeTab === 'Past' ? pastEvents : drafts} />
       </div>
     </div>
   );
