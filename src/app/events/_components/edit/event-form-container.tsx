@@ -6,7 +6,6 @@ import { formSchema } from '../../_types/form-data';
 import { ServerForm } from '@/components/forms/server-form';
 import { submitEvent } from '../../_actions/submit-event';
 import { FormData } from '../../_types/form-data';
-import { VentlyButton } from '@/components/vently-button';
 import { useRouter } from 'next/navigation';
 
 export function EventFormContainer({
@@ -49,7 +48,6 @@ export function EventFormContainer({
           </div>
         </div>
       </div>
-      <VentlyButton type='submit'>Submit</VentlyButton>
     </ServerForm>
   );
 }

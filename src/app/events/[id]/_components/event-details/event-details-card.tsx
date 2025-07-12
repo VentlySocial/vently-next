@@ -9,6 +9,7 @@ import React from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import Link from "next/link";
+import { getImageUrl } from "@/lib/images";
 
 interface EventDetailsCardProps {
   id: string;
@@ -34,7 +35,7 @@ function Poster({ image_url }: { image_url: string | null }) {
     <div
       className="bg-center bg-cover bg-no-repeat h-[220px] relative rounded-[14px] shrink-0 w-[164px] standard-glow"
       data-name="Poster"
-      style={{ backgroundImage: `url('${image_url || '/images/event-poster.png'}')` }}
+      style={{ backgroundImage: `url('${getImageUrl(image_url || '') || '/images/event-poster.png'}')` }}
     >
     </div>
   );
@@ -84,7 +85,7 @@ function MoreMenu({ children }: { children: React.ReactNode }) {
 function EditButton({ id }: { id: string }) {
   return (
     <Link href={`/events/${id}/edit`}>
-    <Button variant="outline" className="standard-card-button">
+    <Button variant="outline" className="standard-card-button cursor-pointer">
       <div className="relative shrink-0 size-4 mr-2" data-name="Icon / Pen">
         <Pen className="size-4" />
       </div>

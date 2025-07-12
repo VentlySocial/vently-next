@@ -17,7 +17,13 @@ export const formSchema = z.object({
         .transform(sanitizeText),
     flyerImageId: z.string(),
     primaryColor: z.string()
-        .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, { message: "Primary color must be a valid hex code" })
+        .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, { message: "Primary color must be a valid hex code" }),
+    thirdPartyTicketUrl: z.string()
+        .url({ message: "Ticket URL must be a valid web address (https://...)" })
+        .refine(
+            url => /^https?:\/\//.test(url),
+            { message: "Ticket URL must start with http:// or https://" }
+        ),
 });
 
 export type FormData = z.infer<typeof formSchema>;

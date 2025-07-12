@@ -1,4 +1,4 @@
-import { EventCard } from "@/app/events/_components/event-card";
+import { EventCardMVP } from "@/app/events/_components/event-card-mvp";
 import { EventDTO } from "@/dal/dto/event.dto";
 import Link from "next/link";
 
@@ -9,7 +9,7 @@ interface EventsGridProps {
 
 export function EventsGrid({ activeTab, events }: EventsGridProps) {
 
-  if (events.length === 0) {
+  if (!events ||events.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 text-neutral-400">
         <p>No {activeTab.toLowerCase()} events found.</p>
@@ -23,7 +23,7 @@ export function EventsGrid({ activeTab, events }: EventsGridProps) {
         <div key={rowIndex} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {events.slice(rowIndex * 4, (rowIndex + 1) * 4).map((event) => (
             <Link href={`/events/${event.id}`} key={event.id}>
-              <EventCard evt={event} />
+              <EventCardMVP evt={event} />
             </Link>
           ))}
         </div>

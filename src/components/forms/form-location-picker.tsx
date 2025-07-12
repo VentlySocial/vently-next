@@ -38,7 +38,7 @@ export function FormLocationPicker<T extends FieldValues>({
         )}
         <div className="flex-1">
           <div className={cn(
-            fieldState.error && '[&>div>input]:border-destructive [&>div>input]:focus-visible:border-destructive [&>div>input]:focus-visible:ring-destructive/50'
+            fieldState.error && '[&>div>input]:border-red-500 [&>div>input]:focus-visible:border-red-500 [&>div>input]:focus-visible:ring-red-500/50'
           )}>
             <LocationPicker 
             location={field.value}

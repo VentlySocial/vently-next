@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useController, UseControllerProps, FieldValues, useFormContext } from 'react-hook-form'
+import { useController, UseControllerProps, FieldValues } from 'react-hook-form'
 import { TimePicker } from '../time-picker'
 import { FormField } from './form-field'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,6 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
   includeLabel?: boolean
 }) {
   const { field, fieldState } = useController(props)
-  const { control } = useFormContext()
   const { className, icon, placeholder = "Select time" } = props
 
   return (
@@ -31,7 +30,6 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
         <div className="flex-1">
           <TimePicker
             {...field}
-            {...control.register(props.name)}
             className={cn(
               fieldState.error && 'h-10 [&>input]:border-destructive [&>input]:focus-visible:border-destructive [&>input]:focus-visible:ring-destructive/50',
               'w-full'
