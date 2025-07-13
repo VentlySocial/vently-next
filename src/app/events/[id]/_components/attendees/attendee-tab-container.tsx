@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { AttendeeTicketsData } from './attendees-tab';
 import AttendeesTab from './attendees-tab';
 import { EventDTO } from '@/dal/dto/event.dto';
+import { userService } from '@/dal/services/user-service';
 
 interface AttendeeTabContainerProps {
   event: EventDTO;
@@ -31,13 +32,17 @@ export default async function AttendeeTabContainer({
 
   attendeeIds.forEach(async (attendeeId) => {
     const attendee = await attendeeService.getAttendeeById(attendeeId);
-    if (attendee) {
+    if (attendee && attendee.user_id) {
+      const user = await userService.getUserById(attendee.user_id);
+      if (user) {
       attendeeTicketsData.push({
+        user: user,
         attendee: attendee,
         tickets: eventTickets.filter(
           (ticket) => ticket.attendee_id === attendeeId
-        ),
-      });
+          ),
+        });
+      }
     }
   });
 

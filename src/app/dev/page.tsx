@@ -48,6 +48,24 @@ export default async function DevPage() {
         href: '/dev/users',
         icon: '👤'
       },
+      {
+        title: 'Transactions (TEST)',
+        description: 'Manage transactions',
+        href: '/dev/transactions',
+        icon: '�'
+      },
+      {
+        title: 'Purchases (TEST)',
+        description: 'Manage purchases',
+        href: '/dev/purchases',
+        icon: '🎫'
+      },
+      {
+        title: 'Mobile Push (TEST)',
+        description: 'Manage mobile push tokens',
+        href: '/dev/mobile-push',
+        icon: '�'
+      },
   ]
 
   return (
@@ -103,7 +121,7 @@ export default async function DevPage() {
             </div>
             <div>
               <span className="font-medium text-gray-700">Organizations:</span>
-              <span className="ml-2 text-gray-900">{session?.organizations.length}</span>
+              <span className="ml-2 text-gray-900">{session?.hostOrganizations?.length}</span>
             </div>
           </div>
         </div>

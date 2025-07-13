@@ -39,7 +39,7 @@ export default async function AwsIdentityPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700">Organization ID:</label>
             <p className="mt-1 text-sm text-gray-900">
-              {session.currentOrganization?.organization_id || 'Not available'}
+              {session.currentHostOrganizationId || 'Not available'}
             </p>
           </div>
         </div>

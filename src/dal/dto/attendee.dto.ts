@@ -30,16 +30,6 @@ export interface AttendeeEventTransaction {
     transaction_date: Date;
 }
 
-export interface AttendeeOrganizationRelationship {
-    id?: string;
-    organization_id: string;
-    event_transactions?: AttendeeEventTransaction[];
-    first_activity_date?: Date;
-    sms_opt_in: boolean;
-    email_opt_in: boolean;
-    push_opt_in: boolean;
-}
-
 export interface MobilePushToken {
     id?: string;
     platform: MobilePlatforms;
@@ -54,15 +44,13 @@ export interface MobilePushToken {
 
 export interface AttendeeDTO extends BaseDTO {
     id?: string;
-    phone_number: string;
-    first_name: string;
-    last_name?: string;
-    email?: string;
-    instagram_handle?: string;
-    photo_id?: string;
-    organization_relationships?: AttendeeOrganizationRelationship[];
+    user_id?: string;
+    organization_id: string;
+    event_transactions?: AttendeeEventTransaction[];
+    first_activity_date?: Date;
+    sms_opt_in: boolean;
+    email_opt_in: boolean;
+    push_opt_in: boolean;
     mobile_push_tokens?: MobilePushToken[];
     status: AttendeeStatus;
-    date_created: Date;
-    last_active: Date;
 }

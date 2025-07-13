@@ -7,10 +7,10 @@ import { getImageUrl } from '@/lib/images'
 
 export default async function HostProfilePage() {
   const session = await getSession()
-  if (!session) redirect('/login')
+  if (!session || !session.currentHostOrganizationId) redirect('/login')
 
   const user = await userService.getUserById(session.userId)
-  const organization = await organizationService.getOrganizationById(session.currentOrganization?.organization_id ?? '')
+  const organization = await organizationService.getOrganizationById(session.currentHostOrganizationId!)
 
   return (
     <main className="flex flex-col items-center w-full max-w-2xl mx-auto py-10 px-4">

@@ -1,15 +1,14 @@
 import 'server-only'
 
-import { organizationRepository, OrganizationRepository } from '../repositories/organization-repository';
 import { OrganizationModel, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { OrganizationDTO } from '../dto/organization.dto';
 import { getSession } from '@/lib/session';
 
-export class OrganizationService extends BaseService<OrganizationDTO, OrganizationDocument, (doc: OrganizationDocument) => OrganizationDTO, typeof OrganizationDTOToOrganizationDocument, OrganizationRepository> {
+export class OrganizationService extends BaseService<OrganizationDTO, OrganizationDocument, typeof OrganizationDocumentToDTO, typeof OrganizationDTOToOrganizationDocument> {
 
     constructor() {
-        super(OrganizationModel, organizationRepository, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument);
+        super(OrganizationModel, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument);
     }
 
     /**
@@ -19,7 +18,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
      */
     async createOrganization(organizationData: OrganizationDTO): Promise<OrganizationDTO> {
         try {
-            return await this.repository.createOrganization(organizationData);
+            return await this.create(organizationData);
         } catch (error) {
             console.error('Failed to create organization', error);
             throw new ServiceError('Failed to create organization');
@@ -33,7 +32,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
      */
     async getOrganizationById(organizationId: string): Promise<OrganizationDTO | null> {
         try {
-            return await this.repository.findById(organizationId);
+            return await this.findById(organizationId);
         } catch (error) {
             console.error('Failed to get organization by ID', error);
             throw new ServiceError('Failed to get organization by ID');
@@ -42,7 +41,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
 
     async getVentlyOrganization(): Promise<OrganizationDTO | null> {
         try {
-            return await this.repository.findVentlyOrganization();
+            return await this.findOne({ name: 'Vently' });
         } catch (error) {
             console.error('Failed to get vently organization', error);
             throw new ServiceError('Failed to get vently organization');
@@ -63,7 +62,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
                 throw new ServiceError('User not authenticated');
             }
 
-            const userOrganization = session.organizations.find(org => org.organization_id === organizationData.id);
+            const userOrganization = session.hostOrganizations.find(org => org.organization_id === organizationData.id);
             if (!userOrganization) {
                 throw new ServiceError('User does not have access to this organization');
             }
@@ -72,10 +71,14 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
                 throw new ServiceError('User does not have permission to update this organization');
             }
 
-            return await this.repository.updateOrganization(organizationData);
-        } catch (error) {
-            if (error instanceof Error && error.message === 'Organization not found') {
+            const updatedOrganization = await this.update(organizationData.id!, organizationData);
+            if (!updatedOrganization) {
                 throw new ServiceError('Organization not found');
+            }
+            return updatedOrganization;
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
             }
             console.error('Failed to update organization', error);
             throw new ServiceError('Failed to update organization');

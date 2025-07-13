@@ -9,7 +9,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
 
 const session = await getSession()
 
-if (!session || !session?.currentOrganization || !session?.userId) {
+if (!session || !session?.currentHostOrganizationId || !session?.userId) {
     return {
         success: false,
         data: formData,
@@ -67,7 +67,7 @@ if (!session || !session?.currentOrganization || !session?.userId) {
 
         const event: EventDTO = {
 
-            organization_id: session.currentOrganization.organization_id,
+            organization_id: session.currentHostOrganizationId,
             name: validatedFields.data.eventName,
             flyer_image_id: validatedFields.data.flyerImageId,
             description: validatedFields.data.eventDescription,

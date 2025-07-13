@@ -1,16 +1,16 @@
 import 'server-only'
 
-import { EventRepository, eventRepository } from '../repositories/event-repository';
 import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus } from '../dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus, TicketTransactionStatus } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
-export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument, EventRepository> {
+export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
 
     constructor() {
-        super(EventModel, eventRepository, EventDocumentToDTO, EventDTOToEventDocument);
+        super(EventModel, EventDocumentToDTO, EventDTOToEventDocument);
     }
 
     /**
@@ -23,7 +23,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             const currentDate = new Date();
             
             // Get all events and filter for upcoming active ones
-            const allEvents = await this.repository.findAll();
+            const allEvents = await this.findAll();
             
             const upcomingActiveEvents = allEvents.filter(event => {
                 // Check if event is active (not draft)
@@ -49,8 +49,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
         try {
-            const events = await this.repository.findByOrganization(organizationId);
-            // console.log(events);
+            const events = await this.find({ organization_id: toMongooseId(organizationId) });
             return events;
         } catch {
             throw new ServiceError('Failed to get community events');
@@ -59,7 +58,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async getEventById(eventId: string): Promise<EventDTO | null> {
         try {
-            const event = await this.repository.findById(eventId);
+            const event = await this.findById(eventId);
             return event ? event : null;
         } catch {
             throw new ServiceError('Failed to get event by ID');
@@ -68,7 +67,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async createEvent(eventData: EventDTO): Promise<EventDTO> {
         try {
-            const event = await this.repository.createEvent(eventData);
+            const event = await this.create(eventData);
             return event;
         } catch (error) {
             console.error('Error creating event:', error);
@@ -100,17 +99,62 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event not found');
             }
 
-            // Exclude certain fields that shouldn't be updated directly
-            const safeUpdateData = { ...updateData };
+            // Create a clean update object with only the fields we want to update
+            const update: Partial<EventDTO> = {};
             
-            // Update the event
-            const updatedEvent = await this.repository.updateEvent(eventId, safeUpdateData);
+            // Define allowed fields and their types for type safety
+            const allowedFields = {
+                name: 'string',
+                description: 'string',
+                event_times: 'object',
+                status: 'string',
+                geo_area_name: 'string',
+                location: 'object',
+                is_event_series: 'boolean',
+                is_scrapped: 'boolean',
+                third_party_ticketing_details: 'object'
+            } as const;
             
-            if (!updatedEvent) {
+            // Only include fields that are in the allowed list and have the correct type
+            // Type guard to check if key is a valid key of EventDTO and get its type
+            type AllowedKey = keyof typeof allowedFields;
+            const isEventDTOKey = (key: string): key is AllowedKey => {
+                return key in allowedFields;
+            };
+
+            // Function to safely set the value with proper type checking
+            const setValue = <K extends AllowedKey>(key: K, value: unknown) => {
+                const allowedType = allowedFields[key];
+                if (value === null || 
+                    (allowedType === 'object' && value !== null && typeof value === 'object') ||
+                    (allowedType !== 'object' && typeof value === allowedType)) {
+                    // At this point, TypeScript knows the types match
+                    update[key] = value as EventDTO[K];
+                }
+            };
+
+            Object.entries(updateData).forEach(([key, value]) => {
+                if (isEventDTOKey(key)) {
+                    setValue(key, value);
+                }
+            });
+            
+            if (Object.keys(update).length === 0) {
+                throw new ServiceError('No valid fields to update');
+            }
+            
+            // Use findOneAndUpdate directly with $set
+            const updatedDoc = await this.model.findOneAndUpdate(
+                { _id: toMongooseId(eventId) },
+                { $set: update },
+                { new: true, runValidators: true }
+            );
+            
+            if (!updatedDoc) {
                 throw new ServiceError('Failed to update event');
             }
 
-            return updatedEvent;
+            return this.toDTO(updatedDoc);
         } catch (error) {
             console.error('Error updating event:', error);
             if (error instanceof ServiceError) {
@@ -128,11 +172,15 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
      */
     async addLineupEntry(eventId: string, lineupEntry: LineupEntry): Promise<EventDTO> {
         try {
-            const event = await this.repository.addLineupEntry(eventId, lineupEntry);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $push: { lineup: lineupEntry } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to add lineup entry');
@@ -145,11 +193,29 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         updateData: Partial<LineupEntry>
     ): Promise<EventDTO> {
         try {
-            const event = await this.repository.updateLineupEntry(eventId, lineupEntryId, updateData);
+            // Remove id from update data if present to prevent changing the ID
+            const safeUpdateData = { ...updateData }
+            delete safeUpdateData.id;
+            
+            const event = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(eventId),
+                    'lineup.id': lineupEntryId 
+                },
+                { 
+                    $set: Object.fromEntries(
+                        Object.entries(safeUpdateData).map(([key, value]) => 
+                            [`lineup.$.${key}`, value]
+                        )
+                    )
+                },
+                { new: true }
+            );
+            
             if (!event) {
                 throw new ServiceError('Event or lineup entry not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to update lineup entry');
@@ -158,11 +224,15 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async removeLineupEntry(eventId: string, lineupEntryId: string): Promise<EventDTO> {
         try {
-            const event = await this.repository.removeLineupEntry(eventId, lineupEntryId);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $pull: { lineup: { id: lineupEntryId } } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event or lineup entry not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to remove lineup entry');
@@ -171,17 +241,20 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async addPromoCode(eventId: string, promoCode: PromoCode): Promise<EventDTO> {
         try {
-            const event = await this.repository.addPromoCode(eventId, promoCode);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $push: { promo_codes: promoCode } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to add promo code');
         }
     }
-
 
     async updatePromoCode(
         eventId: string,
@@ -189,11 +262,29 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         updateData: Partial<PromoCode>
     ): Promise<EventDTO> {
         try {
-            const event = await this.repository.updatePromoCode(eventId, promoCodeId, updateData);
+            // Remove id from update data if present to prevent changing the ID
+            const safeUpdateData = { ...updateData }
+            delete safeUpdateData.id;
+            
+            const event = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(eventId),
+                    'promo_codes.id': promoCodeId 
+                },
+                { 
+                    $set: Object.fromEntries(
+                        Object.entries(safeUpdateData).map(([key, value]) => 
+                            [`promo_codes.$.${key}`, value]
+                        )
+                    )
+                },
+                { new: true }
+            );
+            
             if (!event) {
                 throw new ServiceError('Event or promo code not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to update promo code');
@@ -202,11 +293,15 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async removePromoCode(eventId: string, promoCodeId: string): Promise<EventDTO> {
         try {
-            const event = await this.repository.removePromoCode(eventId, promoCodeId);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $pull: { promo_codes: { id: promoCodeId } } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event or promo code not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to remove promo code');
@@ -215,11 +310,15 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async addTicketTier(eventId: string, ticketTier: TicketTier): Promise<EventDTO> {
         try {
-            const event = await this.repository.addTicketTier(eventId, ticketTier);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $push: { ticket_tiers: ticketTier } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to add ticket tier');
@@ -232,11 +331,29 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         updateData: Partial<TicketTier>
     ): Promise<EventDTO> {
         try {
-            const event = await this.repository.updateTicketTier(eventId, ticketTierId, updateData);
+            // Remove id from update data if present to prevent changing the ID
+            const safeUpdateData = { ...updateData }
+            delete safeUpdateData.id;
+            
+            const event = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(eventId),
+                    'ticket_tiers.id': ticketTierId 
+                },
+                { 
+                    $set: Object.fromEntries(
+                        Object.entries(safeUpdateData).map(([key, value]) => 
+                            [`ticket_tiers.$.${key}`, value]
+                        )
+                    )
+                },
+                { new: true }
+            );
+            
             if (!event) {
                 throw new ServiceError('Event or ticket tier not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to update ticket tier');
@@ -245,97 +362,185 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async removeTicketTier(eventId: string, ticketTierId: string): Promise<EventDTO> {
         try {
-            const event = await this.repository.removeTicketTier(eventId, ticketTierId);
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $pull: { ticket_tiers: { id: ticketTierId } } },
+                { new: true }
+            );
             if (!event) {
                 throw new ServiceError('Event or ticket tier not found');
             }
-            return event;
+            return this.toDTO(event);
         } catch (error) {
-            if (error instanceof Error && error.message === 'Cannot delete ticket tier with existing transactions') {
-                throw new ServiceError('Cannot delete ticket tier with existing transactions');
-            }
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to remove ticket tier');
         }
     }
 
-
     async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
-            return await this.repository.calculateEventRevenue(eventId, period);
-        } catch (error) {
-            if (error instanceof Error && error.message === 'Event not found') {
+            const event = await this.findById(eventId);
+            if (!event) {
                 throw new ServiceError('Event not found');
             }
+
+            let totalRevenue = 0;
+            const currentDate = new Date();
+
+            // Filter transactions based on period
+            const filteredTransactions = event.ticket_transactions?.filter(transaction => {
+                if (period === RevenuePeriod.LIFETIME) {
+                    return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+                }
+                
+                const transactionDate = new Date(transaction.purchase_date);
+                const startDate = new Date();
+                
+                switch (period) {
+                    case RevenuePeriod.LAST_24_HOURS:
+                        startDate.setHours(0, 0, 0, 0);
+                        break;
+                    case RevenuePeriod.LAST_7_DAYS:
+                        startDate.setDate(startDate.getDate() - 7);
+                        break;
+                    case RevenuePeriod.LAST_30_DAYS:
+                        startDate.setMonth(startDate.getMonth() - 1);
+                        break;
+                    default:
+                        return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+                }
+                
+                return transactionDate >= startDate && 
+                       transactionDate <= currentDate && 
+                       transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+            }) || [];
+
+            // Calculate total revenue
+            totalRevenue = filteredTransactions.reduce((sum, transaction) => {
+                return sum + (transaction.total_amount || 0);
+            }, 0);
+
+            return totalRevenue;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to calculate event revenue');
         }
     }
 
     async getRsvpCount(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
-            return await this.repository.getRsvpCount(eventId, period);
-        } catch (error) {
-            if (error instanceof Error && error.message === 'Event not found') {
+            const event = await this.findById(eventId);
+            if (!event) {
                 throw new ServiceError('Event not found');
             }
+
+            const currentDate = new Date();
+
+            // Filter transactions based on period
+            const filteredTransactions = event.ticket_transactions?.filter(transaction => {
+                if (period === RevenuePeriod.LIFETIME) {
+                    return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+                }
+                
+                const transactionDate = new Date(transaction.purchase_date);
+                const startDate = new Date();
+                
+                switch (period) {
+                    case RevenuePeriod.LAST_24_HOURS:
+                        startDate.setHours(0, 0, 0, 0);
+                        break;
+                    case RevenuePeriod.LAST_7_DAYS:
+                        startDate.setDate(startDate.getDate() - 7);
+                        break;
+                    case RevenuePeriod.LAST_30_DAYS:
+                        startDate.setMonth(startDate.getMonth() - 1);
+                        break;
+                    default:
+                        return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+                }
+                
+                return transactionDate >= startDate && 
+                       transactionDate <= currentDate && 
+                       transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+            }) || [];
+
+            // Count unique attendees
+            const uniqueAttendeeIds = new Set(
+                filteredTransactions.map(transaction => transaction.attendee_id)
+            );
+
+            return uniqueAttendeeIds.size;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to get RSVP count');
         }
     }
 
     async totalRsvpsForOrganization(organizationId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
-            const events = await this.repository.findByOrganization(organizationId)
-            if (events.some(event => !event.id)) {
-                throw new ServiceError('All events must have an ID');
-            }
-            let totalRsvps = 0
+            const events = await this.getOrganizationEvents(organizationId);
+            let totalRsvps = 0;
+
             for (const event of events) {
-                totalRsvps += await this.getRsvpCount(event.id!, period)
+                if (event.id) {
+                    totalRsvps += await this.getRsvpCount(event.id, period);
+                }
             }
-            return totalRsvps
+
+            return totalRsvps;
         } catch (error) {
-            console.error('Error getting total RSVPs for all events:', error);
-            throw new ServiceError('Failed to get total RSVPs for all events');
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get total RSVPs for organization');
         }
     }
-    
+
     async totalRevenueForOrganization(organizationId: string, revenuePeriod: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
-            const events = await this.repository.findByOrganization(organizationId)
-            if (events.some(event => !event.id)) {
-                throw new ServiceError('All events must have an ID');
-            }
-            let totalRevenue = 0
+            const events = await this.getOrganizationEvents(organizationId);
+            let totalRevenue = 0;
+
             for (const event of events) {
-                totalRevenue += await this.calculateEventRevenue(event.id!, revenuePeriod)
+                if (event.id) {
+                    totalRevenue += await this.calculateEventRevenue(event.id, revenuePeriod);
+                }
             }
-            return totalRevenue
+
+            return totalRevenue;
         } catch (error) {
-            console.error('Error getting total revenue for all events:', error);
-            throw new ServiceError('Failed to get total revenue for all events');
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get total revenue for organization');
         }
     }
 
     async getTicketTierbyId(ticketTierId: string): Promise<TicketTier | null> {
         try {
-            return await this.repository.getTicketTierbyId(ticketTierId);
-        } catch (error) {
-            if (error instanceof Error && error.message === 'Ticket tier not found') {
-                throw new ServiceError('Ticket tier not found');
+            const event = await this.model.findOne({ 'ticket_tiers.id': ticketTierId });
+            if (!event) {
+                return null;
             }
-            throw new ServiceError('Failed to get ticket tier');
+
+            if (event.ticket_tiers) {
+                const ticketTier = event.ticket_tiers.find(tier => tier._id.toString() === ticketTierId);
+                if (ticketTier) {
+                    return { 
+                        id: ticketTier._id.toString(),
+                        name: ticketTier.name,
+                        description: ticketTier.description,
+                        price: ticketTier.price,
+                        capacity: ticketTier.capacity,
+                        number_remaining: ticketTier.number_remaining,
+                        sold: ticketTier.sold,
+                    }
+                }
+            }
+
+            return null;
+        } catch (error) {
+            console.error('Error getting ticket tier by ID:', error);
+            throw new ServiceError('Failed to get ticket tier by ID');
         }
     }
 
-    /**
-     * Search for events by name with pagination
-     * @param searchText - The text to search for in event names
-     * @param organizationId - Optional organization ID to filter by
-     * @param page - Page number (1-based, default: 1)
-     * @param limit - Number of results per page (default: 10, max: 100)
-     * @returns Object containing events and pagination info
-     * @throws {ServiceError} If the search operation fails
-     */
     async searchForEventByName(
         searchText: string,
         organizationId?: string,
@@ -343,41 +548,35 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         limit: number = 10
     ): Promise<{ events: EventDTO[]; total: number; page: number; totalPages: number }> {
         try {
-            // Validate input
-            if (!searchText || typeof searchText !== 'string') {
-                throw new ServiceError('Search text is required and must be a string');
-            }
-
-            // Ensure page is at least 1
-            page = Math.max(1, Math.floor(page));
+            const sanitizedSearchText = sanitizeSearchText(searchText);
             
-            // Ensure limit is between 1 and 100
-            limit = Math.min(100, Math.max(1, Math.floor(limit)));
-
-            // Delegate to repository
-            const result = await this.repository.searchForEventByName(
-                sanitizeSearchText(searchText),
-                organizationId,
-                page,
-                limit
-            );
-
+            // Create the base query with regex search on both name and description
+            const textSearchQuery = {
+                $or: [
+                    { name: { $regex: sanitizedSearchText, $options: 'i' } },
+                    { description: { $regex: sanitizedSearchText, $options: 'i' } }
+                ]
+            };
+            
+            // Add community filter if provided
+            const query = organizationId 
+                ? { ...textSearchQuery, organization_id: toMongooseId(organizationId) }
+                : textSearchQuery;
+            
+            const result = await this.findPaginated(query, page, limit);
+            
             return {
-                events: result.events,
-                total: result.total,
-                page: result.page,
-                totalPages: result.totalPages
+                events: result.data,
+                total: result.pagination.total,
+                page: result.pagination.page,
+                totalPages: result.pagination.pages
             };
         } catch (error) {
-            console.error('Error searching events by name:', error);
-            if (error instanceof ServiceError) {
-                throw error;
-            }
-            throw new ServiceError('Failed to search events');
+            console.error('Error searching for events by name:', error);
+            throw new ServiceError('Failed to search for events by name');
         }
     }
-
-    
 }
 
+// Export a singleton instance
 export const eventService = new EventService();

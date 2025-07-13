@@ -58,7 +58,7 @@ export async function createEvent(formData: DevCreateEventFormData) {
                     longitude: 120,
                 },
             },
-            organization_id: session!.currentOrganization!.id!,
+            organization_id: session!.currentHostOrganizationId!,
             created_by_id: session!.userId!,
             is_event_series: false,
             is_scrapped: true,

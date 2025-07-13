@@ -1,14 +1,14 @@
 import 'server-only'
 
-import { UserRepository, userRepository } from '../repositories/user-repository';
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { UserDTO, OrganizationRole, OrganizationMembership } from '../dto/user.dto';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
-export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDocument) => UserDTO, typeof UserDTOToUserDocument, UserRepository> {
+export class UserService extends BaseService<UserDTO, UserDocument, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
 
     constructor() {
-        super(User, userRepository, UserDocumentToUserDTO, UserDTOToUserDocument);
+        super(User, UserDocumentToUserDTO, UserDTOToUserDocument);
     }
 
     /**
@@ -18,8 +18,8 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async getUserByPhoneNumber(phoneNumber: string): Promise<UserDTO | null> {
         try {
-            const user = await this.repository.findByPhoneNumber(phoneNumber);
-            return user && user.length > 0 ? user[0] : null;
+            const users = await this.find({ phone_number: phoneNumber });
+            return users && users.length > 0 ? users[0] : null;
         } catch {
             throw new ServiceError('Failed to get user by phone number');
         }
@@ -32,7 +32,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async getUsersByOrganization(organizationId: string): Promise<UserDTO[]> {
         try {
-            const users = await this.repository.findByOrganization(organizationId);
+            const users = await this.find({ 'organization_memberships.organization_id': toMongooseId(organizationId) });
             return users;
         } catch (error) {
             console.error('Failed to get users by organization', error);
@@ -47,7 +47,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async createUser(userData: UserDTO): Promise<UserDTO> {
         try {
-            const user = await this.repository.createUser(userData);
+            const user = await this.create(userData);
             return user;
         } catch (error) {
             console.error('Failed to create user', error);
@@ -64,7 +64,22 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async addOrganization(userId: string, organizationId: string, role: OrganizationRole): Promise<void> {
         try {
-            await this.repository.addOrganization(userId, organizationId, role);
+            const user = await this.model.findByIdAndUpdate(
+                toMongooseId(userId),
+                { 
+                    $push: { 
+                        organization_memberships: {
+                            organization_id: toMongooseId(organizationId),
+                            role: role
+                        }
+                    } 
+                },
+                { new: true }
+            );
+            
+            if (!user) {
+                throw new ServiceError('User not found');
+            }
         } catch (error) {
             console.error('Failed to add organization to user', error);
             throw new ServiceError('Failed to add organization to user');
@@ -80,11 +95,24 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async updateOrganizationRole(userId: string, organizationId: string, role: OrganizationRole): Promise<void> {
         try {
-            await this.repository.updateOrganizationRole(userId, organizationId, role);
+            const user = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(userId),
+                    'organization_memberships.organization_id': toMongooseId(organizationId)
+                },
+                { 
+                    $set: { 'organization_memberships.$.role': role }
+                },
+                { new: true }
+            );
+            
+            if (!user) {
+                throw new ServiceError('User or organization not found');
+            }
         } catch (error) {
             console.error('Failed to update organization role', error);
-            if (error instanceof Error && error.message.includes('not found')) {
-                throw new ServiceError(error.message);
+            if (error instanceof ServiceError) {
+                throw error;
             }
             throw new ServiceError('Failed to update organization role');
         }
@@ -98,7 +126,21 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async removeOrganization(userId: string, organizationId: string): Promise<void> {
         try {
-            await this.repository.removeOrganization(userId, organizationId);
+            const user = await this.model.findByIdAndUpdate(
+                toMongooseId(userId),
+                { 
+                    $pull: { 
+                        organization_memberships: { 
+                            organization_id: toMongooseId(organizationId) 
+                        } 
+                    } 
+                },
+                { new: true }
+            );
+            
+            if (!user) {
+                throw new ServiceError('User not found');
+            }
         } catch (error) {
             console.error('Failed to remove organization from user', error);
             throw new ServiceError('Failed to remove organization from user');
@@ -113,11 +155,15 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async getUserOrganizations(userId: string): Promise<OrganizationMembership[]> {
         try {
-            return await this.repository.getUserOrganizations(userId);
+            const user = await this.findById(userId);
+            if (!user) {
+                throw new ServiceError('User not found');
+            }
+            return user.organizations || [];
         } catch (error) {
             console.error('Failed to get user organizations', error);
-            if (error instanceof Error && error.message === 'User not found') {
-                throw new ServiceError('User not found');
+            if (error instanceof ServiceError) {
+                throw error;
             }
             throw new ServiceError('Failed to get user organizations');
         }
@@ -131,7 +177,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async getUserById(id: string): Promise<UserDTO | null> {
         try {
-            return await this.repository.getUserById(id);
+            return await this.findById(id);
         } catch (error) {
             console.error('Failed to get user by ID', error);
             throw new ServiceError('Failed to get user');
@@ -147,11 +193,15 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
      */
     async updateUser(id: string, userData: UserDTO): Promise<UserDTO> {
         try {
-            return await this.repository.updateUser(id, userData);
+            const updatedUser = await this.update(id, userData);
+            if (!updatedUser) {
+                throw new ServiceError('User not found');
+            }
+            return updatedUser;
         } catch (error) {
             console.error('Failed to update user', error);
-            if (error instanceof Error && error.message === 'User not found') {
-                throw new ServiceError('User not found');
+            if (error instanceof ServiceError) {
+                throw error;
             }
             throw new ServiceError('Failed to update user');
         }
@@ -167,19 +217,26 @@ export class UserService extends BaseService<UserDTO, UserDocument, (doc: UserDo
     async changePhoneNumber(id: string, newPhoneNumber: string): Promise<UserDTO> {
         try {
             // Check if the new phone number is already in use
-            const existingUser = await this.repository.findByPhoneNumber(newPhoneNumber);
-            if (existingUser && existingUser.length > 0 && existingUser[0].id !== id) {
+            const existingUsers = await this.find({ phone_number: newPhoneNumber });
+            if (existingUsers && existingUsers.length > 0 && existingUsers[0].id !== id) {
                 throw new ServiceError('Phone number already in use');
             }
             
-            return await this.repository.changePhoneNumber(id, newPhoneNumber);
+            const user = await this.model.findByIdAndUpdate(
+                toMongooseId(id),
+                { phone_number: newPhoneNumber },
+                { new: true }
+            );
+            
+            if (!user) {
+                throw new ServiceError('User not found');
+            }
+            
+            return this.toDTO(user);
         } catch (error) {
             console.error('Failed to change phone number', error);
             if (error instanceof ServiceError) {
                 throw error;
-            }
-            if (error instanceof Error && error.message === 'User not found') {
-                throw new ServiceError('User not found');
             }
             throw new ServiceError('Failed to change phone number');
         }
