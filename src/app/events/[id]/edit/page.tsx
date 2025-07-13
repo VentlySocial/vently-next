@@ -29,7 +29,7 @@ export default async function EditEventPage({
 
   // Check if the user has permission to edit this event
   if (
-    eventData.organization_id !== session?.currentOrganization?.organization_id
+    eventData.organization_id !== session?.currentHostOrganizationId
   ) {
     redirect('/events');
   }

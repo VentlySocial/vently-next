@@ -2,7 +2,8 @@
 
 import { createMockData } from "@/infrastructure/mongodb/mock-data/mock-data"
 import { redirect } from "next/navigation"
-import { login } from "@/lib/auth"
+import { getSessionPayloadForPhoneNumber } from "@/lib/auth"
+import { updateSessionWithPayload } from "@/lib/session"
 
 export async function createMockDataAction() {
 
@@ -14,7 +15,10 @@ export async function createMockDataAction() {
 
     await createMockData()
 
-    await login('+16505564141')
+    const payload = await getSessionPayloadForPhoneNumber('+16505564141')
+    if (payload) {
+        await updateSessionWithPayload(payload)
+    }
 
     redirect('/events')
 }

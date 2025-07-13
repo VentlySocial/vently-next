@@ -12,11 +12,11 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  if (!session.currentOrganization) {
+  if (!session.currentHostOrganizationId) {
     redirect('/login')
   }
 
-  const events = await eventService.getOrganizationEvents(session.currentOrganization?.organization_id ?? '')
+  const events = await eventService.getOrganizationEvents(session.currentHostOrganizationId)
 
   const upcomingEvents = events.filter(event => event.event_times.start_date > new Date())
   const pastEvents = events.filter(event => event.event_times.start_date < new Date())

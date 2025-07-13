@@ -10,8 +10,6 @@ import {
     EventDTO,
 } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
-import { AttendeeDTO, AttendeeStatus } from '@/dal/dto/attendee.dto';
-import { TicketDTO } from '@/dal/dto/tickets.dto';
 import mongoose from 'mongoose';
 
 async function dropAndRecreateIndexes() {
@@ -207,89 +205,8 @@ export async function createMockData() {
             events.push(event);
             console.log('Created mock event', event);
         }
-
-    const attendees: AttendeeDTO[] = [{
-        phone_number: '+16505564141',
-        first_name: 'Brian',
-        last_name: 'Hamachek',
-        status: AttendeeStatus.ACTIVE,
-        date_created: new Date(),
-        last_active: new Date(),
-    },
-    {
-        phone_number: '+16692049364',
-        first_name: 'Aaron',
-        last_name: 'Lee',
-        status: AttendeeStatus.ACTIVE,
-        date_created: new Date(),
-        last_active: new Date(),
-    },
-    {
-        phone_number: '+16282259675',
-        first_name: 'Cal',
-        status: AttendeeStatus.ACTIVE,
-        date_created: new Date(),
-        last_active: new Date(),
-    },
-    {
-        phone_number: '+14083388377',
-        first_name: 'Gargi',
-        last_name: 'Kand',
-        status: AttendeeStatus.ACTIVE,
-        date_created: new Date(),
-        last_active: new Date(),
-    },
-    {
-        phone_number: '+19257758626',
-        first_name: 'Nicolas',
-        last_name: 'Khonaysser',
-        status: AttendeeStatus.ACTIVE,
-        date_created: new Date(),
-        last_active: new Date(),
-    }]
-
-    const allAttendees: AttendeeDTO[] = [];
-    for (const attendee of attendees) {
-        const createdAttendee = await attendeeService.createAttendee(attendee);
-        allAttendees.push(createdAttendee);
-    }
-
-    console.log("All attendees", allAttendees)
-
-    for (let i = 0; i < 100; i++) {
-        // Ticket purchasing with stripe hasn't been implemented yet, so we'll just use fake transaction data
-        const randomIndex = Math.floor(Math.random() * allAttendees.length);
-        const randomEventIndex = Math.floor(Math.random() * events.length);
-        const purchaser = await ticketsService.processTicketSale({
-            phoneNumber: allAttendees[randomIndex]!.phone_number,
-            firstName: allAttendees[randomIndex]!.first_name,
-            lastName: allAttendees[randomIndex]!.last_name,
-            organizationId: organization.id,
-            eventId: events[randomEventIndex]!.id!,
-            transactionId: '',
-            transactionDate: new Date(),
-        })
         
-        console.log("Purchaser", purchaser)
-    }
-
-    const tickets = await ticketsService.findAll();
-
-    console.log("Tickets", tickets)
-
-    const checkedInTickets: TicketDTO[] = [];
-    for (let i = 0; i < 10; i++) {
-        const currentTicket = tickets[i];
-        if (currentTicket) {
-            const checkedInTicket = await ticketsService.checkInTickets(currentTicket.event_id, currentTicket.attendee_id, currentTicket.ticket_tier_id, 1);
-            if (checkedInTicket) {
-                checkedInTickets.push(checkedInTicket);
-            }
-        }
-    }
-
-    console.log("Checked in tickets", checkedInTickets)
-
+    
 
     } catch (error) {
         console.error('Error creating mock data:\n', error);

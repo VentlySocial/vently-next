@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { AttendeeRepository, attendeeRepository } from '../repositories/attendee-repository';
 import { AttendeeModel, AttendeeDocument } from '@/infrastructure/mongodb/models/attendee';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { 
@@ -11,19 +10,17 @@ import {
     AttendeeDocumentToDTO, 
     AttendeeDTOToAttendeeDocument 
 } from '@/infrastructure/mongodb/models/attendee';
+import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
 export class AttendeeService extends BaseService<
     AttendeeDTO, 
     AttendeeDocument, 
     typeof AttendeeDocumentToDTO, 
-    typeof AttendeeDTOToAttendeeDocument, 
-    AttendeeRepository
+    typeof AttendeeDTOToAttendeeDocument
 > {
     constructor() {
-        super(AttendeeModel, attendeeRepository, AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
+        super(AttendeeModel, AttendeeDocumentToDTO, AttendeeDTOToAttendeeDocument);
     }
-
-    
 
     /**
      * Check if an attendee exists with the given phone number
@@ -33,23 +30,23 @@ export class AttendeeService extends BaseService<
      */
     async attendeeExists(phoneNumber: string): Promise<boolean> {
         try {
-            const attendee = await this.repository.findByPhoneNumber(phoneNumber);
+            const attendee = await this.findOne({ phone_number: phoneNumber });
             return !!attendee;
         } catch {
             throw new ServiceError('Failed to check attendee existence');
         }
     }
 
-
     async createAttendee(attendeeData: AttendeeDTO): Promise<AttendeeDTO> {
         try {
-            return await this.repository.createAttendee(attendeeData);
+            return await this.create(attendeeData);
         } catch (error: unknown) {
             const err = error as Error;
             console.error('Failed to create attendee:', err);
             throw new ServiceError(`Failed to create attendee: ${err.message}`);
         }
     }
+
     /**
      * Update an existing attendee
      * @param id - The ID of the attendee to update
@@ -59,7 +56,7 @@ export class AttendeeService extends BaseService<
      */
     async updateAttendee(id: string, updates: AttendeeDTO): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.updateAttendee(id, updates);
+            return await this.update(id, updates);
         } catch {
             throw new ServiceError('Failed to update attendee');
         }
@@ -73,7 +70,7 @@ export class AttendeeService extends BaseService<
      */
     async removeAttendee(id: string): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.removeAttendee(id);
+            return await this.deleteById(id);
         } catch {
             throw new ServiceError('Failed to remove attendee');
         }
@@ -87,7 +84,7 @@ export class AttendeeService extends BaseService<
      */
     async getAttendeeById(id: string): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.findById(id);
+            return await this.findById(id);
         } catch {
             throw new ServiceError('Failed to get attendee by ID');
         }
@@ -101,13 +98,11 @@ export class AttendeeService extends BaseService<
      */
     async getAttendeesByOrganization(organizationId: string): Promise<AttendeeDTO[]> {
         try {
-            return await this.repository.findByOrganization(organizationId);
+            return await this.find({ organization_id: toMongooseId(organizationId) });
         } catch {
             throw new ServiceError('Failed to get attendees by organization');
         }
     }
-
-    
 
     /**
      * Find attendee by phone number
@@ -117,9 +112,20 @@ export class AttendeeService extends BaseService<
      */
     async getAttendeeByPhoneNumber(phoneNumber: string): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.findByPhoneNumber(phoneNumber);
+            return await this.findOne({ phone_number: phoneNumber });
         } catch {
             throw new ServiceError('Failed to get attendee by phone number');
+        }
+    }
+
+    async getAttendeeByPhoneNumberAndOrganization(phoneNumber: string, organizationId: string): Promise<AttendeeDTO | null> {
+        try {
+            return await this.findOne({ 
+                phone_number: phoneNumber,
+                organization_id: toMongooseId(organizationId)
+            });
+        } catch {
+            throw new ServiceError('Failed to get attendee by phone number and organization');
         }
     }
 
@@ -129,114 +135,44 @@ export class AttendeeService extends BaseService<
      * @returns The created or updated attendee DTO
      * @throws ServiceError if the operation fails
      */
-    async processTicketSale(params: {
-        phoneNumber: string;
-        firstName: string;
-        lastName?: string;
+    async getAttendeeForOrganization(params: {
+        userId: string;
         organizationId: string;
-        eventId: string;
-        transactionId: string;
-        transactionDate: Date;
-        smsOptIn?: boolean;
-        emailOptIn?: boolean;
-        pushOptIn?: boolean;
-    }): Promise<AttendeeDTO> {
+    }): Promise<{ attendee: AttendeeDTO, isNewAttendee: boolean }> {
         try {
             const {
-                phoneNumber,
-                firstName,
-                lastName,
-                organizationId,
-                eventId,
-                transactionId,
-                transactionDate,
-                smsOptIn = false,
-                emailOptIn = false,
-                pushOptIn = false
+                userId,
+                organizationId
             } = params;
 
-            // Check if attendee exists
-            const existingAttendee = await this.getAttendeeByPhoneNumber(phoneNumber);
-            const now = new Date();
-            
-            if (existingAttendee) {
-                const existingRelationship = existingAttendee?.organization_relationships?.find(
-                    rel => rel.organization_id === organizationId
-                );
+            let isNewAttendee = false;
 
-                if(existingRelationship){
-                    return await this.repository.updateOrganizationRelationship(
-                        existingAttendee.id!,
-                        organizationId,
-                        {
-                            sms_opt_in: smsOptIn,
-                            email_opt_in: emailOptIn,
-                            push_opt_in: pushOptIn,
-                            first_activity_date: now,
-                            event_transactions: [{
-                                event_id: eventId,
-                                transaction_id: transactionId,
-                                transaction_date: transactionDate
-                            }]
-                        }
-                    ) || existingAttendee; // Fallback to existing if update fails
-                } else {
-                    return await this.repository.createOrganizationRelationship(
-                        existingAttendee.id!,
-                        organizationId,
-                        {
-                            sms_opt_in: smsOptIn,
-                            email_opt_in: emailOptIn,
-                            push_opt_in: pushOptIn,
-                            first_activity_date: now,
-                            event_transactions: [{
-                                event_id: eventId,
-                                transaction_id: transactionId,
-                                transaction_date: transactionDate
-                            }]
-                        }
-                    ) || existingAttendee; // Fallback to existing if update fails
-                }
-                // Update existing attendee with new transaction
-              
-            } else {
-                // Create new attendee
-                const newAttendee: AttendeeDTO = {
-                    phone_number: phoneNumber,
-                    first_name: firstName,
-                    last_name: lastName,
+            // Check if attendee exists
+            let attendee = await this.findOne({ 
+                user_id: toMongooseId(userId),
+                organization_id: toMongooseId(organizationId)
+            });
+
+            if (!attendee) {
+                attendee = await this.createAttendee({
+                    user_id: userId,
+                    organization_id: organizationId,
                     status: AttendeeStatus.ACTIVE,
-                    date_created: now,
-                    last_active: now,
-                    organization_relationships: [{
-                        organization_id: organizationId,
-                        sms_opt_in: smsOptIn,
-                        email_opt_in: emailOptIn,
-                        push_opt_in: pushOptIn,
-                        first_activity_date: now,
-                        event_transactions: [{
-                            event_id: eventId,
-                            transaction_id: transactionId,
-                            transaction_date: transactionDate
-                        }]
-                    }]
-                };
-                try {
-                    // Set default status if not provided
-                    const dataWithDefaults: AttendeeDTO = {
-                        ...newAttendee,
-                        status: newAttendee.status || AttendeeStatus.NEWLY_CREATED,
-                    };
-                    return await this.repository.createAttendee(dataWithDefaults);
-                } catch {
-                    throw new ServiceError('Failed to create attendee');
-                }
+                    sms_opt_in: false,
+                    email_opt_in: false,
+                    push_opt_in: false,
+                });
+                isNewAttendee = true;
             }
-        } catch (error) {
-            if (error instanceof ServiceError) {
-                throw error;
-            }
-            throw new ServiceError('Failed to process ticket sale');
+
+            return {
+                attendee,
+                isNewAttendee
+            };
+        } catch (error: unknown) {
+            const err = error as Error;
+            console.error('Failed to process ticket sale:', err);
+            throw new ServiceError(`Failed to process ticket sale: ${err.message}`);
         }
     }
 
@@ -248,7 +184,7 @@ export class AttendeeService extends BaseService<
      */
     async getAttendeesByEvent(eventId: string): Promise<AttendeeDTO[]> {
         try {
-            return await this.repository.findByEvent(eventId);
+            return await this.find({ event_id: toMongooseId(eventId) });
         } catch {
             throw new ServiceError('Failed to get attendees by event');
         }
@@ -264,26 +200,25 @@ export class AttendeeService extends BaseService<
         }
     ): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.createOrganizationRelationship(
-                attendeeId,
-                organizationId,
-                relationship
+            const attendee = await this.model.findByIdAndUpdate(
+                toMongooseId(attendeeId),
+                {
+                    $push: {
+                        organization_relationships: {
+                            organization_id: toMongooseId(organizationId),
+                            ...relationship
+                        }
+                    }
+                },
+                { new: true }
             );
-        } catch (error: unknown) {
-            const err = error as Error;
-            console.error('Failed to create organization relationship:', err);
-            throw new ServiceError(`Failed to create organization relationship: ${err.message}`);
+            
+            return attendee ? this.toDTO(attendee) : null;
+        } catch {
+            throw new ServiceError('Failed to create attendee organization relationship');
         }
     }
 
-    /**
-     * Update an attendee's organization relationship
-     * @param attendeeId - The ID of the attendee
-     * @param organizationId - The ID of the organization
-     * @param relationship - The relationship data to update
-     * @returns The updated attendee DTO or null if not found
-     * @throws ServiceError if update fails
-     */
     async updateAttendeeOrganizationRelationship(
         attendeeId: string,
         organizationId: string,
@@ -294,13 +229,24 @@ export class AttendeeService extends BaseService<
         }
     ): Promise<AttendeeDTO | null> {
         try {
-            return await this.repository.updateOrganizationRelationship(
-                attendeeId,
-                organizationId,
-                relationship
+            const attendee = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(attendeeId),
+                    'organization_relationships.organization_id': toMongooseId(organizationId)
+                },
+                {
+                    $set: Object.fromEntries(
+                        Object.entries(relationship).map(([key, value]) => 
+                            [`organization_relationships.$.${key}`, value]
+                        )
+                    )
+                },
+                { new: true }
             );
+            
+            return attendee ? this.toDTO(attendee) : null;
         } catch {
-            throw new ServiceError('Failed to update organization relationship');
+            throw new ServiceError('Failed to update attendee organization relationship');
         }
     }
 }

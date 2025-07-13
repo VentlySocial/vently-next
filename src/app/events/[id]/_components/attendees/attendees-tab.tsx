@@ -6,10 +6,12 @@ import * as React from 'react';
 import { AttendeeCard } from './attendee-card';
 import { AttendeeRow } from './attendee-row';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
+import { UserDTO } from '@/dal/dto/user.dto';
 import { AttendeeDTO } from '@/dal/dto/attendee.dto';
 
 export interface AttendeeTicketsData {
   attendee: AttendeeDTO;
+  user: UserDTO;
   tickets: TicketDTO[];
 }
 
@@ -17,20 +19,20 @@ const getCheckedInStatus = (tickets: TicketDTO[]): string => {
   return tickets.filter(ticket => ticket.is_checked_in).length + ' / ' + tickets.length;
 }
 
-const getName = (attendee: AttendeeDTO): string => {
-  if (attendee.last_name) {
-    return attendee.first_name + ' ' + attendee.last_name;
-  }
-  return attendee.first_name;
-}
-
 const getCheckedIn = (tickets: TicketDTO[]): boolean => {
   return tickets.filter(ticket => ticket.is_checked_in).length === tickets.length;
 }
 
+const getName = (user: UserDTO): string => {
+  if (user.last_name) {
+    return user.first_name + ' ' + user.last_name;
+  }
+  return user.first_name;
+}
+
 const groupPeopleAlphabetically = (data: AttendeeTicketsData[]) => {
   return data.reduce<Record<string, AttendeeTicketsData[]>>((acc, person) => {
-    const firstLetter = person.attendee.first_name[0].toUpperCase();
+    const firstLetter = person.user.first_name[0].toUpperCase();
     if (!acc[firstLetter]) {
       acc[firstLetter] = [];
     }
@@ -51,7 +53,7 @@ export default function AttendeesTab({ attendeeData }: { attendeeData: AttendeeT
               <h2 className='text-3xl font-bold text-foreground'>{letter}</h2>
               <div className='grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4'>
                 {people.map((person, index) => (
-                  <AttendeeCard key={index} name={getName(person.attendee)} status={getCheckedInStatus(person.tickets)} checkedIn={getCheckedIn(person.tickets)} />
+                  <AttendeeCard key={index} name={getName(person.user)} status={getCheckedInStatus(person.tickets)} checkedIn={getCheckedIn(person.tickets)} />
                 ))}
               </div>
             </div>
@@ -67,7 +69,7 @@ export default function AttendeesTab({ attendeeData }: { attendeeData: AttendeeT
           </div>
           <div className='flex flex-col border-x border-border'>
             {attendeeData.map((person, index) => (
-              <AttendeeRow key={index}  name={getName(person.attendee)} status={getCheckedInStatus(person.tickets)} checkedIn={getCheckedIn(person.tickets)} />
+              <AttendeeRow key={index}  name={getName(person.user)} status={getCheckedInStatus(person.tickets)} checkedIn={getCheckedIn(person.tickets)} />
             ))}
           </div>
         </div>

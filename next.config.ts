@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     serverComponentsHmrCache: false,
+    nodeMiddleware: true,
   },
   output: "standalone",
   rewrites: async () => {

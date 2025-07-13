@@ -1,10 +1,10 @@
 'use server'
 
 import { config } from "@/configs/config";
-import { login } from "@/lib/auth";
+import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
 import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { SendCodeResponse, VerifyCodeResponse } from "../_types/validate-form";
-import { createSession } from "@/lib/session";
+import { updateSessionWithPayload } from "@/lib/session";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
 
 export async function SendVerificationCode(phoneNumber: string) : Promise<SendCodeResponse> {
@@ -32,19 +32,11 @@ export async function SendVerificationCode(phoneNumber: string) : Promise<SendCo
 export async function VerifyCode(phoneNumber: string, code: string) : Promise<VerifyCodeResponse> {
 
 
-    if (config.debug.bypassAuth && phoneNumber === '+16505564141') {
-        const user = await login(phoneNumber);
-        if (user) {
-            return { success: true, phoneNumber: phoneNumber, code: code };
-        } else {
-            return { success: false, phoneNumber: phoneNumber, code: code };
-        }
-    } else {
         const response =  config.debug.bypassAuth ? true : await verifyCode(normalizePhoneNumber(phoneNumber), code);
         if (response) {
-            const session = await login(phoneNumber);
-            if (session) {
-                await createSession(session)
+            const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
+            if (payload) {
+                await updateSessionWithPayload(payload)
                 return { success: true, phoneNumber: phoneNumber, code: code };
             } else {
                 return { success: false, phoneNumber: phoneNumber, code: code };
@@ -52,5 +44,4 @@ export async function VerifyCode(phoneNumber: string, code: string) : Promise<Ve
         } else {
             return { success: false, phoneNumber: phoneNumber, code: code };
         }
-    }
 }
