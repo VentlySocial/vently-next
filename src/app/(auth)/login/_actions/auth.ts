@@ -48,7 +48,7 @@ export async function VerifyCode(phoneNumber: string, code: string): Promise<Ver
             const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
             if (payload) {
                 await updateSessionWithPayload(payload)
-                return { success: true, isNewUser: true, isHost: payload.currentHostOrganizationId !== undefined };
+                return { success: true, isNewUser: false, isHost: payload.currentHostOrganizationId !== undefined };
             }
         } else {
             return { success: true, isNewUser: true, isHost: false, temporarySessionPayload: await getTemporarySession(phoneNumber) };

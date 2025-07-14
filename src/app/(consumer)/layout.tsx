@@ -4,7 +4,7 @@ import { Footer } from '../../components/footer';
 
 import { eventService } from '@/dal/services/event-service';
 import { userService } from '@/dal/services/user-service';
-import { redirect } from 'next/navigation';
+import { UserDTO } from '@/dal/dto/user.dto';
 
 export default async function ConsumerLayout({
   children,
@@ -13,9 +13,11 @@ export default async function ConsumerLayout({
 }>) {
   const session = await getSession();
 
-  if (!session) redirect('/login')
+  let user: UserDTO | null = null;
 
-  const user = await userService.getUserById(session.userId)
+  if (session) {
+    user = await userService.getUserById(session.userId)
+  }
 
   const genres = await eventService
     .getAllUpcomingActiveEvents()

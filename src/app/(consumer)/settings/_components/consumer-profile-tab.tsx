@@ -8,7 +8,6 @@ import { UpdateProfile } from '../_actions/profile-actions';
 import { VentlyButton } from '@/components/vently-button';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { VentlyImage } from '@/components/vently-image';
-import Image from 'next/image';
 import { UploadButton } from '@/components/upload-button';
 import { UserIcon } from 'lucide-react';
 

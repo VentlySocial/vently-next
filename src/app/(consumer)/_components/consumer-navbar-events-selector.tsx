@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select"
 import { useSearchParams } from "next/navigation"
 import { VentlyButton } from "@/components/vently-button"
+import { isLaunched } from "@/configs/client-flags"
 import { useRouter } from "next/navigation"
 
 export default function ConsumerNavBarEventsSelector({ genres }: { genres: string[] }) {
@@ -62,9 +63,11 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
                 <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
               </SelectContent>
             </Select>
+            { isLaunched() && (
             <VentlyButton onClick={handleAddEvent} className="rounded-full">
               Add Event
             </VentlyButton>
+            )}
           </div>
         </div>
       </nav>
