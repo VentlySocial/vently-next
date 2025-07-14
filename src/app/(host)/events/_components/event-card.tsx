@@ -1,6 +1,6 @@
 import { Calendar, Clock } from 'lucide-react';
-import { Card, CardContent } from '../../../components/ui/card';
-import { Progress } from '../../../components/ui/progress';
+import { Card, CardContent } from '../../../../components/ui/card';
+import { Progress } from '../../../../components/ui/progress';
 import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 
 

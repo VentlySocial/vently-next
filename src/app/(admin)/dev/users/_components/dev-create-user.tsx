@@ -13,7 +13,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Plus } from 'lucide-react';
-import { createUser } from '@/app/dev/users/_actions/dev-users-actions';
+import { createUser } from '@/app/(admin)/dev/users/_actions/dev-users-actions';
 import { VentlyButton } from '@/components/vently-button';
 
 export function DevCreateUser() {

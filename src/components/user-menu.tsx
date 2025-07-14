@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LogOut, User } from 'lucide-react';
-import { logout } from '../_actions/logoff';
+import { logout } from '../app/(host)/events/_actions/logoff';
 import Link from 'next/link';
 
 export function UserMenu({

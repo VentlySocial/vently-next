@@ -1,5 +1,5 @@
 import { Calendar } from 'lucide-react';
-import { Card, CardContent } from '../../../components/ui/card';  
+import { Card, CardContent } from '../../../../components/ui/card';  
 import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
 import { VentlyImage } from '@/components/vently-image';
 import { Badge } from '@/components/ui/badge';

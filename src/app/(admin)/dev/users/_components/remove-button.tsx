@@ -1,6 +1,6 @@
 'use client';
 
-import { removeUser } from '@/app/dev/users/_actions/dev-users-actions';
+import { removeUser } from '@/app/(admin)/dev/users/_actions/dev-users-actions';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 

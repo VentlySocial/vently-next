@@ -13,7 +13,7 @@ import { useSearchParams } from "next/navigation"
 import { VentlyButton } from "@/components/vently-button"
 import { useRouter } from "next/navigation"
 
-export default function ConsumerNavBar({ genres }: { genres: string[] }) {
+export default function ConsumerNavBarEventsSelector({ genres }: { genres: string[] }) {
   const searchParams = useSearchParams()
   const genre = searchParams.get('genre') || 'all'
   const date = searchParams.get('date') || 'all'
