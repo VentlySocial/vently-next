@@ -12,8 +12,8 @@ import {
   CreateOrganization,
   SendVerificationCode,
   UpdateUser,
-} from '@/app/login/_actions/auth';
-import { VerifyCode } from '@/app/login/_actions/auth';
+} from '@/app/(auth)/login/_actions/auth';
+import { VerifyCode } from '@/app/(auth)/login/_actions/auth';
 import { InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { InputOTP } from '@/components/ui/input-otp';
 import { FormField } from '@/components/forms/form-field';

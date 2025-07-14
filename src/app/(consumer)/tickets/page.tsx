@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/session";
-import { Footer } from "../_components/footer";
+import Image from "next/image";
 import Link from "next/link";
 
 interface Ticket {
@@ -57,7 +57,7 @@ export default async function TicketsPage() {
             Sign In
           </Link>
         </div>
-        <Footer />
+
       </main>
     );
   }
@@ -88,7 +88,7 @@ export default async function TicketsPage() {
                 </div>
                 <div className="w-28 h-28 flex-shrink-0 flex items-center justify-center">
                   {/* Figma Dev Mode MCP: Use localhost QR code asset directly */}
-                  <img
+                  <Image
                     src={ticket.qrCodeUrl}
                     alt={`QR code for ${ticket.eventName}`}
                     width={112}
@@ -102,7 +102,6 @@ export default async function TicketsPage() {
           </ul>
         )}
       </div>
-      <Footer />
     </main>
   );
 }
