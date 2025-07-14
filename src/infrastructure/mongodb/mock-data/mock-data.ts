@@ -54,8 +54,11 @@ export async function createMockData() {
         // Create organization data without ID to let MongoDB generate it
         const organizationData: OrganizationDTO = {
             name: 'Vently', 
+            username: 'vently',
             status: OrganizationStatus.ACTIVE, 
             date_created: new Date(),
+            bio: 'Vently is a platform for creating and managing events.',
+            cover_image_id: 'cover_12345',
             primary_location: {
                 name: 'Vently',
                 address: '123 Main St',
@@ -78,8 +81,11 @@ export async function createMockData() {
 
         const organizationData2: OrganizationDTO = {
             name: 'Vently2', 
+            username: 'vently2',
             status: OrganizationStatus.ACTIVE, 
             date_created: new Date(),
+            bio: 'Vently2 is another organization for testing purposes.',
+            cover_image_id: 'cover_67890',
             primary_location: {
                 name: 'Vently2',
                 address: '123 Main St',

@@ -68,7 +68,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
                 toMongooseId(userId),
                 { 
                     $push: { 
-                        organization_memberships: {
+                        organizations: {
                             organization_id: toMongooseId(organizationId),
                             role: role
                         }
@@ -191,7 +191,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
      * @returns The updated user
      * @throws {ServiceError} If the user is not found or update fails
      */
-    async updateUser(id: string, userData: UserDTO): Promise<UserDTO> {
+    async updateUser(id: string, userData: Partial<UserDTO>): Promise<UserDTO> {
         try {
             const updatedUser = await this.update(id, userData);
             if (!updatedUser) {

@@ -14,9 +14,13 @@ export type SessionPayload = {
     currentHostOrganizationId?: string
 }
 
+export type TemporarySessionPayload = {
+    phoneNumber: string
+}
+
 const encodedKey = new TextEncoder().encode(config.jwt.secret)
  
-async function encrypt(payload: SessionPayload) {
+async function encrypt(payload: SessionPayload | TemporarySessionPayload) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -33,6 +37,22 @@ async function decrypt(session: string | undefined = '') {
   } catch {
     console.log('Failed to verify session')
   }
+}
+
+export async function getTemporarySession(phoneNumber: string): Promise<string> {
+    const temporarySessionPayload = { phoneNumber: phoneNumber }
+    if (temporarySessionPayload) {
+        return await encrypt(temporarySessionPayload)
+    }
+    return ''
+}
+
+export async function resolveTemporarySession(temporarySession: string): Promise<string | null> {
+  const temporarySessionPayload = await decrypt(temporarySession) as TemporarySessionPayload | null
+  if (temporarySessionPayload) {
+    return temporarySessionPayload.phoneNumber
+  }
+  return null
 }
 
 export async function getSession() {

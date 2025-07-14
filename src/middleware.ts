@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/session'
  
 // 1. Specify protected and public routes
-const protectedRoutes = ['/events*', '/dev*', '/host*']
+const hostRoutes = ['/events*', '/dev*', '/host*']
+const userRoutes = ['/tickets*', '/profile*']
 const ventlyRoutes = ['/dev*']
  
 export default async function middleware(req: NextRequest) {
@@ -21,10 +22,18 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.rewrite(url)
   }
 
-  const isProtectedRoute = protectedRoutes.some(route => {
+  const isHostRoute = hostRoutes.some(route => {
     if (route.endsWith('*')) {
       const baseRoute = route.slice(0, -1);
       return path.startsWith(baseRoute);
+        }
+        return path === route;
+      });
+
+      const isUserRoute = userRoutes.some(route => {
+        if (route.endsWith('*')) {
+          const baseRoute = route.slice(0, -1);
+          return path.startsWith(baseRoute);
         }
         return path === route;
       });
@@ -41,13 +50,17 @@ export default async function middleware(req: NextRequest) {
   const session = await getSession()
  
   // 4. Redirect to /login if the user is not authenticated
-  if (isProtectedRoute && !session?.userId) {
+  if (isHostRoute && (!session?.userId || !session?.currentHostOrganizationId)) {
+    return NextResponse.redirect(new URL(`/login?forHost=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
+  }
+
+  if (isUserRoute && !session?.userId) {
     return NextResponse.redirect(new URL(`/login?redirect=${encodeURIComponent(path)}`, req.nextUrl))
   }
 
   if (isVentlyRoute) {
     if (!session?.isVentlyAdmin) {
-      return NextResponse.redirect(new URL(`/login?redirect=${encodeURIComponent(path)}`, req.nextUrl))
+      return NextResponse.redirect(new URL(`/login?forVently=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
     }
   }
  

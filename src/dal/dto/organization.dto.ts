@@ -29,7 +29,10 @@ export interface StripeItegrationSettings {
 export interface OrganizationDTO extends BaseDTO {
     id?: string;
     name: string;
+    username: string;
     logo_url?: string;
+    bio?: string;
+    cover_image_id?: string;
     primary_location?: PhysicalLocation;
     date_created: Date;
     created_by_id?: string;

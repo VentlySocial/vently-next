@@ -10,11 +10,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useSearchParams } from "next/navigation"
+import { VentlyButton } from "@/components/vently-button"
+import { useRouter } from "next/navigation"
 
 export default function ConsumerNavBar({ genres }: { genres: string[] }) {
   const searchParams = useSearchParams()
   const genre = searchParams.get('genre') || 'all'
   const date = searchParams.get('date') || 'all'
+  const router = useRouter()
+
+  const handleAddEvent = () => {
+    router.push('/events/create')
+  }
 
   return (
     <header className="p-4 w-full">
@@ -55,6 +62,9 @@ export default function ConsumerNavBar({ genres }: { genres: string[] }) {
                 <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
               </SelectContent>
             </Select>
+            <VentlyButton onClick={handleAddEvent} className="rounded-full">
+              Add Event
+            </VentlyButton>
           </div>
         </div>
       </nav>
