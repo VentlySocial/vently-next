@@ -25,7 +25,7 @@ import { LocationPicker } from '@/components/location-picker';
 import { Textarea } from '@/components/ui/textarea';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { PhoneInput } from '@/components/phone-input';
-import { VentlyMap } from '@/components/ui/map';
+import { VentlyMap } from '@/components/map';
 
 export function LoginForm({
   isLoggedIn,

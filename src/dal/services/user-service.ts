@@ -32,7 +32,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
      */
     async getUsersByOrganization(organizationId: string): Promise<UserDTO[]> {
         try {
-            const users = await this.find({ 'organization_memberships.organization_id': toMongooseId(organizationId) });
+            const users = await this.find({ 'organizations.organization_id': toMongooseId(organizationId) });
             return users;
         } catch (error) {
             console.error('Failed to get users by organization', error);

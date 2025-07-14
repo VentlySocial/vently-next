@@ -7,7 +7,7 @@ import { FormDatePicker } from '@/components/forms/form-date-picker';
 import { FormTimePicker } from '@/components/forms/form-time-picker';
 import { FormLocationPicker } from '@/components/forms/form-location-picker';
 import { FormTextareaWithIcon } from '@/components/forms/form-textarea-with-icon';
-import { VentlyMap } from '@/components/ui/map';
+import { VentlyMap } from '@/components/map';
 import { useFormContext } from 'react-hook-form';
 import { FormData } from '../../_types/form-data';
 import { APIProvider } from '@vis.gl/react-google-maps';

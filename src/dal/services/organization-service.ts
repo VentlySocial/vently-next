@@ -62,9 +62,9 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
         }
     }
 
-    async checkUsernameAvailability(username: string): Promise<boolean> {
+    async checkUsernameAvailability(username: string, organizationId?: string): Promise<boolean> {
         try {
-            const organization = await this.findOne({ username });
+            const organization = await this.findOne({ username, _id: { $ne: organizationId } });
             return organization ? false : true;
         } catch (error) {
             console.error('Failed to check username availability', error);
@@ -106,6 +106,23 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
             }
             console.error('Failed to update organization', error);
             throw new ServiceError('Failed to update organization');
+        }
+    }
+
+    /**
+     * Get organizations by an array of organization IDs
+     * @param ids - Array of organization IDs
+     * @returns Array of OrganizationDTOs
+     * @throws {ServiceError} If fetching organizations fails
+     */
+    async getOrganizationsByIds(ids: string[]): Promise<OrganizationDTO[]> {
+        try {
+            if (!ids || ids.length === 0) return [];
+            const organizations = await this.find({ _id: { $in: ids } });
+            return organizations;
+        } catch (error) {
+            console.error('Failed to get organizations by ids', error);
+            throw new ServiceError('Failed to get organizations by ids');
         }
     }
 }

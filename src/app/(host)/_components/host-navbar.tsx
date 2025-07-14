@@ -1,19 +1,27 @@
 'use client';
 
-import { UserMenu } from '../../../components/user-menu';
-import { Avatar, AvatarFallback } from '../../../components/ui/avatar';
 import { VentlyLogo } from '../../../components/vently-logo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NavItem } from '@/components/nav-item';
 import { SessionPayload } from '@/lib/session';
-import { User } from 'lucide-react';
 import { isMvp } from '@/configs/client-flags';
+import { UserMenuButton } from '@/components/user-menu-button';
+import { UserDTO } from '@/dal/dto/user.dto';
+import { OrganizationDTO } from '@/dal/dto/organization.dto';
 
 export function HostNavbar({
   session,
+  user,
+  currentOrganization,
+  currentRole,
+  organizations,
 }: {
   session?: SessionPayload;
+  user: UserDTO;
+  currentOrganization: OrganizationDTO;
+  currentRole: string;
+  organizations: OrganizationDTO[];
 }) {
 
   const pathname = usePathname();
@@ -32,19 +40,15 @@ export function HostNavbar({
               </Link>
               {!isMvp() && <NavItem>Marketing</NavItem>}
               {!isMvp() && <NavItem>Analytics</NavItem>}
-              <NavItem { ...(pathname.startsWith('/host') && { active: true }) }>Settings</NavItem>
+              <Link href='/host/settings'>
+                <NavItem { ...(pathname.startsWith('/host/settings') && { active: true }) }>Settings</NavItem>
+              </Link>
             </div>
 
             <div className='flex items-center justify-end gap-4 relative z-60'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  
-            
-                    <UserMenu isLoggedIn={session !== null && session.userId !== undefined}>
-                      <Avatar className='size-8 cursor-pointer bg-neutral-800'>
-                        <AvatarFallback><User className='size-8' /></AvatarFallback>
-                      </Avatar>
-                    </UserMenu>
+                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} />
                 </div>
               )}
             </div>

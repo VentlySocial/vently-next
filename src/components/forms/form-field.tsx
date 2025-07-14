@@ -24,12 +24,12 @@ export function FormField({
   return (
     <div className={cn('space-y-2 w-full', className)}>
       {label && (
-        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+        <label className="text-sm text-neutral-400 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
-      <div className="relative">
+      <div className="relative pt-2">
         {children}
         {error && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">

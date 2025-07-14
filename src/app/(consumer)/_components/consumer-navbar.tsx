@@ -1,19 +1,21 @@
 'use client';
 
-import { UserMenu } from '../../../components/user-menu';
-import { Avatar, AvatarFallback } from '../../../components/ui/avatar';
 import { VentlyLogo } from '../../../components/vently-logo';
 import Link from 'next/link';
 import { SessionPayload } from '@/lib/session';
 import { VentlyButton } from '@/components/vently-button';
+
 import ConsumerNavBar from './consumer-navbar-events-selector';
-import { User } from 'lucide-react';
+import { UserDTO } from '@/dal/dto/user.dto';
+import { UserMenuButton } from '@/components/user-menu-button';
 
 export function ConsumerNavbar({
   session,
-  genres,
+  user,
+  genres
 }: {
   session?: SessionPayload;
+  user?: UserDTO;
   genres: string[];
 }) {
   return (
@@ -34,14 +36,7 @@ export function ConsumerNavbar({
                 <a href='https://about.vently.com/'>
                   <VentlyButton>About Vently</VentlyButton>
                 </a>
-                <UserMenu
-                  isLoggedIn={session !== null && session.userId !== undefined}>
-                  <Avatar className='size-10 cursor-pointer'>
-                    <AvatarFallback>
-                      <User className='size-4' />
-                    </AvatarFallback>
-                  </Avatar>
-                </UserMenu>
+                <UserMenuButton user={user} organizations={[]} showDashboardLink={true} />
               </div>
             )}
           </div>
