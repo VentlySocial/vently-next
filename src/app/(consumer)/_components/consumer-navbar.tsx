@@ -45,5 +45,5 @@ export function ConsumerNavbar({
         </div>
       </div>
     </div>
-  );ß
+  );
 }
