@@ -98,10 +98,10 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
             const user = await this.model.findOneAndUpdate(
                 { 
                     _id: toMongooseId(userId),
-                    'organization_memberships.organization_id': toMongooseId(organizationId)
+                    'organizations.organization_id': toMongooseId(organizationId)
                 },
                 { 
-                    $set: { 'organization_memberships.$.role': role }
+                    $set: { 'organizations.$.role': role }
                 },
                 { new: true }
             );
@@ -130,7 +130,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
                 toMongooseId(userId),
                 { 
                     $pull: { 
-                        organization_memberships: { 
+                        organizations: { 
                             organization_id: toMongooseId(organizationId) 
                         } 
                     } 

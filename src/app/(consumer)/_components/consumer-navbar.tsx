@@ -30,10 +30,10 @@ export function ConsumerNavbar({
             <ConsumerNavBar genres={genres} />
           </div>
 
-          <div className='flex items-center justify-end gap-4 relative z-60'>
+          <div className='flex items-center justify-end gap-4 z-60'>
             
               <div className='flex items-center gap-4'>
-                <a href='https://about.vently.com/'>
+                <a href='https://about.vently.com/' className='hidden md:block'>
                   <VentlyButton>About Vently</VentlyButton>
                 </a>
                 {session && (
@@ -45,5 +45,5 @@ export function ConsumerNavbar({
         </div>
       </div>
     </div>
-  );
+  );ß
 }
