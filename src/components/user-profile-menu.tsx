@@ -5,6 +5,7 @@ import { getImageUrl } from "@/lib/images";
 import { Separator } from "./ui/separator";
 import { OrganizationDTO } from "@/dal/dto/organization.dto";
 import Link from "next/link";
+import { logout } from "@/app/_actions/user-actions";
 
 export default function ProfileHeader({user}: {user: UserDTO}) {
 
@@ -87,6 +88,10 @@ export default function ProfileHeader({user}: {user: UserDTO}) {
 
 export function UserProfileMenu({children, user, currentOrganization, currentRole, organizations, showDashboardLink}: {children: React.ReactNode, user?: UserDTO, currentOrganization?: OrganizationDTO, currentRole?: string, organizations: OrganizationDTO[], showDashboardLink?: boolean}) {
 
+  const handleLogout = async () => {
+    await logout();
+  };
+
     return (
         
     <Popover>
@@ -99,9 +104,9 @@ export function UserProfileMenu({children, user, currentOrganization, currentRol
           </div>
           <div className="flex flex-col items-start ßgap-2">
             <div className="flex flex-col items-start gap-4">
-              <Link href="/profile">My profile</Link>
+              <Link href="/settings">My profile</Link>
               {showDashboardLink && <Link href="/events">Host dashboard</Link>}
-              <Link href="/profile">Sign out</Link>
+              <Link href="/" onClick={handleLogout}>Sign out</Link>
             </div>
 
           </div>

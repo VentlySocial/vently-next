@@ -10,8 +10,6 @@ export default async function middleware(req: NextRequest) {
   // 2. Check if the current route is protected or public
   const path = req.nextUrl.pathname
 
-  console.log(path)
-
   // Match /a/{path}
   if (path.startsWith('/a/')) {
     const aPath = path.substring(3); // remove '/a/'
@@ -46,6 +44,8 @@ export default async function middleware(req: NextRequest) {
         return path === route;
       });
  
+  console.log(path, isHostRoute, isUserRoute, isVentlyRoute)
+
   // 3. Decrypt the session from the cookie
   const session = await getSession()
  

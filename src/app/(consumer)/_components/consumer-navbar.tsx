@@ -31,14 +31,16 @@ export function ConsumerNavbar({
           </div>
 
           <div className='flex items-center justify-end gap-4 relative z-60'>
-            {session && (
+            
               <div className='flex items-center gap-4'>
                 <a href='https://about.vently.com/'>
                   <VentlyButton>About Vently</VentlyButton>
                 </a>
-                <UserMenuButton user={user} organizations={[]} showDashboardLink={true} />
+                {session && (
+                  <UserMenuButton user={user} organizations={[]} showDashboardLink={true} />
+                )}
               </div>
-            )}
+            
           </div>
         </div>
       </div>
