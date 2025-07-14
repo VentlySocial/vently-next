@@ -6,15 +6,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, User } from 'lucide-react';
 import { logout } from '../app/(host)/events/_actions/logoff';
 import Link from 'next/link';
+import { Separator } from '@radix-ui/react-select';
 
 export function UserMenu({
   isLoggedIn,
   children,
+  isVentlyAdmin,
+  isHost,
+  hasMultipleOrganizations,
 }: {
   isLoggedIn: boolean;
+  isVentlyAdmin: boolean;
+  isHost: boolean;
+  hasMultipleOrganizations: boolean;
   children: React.ReactNode;
 }) {
   const handleLogout = async () => {
@@ -22,23 +28,57 @@ export function UserMenu({
   };
 
   return (
+
+
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-30'>
+      <DropdownMenuContent align='end' className='w-56'>
         {isLoggedIn && (
           <>
-            <Link href='/host/profile'>
+            <Link href='/settings'>
               <DropdownMenuItem className='cursor-pointer'>
-                <User className='mr-2 size-4' />
-                <span>Profile</span>
+                Profile
               </DropdownMenuItem>
             </Link>
+
+            {isHost && (
+              <>
+                <Separator className='my-2 bg-neutral-800' />
+
+                <Link href='/host/settings'>
+                  <DropdownMenuItem className='cursor-pointer'>
+                    Organization Settings
+                  </DropdownMenuItem>
+                </Link>
+              </>
+            )}
+
+            {hasMultipleOrganizations && (
+              <>
+                <DropdownMenuItem className='cursor-pointer'>
+                  Switch Organization
+                </DropdownMenuItem>
+              </>
+            )}
+
+            {isVentlyAdmin && (
+              <>
+                <Separator className='my-2 bg-neutral-800' />
+
+                <Link href='/dev'>
+                  <DropdownMenuItem className='cursor-pointer'>
+                    Admin Pages
+                  </DropdownMenuItem>
+                </Link>
+              </>
+            )}
+
+            <Separator className='my-2 bg-neutral-800' />
 
             <DropdownMenuItem
               className='cursor-pointer text-red-400'
               onSelect={handleLogout}>
-              <LogOut className='mr-2 size-4 text-red-400' />
-              <span>Log out</span>
+              ßLog out
             </DropdownMenuItem>
           </>
         )}

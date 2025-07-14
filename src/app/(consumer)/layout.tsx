@@ -1,7 +1,10 @@
 import { ConsumerNavbar } from './_components/consumer-navbar';
 import { getSession } from '@/lib/session';
 import { Footer } from '../../components/footer';
+
 import { eventService } from '@/dal/services/event-service';
+import { userService } from '@/dal/services/user-service';
+import { redirect } from 'next/navigation';
 
 export default async function ConsumerLayout({
   children,
@@ -9,6 +12,10 @@ export default async function ConsumerLayout({
   children: React.ReactNode;
 }>) {
   const session = await getSession();
+
+  if (!session) redirect('/login')
+
+  const user = await userService.getUserById(session.userId)
 
   const genres = await eventService
     .getAllUpcomingActiveEvents()
@@ -25,7 +32,7 @@ export default async function ConsumerLayout({
   return (
     <div className='min-h-screen bg-neutral-950 flex flex-col'>
       <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px] flex-1'>
-        <ConsumerNavbar session={session || undefined} genres={genres} />
+        <ConsumerNavbar session={session || undefined} genres={genres} user={user || undefined} />
         <main className='bg-neutral-950 w-full flex-1'>{children}</main>
       </div>
       <Footer />
