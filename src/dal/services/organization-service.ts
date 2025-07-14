@@ -49,6 +49,30 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
     }
 
     /**
+     * Get an organization by its username
+     * @param username - The username of the organization to retrieve
+     * @returns The organization if found, null otherwise
+     */
+    async getOrganizationByUsername(username: string): Promise<OrganizationDTO | null> {
+        try {
+            return await this.findOne({ username });
+        } catch (error) {
+            console.error('Failed to get organization by username', error);
+            throw new ServiceError('Failed to get organization by username');
+        }
+    }
+
+    async checkUsernameAvailability(username: string): Promise<boolean> {
+        try {
+            const organization = await this.findOne({ username });
+            return organization ? false : true;
+        } catch (error) {
+            console.error('Failed to check username availability', error);
+            throw new ServiceError('Failed to check username availability');        
+        }
+    }
+
+    /**
      * Update an existing organization
      * @param organizationData - The organization data to update
      * @returns The updated organization

@@ -18,6 +18,7 @@ export interface UserDocument extends Document {
   first_name: string;
   last_name?: string;
   profile_photo_id?: string;
+  instagram?: string;
   date_created: Date;
   organizations: OrganizationMembershipDocument[];
   status: UserStatus;
@@ -53,7 +54,7 @@ const userSchema = new Schema<UserDocument, UserModelType>({
   last_name: { 
     type: String, 
     required: false,
-    minlength: 1,
+    minlength: 0,
     maxlength: 20,
     trim: true,
   },
@@ -61,6 +62,11 @@ const userSchema = new Schema<UserDocument, UserModelType>({
     type: String,
     required: false,
     default: null,
+  },
+  instagram: {
+    type: String,
+    required: false,
+    trim: true,
   },
   date_created: {
     type: Date,
@@ -96,6 +102,7 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
       email: user.email,
       last_name: user.last_name,
       profile_photo_id: user.profile_photo_id ?? undefined,
+      instagram: user.instagram,
       date_created: user.date_created,
       organizations: user.organizations.map(o => ({
         id: o._id?.toString(),
@@ -114,6 +121,7 @@ export const UserDTOToUserDocument = (userDTO: UserDTO): HydratedDocument<UserDo
     email: userDTO.email,
     last_name: userDTO.last_name,
     profile_photo_id: userDTO.profile_photo_id ?? null,
+    instagram: userDTO.instagram,
     date_created: userDTO.date_created,
     organizations: userDTO.organizations?.map(o => ({
       _id: toMongooseId(o.id),

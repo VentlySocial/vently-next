@@ -13,13 +13,30 @@ type OrganizationModelType = Model<OrganizationDocument>;
 export interface OrganizationDocument extends Document{
     _id: Types.ObjectId;
     name: string;
+    username: string;
     logo_url?: string;
+    bio?: string;
+    cover_image_id?: string;
     created_by_id?: Types.ObjectId;
     primary_location?: PhysicalLocationDocument;
     date_created: Date;
     status: OrganizationStatus;
     stripe_integration_settings?: StripeIntegrationSettingsDocument;
 }
+
+const stripeIntegrationSettingsSchema = new Schema<StripeIntegrationSettingsDocument>({
+    status: {
+        type: String,
+        required: true,
+        enum: Object.values(StripeIntegrationStatus),
+        default: StripeIntegrationStatus.UNKNOWN,
+    },
+    stripe_account_id: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+}, { _id: false });
 
 const organizationSchema = new Schema<OrganizationDocument, OrganizationModelType>({
     _id: {
@@ -34,7 +51,28 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         maxlength: 50,
         trim: true,
     },
+    username: {
+        type: String,
+        required: true,
+        minlength: 1,
+        maxlength: 15,
+        trim: true,
+        unique: true,
+    },
     logo_url: {
+        type: String,
+        required: false,
+        default: null,
+        trim: true,
+    },
+    bio: {
+        type: String,
+        required: false,
+        default: null,
+        maxlength: 500,
+        trim: true,
+    },
+    cover_image_id: {
         type: String,
         required: false,
         default: null,
@@ -62,17 +100,9 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         default: OrganizationStatus.UNKNOWN,
     },
     stripe_integration_settings: {
-        status: {
-            type: String,
-            required: true,
-            enum: Object.values(StripeIntegrationStatus),
-            default: StripeIntegrationStatus.UNKNOWN,
-        },
-        stripe_account_id: {
-            type: String,
-            required: true,
-            trim: true,
-        },
+        type: stripeIntegrationSettingsSchema,
+        required: false,
+        default: null,
     },
 }, { timestamps: true });
 
@@ -80,7 +110,10 @@ export const OrganizationDocumentToDTO = (organization: OrganizationDocument): O
     return {
         id: organization._id.toString(),
         name: organization.name,
+        username: organization.username,
         logo_url: organization.logo_url ?? undefined,
+        bio: organization.bio ?? undefined,
+        cover_image_id: organization.cover_image_id ?? undefined,
         created_by_id: organization.created_by_id?.toString(),
         primary_location: organization.primary_location ? {
             id: organization.primary_location._id.toString(),
@@ -104,7 +137,10 @@ export const OrganizationDTOToOrganizationDocument = (organizationDTO: Organizat
     return new OrganizationModel({
         _id: organizationDTO.id ? toMongooseId(organizationDTO.id) : undefined,
         name: organizationDTO.name,
+        username: organizationDTO.username,
         logo_url: organizationDTO.logo_url ?? undefined,
+        bio: organizationDTO.bio ?? undefined,
+        cover_image_id: organizationDTO.cover_image_id ?? undefined,
         created_by_id: organizationDTO.created_by_id ? toMongooseId(organizationDTO.created_by_id) : undefined,
         primary_location: organizationDTO.primary_location ? {
             _id: organizationDTO.primary_location.id ? toMongooseId(organizationDTO.primary_location.id) : undefined,

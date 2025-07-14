@@ -9,6 +9,7 @@ import { usePathname } from 'next/navigation';
 import { SessionPayload } from '@/lib/session';
 import { VentlyButton } from '@/components/vently-button';
 import ConsumerNavBar from './consumer-navbar';
+import { User } from 'lucide-react';
 import { isMvp } from '@/configs/client-flags';
 
 function NavItem({
@@ -46,8 +47,11 @@ export function Navbar({
     pathname.startsWith('/settings') ||
     pathname.startsWith('/host');
 
+const isLoginRoute = pathname.startsWith('/login');
+
   const isDiscoverRoute = pathname === '/' || pathname.startsWith('/e/');
 
+  if (!isLoginRoute) {
   return (
     <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
       <div className='w-full px-2'>
@@ -72,34 +76,28 @@ export function Navbar({
             </div>
           )}
 
-          {isProtectedRoute ? (
-            <div className='flex items-center gap-4 relative z-60'>
+            <div className='flex items-center justify-end gap-4 relative z-60'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  {!isProtectedRoute && (
-                    <Link href='/events'>
-                      {' '}
-                      <VentlyButton>Dashboard</VentlyButton>
-                    </Link>
-                  )}
-
-                    <UserMenu>
+                  
+                  { !isProtectedRoute && (
+              <a href='https://about.vently.com/'>
+                <VentlyButton>About Vently</VentlyButton>
+              </a>
+          )}
+                    <UserMenu isLoggedIn={session !== null && session.userId !== undefined}>
                       <Avatar className='size-10 cursor-pointer'>
-                        <AvatarFallback>U</AvatarFallback>
+                        <AvatarFallback><User className='size-4' /></AvatarFallback>
                       </Avatar>
                     </UserMenu>
                 </div>
               )}
             </div>
-          ) : (
-            <div className='items-center gap-4 hidden md:flex relative z-49'>
-              <a href='https://about.vently.com/'>
-                <VentlyButton>About Vently</VentlyButton>
-              </a>
-            </div>
-          )}
+
         </div>
       </div>
     </div>
-  );
+    );
+  }
+  return null;
 }

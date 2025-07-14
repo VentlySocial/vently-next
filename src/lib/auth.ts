@@ -5,6 +5,25 @@ import { organizationService } from "@/dal/services/organization-service"
 import { SessionPayload } from "./session"
 import { normalizePhoneNumber } from './phoneNumber'
 import { updateSessionWithPayload } from './session'
+import { UserStatus } from '@/dal/dto/user.dto'
+
+export async function doesUserExist(phoneNumber: string): Promise<boolean> {
+    const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber))
+    return user !== null
+}
+
+export async function createUser(phoneNumber: string): Promise<boolean> {
+    const user = await userService.createUser({
+        phone_number: normalizePhoneNumber(phoneNumber),
+        first_name: 'New',
+        last_name: 'User',
+        organizations: [],
+        date_created: new Date(),
+        status: UserStatus.ACTIVE
+    })
+    return user !== null
+}
+
 
 export async function getSessionPayloadForPhoneNumber(phoneNumber: string): Promise<SessionPayload | null> {
 

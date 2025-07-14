@@ -272,7 +272,7 @@ export abstract class BaseService<
      * @param data - The data to update the document with
      * @returns The updated document
      */
-    async update(id: string, data: B): Promise<B | null> {
+    async update(id: string, data: Partial<B>): Promise<B | null> {
         await this.ensureConnection();
         // Convert DTO to plain object for update
         const updateData = { ...data } as Record<string, unknown>;

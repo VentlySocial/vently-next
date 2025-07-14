@@ -46,6 +46,21 @@ export function Footer() {
             </Link>
           </nav>
 
+          <nav className="flex items-center space-x-6">
+            <Link 
+              href="/tickets" 
+              className="text-neutral-400 hover:text-white transition-colors duration-200"
+            >
+              My Tickets
+            </Link>
+            <Link 
+              href="/events" 
+              className="text-neutral-400 hover:text-white transition-colors duration-200"
+            >
+              Host Dashboard
+            </Link>
+          </nav>
+
           {/* Copyright */}
           <div className="text-neutral-500 text-sm">
             © {new Date().getFullYear()} Vently. All rights reserved.

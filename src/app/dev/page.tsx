@@ -123,6 +123,17 @@ export default async function DevPage() {
               <span className="font-medium text-gray-700">Organizations:</span>
               <span className="ml-2 text-gray-900">{session?.hostOrganizations?.length}</span>
             </div>
+            <div>
+              <span className="font-medium text-gray-700">Current Host Organization:</span>
+              <span className="ml-2 text-gray-900">{session?.currentHostOrganizationId}</span>
+            </div>
+            <div></div>
+            <div>
+              <span className="font-medium text-gray-700">Organizations:</span>
+              {session?.hostOrganizations.map((organization) => (
+                  <div key={organization.organization_id} className="ml-2 text-gray-900">{organization.organization_id} - {organization.role}</div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

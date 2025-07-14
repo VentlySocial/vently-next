@@ -40,6 +40,7 @@ export interface UserDTO extends BaseDTO {
     first_name: string;
     last_name?: string;
     profile_photo_id?: string;
+    instagram?: string;
     date_created: Date;
     organizations?: OrganizationMembership[];
     status: UserStatus;

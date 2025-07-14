@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface FormFieldProps {
@@ -10,6 +10,7 @@ interface FormFieldProps {
   className?: string
   label?: string
   required?: boolean
+  success?: boolean
 }
 
 export function FormField({ 
@@ -17,10 +18,11 @@ export function FormField({
   error, 
   className,
   label,
-  required = false 
+  required = false,
+  success = false
 }: FormFieldProps) {
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('space-y-2 w-full', className)}>
       {label && (
         <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
           {label}
@@ -39,6 +41,13 @@ export function FormField({
                   <div className="absolute top-full right-2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+        {success && (
+          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+            <div className="group relative">
+              <CheckCircle className="h-4 w-4 text-green-500" />
             </div>
           </div>
         )}

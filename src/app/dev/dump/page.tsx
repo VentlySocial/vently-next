@@ -5,17 +5,15 @@ import { userService } from "@/dal/services/user-service";
 import { organizationService } from "@/dal/services/organization-service";
 import { attendeeService } from "@/dal/services/attendee-service";
 import { transactionService } from "@/dal/services/transaction-service";
-import { mobilePushService } from "@/dal/services/mobile-push-service";
 
 export default async function DevDumpPage() {
-  try {
-    const [events, users, organizations, attendees, transactions, mobilePushTokens] = await Promise.all([
+  //try {
+    const [events, users, organizations, attendees, transactions] = await Promise.all([
       eventService.findAll(),
       userService.findAll(),
       organizationService.findAll(),
       attendeeService.findAll(),
       transactionService.findAll(),
-      mobilePushService.findAll(),
     ]);
 
     return (
@@ -57,17 +55,10 @@ export default async function DevDumpPage() {
               {JSON.stringify(transactions, null, 2)}
             </pre>
           </div>
-
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Mobile Push Tokens ({mobilePushTokens.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(mobilePushTokens, null, 2)}
-            </pre>
-          </div>
         </div>
       </div>
     );
-  } catch (error) {
+  /* catch (error) {
     return (
       <div className="flex flex-col gap-4">
         <h1 className="text-2xl font-bold text-red-500">Error Loading Data</h1>
@@ -76,6 +67,6 @@ export default async function DevDumpPage() {
         </pre>
       </div>
     );
-  }
+  }*/
 }
 
