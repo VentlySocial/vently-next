@@ -1,6 +1,6 @@
 'use client';
 
-import { VentlyLogo } from '../../../components/vently-logo';
+import { VentlyLogo } from '@/components/vently-logo';
 import Link from 'next/link';
 import { SessionPayload } from '@/lib/session';
 import { VentlyButton } from '@/components/vently-button';
