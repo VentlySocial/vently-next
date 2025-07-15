@@ -9,6 +9,7 @@ import { isMvp } from '@/configs/client-flags';
 import { UserMenuButton } from '@/components/user-menu-button';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
+import { useRouter } from 'next/navigation';
 
 export function HostNavbar({
   session,
@@ -25,6 +26,11 @@ export function HostNavbar({
 }) {
 
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    router.push('/');
+  };
  
   return (
     <div className='w-full'>
@@ -48,7 +54,7 @@ export function HostNavbar({
             <div className='flex items-center justify-end gap-4 relative'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} />
+                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
                 </div>
               )}
             </div>

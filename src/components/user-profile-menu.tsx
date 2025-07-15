@@ -7,7 +7,7 @@ import { getImageUrl } from '@/lib/images';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import Link from 'next/link';
 import { logout, switchOrg } from '@/app/_actions/user-actions';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { OrganizationSwitcherDialog } from './organization-switcher';
 import { useRouter } from 'next/navigation';
 
@@ -28,7 +28,7 @@ export default function ProfileHeader({ user }: { user: UserDTO }) {
 
 export function OrganizationHeader({
   organization,
-  role,
+  role
 }: {
   organization: OrganizationDTO;
   role: string;
@@ -71,6 +71,7 @@ export function UserProfileMenu({
   currentRole,
   organizations,
   showDashboardLink,
+  onLogout,
 }: {
   children: React.ReactNode;
   user?: UserDTO;
@@ -78,11 +79,18 @@ export function UserProfileMenu({
   currentRole?: string;
   organizations: OrganizationDTO[];
   showDashboardLink?: boolean;
+  onLogout: () => void;
 }) {
   const router = useRouter();
+  const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(currentOrganization);
+  const [valCurrentRole, setValCurrentRole] = useState<string | undefined>(currentRole);
+  const [valOrganizations, setValOrganizations] = useState<OrganizationDTO[]>(organizations);
+  const [valShowDashboardLink, setValShowDashboardLink] = useState<boolean>(showDashboardLink || false);
+  const [valUser, setValUser] = useState<UserDTO | undefined>(user);
+
 
   const [profileLinks, setProfileLinks] = useState<
-    { label: string; href: string }[]
+    { label: string; href: string, onClick?: () => void }[]
   >([]);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -93,12 +101,22 @@ export function UserProfileMenu({
     router.push('/events');
   };
 
+  const handleLogout = useCallback(async () => {
+    await logout();
+    setValUser(undefined);
+    setValCurrentOrganization(undefined);
+    setValCurrentRole(undefined);
+    setValOrganizations([]);
+    setValShowDashboardLink(false);
+    onLogout();
+  }, [onLogout]);
+
   useEffect(() => {
     const links = [];
 
-    if (user) {
+    if (valUser) {
       links.push({ label: 'My profile', href: '/settings' });
-      if (showDashboardLink) {
+      if (valShowDashboardLink) {
         links.push({ label: 'Host dashboard', href: '/events' });
       }
       links.push({ label: 'Sign out', href: '/', onClick: handleLogout });
@@ -106,34 +124,34 @@ export function UserProfileMenu({
       links.push({ label: 'Login / sign up', href: '/login' });
     }
     setProfileLinks(links);
-  }, [user, showDashboardLink]);
+  }, [valShowDashboardLink, handleLogout, valUser]);
 
   const getInitials = () => {
     if (
-      user?.first_name &&
-      user?.last_name &&
-      user?.first_name.length > 0 &&
-      user?.last_name.length > 0
+      valUser?.first_name &&
+      valUser?.last_name &&
+      valUser?.first_name.length > 0 &&
+      valUser?.last_name.length > 0
     ) {
-      return user.first_name.charAt(0) + user.last_name.charAt(0);
+      return valUser.first_name.charAt(0) + valUser.last_name.charAt(0);
     }
-    if (user?.first_name && user?.first_name.length > 1) {
-      return user.first_name.charAt(0) + user.first_name.charAt(1);
+    if (valUser?.first_name && valUser?.first_name.length > 1) {
+      return valUser.first_name.charAt(0) + valUser.first_name.charAt(1);
     }
-    if (user?.first_name && user?.first_name.length > 0) {
-      return user.first_name.charAt(0);
+    if (valUser?.first_name && valUser?.first_name.length > 0) {
+      return valUser.first_name.charAt(0);
     }
     return 'U';
   };
 
   const getOrgInitials = () => {
     if (
-      currentOrganization &&
-      currentOrganization.name &&
-      currentOrganization.name.length > 0
+      valCurrentOrganization &&
+      valCurrentOrganization.name &&
+      valCurrentOrganization.name.length > 0
     ) {
       return (
-        currentOrganization.name.charAt(0) + currentOrganization.name.charAt(1)
+        valCurrentOrganization.name.charAt(0) + valCurrentOrganization.name.charAt(1)
       );
     }
 
@@ -149,35 +167,31 @@ export function UserProfileMenu({
     return phoneNumber;
   };
 
-  const handleLogout = async () => {
-    await logout();
-  };
-
   return (
     <Popover>
       <PopoverTrigger>{children}</PopoverTrigger>
       <PopoverContent className='w-full bg-neutral-900 border-1 border-neutral-800 rounded-2xl'>
-        {user && (
+        {valUser && (
           <>
             <div className=''>
               <div className='flex items-center gap-4 mb-4'>
                 <Avatar>
                   <AvatarImage
                     src={
-                      user.profile_photo_id
-                        ? getImageUrl(user.profile_photo_id)
+                      valUser.profile_photo_id
+                        ? getImageUrl(valUser.profile_photo_id)
                         : undefined
                     }
-                    alt={user.first_name + ' ' + user.last_name}
+                    alt={valUser.first_name + ' ' + valUser.last_name}
                   />
                   <AvatarFallback>{getInitials().toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className='grid gap-0.5'>
                   <p className='font-medium text-foreground'>
-                    {user.first_name + ' ' + user.last_name}
+                    {valUser.first_name + ' ' + valUser.last_name}
                   </p>
                   <p className='text-sm text-muted-foreground'>
-                    {formatPhoneNumber(user.phone_number)}
+                    {formatPhoneNumber(valUser.phone_number)}
                   </p>
                 </div>
               </div>
@@ -185,6 +199,7 @@ export function UserProfileMenu({
                 <Link
                   key={link.label}
                   href={link.href}
+                  onClick={link.onClick}
                   className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
                   {link.label}
                 </Link>
@@ -196,11 +211,11 @@ export function UserProfileMenu({
                 <Avatar>
                   <AvatarImage
                     src={
-                      currentOrganization?.logo_url
-                        ? getImageUrl(currentOrganization.logo_url)
+                      valCurrentOrganization?.logo_url
+                        ? getImageUrl(valCurrentOrganization.logo_url)
                         : undefined
                     }
-                    alt={currentOrganization?.name}
+                    alt={valCurrentOrganization?.name}
                   />
                   <AvatarFallback>
                     {getOrgInitials().toUpperCase()}
@@ -208,9 +223,9 @@ export function UserProfileMenu({
                 </Avatar>
                 <div className='grid gap-0.5'>
                   <p className='font-medium text-foreground'>
-                    {currentOrganization?.name}
+                    {valCurrentOrganization?.name}
                   </p>
-                  <p className='text-sm text-muted-foreground'>{currentRole}</p>
+                  <p className='text-sm text-muted-foreground'>{valCurrentRole}</p>
                 </div>
               </div>
               <Link
@@ -221,8 +236,8 @@ export function UserProfileMenu({
               {organizations.length > 1 && (
                   <OrganizationSwitcherDialog
                     open={switcherOpen}
-                    organizations={organizations}
-                    selectedOrganizationId={currentOrganization?.id}
+                    organizations={valOrganizations}
+                    selectedOrganizationId={valCurrentOrganization?.id}
                     onSelect={handleOrganizationSelect}
                     onClose={() => setSwitcherOpen(false)}>
                     <div className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
@@ -231,7 +246,7 @@ export function UserProfileMenu({
                   </OrganizationSwitcherDialog>
               )}
               <Link
-                    href={'/login?newOrg=true'}
+                    href={'/login?newOrg=true&forHost=true'}
                     className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
                     Create organization
                   </Link>

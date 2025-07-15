@@ -16,7 +16,8 @@ import { LocationPicker } from '@/components/location-picker';
 import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
 import { VentlyButton } from '@/components/vently-button';
-import TeamPhotos from './team-photos';
+import OrgPhotos from './org-photos';
+import { CheckCircle } from 'lucide-react';
 
 export function GeneralSettingsTab({
   apiKey,
@@ -44,6 +45,7 @@ export function GeneralSettingsTab({
     organization.primary_location ?? null
   );
   const [bio, setBio] = useState(organization.bio);
+  const [success, setSuccess] = useState(false);
 
   const checkUsername = async (username: string) => {
     const response = await CheckUsernameAvailability(username);
@@ -96,6 +98,7 @@ export function GeneralSettingsTab({
         logo_url: photoId,
         cover_image_id: coverId,
       });
+      setSuccess(true);
     }
   };
 
@@ -143,7 +146,7 @@ export function GeneralSettingsTab({
                 </FormField>
               </div>
               <div className='flex flex-col col-span-1 sm:col-span-2'>
-                <TeamPhotos
+                <OrgPhotos
                   photoId={photoId}
                   setPhotoId={setPhotoId}
                   coverId={coverId}
@@ -192,6 +195,12 @@ export function GeneralSettingsTab({
               Save Changes
             </VentlyButton>
           </div>
+          {success && (
+            <div className='text-sm text-green-600 m-6 flex justify-end'>
+              <CheckCircle className='w-4 h-4 mr-2' />
+              Changes saved successfully
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

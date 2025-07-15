@@ -6,6 +6,7 @@ import { SessionPayload } from '@/lib/session';
 import { ArrowLeft } from 'lucide-react';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { UserMenuButton } from '@/components/user-menu-button';
+import { useRouter } from 'next/navigation';
 
 export function AdminNavbar({
   session,
@@ -14,6 +15,13 @@ export function AdminNavbar({
   session?: SessionPayload;
   user: UserDTO;
 }) {
+
+  const router = useRouter();
+
+  const handleLogout = () => {
+    router.push('/');
+  };
+
   return (
     <div className='bg-neutral-900 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
       <div className='w-full px-2'>
@@ -38,6 +46,7 @@ export function AdminNavbar({
                   user={user}
                   organizations={[]}
                   showDashboardLink={true}
+                  onLogout={handleLogout}
                 />
               </div>
             )}
