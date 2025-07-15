@@ -3,6 +3,12 @@ import { getSession } from '@/lib/session';
 import { config } from '@/configs/config';
 import { eventService } from '@/dal/services/event-service';
 import { EventFormContainer } from '../../_components/edit/event-form-container';
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Vently :: Edit Event",
+  description: "Edit event details as a host on Vently.",
+};
 
 export default async function EditEventPage({
   params,

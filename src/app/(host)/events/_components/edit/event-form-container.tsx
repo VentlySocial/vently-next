@@ -21,7 +21,7 @@ export function EventFormContainer({
 
   async function onSubmit(data: FormData) {
     const response = await submitEvent(data);
-    console.log(response)
+    console.log(response);
     if (response.success) {
       router.push('/events/' + response.data.id);
     }
@@ -33,10 +33,12 @@ export function EventFormContainer({
       formSchema={formSchema}
       defaultValues={eventFormProps.initialData}
       serverAction={onSubmit}>
-      <div className='w-full h-full space-y-6'>
-        <div className='w-full h-full space-y-6'>
-          <div className='flex flex-col lg:flex-row'>
-            <div className='order-2 w-full bg-black lg:order-1 lg:w-1/2 lg:bg-background lg:p-12'>
+      <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>
+        <div className='w-1/2 justify-center my-auto'>
+          <div className='w-full mx-auto'>
+            {/* Left content */}
+            {/* Sign-in form container */}
+            <div className='m-auto w-full space-y-6 gap-8'>
               <EventFormContent
                 apiKey={eventFormProps.apiKey}
                 apiMapsKey={eventFormProps.apiMapsKey}
@@ -44,8 +46,12 @@ export function EventFormContainer({
                 isEdit={eventFormProps.initialData.id ? true : false}
               />
             </div>
-            <UploadFlyer />
           </div>
+        </div>
+        <div className='w-1/2 justify-center my-auto'>
+          <div className='w-full mx-auto'>
+          <UploadFlyer />
+        </div>
         </div>
       </div>
     </ServerForm>

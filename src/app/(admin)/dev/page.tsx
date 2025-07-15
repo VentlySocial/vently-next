@@ -1,5 +1,11 @@
 import { getSession } from '@/lib/session'
 import Link from 'next/link'
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Vently :: Admin Dev Tools",
+  description: "Development and debugging tools for Vently administrators.",
+};
 
 export default async function DevPage() {
 
@@ -31,12 +37,6 @@ export default async function DevPage() {
       icon: '👥'
     },
     {
-      title: 'Environment',
-      description: 'Environment variables',
-      href: '/dev/vars',
-      icon: '🏢'
-    },
-    {
       title: 'Landings',
       description: 'Manage landing pages',
       href: '/dev/landings',
@@ -47,24 +47,6 @@ export default async function DevPage() {
         description: 'Manage users',
         href: '/dev/users',
         icon: '👤'
-      },
-      {
-        title: 'Transactions (TEST)',
-        description: 'Manage transactions',
-        href: '/dev/transactions',
-        icon: '�'
-      },
-      {
-        title: 'Purchases (TEST)',
-        description: 'Manage purchases',
-        href: '/dev/purchases',
-        icon: '🎫'
-      },
-      {
-        title: 'Mobile Push (TEST)',
-        description: 'Manage mobile push tokens',
-        href: '/dev/mobile-push',
-        icon: '�'
       },
   ]
 

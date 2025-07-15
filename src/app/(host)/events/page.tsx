@@ -1,9 +1,16 @@
-export const dynamic = 'force-dynamic'
+import { Metadata } from "next";
 import { getSession } from '@/lib/session';
 import DashboardContainer from './_components/dashboard-container';
 import { redirect } from 'next/navigation';
 import { eventService } from '@/dal/services';
 import { EventStatus } from '@/dal/dto/event.dto';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: "Vently :: Host Events Dashboard",
+  description: "View and manage your organization's events on Vently.",
+};
 
 export default async function DashboardPage() {
 

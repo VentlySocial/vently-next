@@ -11,16 +11,20 @@ export default async function AdminLayout({
 }>) {
   const session = await getSession();
 
-  if (!session) redirect('/login')
+  if (!session) redirect('/login');
 
-  const user = await userService.getUserById(session.userId)
+  const user = await userService.getUserById(session.userId);
 
-  if (!user) redirect('/login')
+  if (!user) redirect('/login');
 
   return (
     <div className='min-h-screen bg-neutral-950 flex flex-col'>
-      <div className='container mx-auto px-6 py-8 flex flex-col items-center w-full max-w-[1232px] flex-1'>
-        <AdminNavbar session={session || undefined} user={user} />
+      <div className='bg-neutral-900 w-full mb-4'>
+        <div className='container mx-auto px-6 py-0 mt-2 mb-1 flex flex-col items-center w-full max-w-[1232px] flex-1'>
+          <AdminNavbar session={session || undefined} user={user} />
+        </div>
+      </div>
+      <div className='container mx-auto px-6 py-0 flex mb-12 flex-col items-center w-full max-w-[1232px] flex-1'>
         <main className='bg-neutral-950 w-full flex-1'>{children}</main>
       </div>
       <Footer />

@@ -2,6 +2,12 @@ import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { config } from '@/configs/config';
 import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts';
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Vently :: AWS Identity",
+  description: "View AWS identity and credentials for the current session.",
+};
 
 export default async function AwsIdentityPage() {
   const session = await getSession();

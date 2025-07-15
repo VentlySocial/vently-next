@@ -7,9 +7,7 @@ import { useState } from 'react';
 import { UpdateProfile } from '../_actions/profile-actions';
 import { VentlyButton } from '@/components/vently-button';
 import { UserDTO } from '@/dal/dto/user.dto';
-import { VentlyImage } from '@/components/vently-image';
-import { UploadButton } from '@/components/upload-button';
-import { UserIcon } from 'lucide-react';
+import ProfilePhoto from './profile-photo';
 
 export function ConsumerProfileTab({ user }: { user: UserDTO }) {
   const [firstName, setFirstName] = useState(user.first_name);
@@ -25,10 +23,6 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
     return true;
   };
 
-  const onImageUploaded = (imageId: string) => {
-    setImageId(imageId);
-  };
-
   const handleSave = async () => {
     if (validateForm()) {
       await UpdateProfile(user.id!, firstName, lastName, instagram, imageId);
@@ -41,19 +35,7 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
           <div className='flex flex-row space-y-0'>
-            <div className='w-[200px] items-center justify-center flex flex-col flex-shrink-0 mr-6'>
-              {imageId && <VentlyImage id={imageId} width={150} height={150} />}
-              {!imageId && (
-                <div className="bg-neutral-800 rounded-full p-2">
-                  <UserIcon className='w-[150px] h-[150px] text-neutral-400' />
-                </div>
-              )}
-
-              <UploadButton
-                className='text-lg w-full'
-                onImageUpload={onImageUploaded}
-              />
-            </div>
+            <ProfilePhoto photoId={imageId} setPhotoId={setImageId} />
             <div className='flex-1'>
               <div className='space-y-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>

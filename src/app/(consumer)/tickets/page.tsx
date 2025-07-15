@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import Image from "next/image";
 import Link from "next/link";
+import { Metadata } from "next";
 
 interface Ticket {
   id: string;
@@ -41,6 +42,11 @@ function formatDate(dateString: string): string {
     minute: "2-digit",
   });
 }
+
+export const metadata: Metadata = {
+  title: "Vently :: My Tickets",
+  description: "View and manage your event tickets on Vently.",
+};
 
 export default async function TicketsPage() {
   const session = await getSession();
