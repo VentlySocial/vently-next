@@ -87,7 +87,7 @@ export function UserProfileMenu({
   const [valOrganizations, setValOrganizations] = useState<OrganizationDTO[]>(organizations);
   const [valShowDashboardLink, setValShowDashboardLink] = useState<boolean>(showDashboardLink || false);
   const [valUser, setValUser] = useState<UserDTO | undefined>(user);
-
+  const [open, setOpen] = useState(false);
 
   const [profileLinks, setProfileLinks] = useState<
     { label: string; href: string, onClick?: () => void }[]
@@ -168,7 +168,7 @@ export function UserProfileMenu({
   };
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger>{children}</PopoverTrigger>
       <PopoverContent className='w-full bg-neutral-900 border-1 border-neutral-800 rounded-2xl'>
         {valUser && (
@@ -199,7 +199,7 @@ export function UserProfileMenu({
                 <Link
                   key={link.label}
                   href={link.href}
-                  onClick={link.onClick}
+                  onClick={()=>{  if (link.onClick) { link.onClick(); setOpen(false); } }}
                   className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
                   {link.label}
                 </Link>
