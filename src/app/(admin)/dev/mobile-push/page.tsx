@@ -1,7 +1,13 @@
-export const dynamic = 'force-dynamic'
-
+import { Metadata } from "next";
 import { mobilePushService } from "@/dal/services/mobile-push-service";
 import { MobilePlatform } from "@/dal/dto/mobile-push.dto";
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: "Vently :: Mobile Push Test",
+  description: "Test and view mobile push notification tokens for Vently.",
+};
 
 export default async function MobilePushTestPage() {
   try {

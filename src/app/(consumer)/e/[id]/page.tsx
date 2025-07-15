@@ -3,11 +3,30 @@ export const dynamic = 'force-dynamic'
 import NotFound from '@/app/_not-found/page';
 import { eventService, organizationService } from '@/dal/services';
 import { ConsumerEventPageContainer } from './_components/consumer-event-page-container';
+import { Metadata } from "next";
 
 interface EventPageProps {
   params: Promise<{
     id: string;
   }>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  // Try to fetch event name for title
+  try {
+    const event = await (await import('@/dal/services')).eventService.getEventById(id);
+    if (event && event.name) {
+      return {
+        title: `Vently :: ${event.name}`,
+        description: event.description || 'Event details and tickets on Vently.',
+      };
+    }
+  } catch {}
+  return {
+    title: 'Vently :: Event Details',
+    description: 'Event details and tickets on Vently.',
+  };
 }
 
 export default async function EventPage({ params }: EventPageProps) {

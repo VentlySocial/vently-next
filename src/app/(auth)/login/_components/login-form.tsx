@@ -3,14 +3,13 @@
 import Image from 'next/image';
 import { VentlyLogo } from '@/components/vently-logo';
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { isLaunched } from '@/configs/client-flags';
 import {
 } from '@/app/(auth)/login/_actions/auth';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { LoginStepPhone } from './login-step-phone';
 import { LoginStepCode } from './login-step-code';
 import { LoginStepUserInfo } from './login-step-user-info';
@@ -20,22 +19,26 @@ import { LoginStepOrganization } from './login-step-organization';
 export function LoginForm({
   isLoggedIn,
   apiKey,
+  isForHost,
+  isForVently,
+  redirectPath,
   isVentlyAdmin,
+  isNewOrg,
 }: {
   isLoggedIn: boolean;
   apiKey: string;
+  isForHost: boolean;
+  isForVently: boolean;
+  redirectPath: string | undefined;
   isVentlyAdmin?: boolean;
+  isNewOrg?: boolean;
 }) {
-  const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect');
-  const isForHost = searchParams.get('forHost') === 'true' ? true : false;
-  const isForVently = searchParams.get('forVently') === 'true' ? true : false;
   const [phoneNumber, setPhoneNumber] = useState('');
   const router = useRouter();
 
   // Remove all submission logic from LoginForm
   // Only coordinate state and step transitions
-  const [step, setStep] = useState(isForHost && isLoggedIn ? 4 : 1);
+  const [step, setStep] = useState((isForHost && isLoggedIn) || isNewOrg ? 4 : 1);
 
   const [topText, setTopText] = useState('Welcome to Vently');
 
@@ -45,31 +48,35 @@ export function LoginForm({
   useEffect(() => {
     switch (step) {
       case 1:
-        setTopText('Enter your phone number to get started');
+        setTopText('Please enter your phone number below to get started.');
         break;
       case 2:
-        setTopText('Enter the code sent to your phone');
+        setTopText('Please enter the verification code sent to your phone below.');
         break;
       case 3:
-        setTopText('Enter your name and other information');
+        setTopText('We do not have an account associated with this phone number. Please enter your name and other information below.');
         break;
       case 4:
-        setTopText('Create an organization');
+        if (isNewOrg) {
+          setTopText('Please enter the organization details below.');
+        } else {
+          setTopText('It looks like you are not associated with any organizations. Please enter your organization information below.');
+        }
         break;
     }
-  }, [step]);
+  }, [step, isNewOrg]);
 
-  const redirectToDestination = () => {
+  const redirectToDestination = useCallback(() => {
     if (redirectPath) {
       setSendToUrl(redirectPath);
     } else {
       if (isForHost) {
         setSendToUrl('/events');
       } else {
-        setSendToUrl('/tickets');
+        setSendToUrl('/');
       }
     }
-  };
+  }, [isForHost, redirectPath]);
 
   useEffect(() => {
     console.log(sendToUrl);
@@ -78,6 +85,8 @@ export function LoginForm({
     }
   }, [sendToUrl, router]);
 
+
+  useEffect(() => {
   if (isLoggedIn && !isForHost) {
     redirectToDestination();
   }
@@ -89,9 +98,10 @@ export function LoginForm({
   if (isLoggedIn && isForHost && isLaunched()) {
     setStep(4)
   }
+}, [isLoggedIn, isForHost, isVentlyAdmin, isForVently, redirectToDestination]);
 
   return (
-    <div className='w-full flex mx-auto gap-8'>
+    <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>
       <div className='w-1/2 justify-center my-auto'>
         <div className='w-3/4 mx-auto'>
           {/* Left content */}
@@ -141,18 +151,18 @@ export function LoginForm({
             {/* Sign-in button */}
             <div className='mt-8 flex justify-center'>
               <Link href='/' className='text-sm text-muted-foreground'>
-                Cancel and go home...
+                Cancel...
               </Link>
             </div>
           </div>
         </div>
       </div>
-      <div className='w-1/2'>
+      <div className='w-1/2 relative rounded-2xl overflow-hidden'>
         <Image
           src='/sign-in-side.png'
           alt='Vently Product'
-          width={1337}
-          height={1800}
+          fill
+          className='opacity-80 object-cover'
         />
       </div>
     </div>

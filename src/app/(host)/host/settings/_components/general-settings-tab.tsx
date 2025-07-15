@@ -16,6 +16,8 @@ import { LocationPicker } from '@/components/location-picker';
 import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
 import { VentlyButton } from '@/components/vently-button';
+import OrgPhotos from './org-photos';
+import { CheckCircle } from 'lucide-react';
 
 export function GeneralSettingsTab({
   apiKey,
@@ -35,10 +37,15 @@ export function GeneralSettingsTab({
   );
   const [mapVisible, setMapVisible] = useState(true);
   const [username, setUsername] = useState(organization.username);
+  const [photoId, setPhotoId] = useState(organization.logo_url ?? undefined);
+  const [coverId, setCoverId] = useState(
+    organization.cover_image_id ?? undefined
+  );
   const [location, setLocation] = useState<PhysicalLocation | null>(
     organization.primary_location ?? null
   );
   const [bio, setBio] = useState(organization.bio);
+  const [success, setSuccess] = useState(false);
 
   const checkUsername = async (username: string) => {
     const response = await CheckUsernameAvailability(username);
@@ -88,13 +95,16 @@ export function GeneralSettingsTab({
         username: username,
         primary_location: location!,
         bio: bio,
+        logo_url: photoId,
+        cover_image_id: coverId,
       });
+      setSuccess(true);
     }
   };
 
   return (
     <div className='w-full'>
-      <h2 className='text-2xl mt-4 mb-4'>General Settings</h2>
+      <h2 className='text-2xl mt-4 mb-4'>Organization Profile</h2>
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
           <div className='space-y-4'>
@@ -135,6 +145,15 @@ export function GeneralSettingsTab({
                   />
                 </FormField>
               </div>
+              <div className='flex flex-col col-span-1 sm:col-span-2'>
+                <OrgPhotos
+                  photoId={photoId}
+                  setPhotoId={setPhotoId}
+                  coverId={coverId}
+                  setCoverId={setCoverId}
+                />
+              </div>
+
               <div className='col-span-1 sm:col-span-2 flex flex-col'>
                 <APIProvider apiKey={apiKey}>
                   <FormField label='Location'>
@@ -176,6 +195,12 @@ export function GeneralSettingsTab({
               Save Changes
             </VentlyButton>
           </div>
+          {success && (
+            <div className='text-sm text-green-600 m-6 flex justify-end'>
+              <CheckCircle className='w-4 h-4 mr-2' />
+              Changes saved successfully
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

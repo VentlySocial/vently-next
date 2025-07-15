@@ -51,6 +51,7 @@ export function LoginStepPhone({
           onChange={setPhoneNumber}
         />
       </div>
+      <p className='text-sm text-muted-foreground text-center'>Don&apos;t worry - we will NEVER send you messages without your permission.</p>
       {error && <p className='text-red-500'>{error}</p>}
       <VentlyButton
         type='button'

@@ -92,10 +92,20 @@ export async function updateSessionWithPayload(payload: SessionPayload) {
     cookieStore.delete(config.auth.cookieName)
   }
 
-  export async function resyncSession() {
+  export async function resyncSession(organizationId?: string) {
     const session = await getSession()
     if (session) {
-        const payload = await getSessionPayloadForPhoneNumber(session.phoneNumber)
+        const payload = await getSessionPayloadForPhoneNumber(session.phoneNumber, organizationId)
+        if (payload) {
+            await updateSessionWithPayload(payload)
+        }
+    }
+  }
+
+  export async function switchOrganization(organizationId: string) {
+    const session = await getSession()
+    if (session) {
+        const payload = await getSessionPayloadForPhoneNumber(session.phoneNumber, organizationId)
         if (payload) {
             await updateSessionWithPayload(payload)
         }

@@ -113,11 +113,11 @@ export function EventFormContent({
         </div>
         <div className='flex gap-4 md:col-span-3 items-center'>
           <div className='flex-shrink-0 flex items-center justify-center w-5 h-5'>
-            <Info className='h-5 w-5 text-muted-foreground' />
+            <Info className='h-5 w-5 text-muted-foreground invisible' />
           </div>
           <div className='flex-1 flex items-center'>
             <div className='flex flex-col gap-4 w-full w-full'>
-              <div className='text-sm text-muted-foreground'>
+              <div className='text-sm text-muted-foreground italic'>
                 Currently only events using third party ticketing platforms are allowed on Vently.
               </div>
             </div>

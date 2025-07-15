@@ -1,9 +1,11 @@
 "use server"
 
-import { deleteSession } from "@/lib/session"
-import { redirect } from "next/navigation"
+import { deleteSession, switchOrganization } from "@/lib/session"
 
 export async function logout() {
     await deleteSession()
-    redirect('/')
+  }
+
+  export async function switchOrg(organizationId: string) {
+    await switchOrganization(organizationId)
   }
