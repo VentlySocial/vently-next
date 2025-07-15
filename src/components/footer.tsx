@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { isLaunched } from '@/configs/client-flags';
+import { isLaunched, isMvp } from '@/configs/client-flags';
 
 export function Footer() {
   return (
@@ -44,16 +44,18 @@ export function Footer() {
           </nav>
           {isLaunched() && (
             <nav className='flex items-center space-x-6'>
-              <Link
+              { !isMvp() && <Link
                 href='/tickets'
                 className='text-neutral-400 hover:text-white transition-colors duration-200'>
                 My Tickets
               </Link>
-              <Link
+              }
+              { isLaunched() && <Link
                 href='/events'
                 className='text-neutral-400 hover:text-white transition-colors duration-200'>
                 Host Dashboard
               </Link>
+              }
             </nav>
           )}
           {/* Copyright */}

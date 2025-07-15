@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import { DevCreateUser } from '@/app/(admin)/dev/users/_components/dev-create-user';
 import { organizationService } from '@/dal/services/organization-service';
 import { userService } from '@/dal/services/user-service';
@@ -11,6 +12,11 @@ import {
 } from '@/components/ui/table';
 import { OrganizationRole } from '@/dal/dto/user.dto';
 import { RemoveButton } from '@/app/(admin)/dev/users/_components/remove-button';
+
+export const metadata: Metadata = {
+  title: "Vently :: Dev Users",
+  description: "Manage and view development users for Vently.",
+};
 
 export default async function DevUsersPage() {
   const ventlyOrg = await organizationService.getVentlyOrganization();

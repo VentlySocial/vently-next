@@ -2,12 +2,18 @@ import { VentlyButton } from '@/components/vently-button';
 import { databaseClient } from '@/infrastructure/mongodb/database-client';
 import { createMockDataAction } from './_actions/mock-data';
 import { Suspense } from 'react';
+import { Metadata } from "next";
 
 async function testMongoConnection(): Promise<boolean> {
   await databaseClient.connect();
   const isConnected = databaseClient.getIsConnected();
   return isConnected;
 }
+
+export const metadata: Metadata = {
+  title: "Vently :: MongoDB Connection Test",
+  description: "Test MongoDB connection and create mock data for Vently.",
+};
 
 export default async function MongoTestPage() {
   const isConnected = await testMongoConnection();

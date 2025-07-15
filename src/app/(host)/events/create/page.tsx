@@ -1,8 +1,15 @@
-export const dynamic = 'force-dynamic';
+import { Metadata } from "next";
 import 'server-only';
 
 import { EventFormContainer } from '../_components/edit/event-form-container';
 import { config } from '@/configs/config';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: "Vently :: Create Event",
+  description: "Create a new event as a host on Vently.",
+};
 
 export default function CreateEventPage() {
   return (

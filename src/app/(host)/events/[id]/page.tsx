@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic'
+import { Metadata } from "next";
 
 import {
   UnderlinedTabs,
@@ -14,6 +14,13 @@ import { Suspense } from 'react';
 import { isMvp } from '@/configs/client-flags';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: "Vently :: Manage Event",
+  description: "Manage event details, attendees, and more as a host on Vently.",
+};
 
 export default async function ManageEventPage({
   params,

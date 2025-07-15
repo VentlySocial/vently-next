@@ -43,12 +43,12 @@ export const UploadFlyer = () => {
   name="flyerImageId"
   render={({ field }) => (
     <div 
-    className={`items-center justify-center flex order-1 min-h-[60vh] w-full h-full rounded-b-2xl bg-zinc-900/80 p-6 lg:order-2 lg:w-1/2 lg:rounded-xl lg:p-12 bg-cover bg-center bg-no-repeat bg-blend-overlay`}
+    className={`h-[70vh] w-full 3/4 bg-cover bg-opacity-50`}
     style={{ backgroundImage: `url(${field.value ? getImageUrl(field.value) : "/create-event.jpg"})` }}>
   <div 
       className="flex h-full flex-col items-center justify-center space-y-4 text-center"
     >
-      <div className="flex h-full w-full flex-col items-center justify-center space-y-4 p-6">
+      <div className="flex flex-col items-center justify-center space-y-4 p-6 bg-black/90 rounded-lg ">
         <h2 className="text-3xl font-semibold text-white">Upload flyer</h2>
         <div className="flex flex-col items-center gap-2 lg:gap-4">
           

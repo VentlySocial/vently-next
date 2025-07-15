@@ -9,6 +9,7 @@ import { isMvp } from '@/configs/client-flags';
 import { UserMenuButton } from '@/components/user-menu-button';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
+import { useRouter } from 'next/navigation';
 
 export function HostNavbar({
   session,
@@ -25,9 +26,14 @@ export function HostNavbar({
 }) {
 
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    router.push('/');
+  };
  
   return (
-    <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
+    <div className='w-full'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
           <Link href='/' className='hidden md:block'>
@@ -45,10 +51,10 @@ export function HostNavbar({
               </Link>
             </div>
 
-            <div className='flex items-center justify-end gap-4 relative z-60'>
+            <div className='flex items-center justify-end gap-4 relative'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} />
+                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
                 </div>
               )}
             </div>

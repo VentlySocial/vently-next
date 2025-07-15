@@ -67,11 +67,11 @@ export function LoginStepCode({
         onComplete={(e) => {
           handleContinue(e);
         }}>
-        <InputOTPGroup className='w-full justify-between gap-8'>
+        <InputOTPGroup className='w-full justify-between gap-8 ml-12 mr-12'>
           {[0, 1, 2, 3, 4].map((idx) => (
             <InputOTPSlot
               key={idx}
-              className='flex-1 h-20 text-4xl text-white'
+              className='flex-1 h-10 text-xl text-white border-1 border-white/50'
               index={idx}
             />
           ))}
@@ -80,9 +80,9 @@ export function LoginStepCode({
       {error && <p className='text-red-500'>{error}</p>}
       <VentlyButton
         type='button'
-        className='w-[75%] mt-4 mx-auto'
+        className='w-[75%] mt-12 mx-auto'
         onClick={() => handleContinue()}
-        disabled={loading}>
+        disabled={loading || code.length !== 5}>
         Verify Code
       </VentlyButton>
     </div>

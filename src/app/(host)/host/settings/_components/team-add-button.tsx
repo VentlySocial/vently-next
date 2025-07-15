@@ -61,7 +61,7 @@ export function TeamAddButton({ organizationId }: { organizationId: string }) {
       </SheetTrigger>
       <SheetContent className='p-6'>
         <SheetHeader>
-          <SheetTitle>Create New User</SheetTitle>
+          <SheetTitle>Add Team Member</SheetTitle>
         </SheetHeader>
         <div className='space-y-2 flex flex-col gap-4'>
           <div className='flex flex-col gap-2'>
