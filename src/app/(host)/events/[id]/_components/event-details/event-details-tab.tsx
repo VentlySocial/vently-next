@@ -50,16 +50,18 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
       <Tabs defaultValue='tickets' className='w-full'>
         <TabsList className='m-4 mb-1'>
           <TabsTrigger value='tickets'>Tickets</TabsTrigger>
-          <TabsTrigger value='lineup'>Lineup</TabsTrigger>
+          { !isMvp() && <TabsTrigger value='lineup'>Lineup</TabsTrigger> }
           { !isMvp() && <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger> }
         </TabsList>
         <TabsContent value='tickets'>
           { !isMvp() && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} /> }
           { isMvp() && <ThirdPartyTicketing evt={evt} /> }
         </TabsContent>
-        <TabsContent value='lineup'>
-          <LineupTable items={evt.lineup ?? []} />
-        </TabsContent>
+        { !isMvp() && (
+          <TabsContent value='lineup'>
+            <LineupTable items={evt.lineup ?? []} />
+          </TabsContent>
+        )}
         { !isMvp() && (
           <TabsContent value='promo-codes'>
             <PromoCodesTable promoCodes={evt.promo_codes ?? []} ticketTiers={evt.ticket_tiers ?? []} />

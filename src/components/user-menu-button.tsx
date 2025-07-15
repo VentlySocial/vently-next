@@ -10,12 +10,14 @@ export function UserMenuButton({
   currentRole,
   organizations,
   showDashboardLink = false,
+  onLogout
 }: {
   user?: UserDTO;
   currentOrganization?: OrganizationDTO;
   currentRole?: string;
   organizations: OrganizationDTO[];
   showDashboardLink?: boolean;
+  onLogout: () => void;
 }) {
   const getInitials = () => {
     if (!user) return 'U';
@@ -43,6 +45,7 @@ export function UserMenuButton({
       currentRole={currentRole}
       organizations={organizations}
       showDashboardLink={showDashboardLink}
+      onLogout={onLogout}
       >
       <div className='bg-neutral-800 rounded-full p-2'>
         <Avatar className='cursor-pointer'>

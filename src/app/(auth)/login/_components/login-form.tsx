@@ -9,7 +9,7 @@ import {
 } from '@/app/(auth)/login/_actions/auth';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { LoginStepPhone } from './login-step-phone';
 import { LoginStepCode } from './login-step-code';
 import { LoginStepUserInfo } from './login-step-user-info';
@@ -66,7 +66,7 @@ export function LoginForm({
     }
   }, [step, isNewOrg]);
 
-  const redirectToDestination = () => {
+  const redirectToDestination = useCallback(() => {
     if (redirectPath) {
       setSendToUrl(redirectPath);
     } else {
@@ -76,7 +76,7 @@ export function LoginForm({
         setSendToUrl('/');
       }
     }
-  };
+  }, [isForHost, redirectPath]);
 
   useEffect(() => {
     console.log(sendToUrl);
@@ -85,6 +85,8 @@ export function LoginForm({
     }
   }, [sendToUrl, router]);
 
+
+  useEffect(() => {
   if (isLoggedIn && !isForHost) {
     redirectToDestination();
   }
@@ -96,6 +98,7 @@ export function LoginForm({
   if (isLoggedIn && isForHost && isLaunched()) {
     setStep(4)
   }
+}, [isLoggedIn, isForHost, isVentlyAdmin, isForVently, redirectToDestination]);
 
   return (
     <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>

@@ -14,9 +14,10 @@ interface ImageUploadProps {
   onImageUpload: (imageId: string, imageBlob: Blob) => void
   className?: string
   buttonText?: string
+  aspectRatio?: number
 }
 
-export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File' }: ImageUploadProps) {
+export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4 }: ImageUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
   const [crop, setCrop] = useState<Crop>();
@@ -70,7 +71,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       
       // Calculate crop dimensions to take full height while maintaining 3:4 aspect ratio
       const cropHeight = height;
-      const cropWidth = cropHeight * (3/4); // Maintain 3:4 aspect ratio
+      const cropWidth = cropHeight * aspectRatio; // Maintain 3:4 aspect ratio
       
       // Center the crop horizontally
       const x = Math.max(0, (width - cropWidth) / 2);
@@ -86,7 +87,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       setCrop(newCrop);
       setCompletedCrop(newCrop);
     }
-  }, [crop]); // Only recreate if crop changes
+  }, [crop, aspectRatio]); // Only recreate if crop changes
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {

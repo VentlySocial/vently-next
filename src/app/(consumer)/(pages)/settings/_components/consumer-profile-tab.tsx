@@ -8,11 +8,13 @@ import { UpdateProfile } from '../_actions/profile-actions';
 import { VentlyButton } from '@/components/vently-button';
 import { UserDTO } from '@/dal/dto/user.dto';
 import ProfilePhoto from './profile-photo';
+import { CheckCircle } from 'lucide-react';
 
 export function ConsumerProfileTab({ user }: { user: UserDTO }) {
   const [firstName, setFirstName] = useState(user.first_name);
   const [lastName, setLastName] = useState(user.last_name);
   const [instagram, setInstagram] = useState(user.instagram);
+  const [success, setSuccess] = useState(false);
 
   const [imageId, setImageId] = useState(user.profile_photo_id);
 
@@ -26,6 +28,7 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
   const handleSave = async () => {
     if (validateForm()) {
       await UpdateProfile(user.id!, firstName, lastName, instagram, imageId);
+      setSuccess(true);
     }
   };
 
@@ -83,7 +86,14 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
                 <VentlyButton onClick={handleSave} disabled={!validateForm()}>
                   Save Changes
                 </VentlyButton>
+               
               </div>
+              {success && (
+                  <div className='text-sm text-green-600 m-6 flex justify-end'>
+                    <CheckCircle className='w-4 h-4 mr-2' />
+                    Changes saved successfully
+                  </div>
+                )}
             </div>
           </div>
         </CardContent>
