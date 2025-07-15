@@ -44,8 +44,8 @@ export async function generateMetadata({
 }
 
 import { eventService } from '@/dal/services/event-service';
-import { ConsumerEventsGrid } from './(consumer)/_components/consumer-events-grid';
-import ConsumerEventLayout from './(consumer)/_components/consumer-event-layout';
+import { ConsumerEventsGrid } from './_components/consumer-events-grid';
+import ConsumerEventLayout from './_components/consumer-event-layout';
 
 export default async function HomePage() {
   const events = await eventService.getAllUpcomingActiveEvents();
