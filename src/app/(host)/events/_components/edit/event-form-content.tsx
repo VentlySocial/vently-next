@@ -108,7 +108,6 @@ export function EventFormContent({
             <div className='flex flex-col gap-4 w-full w-full'>
 
               <FormInput name='thirdPartyTicketUrl' placeholder='Third party ticketing url' />
-             
             </div>
           </div>
         </div>

@@ -44,8 +44,8 @@ export function UserMenuButton({
       organizations={organizations}
       showDashboardLink={showDashboardLink}
       >
-      <div className='bg-neutral-800 rounded-full p-2'>
-        <Avatar className='cursor-pointer'>
+      <div className='bg-neutral-800 rounded-full p-2 w-12 h-12 flex items-center justify-center'>
+        <Avatar className='cursor-pointer w-8 h-8'>
           <AvatarImage
             src={
               user?.profile_photo_id
