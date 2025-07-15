@@ -18,12 +18,12 @@ export async function SettingsContainer({ organization, mapApiKey }: { organizat
 
   return (
     <div className='w-full max-w-[1232px] space-y-6'>
-      <UnderlinedTabs defaultValue='general'>
+      <UnderlinedTabs defaultValue='profile'>
         <UnderlinedTabsList>
-          <UnderlinedTabsTrigger value='general'>General</UnderlinedTabsTrigger>
+          <UnderlinedTabsTrigger value='profile'>Profile</UnderlinedTabsTrigger>
           <UnderlinedTabsTrigger value='team'>Team</UnderlinedTabsTrigger>
         </UnderlinedTabsList>
-        <UnderlinedTabsContent value='general'>
+        <UnderlinedTabsContent value='profile'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
               <GeneralSettingsTab apiKey={mapApiKey} organization={organization} />

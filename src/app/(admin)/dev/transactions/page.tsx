@@ -1,7 +1,13 @@
+import { Metadata } from "next";
 export const dynamic = 'force-dynamic'
 
 import { transactionService } from "@/dal/services/transaction-service";
 import { TransactionStatus } from "@/dal/dto/transactions.dto";
+
+export const metadata: Metadata = {
+  title: "Vently :: Transactions Test",
+  description: "Test and view transaction data for Vently.",
+};
 
 export default async function TransactionsTestPage() {
   try {

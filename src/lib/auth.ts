@@ -25,7 +25,7 @@ export async function createUser(phoneNumber: string): Promise<boolean> {
 }
 
 
-export async function getSessionPayloadForPhoneNumber(phoneNumber: string): Promise<SessionPayload | null> {
+export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organizationId?: string): Promise<SessionPayload | null> {
 
     const sessionPayload: SessionPayload = {
         phoneNumber: phoneNumber,
@@ -41,7 +41,7 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string): Prom
         if (user.organizations && user.organizations.length > 0) {
             sessionPayload.hostOrganizations = user.organizations
 
-            sessionPayload.currentHostOrganizationId = user.organizations[0].organization_id
+            sessionPayload.currentHostOrganizationId = organizationId ?? user.organizations[0].organization_id
         
             const organization = await organizationService.getVentlyOrganization()
             if (organization) {

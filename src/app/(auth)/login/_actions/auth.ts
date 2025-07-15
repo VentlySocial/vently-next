@@ -124,7 +124,7 @@ export async function CreateOrganization(name: string, username: string, bio: st
 
     await userService.addOrganization(userId, organization.id!, OrganizationRole.OWNER);
 
-    await resyncSession();
+    await resyncSession(organization.id);
 
     return { success: organization !== null };
 }

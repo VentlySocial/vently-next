@@ -1,6 +1,6 @@
 export const clientFlags = {
     mvp: true,
-    launched: false
+    launched: true
 }
 
 export const isMvp = () => {

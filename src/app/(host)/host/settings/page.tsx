@@ -3,8 +3,14 @@ import { getSession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { SettingsContainer } from './_components/settings-container'
 import { config } from '@/configs/config'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Vently :: Organization Settings',
+};
 
 export default async function HostSettingsPage() {
+  
   const session = await getSession()
   if (!session || !session.currentHostOrganizationId) redirect('/login')
 

@@ -9,7 +9,7 @@ export function TeamTable({ users, organization }: { users: UserDTO[], organizat
     <div>
  <Table  className='text-white text-sm border-1 border-neutral-800'>
           <TableHeader>
-            <TableRow>
+            <TableRow className="bg-neutral-800 hover:bg-neutral-800">
               <TableHead>Name</TableHead>
               <TableHead>Phone</TableHead>
               <TableHead>Role</TableHead>
@@ -24,10 +24,11 @@ export function TeamTable({ users, organization }: { users: UserDTO[], organizat
                 </TableCell>
                 <TableCell>{user.phone_number}</TableCell>
                 <TableCell>
-                  <Badge variant={
+                  <Badge variant="secondary"
+                  className={
                     user.organizations?.find(
                       (o) => o.organization_id === organization.id
-                    )?.role === OrganizationRole.OWNER ? 'default' : 'secondary'
+                    )?.role === OrganizationRole.OWNER ? 'bg-blue-700' : 'bg-purple-700'
                   }>
                     {
                       user.organizations?.find(

@@ -1,10 +1,17 @@
-export const dynamic = 'force-dynamic'
+import { Metadata } from "next";
 
 import { eventService } from "@/dal/services/event-service";
 import { userService } from "@/dal/services/user-service";
 import { organizationService } from "@/dal/services/organization-service";
 import { attendeeService } from "@/dal/services/attendee-service";
 import { transactionService } from "@/dal/services/transaction-service";
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: "Vently :: MongoDB Data Dump",
+  description: "View and export MongoDB data for Vently development.",
+};
 
 export default async function DevDumpPage() {
   //try {

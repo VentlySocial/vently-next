@@ -19,14 +19,14 @@ export function ConsumerNavbar({
   genres: string[];
 }) {
   return (
-    <div className='bg-neutral-950 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
+    <div className='bg-neutral-900 w-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
           <Link href='/' className='hidden md:block'>
             <VentlyLogo isWhite={true} />
           </Link>
           <div
-            className={`fixed top-[20px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
+            className={`fixed top-[4px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
             <ConsumerNavBar genres={genres} />
           </div>
 

@@ -3,6 +3,12 @@ import { getSession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { ConsumerSettingsContainer } from './_components/consumer-settings-container'
 import { userService } from '@/dal/services/user-service'
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Vently :: Settings",
+  description: "Manage your Vently account settings and profile.",
+};
 
 export default async function ConsumerSettingsPage() {
   const session = await getSession()

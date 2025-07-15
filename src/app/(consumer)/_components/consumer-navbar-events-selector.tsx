@@ -26,7 +26,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
 
   return (
     <header className="p-4 w-full">
-      <nav className="mx-auto flex max-w-sm items-center justify-between rounded-full border border-zinc-600 bg-neutral-900 p-2 backdrop-blur-lg w-full">
+      <nav className="mx-auto flex max-w-sm items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full">
         <div className="flex items-center gap-1 w-full">
           <div className="flex items-center w-full gap-1">
             <Select value={genre} onValueChange={(value) => {
