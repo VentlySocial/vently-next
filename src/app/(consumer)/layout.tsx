@@ -1,6 +1,6 @@
-import { ConsumerNavbar } from '../_components/consumer-navbar';
+import { ConsumerNavbar } from './_components/consumer-navbar';
 import { getSession } from '@/lib/session';
-import { Footer } from '../../../components/footer';
+import { Footer } from '../../components/footer';
 
 import { userService } from '@/dal/services/user-service';
 import { UserDTO } from '@/dal/dto/user.dto';
