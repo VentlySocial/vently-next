@@ -46,20 +46,27 @@ export async function generateMetadata({
 import { eventService } from '@/dal/services/event-service';
 import { ConsumerEventsGrid } from './_components/consumer-events-grid';
 import ConsumerEventLayout from './_components/consumer-event-layout';
+import { SessionProvider } from '@/components/session-provider';
+import { getSession } from '@/lib/session';
+import { userService } from '@/dal/services/user-service';
 
 export default async function HomePage() {
+  const session = await getSession();
+  const user = session ? await userService.getUserById(session.userId) : null;
   const events = await eventService.getAllUpcomingActiveEvents();
   return (
-    <ConsumerEventLayout>
-      <div className='flex flex-col gap-6 items-center md:items-start'>
-        <h1 className='text-2xl py-6'>
-          <span className='font-bold'>Discover</span>{' '}
-          <span className='text-muted-foreground'>
-            the best nightlife events in SF
-          </span>
-        </h1>
-        <ConsumerEventsGrid events={events} />
-      </div>
-    </ConsumerEventLayout>
+    <SessionProvider initialSession={session} initialUser={user}>
+      <ConsumerEventLayout>
+        <div className='flex flex-col gap-6 items-center md:items-start'>
+          <h1 className='text-2xl py-6'>
+            <span className='font-bold'>Discover</span>{' '}
+            <span className='text-muted-foreground'>
+              the best nightlife events in SF
+            </span>
+          </h1>
+          <ConsumerEventsGrid events={events} />
+        </div>
+      </ConsumerEventLayout>
+    </SessionProvider>
   );
 }

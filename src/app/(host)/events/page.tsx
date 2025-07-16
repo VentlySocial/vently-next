@@ -25,8 +25,8 @@ export default async function DashboardPage() {
 
   const events = await eventService.getOrganizationEvents(session.currentHostOrganizationId)
 
-  const upcomingEvents = events.filter(event => event.event_times.start_date > new Date())
-  const pastEvents = events.filter(event => event.event_times.start_date < new Date())
+  const upcomingEvents = events.filter(event => event.event_times.start_date > new Date() && event.status !== EventStatus.DELETED)
+  const pastEvents = events.filter(event => event.event_times.start_date < new Date() && event.status !== EventStatus.DELETED)
   const drafts = events.filter(event => event.status === EventStatus.DRAFT)
 
   /*

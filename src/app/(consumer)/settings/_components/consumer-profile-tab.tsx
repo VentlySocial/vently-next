@@ -6,17 +6,29 @@ import { FormField } from '@/components/forms/form-field';
 import { useState } from 'react';
 import { UpdateProfile } from '../_actions/profile-actions';
 import { VentlyButton } from '@/components/vently-button';
-import { UserDTO } from '@/dal/dto/user.dto';
 import ProfilePhoto from './profile-photo';
-import { CheckCircle } from 'lucide-react';
+import { useSession } from '@/components/session-provider';
+import { useEffect } from 'react';
 
-export function ConsumerProfileTab({ user }: { user: UserDTO }) {
-  const [firstName, setFirstName] = useState(user.first_name);
-  const [lastName, setLastName] = useState(user.last_name);
-  const [instagram, setInstagram] = useState(user.instagram);
+export function ConsumerProfileTab() {
+  const { user, setUser } = useSession();
+
+
+  useEffect(() => {
+    if (user) {
+      setFirstName(user.first_name);
+      setLastName(user.last_name ?? '');
+      setInstagram(user.instagram ?? '');
+      setImageId(user.profile_photo_id ?? '');
+    }
+  }, [user]);
+  
+  const [firstName, setFirstName] = useState(user?.first_name ?? '');
+  const [lastName, setLastName] = useState(user?.last_name ?? '');
+  const [instagram, setInstagram] = useState(user?.instagram ?? '');
   const [success, setSuccess] = useState(false);
 
-  const [imageId, setImageId] = useState(user.profile_photo_id);
+  const [imageId, setImageId] = useState(user?.profile_photo_id ?? '');
 
   const validateForm = () => {
     if (firstName.length === 0) {
@@ -27,7 +39,14 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
 
   const handleSave = async () => {
     if (validateForm()) {
-      await UpdateProfile(user.id!, firstName, lastName, instagram, imageId);
+      await UpdateProfile(user!.id!, firstName, lastName, instagram, imageId);
+      setUser({
+        ...user!,
+        first_name: firstName,
+        last_name: lastName,
+        instagram: instagram,
+        profile_photo_id: imageId,
+      });
       setSuccess(true);
     }
   };
@@ -37,8 +56,10 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
       <h2 className='text-2xl mt-4 mb-4'>Profile</h2>
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
-          <div className='flex flex-row space-y-0'>
-            <ProfilePhoto photoId={imageId} setPhotoId={setImageId} />
+          <div className='flex flex-col sm:flex-row sm:space-x-8 space-y-6 sm:space-y-0'>
+            <div className='flex-shrink-0 flex justify-center sm:justify-start'>
+              <ProfilePhoto photoId={imageId} setPhotoId={(photoId) => setImageId(photoId ?? '')} />
+            </div>
             <div className='flex-1'>
               <div className='space-y-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
@@ -83,17 +104,10 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
                 </div>
               </div>
               <div className='flex justify-end mt-8'>
-                <VentlyButton onClick={handleSave} disabled={!validateForm()}>
+                <VentlyButton onClick={handleSave} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved' disabled={!validateForm()}>
                   Save Changes
                 </VentlyButton>
-               
               </div>
-              {success && (
-                  <div className='text-sm text-green-600 m-6 flex justify-end'>
-                    <CheckCircle className='w-4 h-4 mr-2' />
-                    Changes saved successfully
-                  </div>
-                )}
             </div>
           </div>
         </CardContent>

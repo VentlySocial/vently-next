@@ -18,8 +18,8 @@ export default function CreateEventPage() {
       apiMapsKey: config.googleMaps.mapsApiKey,
       initialData: {
         eventName: "",
-        eventDate: new Date(),
-        startTime: new Date(),
+        eventDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        startTime: new Date(new Date().setHours(20, 0, 0, 0)),
         eventDescription: "",
         flyerImageId: "",
         primaryColor: "#000000",

@@ -6,9 +6,8 @@ import {
 } from '@/components/underlined-tabs';
 import { Suspense } from 'react';
 import { ConsumerProfileTab } from './consumer-profile-tab';
-import { UserDTO } from '@/dal/dto/user.dto';
 
-export function ConsumerSettingsContainer({ user }: { user: UserDTO }) {
+export function ConsumerSettingsContainer() {
   return (
     <div className='w-full max-w-[1232px] space-y-6'>
       <UnderlinedTabs defaultValue='profile'>
@@ -18,7 +17,7 @@ export function ConsumerSettingsContainer({ user }: { user: UserDTO }) {
         <UnderlinedTabsContent value='profile'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
-              <ConsumerProfileTab user={user} />
+              <ConsumerProfileTab />
             </div>
           </Suspense>
         </UnderlinedTabsContent>
