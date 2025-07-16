@@ -34,6 +34,7 @@ export function GeneralSettingsTab() {
   const [usernameValid, setUsernameValid] = useState(false);
   const [usernameChecked, setUsernameChecked] = useState(false);
   const [username, setUsername] = useState(organization?.username ?? '');
+  const [isUploading, setIsUploading] = useState(false);
   const [photoId, setPhotoId] = useState(organization?.logo_url ?? undefined);
   const [coverId, setCoverId] = useState(
     organization?.cover_image_id ?? undefined
@@ -145,6 +146,7 @@ export function GeneralSettingsTab() {
                   setPhotoId={setPhotoId}
                   coverId={coverId}
                   setCoverId={setCoverId}
+                  onUploadingChanged={setIsUploading}
                 />
               </div>
 
@@ -164,7 +166,7 @@ export function GeneralSettingsTab() {
             </div>
           </div>
           <div className='flex justify-end mt-8'>
-            <VentlyButton onClick={handleSave} disabled={!validateForm()} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved'>
+            <VentlyButton onClick={handleSave} disabled={isUploading || !validateForm()} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved'>
               Save Changes
             </VentlyButton>
           </div>

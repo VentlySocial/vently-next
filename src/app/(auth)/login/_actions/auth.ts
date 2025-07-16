@@ -35,8 +35,6 @@ export async function SendVerificationCode(phoneNumber: string): Promise<SendCod
 
 export async function VerifyCode(phoneNumber: string, code: string): Promise<VerifyCodeResponse> {
 
-
-
     console.log("BYPASS AUTH: ", config.debug.bypassAuth)
     const response = config.debug.bypassAuth ? true : await verifyCode(normalizePhoneNumber(phoneNumber), code);
     if (response) {
@@ -65,8 +63,6 @@ export async function CheckUsernameAvailability(username: string): Promise<boole
 export async function UpdateUser(firstName: string, lastName: string, instagram: string, temporarySession: string): Promise<UpdateUserResponse> {
     const phoneNumber = await resolveTemporarySession(temporarySession)
     if (phoneNumber) {
-
-
         let photoUrl = undefined;
 
         if (instagram) {

@@ -3,19 +3,25 @@
 import * as React from 'react';
 import { VentlyImage } from '@/components/vently-image';
 import { ImageUpload } from '@/components/image-upload';
+import { useState } from 'react';
 
 export default function OrgPhotos({
   photoId,
   setPhotoId,
   coverId,
   setCoverId,
+  onUploadingChanged,
 }: {
   photoId?: string;
   setPhotoId: (photoId?: string) => void;
   coverId?: string;
   setCoverId: (coverId?: string) => void;
+  onUploadingChanged?: (isUploading: boolean) => void;
 }) {
   console.log(photoId, coverId);
+
+  const [profileImagePreview, setProfileImagePreview] = useState<string | undefined>(undefined)
+  const [coverImagePreview, setCoverImagePreview] = useState<string | undefined>(undefined)
 
   return (
     <div className='flex flex-col md:flex-row gap-2'>
@@ -24,9 +30,11 @@ export default function OrgPhotos({
         <div className="flex-1 w-full md:w-[200px] h-[200px] max-w-[200px] max-h-[200px] rounded-full relative bg-neutral-600 mb-2 mt-2">{photoId &&
           photoId !== '' &&
           photoId !== undefined &&
-          photoId !== null && <VentlyImage id={photoId} fill />}</div>
+          photoId !== null && <VentlyImage overrideUrl={profileImagePreview} id={photoId} fill />}</div>
         <ImageUpload
+          onUploadingChanged={onUploadingChanged}
           onImageUpload={(id) => setPhotoId(id)}
+          onImagePreviewReady={(imagePreview) => setProfileImagePreview(imagePreview)}
           aspectRatio={1}></ImageUpload>
       </div>
       <div className='w-full md:w-1/2 gap-2'>
@@ -34,10 +42,12 @@ export default function OrgPhotos({
         <div className="w-[300px] h-[100px] max-w-[600px] max-h-[200px] rounded-lg relative bg-neutral-600 mb-2 mt-2"> {coverId &&
           coverId !== '' &&
           coverId !== undefined &&
-          coverId !== null && <VentlyImage id={coverId} fill />}</div>
+          coverId !== null && <VentlyImage overrideUrl={coverImagePreview} id={coverId} fill />}</div>
         <div className='items-center justify-center w-full'>
           <ImageUpload
+            onUploadingChanged={onUploadingChanged}
             onImageUpload={(id) => setCoverId(id)}
+            onImagePreviewReady={(imagePreview) => setCoverImagePreview(imagePreview)}
             aspectRatio={3 / 1}></ImageUpload>
         </div>
       </div>

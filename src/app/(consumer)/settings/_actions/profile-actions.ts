@@ -6,7 +6,7 @@ import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/inst
 
 export async function UpdateProfile(id: string, firstName: string, lastName?: string, instagram?: string, profilePhotoId?: string): Promise<void> {
 
-    if (instagram) {
+    if (instagram && !profilePhotoId) {
         console.log("downloading instagram profile photo", instagram)
         const instagramProfilePhotoUrl = await downloadAndUploadInstagramProfilePhoto(instagram)
         console.log("instagram profile photo url", instagramProfilePhotoUrl)
