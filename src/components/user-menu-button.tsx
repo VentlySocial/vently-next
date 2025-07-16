@@ -47,7 +47,7 @@ export function UserMenuButton({
       onLogout={onLogout}
       >
       <div className='bg-purple-500 rounded-full'>
-        <Avatar className='cursor-pointer w-15 h-15'>
+        <Avatar className='cursor-pointer w-[24px] h-[24px]'>
           <AvatarImage
             src={
               user?.profile_photo_id
@@ -57,7 +57,7 @@ export function UserMenuButton({
             width={24}
             height={24}
           />
-          <AvatarFallback><div className="w-full h-full rounded bg-purple-500 flex items-center justify-center">{getInitials().toUpperCase()}</div></AvatarFallback>
+          <AvatarFallback><div className="w-[24px] h-[24px] rounded-full bg-purple-500 flex items-center justify-center">{getInitials().toUpperCase()}</div></AvatarFallback>
         </Avatar>
       </div>
     </UserProfileMenu>
