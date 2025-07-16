@@ -138,7 +138,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
                 end_date: endDateTime,
                 timezone: "America/Los_Angeles"
             },
-            status: EventStatus.ACTIVE,
+            status: EventStatus.DRAFT,
             geo_area_name: "San Francisco",
             location: validatedFields.data.location,
             ticket_tiers: [],
@@ -150,7 +150,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             event_series_parent_id: undefined,
             is_scrapped: false,
             created_by_id: session?.userId || "",
-            featured: false,
+            featured: true,
             primary_color: validatedFields.data.primaryColor,
             third_party_ticketing_details: {
                 event_page_url: validatedFields.data.thirdPartyTicketUrl
