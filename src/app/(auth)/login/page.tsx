@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { LoginForm } from "./_components/login-form";
 import { getSession } from "@/lib/session";
 import { Suspense } from 'react';
-import { config } from "@/configs/config";
 
 export const dynamic = 'force-dynamic'; 
 
@@ -29,7 +28,7 @@ const {forHost, redirect, forVently, newOrg} = await searchParams;
 
   return (
         <Suspense>
-          <LoginForm isLoggedIn={session !== null && session.userId !== undefined} isForHost={isForHost} isForVently={isForVently} redirectPath={redirectPath} isVentlyAdmin={session?.isVentlyAdmin} isNewOrg={isNewOrg} apiKey={config.googleMaps.mapsApiKey} />
+          <LoginForm isLoggedIn={session !== null && session.userId !== undefined} isForHost={isForHost} isForVently={isForVently} redirectPath={redirectPath} isVentlyAdmin={session?.isVentlyAdmin} isNewOrg={isNewOrg} />
         </Suspense>
   );
 }

@@ -10,6 +10,7 @@ interface VentlyImageProps {
   fill?: boolean
   keepAspectRatio?: boolean
   width?: number
+  overrideUrl?: string
   height?: number
 }
 
@@ -31,14 +32,19 @@ export function VentlyImage({
   fill = false,
   keepAspectRatio = true,
   width,
-  height
+  height,
+  overrideUrl
 }: VentlyImageProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    const imageUrl = getImageUrl(id)
-    setImageUrl(imageUrl)
-  }, [id])
+    if (overrideUrl) {
+      setImageUrl(overrideUrl)
+    } else if (id && id !== '') {
+      const imageUrl = getImageUrl(id)
+      setImageUrl(imageUrl)
+    }
+  }, [id, overrideUrl])
 
   if (!imageUrl) {
     return <Skeleton className='w-full h-auto' />
@@ -60,7 +66,7 @@ export function VentlyImage({
 
   return (
     <Image
-      src={imageUrl}
+      src={overrideUrl ?? imageUrl}
       alt={alt || 'Vently Image'}
       className={className}
       priority={priority}

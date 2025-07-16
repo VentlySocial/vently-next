@@ -15,9 +15,11 @@ interface ImageUploadProps {
   className?: string
   buttonText?: string
   aspectRatio?: number
+  onImagePreviewReady?: (imagePreview: string) => void
+  onUploadingChanged?: (isUploading: boolean) => void
 }
 
-export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4 }: ImageUploadProps) {
+export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4, onUploadingChanged, onImagePreviewReady }: ImageUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
   const [crop, setCrop] = useState<Crop>();
@@ -29,6 +31,13 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
+  useEffect(() => {
+    onUploadingChanged?.(isUploading)
+  }, [isUploading, onUploadingChanged])
+
+  useEffect(()=> {
+    onImagePreviewReady?.(imagePreview)
+  })
 
   const getUploadUrl = async (fileName: string, contentType: string, fileSize: number) => {
     const response = await fetch('/api/images', {
@@ -92,7 +101,6 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSelectedFile(e.target.files[0]);
-      setImagePreview(URL.createObjectURL(e.target.files[0]));
       setIsCropDialogOpen(true);
       // Reset the input value to allow re-selecting the same file
       if (e.target) {
@@ -157,8 +165,11 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         selectedFile.size
       );
 
+      setIsUploading(true);
+      setImagePreview(URL.createObjectURL(selectedFile));
       const id = await uploadToS3(selectedFile, uploadData);
       onImageUpload(id, selectedFile);
+      setIsUploading(false);
 
       setIsCropDialogOpen(false);
       setSelectedFile(null);
@@ -187,10 +198,11 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
           e.preventDefault()
           fileInputRef.current?.click()
         }}
+        disabled={isUploading}
         variant="outline"
         className="flex items-center gap-2"
       >
-        {buttonText}
+        {isUploading ? 'Uploading...' : buttonText}
       </Button>
 
       <Dialog 

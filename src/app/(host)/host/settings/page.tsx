@@ -2,7 +2,6 @@ import { organizationService } from '@/dal/services/organization-service'
 import { getSession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { SettingsContainer } from './_components/settings-container'
-import { config } from '@/configs/config'
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -21,7 +20,7 @@ export default async function HostSettingsPage() {
   return (
     <main className="flex flex-col items-center w-full max-w-[1232px] mx-auto py-10 px-4">
       <section className="flex flex-col items-start w-full gap-6">
-        <SettingsContainer organization={organization} mapApiKey={config.googleMaps.apiKey} />
+        <SettingsContainer organization={organization} />
       </section>
     </main>
   )

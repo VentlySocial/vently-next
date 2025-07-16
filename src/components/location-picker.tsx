@@ -45,6 +45,8 @@ const LocationPicker = ({
     const zip_code = getComponent('postal_code');
     const name = result?.name || '';
 
+
+    
     return {
       name,
       address,

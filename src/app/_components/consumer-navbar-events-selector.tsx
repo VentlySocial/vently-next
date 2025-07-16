@@ -13,6 +13,7 @@ import { useSearchParams } from "next/navigation"
 import { UserMenuButton } from "@/components/user-menu-button"
 import { VentlyButton } from "@/components/vently-button"
 import { isLaunched } from "@/configs/client-flags"
+import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/components/session-provider"
 
@@ -35,7 +36,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
 
   return (
     <header className="p-4 w-full">
-      <nav className={`mx-auto flex ${ session ? 'max-w-md' : 'max-w-md'} items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full`}>
+      <nav className={`mx-auto flex ${ session ? 'max-w-lg' : 'max-w-md'} items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full`}>
         <div className="flex items-center gap-1 w-full">
         <div className="flex items-center gap-1 p-2">
             {session && (
@@ -81,7 +82,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
             </Select>
             { isLaunched() && (
             <VentlyButton onClick={handleAddEvent} className="rounded-full">
-              Add Event
+              <div className="flex items-center gap-2"><Plus className="size-4"/> Event</div>
             </VentlyButton>)}
             
           </div>
