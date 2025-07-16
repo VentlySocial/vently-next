@@ -40,9 +40,9 @@ export function UserMenuButton({
       showDashboardLink={showDashboardLink}
       onLogout={onLogout}
       >
-      <div className='bg-purple-500 rounded-full'>
+      <div className='bg-purple-500 rounded-full w-[32px] h-[32px]'>
         <Avatar className='cursor-pointer w-[32px] h-[32px]'>
-          <AvatarImage className='rounded-full'
+          <AvatarImage className='rounded-full w-[32px] h-[32px]'
             src={
               user?.profile_photo_id
                 ? getImageUrl(user?.profile_photo_id)
@@ -51,7 +51,7 @@ export function UserMenuButton({
             width={32}
             height={32}
           />
-          <AvatarFallback><div className="w-[24px] h-[24px] rounded-full bg-purple-500 flex items-center justify-center">{getInitials().toUpperCase()}</div></AvatarFallback>
+          <AvatarFallback><div className="w-[32px] h-[32px] rounded-full bg-purple-500 flex items-center justify-center">{getInitials().toUpperCase()}</div></AvatarFallback>
         </Avatar>
       </div>
     </UserProfileMenu>
