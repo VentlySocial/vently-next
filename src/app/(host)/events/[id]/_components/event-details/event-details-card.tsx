@@ -7,10 +7,8 @@ import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import {
   Calendar,
   MoreVertical,
-  ShareIcon,
   Pen,
   TrashIcon,
-  CopyIcon,
   MapPin,
   ChevronDown,
 } from 'lucide-react';
@@ -30,10 +28,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/images';
+import { useRouter } from 'next/navigation';
+import { deleteEvent } from '../../_actions/event-actions';
 
 interface EventDetailsCardProps {
   id: string;
@@ -50,7 +49,8 @@ interface EventDetailsCardProps {
 }
 
 interface DeleteEventDialogProps {
-  children: React.ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onConfirm?: () => void;
 }
 
@@ -79,25 +79,15 @@ function EventTitle({ name }: { name: string }) {
   );
 }
 
-function MoreMenu({ children }: { children: React.ReactNode }) {
+function MoreMenu({ children, onOpenChange }: { children: React.ReactNode, onOpenChange: (open: boolean) => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-50'>
-        <DropdownMenuItem className='cursor-pointer'>
-          <ShareIcon className='mr-2 size-4' />
-          <span>Share Event</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem className='cursor-pointer'>
-          <CopyIcon className='mr-2 size-4' />
-          <span>Duplicate Event</span>
-        </DropdownMenuItem>
-        <DeleteEventDialog>
-          <DropdownMenuItem className='cursor-pointer text-red-400'>
+      <DropdownMenuContent>
+          <DropdownMenuItem className='cursor-pointer text-red-400' onClick={() => onOpenChange(true)}>
             <TrashIcon className='mr-2 size-4 text-red-400' />
             <span>Delete Event</span>
           </DropdownMenuItem>
-        </DeleteEventDialog>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -116,10 +106,9 @@ function EditButton({ id }: { id: string }) {
   );
 }
 
-function DeleteEventDialog({ children, onConfirm }: DeleteEventDialogProps) {
+function DeleteEventDialog({ open, onOpenChange, onConfirm }: DeleteEventDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className='bg-neutral-950 border-[rgba(255,255,255,0.01)] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] rounded-[10px] max-w-md'>
         <AlertDialogHeader className='space-y-2'>
           <AlertDialogTitle className="font-['Geist:SemiBold',_sans-serif] font-semibold text-[18px] text-red-400 leading-[28px]">
@@ -152,13 +141,17 @@ function DeleteEventDialog({ children, onConfirm }: DeleteEventDialogProps) {
   );
 }
 
-function MoreOptionsButton() {
+function MoreOptionsButton({onDelete}: {onDelete: () => void}) {
+  const [open, setOpen] = React.useState(false);
   return (
-    <MoreMenu>
+    <>
+    <MoreMenu onOpenChange={setOpen}>
       <button className='relative shrink-0 size-6 text-neutral-50 hover:text-neutral-300'>
         <MoreVertical className='size-full' />
       </button>
     </MoreMenu>
+    <DeleteEventDialog open={open} onOpenChange={setOpen} onConfirm={onDelete} />
+    </>
   );
 }
 
@@ -292,6 +285,14 @@ export default function EventDetailsCard({
   status,
   location,
 }: EventDetailsCardProps) {
+
+  const router = useRouter();
+
+  const handleDelete = async () => {
+    await deleteEvent(id);
+    router.push('/events');
+  }
+
   return (
     <div
       className='bg-neutral-900 relative rounded-2xl size-full w-full mx-auto border-1 border-neutral-800 p-2'
@@ -319,7 +320,7 @@ export default function EventDetailsCard({
                           <div className='opacity-60 relative shrink-0'>
                             <div className='box-border content-stretch flex flex-row items-center justify-start p-0 relative gap-2'>
                               <EditButton id={id} />
-                              <MoreOptionsButton />
+                              <MoreOptionsButton onDelete={handleDelete} />
                             </div>
                           </div>
                         </div>
