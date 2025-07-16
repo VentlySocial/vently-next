@@ -21,7 +21,7 @@ export const formSchema = z.object({
     , { message: "Location is required" }),
     eventDescription: z.string()
         .min(1, { message: "Event description is required" })
-        .max(500, { message: "Event description must be less than 500 characters" })
+        .max(5000, { message: "Event description must be less than 500 characters" })
         .transform(sanitizeText),
     flyerImageId: z.string()
         .min(1, { message: "Flyer image is required" }),
