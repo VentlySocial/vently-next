@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 
 export function FormDatePicker<T extends FieldValues>(props: UseControllerProps<T> & {
   className?: string
+  placeholder?: string
   icon?: React.ReactNode
   includeLabel?: boolean
 }) {
@@ -34,6 +35,7 @@ export function FormDatePicker<T extends FieldValues>(props: UseControllerProps<
             date={field.value} 
             setDate={field.onChange} 
             className="w-full"
+            placeholder={props.placeholder}
             buttonClassName={cn(
               fieldState.error && '!border-destructive focus-visible:!border-destructive focus-visible:!ring-destructive/50',
               className

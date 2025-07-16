@@ -113,10 +113,10 @@ export function LoginStepUserInfo({
             onCheckedChange={(checked) => setTerms(checked === true)}
             className='h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary'
           />
-          <label htmlFor='terms' className='text-sm text-muted-foreground'>
+          <label htmlFor='terms' className='text-sm text-muted-foreground' onClick={() => setTerms(!terms)}>
             I agree to the{' '}
-            <Link href='/terms'>terms and conditions</Link> and{' '}
-            <Link href='/privacy'>privacy policy</Link>.{' '}
+            <Link target='_blank' href='/terms'>terms and conditions</Link> and{' '}
+            <Link target='_blank' href='/privacy'>privacy policy</Link>.{' '}
             <span className='text-red-500 ml-1'>*</span>
           </label>
         </div>

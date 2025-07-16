@@ -42,6 +42,7 @@ export function EventFormContent({
           <div className='flex-1 min-w-0'>
             <FormDatePicker
               name='eventDate'
+              placeholder='Event Date'
               icon={
                 <Calendar className='h-5 w-5 flex-shrink-0 text-muted-foreground' />
               }
@@ -63,14 +64,14 @@ export function EventFormContent({
           <div className='flex-1 flex items-center'>
             <FormTimePicker
               name='startTime'
-              placeholder='Start'
+              placeholder='Start time'
               className='w-full'
             />
           </div>
           <div className='flex-1'>
             <FormTimePicker
               name='endTime'
-              placeholder='End'
+              placeholder='End time'
               className='w-full'
             />
           </div>
@@ -102,6 +103,7 @@ export function EventFormContent({
         <FormTextareaWithIcon
           name='eventDescription'
           rows={3}
+          placeholder='Event Description'
           icon={<TextIcon className='h-5 w-5 text-muted-foreground' />}
         />
         <div className='flex gap-4 md:col-span-3 items-center'>
