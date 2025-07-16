@@ -84,11 +84,11 @@ export function EventFormContent({
           {/* Map Preview */}
           <VentlyMap
             props={{
-              lat: form.watch('location')?.coordinates.latitude || 360,
-              long: form.watch('location')?.coordinates.longitude || 360,
+              lat: form.watch('location')?.coordinates?.latitude || 360,
+              long: form.watch('location')?.coordinates?.longitude || 360,
               visible:
-                form.watch('location')?.coordinates.latitude &&
-                form.watch('location')?.coordinates.longitude
+                form.watch('location')?.coordinates?.latitude &&
+                form.watch('location')?.coordinates?.longitude
                   ? true
                   : false,
             }}
@@ -105,7 +105,7 @@ export function EventFormContent({
             <Ticket className='h-5 w-5 text-muted-foreground' />
           </div>
           <div className='flex-1 flex items-center'>
-            <div className='flex flex-col gap-4 w-full w-full'>
+            <div className='flex flex-col gap-4 w-full'>
 
               <FormInput name='thirdPartyTicketUrl' placeholder='Third party ticketing url' />
             </div>
@@ -116,7 +116,7 @@ export function EventFormContent({
             <Info className='h-5 w-5 text-muted-foreground invisible' />
           </div>
           <div className='flex-1 flex items-center'>
-            <div className='flex flex-col gap-4 w-full w-full'>
+            <div className='flex flex-col gap-4 w-full'>
               <div className='text-sm text-muted-foreground italic'>
                 Currently only events using third party ticketing platforms are allowed on Vently.
               </div>
@@ -128,6 +128,8 @@ export function EventFormContent({
         type='submit'
         disabled={isSubmitting}
         onClick={() => {
+          console.log('submit');
+          console.log(form.getValues());
           form.handleSubmit((data) => {
             console.log('submit');
             console.log(data);
