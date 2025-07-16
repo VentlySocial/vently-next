@@ -1,18 +1,17 @@
 'use client';
 
-import { removeUser } from '@/app/(admin)/dev/users/_actions/dev-users-actions';
+import { removeTeamMember } from '../_actions/team-settings';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 
-export function TeamRemoveButton({ userId }: { userId: string }) {
+export function TeamRemoveButton({ userId, organizationId }: { userId: string, organizationId: string }) {
   async function handleRemove() {
-    await removeUser(userId);
-    window.location.reload();
+    await removeTeamMember(organizationId, userId);
   }
 
   return (
-    <Button size='sm' onClick={handleRemove}>
-      <Trash2 className='h-4 w-4 text-red-500' />
+    <Button size='sm' className='bg-red-400 hover:bg-red-500' onClick={handleRemove}>
+      <Trash2 className='h-4 w-4 text-white' />
     </Button>
   );
 }

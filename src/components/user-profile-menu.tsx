@@ -1,6 +1,6 @@
 'use client';
 
-import { UserDTO } from '@/dal/dto/user.dto';
+import { OrganizationRole, UserDTO } from '@/dal/dto/user.dto';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { getImageUrl } from '@/lib/images';
@@ -10,6 +10,7 @@ import { logout, switchOrg } from '@/app/_actions/user-actions';
 import { useCallback, useEffect, useState } from 'react';
 import { OrganizationSwitcherDialog } from './organization-switcher';
 import { useRouter } from 'next/navigation';
+import { useSession } from './session-provider';
 
 export default function ProfileHeader({ user }: { user: UserDTO }) {
   return (
@@ -66,28 +67,34 @@ export function OrganizationHeader({
 
 export function UserProfileMenu({
   children,
-  user,
-  currentOrganization,
-  currentRole,
-  organizations,
   showDashboardLink,
+  organizations,
   onLogout,
 }: {
   children: React.ReactNode;
-  user?: UserDTO;
-  currentOrganization?: OrganizationDTO;
-  currentRole?: string;
   organizations: OrganizationDTO[];
   showDashboardLink?: boolean;
   onLogout: () => void;
 }) {
+
+  const { user, organization, organizationRole, setOrganization, setOrganizationRole, setSession } = useSession();
+
   const router = useRouter();
-  const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(currentOrganization);
-  const [valCurrentRole, setValCurrentRole] = useState<string | undefined>(currentRole);
+  const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(organization ?? undefined);
+  const [valCurrentRole, setValCurrentRole] = useState<string | undefined>(organizationRole?.toString());
   const [valOrganizations, setValOrganizations] = useState<OrganizationDTO[]>(organizations);
   const [valShowDashboardLink, setValShowDashboardLink] = useState<boolean>(showDashboardLink || false);
-  const [valUser, setValUser] = useState<UserDTO | undefined>(user);
+  const [valUser, setValUser] = useState<UserDTO | undefined>(user || undefined);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setValCurrentOrganization(organization ?? undefined);
+    setValCurrentRole(organizationRole?.toString());
+  }, [organization, organizationRole]);
+
+  useEffect(() => {
+    setValUser(user ?? undefined);
+  }, [user]);
 
   const [profileLinks, setProfileLinks] = useState<
     { label: string; href: string, onClick?: () => void }[]
@@ -95,10 +102,18 @@ export function UserProfileMenu({
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
-  const handleOrganizationSelect = (organization: OrganizationDTO) => {
-    setSwitcherOpen(false);
-    switchOrg(organization.id!);
+  const handleOrganizationSelect = async (organization: OrganizationDTO) => {
+    setSwitcherOpen(false)
+    setOpen(false)
+    setValCurrentOrganization(organization)
+    setOrganization(organization)
+    const session = await switchOrg(organization.id!)
+    if (session) {
+      setOrganizationRole(session.hostOrganizations.find(o => o.organization_id === organization.id)?.role ?? OrganizationRole.ADMIN)
+      setSession(session)
+    }
     router.push('/events');
+    router.refresh();
   };
 
   const handleLogout = useCallback(async () => {
@@ -184,7 +199,7 @@ export function UserProfileMenu({
                     }
                     alt={valUser.first_name + ' ' + valUser.last_name}
                   />
-                  <AvatarFallback>{getInitials().toUpperCase()}</AvatarFallback>
+                  <AvatarFallback><div className="w-full h-full rounded bg-purple-500 flex items-center justify-center">{getInitials().toUpperCase()}</div></AvatarFallback>
                 </Avatar>
                 <div className='grid gap-0.5'>
                   <p className='font-medium text-foreground'>
@@ -218,7 +233,7 @@ export function UserProfileMenu({
                     alt={valCurrentOrganization?.name}
                   />
                   <AvatarFallback>
-                    {getOrgInitials().toUpperCase()}
+                    <div className="w-full h-full rounded bg-blue-500 flex items-center justify-center">{getOrgInitials().toUpperCase()}</div>
                   </AvatarFallback>
                 </Avatar>
                 <div className='grid gap-0.5'>
@@ -229,7 +244,7 @@ export function UserProfileMenu({
                 </div>
               </div>
               <Link
-                    href={'/host/settings'}
+                    href={'/host/settings'} onClick={() => setOpen(false)}
                     className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
                     Organization settings
                   </Link>
@@ -239,14 +254,15 @@ export function UserProfileMenu({
                     organizations={valOrganizations}
                     selectedOrganizationId={valCurrentOrganization?.id}
                     onSelect={handleOrganizationSelect}
-                    onClose={() => setSwitcherOpen(false)}>
-                    <div className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
+                    onClose={() => setSwitcherOpen(false)}
+                    onChange={(isOpen) => setSwitcherOpen(isOpen)}>
+                    <div className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50 cursor-pointer' onClick={() => setSwitcherOpen(true)}>
                       Switch organization
                     </div>
                   </OrganizationSwitcherDialog>
               )}
               <Link
-                    href={'/login?newOrg=true&forHost=true'}
+                    href={'/login?newOrg=true&forHost=true'} onClick={() => setOpen(false)}
                     className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
                     Create organization
                   </Link>

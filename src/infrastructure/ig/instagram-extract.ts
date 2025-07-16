@@ -12,8 +12,10 @@ import { generateSignedUploadRequest } from '../aws/image-upload'
 async function getInstagramProfilePhotoUrl(username: string): Promise<string | null> {
   if (!username || typeof username !== 'string') return null
 
+  const username_clean = username.replace('@', '')
+
   // Instagram blocks most scraping, but public profile info is available via this endpoint
-  const url = `https://www.instagram.com/${encodeURIComponent(username)}/?__a=1&__d=dis`
+  const url = `https://www.instagram.com/${encodeURIComponent(username_clean)}/?__a=1&__d=dis`
   try {
     const res = await fetch(url, {
       headers: {

@@ -67,7 +67,7 @@ export function LoginStepCode({
         onComplete={(e) => {
           handleContinue(e);
         }}>
-        <InputOTPGroup className='w-full justify-between gap-8 ml-12 mr-12'>
+        <InputOTPGroup className='w-full justify-between gap-8 mx-auto'>
           {[0, 1, 2, 3, 4].map((idx) => (
             <InputOTPSlot
               key={idx}

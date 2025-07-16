@@ -21,7 +21,7 @@ export default async function ConsumerSettingsPage() {
   return (
     <main className="flex flex-col items-center w-full max-w-[1232px] mx-auto py-10 px-4">
       <section className="flex flex-col items-start w-full gap-6">
-        <ConsumerSettingsContainer user={user} />
+        <ConsumerSettingsContainer />
       </section>
     </main>
   )

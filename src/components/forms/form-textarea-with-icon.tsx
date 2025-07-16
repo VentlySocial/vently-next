@@ -10,6 +10,7 @@ export function FormTextareaWithIcon<T extends FieldValues>(props: UseController
   className?: string
   rows?: number
   icon?: React.ReactNode
+  placeholder?: string
   includeLabel?: boolean
 }) {
   const { field, fieldState } = useController(props)
@@ -33,6 +34,7 @@ export function FormTextareaWithIcon<T extends FieldValues>(props: UseController
             {...field}
             {...control.register(props.name)}
             rows={rows}
+            placeholder={props.placeholder}
             className={cn(
               fieldState.error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
               'min-h-[100px] max-w-full',

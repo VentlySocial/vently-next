@@ -3,6 +3,7 @@ import { EventDTO } from '@/dal/dto/event.dto';
 import Image from 'next/image';
 import Link from 'next/link';
 import { VentlyButton } from '@/components/vently-button';
+import { useRouter } from 'next/navigation';
 import { PlusIcon } from 'lucide-react';
 
 interface EventsGridProps {
@@ -11,17 +12,24 @@ interface EventsGridProps {
 }
 
 export function EventsGrid({ activeTab, events }: EventsGridProps) {
+
+  const router = useRouter();
+
+  const handleAddEvent = () => {
+    router.push('/events/create');
+  }
+
   if (!events || events.length === 0) {
     return (
       <div className='space-y-6 w-full max-w-[1232px] border-1 border-gray-900 rounded-md p-4'>
       {activeTab === "Upcoming" || activeTab === "Drafts" ? (
         <div className='flex flex-col items-center justify-center h-64 gap-8 text-neutral-400 my-auto mb-20 mt-20'>
         <Image src='/no-events.png' alt='No events' width={100} height={100} />
-        <p className='text-lg text-white font-bold'>{activeTab === "Upcoming" ? "Create" : "Publish"} your first event</p>
-        <VentlyButton>
+        <p className='text-lg text-white font-bold'>{activeTab === "Upcoming" ? "Add" : "Publish"} your first event</p>
+        <VentlyButton onClick={handleAddEvent}>
           <div className='flex items-center gap-2'>
             <PlusIcon className='w-4 h-4' />
-            Create Event
+            Add Event
           </div>
         </VentlyButton>
       </div>

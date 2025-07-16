@@ -26,7 +26,7 @@ export async function SettingsContainer({ organization, mapApiKey }: { organizat
         <UnderlinedTabsContent value='profile'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
-              <GeneralSettingsTab apiKey={mapApiKey} organization={organization} />
+              <GeneralSettingsTab apiKey={mapApiKey} />
             </div>
           </Suspense>
         </UnderlinedTabsContent>
@@ -34,7 +34,7 @@ export async function SettingsContainer({ organization, mapApiKey }: { organizat
         <UnderlinedTabsContent value='team'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
-              <TeamSettingsTab users={users} organization={organization} />
+              <TeamSettingsTab users={users} />
             </div>
           </Suspense>
         </UnderlinedTabsContent>

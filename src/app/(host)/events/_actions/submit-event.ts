@@ -2,23 +2,24 @@
 
 import { formSchema, FormData } from "../_types/form-data"
 import { eventService } from "@/dal/services/event-service";
-    import { getSession } from "@/lib/session";
-    import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
+import { getSession } from "@/lib/session";
+import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
-const session = await getSession()
+    const session = await getSession()
 
-if (!session || !session?.currentHostOrganizationId || !session?.userId) {
-    return {
-        success: false,
-        data: formData,
-        errors: {  }
+    if (!session || !session?.currentHostOrganizationId || !session?.userId) {
+        return {
+            success: false,
+            data: formData,
+            errors: {}
+        }
     }
-}
 
 
     console.log(formData)
+
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {
@@ -39,17 +40,47 @@ if (!session || !session?.currentHostOrganizationId || !session?.userId) {
                 errors: { id: "Event not found" }
             }
         }
+
+        const startDateTime = new Date(
+            validatedFields.data.eventDate.getFullYear(),
+            validatedFields.data.eventDate.getMonth(),
+            validatedFields.data.eventDate.getDate(),
+            validatedFields.data.startTime.getHours(),
+            validatedFields.data.startTime.getMinutes(),
+        )
+
+        let endDateTime = undefined;
+        if (validatedFields.data.endTime) {
+            if (validatedFields.data.endTime > validatedFields.data.startTime) {
+                endDateTime = new Date(
+                    validatedFields.data.eventDate.getFullYear(),
+                    validatedFields.data.eventDate.getMonth(),
+                    validatedFields.data.eventDate.getDate(),
+                    validatedFields.data.endTime?.getHours() || 0,
+                    validatedFields.data.endTime?.getMinutes() || 0,
+                )
+            } else {
+                endDateTime = new Date(
+                    validatedFields.data.eventDate.getFullYear(),
+                    validatedFields.data.eventDate.getMonth(),
+                    validatedFields.data.eventDate.getDate() + 1,
+                    validatedFields.data.startTime.getHours(),
+                    validatedFields.data.startTime.getMinutes(),
+                )
+            }
+        }
+
         event.id = validatedFields.data.id
         event.name = validatedFields.data.eventName
         event.description = validatedFields.data.eventDescription
-        event.event_times.start_date = validatedFields.data.eventDate
+        event.event_times.start_date = startDateTime
         event.location.address = validatedFields.data.location?.address
         event.location.city = validatedFields.data.location?.city
         event.location.state = validatedFields.data.location?.state
         event.location.zip_code = validatedFields.data.location?.zip_code
         event.location.coordinates.latitude = validatedFields.data.location?.coordinates.latitude || 0
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
-        event.event_times.end_date = validatedFields.data.endTime ? validatedFields.data.endTime : undefined
+        event.event_times.end_date = endDateTime
         event.flyer_image_id = validatedFields.data.flyerImageId
         event.third_party_ticketing_details = {
             event_page_url: validatedFields.data.thirdPartyTicketUrl
@@ -65,6 +96,35 @@ if (!session || !session?.currentHostOrganizationId || !session?.userId) {
 
     } else {
 
+        const startDateTime = new Date(
+            validatedFields.data.eventDate.getFullYear(),
+            validatedFields.data.eventDate.getMonth(),
+            validatedFields.data.eventDate.getDate(),
+            validatedFields.data.startTime.getHours(),
+            validatedFields.data.startTime.getMinutes(),
+        )
+
+        let endDateTime = undefined;
+        if (validatedFields.data.endTime) {
+            if (validatedFields.data.endTime > validatedFields.data.startTime) {
+                endDateTime = new Date(
+                    validatedFields.data.eventDate.getFullYear(),
+                    validatedFields.data.eventDate.getMonth(),
+                    validatedFields.data.eventDate.getDate(),
+                    validatedFields.data.endTime?.getHours() || 0,
+                    validatedFields.data.endTime?.getMinutes() || 0,
+                )
+            } else {
+                endDateTime = new Date(
+                    validatedFields.data.eventDate.getFullYear(),
+                    validatedFields.data.eventDate.getMonth(),
+                    validatedFields.data.eventDate.getDate() + 1,
+                    validatedFields.data.startTime.getHours(),
+                    validatedFields.data.startTime.getMinutes(),
+                )
+            }
+        }
+
         const event: EventDTO = {
 
             organization_id: session.currentHostOrganizationId,
@@ -74,8 +134,8 @@ if (!session || !session?.currentHostOrganizationId || !session?.userId) {
             music_genres: [],
             ticketing_type: TicketingType.THIRD_PARTY,
             event_times: {
-                start_date: validatedFields.data.eventDate,
-                end_date: validatedFields.data.endTime ? validatedFields.data.endTime : undefined,
+                start_date: startDateTime,
+                end_date: endDateTime,
                 timezone: "America/Los_Angeles"
             },
             status: EventStatus.ACTIVE,
