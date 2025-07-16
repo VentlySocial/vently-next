@@ -11,12 +11,8 @@ import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { useRouter, redirect } from 'next/navigation';
 
 export function HostNavbar({
-  currentOrganization,
-  currentRole,
   organizations,
 }: {
-  currentOrganization: OrganizationDTO;
-  currentRole: string;
   organizations: OrganizationDTO[];
 }) {
   const { session, user } = useSession();
@@ -56,7 +52,7 @@ export function HostNavbar({
             <div className='flex items-center justify-end gap-4 relative'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  <UserMenuButton currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
+                  <UserMenuButton organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
                 </div>
               )}
             </div>

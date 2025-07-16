@@ -13,6 +13,7 @@ export enum UserStatus {
 }
 
 export enum OrganizationRole {
+    NONE = 'none',
     OWNER = 'owner',
     ADMIN = 'admin',
     VOLUNTEER = 'volunteer',

@@ -79,6 +79,7 @@ export async function removeUser(userId: string) {
     await userService.removeOrganization(userId, ventlyOrg!.id!);
     
     revalidatePath('/dev/users');
+    revalidatePath('/host/settings');
     
     return { success: true };
   } catch (error) {

@@ -6,7 +6,6 @@ import { FormField } from '@/components/forms/form-field';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { useState } from 'react';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
-import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { useEffect } from 'react';
 import {
   CheckUsernameAvailability,
@@ -17,33 +16,46 @@ import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
 import { VentlyButton } from '@/components/vently-button';
 import OrgPhotos from './org-photos';
+import { useSession } from '@/components/session-provider';
 
 export function GeneralSettingsTab({
   apiKey,
-  organization,
 }: {
   apiKey: string;
-  organization: OrganizationDTO;
 }) {
-  const [organizationName, setOrganizationName] = useState(organization.name);
+
+  const { organization, setOrganization } = useSession();
+
+  useEffect(() => {
+    if (organization) {
+      setOrganizationName(organization.name);
+      setUsername(organization.username);
+      setPhotoId(organization.logo_url ?? undefined);
+      setCoverId(organization.cover_image_id ?? undefined);
+      setLocation(organization.primary_location ?? null);
+      setBio(organization.bio ?? '');
+    }
+  }, [organization]);
+
+  const [organizationName, setOrganizationName] = useState(organization?.name ?? '');
   const [usernameValid, setUsernameValid] = useState(false);
   const [usernameChecked, setUsernameChecked] = useState(false);
   const [mapLat, setMapLat] = useState(
-    organization.primary_location?.coordinates.latitude ?? 0
+    organization?.primary_location?.coordinates.latitude ?? 0
   );
   const [mapLong, setMapLong] = useState(
-    organization.primary_location?.coordinates.longitude ?? 0
+    organization?.primary_location?.coordinates.longitude ?? 0
   );
   const [mapVisible, setMapVisible] = useState(true);
-  const [username, setUsername] = useState(organization.username);
-  const [photoId, setPhotoId] = useState(organization.logo_url ?? undefined);
+  const [username, setUsername] = useState(organization?.username ?? '');
+  const [photoId, setPhotoId] = useState(organization?.logo_url ?? undefined);
   const [coverId, setCoverId] = useState(
-    organization.cover_image_id ?? undefined
+    organization?.cover_image_id ?? undefined
   );
   const [location, setLocation] = useState<PhysicalLocation | null>(
-    organization.primary_location ?? null
+    organization?.primary_location ?? null
   );
-  const [bio, setBio] = useState(organization.bio);
+  const [bio, setBio] = useState(organization?.bio ?? '');
   const [success, setSuccess] = useState(false);
 
   const checkUsername = async (username: string) => {
@@ -89,7 +101,16 @@ export function GeneralSettingsTab({
   const handleSave = async () => {
     if (validateForm()) {
       await UpdateOrganization({
-        ...organization,
+        ...organization!,
+        name: organizationName,
+        username: username,
+        primary_location: location!,
+        bio: bio,
+        logo_url: photoId,
+        cover_image_id: coverId,
+      });
+      setOrganization({
+        ...organization!,
         name: organizationName,
         username: username,
         primary_location: location!,
@@ -190,7 +211,7 @@ export function GeneralSettingsTab({
             </div>
           </div>
           <div className='flex justify-end mt-8'>
-            <VentlyButton onClick={handleSave} disabled={!validateForm()} triggerSave={success} triggerSaveText='Saved'>
+            <VentlyButton onClick={handleSave} disabled={!validateForm()} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved'>
               Save Changes
             </VentlyButton>
           </div>

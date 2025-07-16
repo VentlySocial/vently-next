@@ -1,16 +1,14 @@
+'use client'
+
 import { Card, CardContent } from '@/components/ui/card';
-import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { TeamTable } from './team-table';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { TeamAddButton } from './team-add-button';
+import { useSession } from '@/components/session-provider';
 
-export function TeamSettingsTab({
-  users,
-  organization,
-}: {
-  users: UserDTO[];
-  organization: OrganizationDTO;
-}) {
+export function TeamSettingsTab({ users }: { users: UserDTO[] }) {
+  const { organization } = useSession();
+
   return (
     <div className='w-full'>
       <div className='flex justify-between items-center'>
@@ -28,10 +26,10 @@ export function TeamSettingsTab({
                       to access the organization resources and manage the
                       organization.
                     </p>
-                    <TeamAddButton organizationId={organization.id!} />
+                    <TeamAddButton organizationId={organization!.id!} />
                   </div>
                 </div>
-                <TeamTable users={users} organization={organization} />
+                <TeamTable users={users} organization={organization!} />
               </div>
             </div>
           </div>

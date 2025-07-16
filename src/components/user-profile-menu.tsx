@@ -67,29 +67,34 @@ export function OrganizationHeader({
 
 export function UserProfileMenu({
   children,
-  currentOrganization,
-  currentRole,
-  organizations,
   showDashboardLink,
+  organizations,
   onLogout,
 }: {
   children: React.ReactNode;
-  currentOrganization?: OrganizationDTO;
-  currentRole?: string;
   organizations: OrganizationDTO[];
   showDashboardLink?: boolean;
   onLogout: () => void;
 }) {
 
-  const { user } = useSession();
+  const { user, organization, organizationRole } = useSession();
 
   const router = useRouter();
-  const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(currentOrganization);
-  const [valCurrentRole, setValCurrentRole] = useState<string | undefined>(currentRole);
+  const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(organization ?? undefined);
+  const [valCurrentRole, setValCurrentRole] = useState<string | undefined>(organizationRole?.toString());
   const [valOrganizations, setValOrganizations] = useState<OrganizationDTO[]>(organizations);
   const [valShowDashboardLink, setValShowDashboardLink] = useState<boolean>(showDashboardLink || false);
   const [valUser, setValUser] = useState<UserDTO | undefined>(user || undefined);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setValCurrentOrganization(organization ?? undefined);
+    setValCurrentRole(organizationRole?.toString());
+  }, [organization, organizationRole]);
+
+  useEffect(() => {
+    setValUser(user ?? undefined);
+  }, [user]);
 
   const [profileLinks, setProfileLinks] = useState<
     { label: string; href: string, onClick?: () => void }[]
