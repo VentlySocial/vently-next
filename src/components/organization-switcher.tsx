@@ -1,18 +1,27 @@
-import * as React from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { VentlyImage } from '@/components/vently-image'
-import { OrganizationDTO } from '@/dal/dto/organization.dto'
+import * as React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { OrganizationDTO } from '@/dal/dto/organization.dto';
+import { Avatar, AvatarImage, AvatarFallback } from '@radix-ui/react-avatar';
+import { getImageUrl } from '@/lib/images';
 
 interface OrganizationSwitcherDialogProps {
-  open: boolean
-  organizations: OrganizationDTO[]
-  selectedOrganizationId?: string
-  onSelect: (org: OrganizationDTO) => void
-  onChange: (isOpen: boolean) => void
-  onClose: () => void
-  children: React.ReactNode
+  open: boolean;
+  organizations: OrganizationDTO[];
+  selectedOrganizationId?: string;
+  onSelect: (org: OrganizationDTO) => void;
+  onChange: (isOpen: boolean) => void;
+  onClose: () => void;
+  children: React.ReactNode;
 }
 
 export function OrganizationSwitcherDialog({
@@ -24,19 +33,33 @@ export function OrganizationSwitcherDialog({
   onClose,
   children,
 }: OrganizationSwitcherDialogProps) {
+  const getInitials = (org: OrganizationDTO) => {
+    if (!org) return 'U';
+    if (org.name && org.name.length > 1) {
+      return org.name.charAt(0) + org.name.charAt(1);
+    }
+    if (org.name && org.name.length > 0) {
+      return org.name.charAt(0);
+    }
+    return 'U';
+  };
+
   return (
     <Dialog open={open} onOpenChange={onChange}>
-        <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-md w-full bg-neutral-900 border-none rounded-lg">
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className='max-w-md w-full bg-neutral-900 border-none rounded-lg'>
         <DialogHeader>
           <DialogTitle>Switch Organization</DialogTitle>
-          <DialogDescription>All the organizations you are a member of are shown below. Select the organization you would like to manage.</DialogDescription>
+          <DialogDescription>
+            All the organizations you are a member of are shown below. Select
+            the organization you would like to manage.
+          </DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 py-4">
-          {organizations.map(org => (
+        <div className='grid grid-cols-2 sm:grid-cols-3 gap-6 py-4'>
+          {organizations.map((org) => (
             <button
               key={org.id}
-              type="button"
+              type='button'
               disabled={selectedOrganizationId === org.id}
               className={cn(
                 'flex flex-col items-center gap-2 p-3 rounded-xl border transition-colors focus:outline-none',
@@ -45,25 +68,33 @@ export function OrganizationSwitcherDialog({
                   : 'border-muted hover:border-primary'
               )}
               onClick={() => onSelect(org)}
-              aria-pressed={selectedOrganizationId === org.id}
-            >
-              <VentlyImage
-                id={org.logo_url ?? ''}
-                alt={org.name}
-                className="w-14 h-14 object-contain rounded-full bg-white"
-                width={56}
-                height={56}
-              />
-              <span className="text-sm font-medium text-center truncate max-w-[6rem]">{org.name}</span>
+              aria-pressed={selectedOrganizationId === org.id}>
+              <Avatar className='cursor-pointer w-[56px] h-[56px]'>
+                <AvatarImage
+                  className='rounded-full'
+                  src={org.logo_url ? getImageUrl(org.logo_url) : undefined}
+                  width={56}
+                  height={56}
+                />
+                <AvatarFallback>
+                  <div className='w-[56px] h-[56px] rounded-full bg-blue-500 flex items-center justify-center'>
+                    {getInitials(org).toUpperCase()}
+                  </div>
+                </AvatarFallback>
+              </Avatar>
+
+              <span className='text-sm font-medium text-center truncate max-w-[6rem]'>
+                {org.name}
+              </span>
             </button>
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="w-full">
+          <Button variant='outline' onClick={onClose} className='w-full'>
             Cancel
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
