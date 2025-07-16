@@ -10,11 +10,13 @@ import { PhysicalLocation } from '@/dal/dto/physical-location.dto'
 export function FormLocationPicker<T extends FieldValues>({
   icon,
   className,
+  error,
   ...props
 }: UseControllerProps<T> & {
   required?: boolean
   className?: string
   icon?: React.ReactNode
+  error?: string
   placeholder?: string
   includeLabel?: boolean
   location?: PhysicalLocation | null
@@ -24,7 +26,7 @@ export function FormLocationPicker<T extends FieldValues>({
 
   return (
     <FormField 
-      error={fieldState.error?.message} 
+      error={error || fieldState.error?.message} 
       label={props.includeLabel ? props.name : undefined}
       className={className}
       required={props.required}

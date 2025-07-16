@@ -121,9 +121,10 @@ export function LoginStepOrganization({
         </div>
         <div className='col-span-1 sm:col-span-2 flex flex-col'>
           <APIProvider apiKey={apiKey}>
-            <FormField label='Location'>
+            <FormField label='Location' required>
               <LocationPicker
                 location={location}
+
                 setLocation={setLocation}
               />
             </FormField>

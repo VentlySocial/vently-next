@@ -19,6 +19,7 @@ if (!session || !session?.currentHostOrganizationId || !session?.userId) {
 
 
     console.log(formData)
+
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {

@@ -102,8 +102,8 @@ export function LoginForm({
 
   return (
     <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>
-      <div className='w-1/2 justify-center my-auto'>
-        <div className='w-3/4 mx-auto'>
+      <div className='w-full md:w-1/2 justify-center my-auto'>
+        <div className='w-full md:w-3/4 mx-auto'>
           {/* Left content */}
           {/* Sign-in form container */}
           <div className='m-auto w-full space-y-6 gap-8'>
@@ -157,7 +157,7 @@ export function LoginForm({
           </div>
         </div>
       </div>
-      <div className='w-1/2 relative rounded-2xl overflow-hidden'>
+      <div className='hidden md:block w-1/2 relative rounded-2xl overflow-hidden'>
         <Image
           src='/sign-in-side.png'
           alt='Vently Product'

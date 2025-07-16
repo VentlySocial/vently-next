@@ -17,10 +17,12 @@ export function EventFormContent({
   apiKey,
   isSubmitting,
   isEdit,
+  locationError,
 }: {
   apiKey: string;
   apiMapsKey: string;
   isSubmitting: boolean;
+  locationError: boolean;
   isEdit: boolean;
 }) {
   const form = useFormContext<FormData>();
@@ -78,6 +80,8 @@ export function EventFormContent({
           {/* Location Picker */}
           <FormLocationPicker
             name='location'
+            required
+            error={locationError ? 'Location is required' : form.formState.errors.location?.message}
             icon={<MapPin className='h-5 w-5 text-muted-foreground' />}
           />
 
@@ -125,6 +129,7 @@ export function EventFormContent({
           </div>
         </div>
       </div>
+      { form.formState.errors.flyerImageId && ( <div className='text-sm text-red-500 mb-1'>Please upload a poster image.</div> ) }
       <VentlyButton
         type='submit'
         disabled={isSubmitting}
@@ -136,6 +141,7 @@ export function EventFormContent({
         }}>
         {isEdit ? 'Update Event' : 'Add Event'}
       </VentlyButton>
+
     </div>
   );
 }
