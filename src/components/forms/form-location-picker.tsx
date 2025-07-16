@@ -43,6 +43,17 @@ export function FormLocationPicker<T extends FieldValues>({
             <LocationPicker 
             location={field.value}
             setLocation={field.onChange}
+            clearLocation={() => field.onChange({
+              name: "",
+              address: "",
+              city: "",
+              state: "",
+              zip_code: "",
+              coordinates: {
+                latitude: 0,
+                longitude: 0,
+              },
+            })}
             />
 
           </div>

@@ -33,8 +33,8 @@ export function EventFormContainer({
       formSchema={formSchema}
       defaultValues={eventFormProps.initialData}
       serverAction={onSubmit}>
-      <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>
-        <div className='w-1/2 justify-center my-auto'>
+      <div className='w-full flex flex-col lg:flex-row mx-auto gap-8 min-h-screen p-12'>
+        <div className='w-full lg:w-1/2 justify-center my-auto order-2 lg:order-1'>
           <div className='w-full mx-auto'>
             {/* Left content */}
             {/* Sign-in form container */}
@@ -48,10 +48,10 @@ export function EventFormContainer({
             </div>
           </div>
         </div>
-        <div className='w-1/2 justify-center my-auto'>
+        <div className='w-full lg:w-1/2 justify-center my-auto order-1 lg:order-2'>
           <div className='w-full mx-auto'>
-          <UploadFlyer />
-        </div>
+            <UploadFlyer />
+          </div>
         </div>
       </div>
     </ServerForm>

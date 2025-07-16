@@ -39,7 +39,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             upcomingActiveEvents.sort((a, b) => 
                 a.event_times.start_date.getTime() - b.event_times.start_date.getTime()
             );
-            console.log(upcomingActiveEvents);
             return upcomingActiveEvents;
         } catch (error) {
             console.error('Error getting upcoming active events:', error);

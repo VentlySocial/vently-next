@@ -11,9 +11,11 @@ import { PlaceAutocomplete } from './place-autocomplete';
 const LocationPicker = ({
   location,
   setLocation,
+  clearLocation
 }: {
   location: PhysicalLocation | null;
   setLocation: (location: PhysicalLocation | null) => void;
+  clearLocation: () => void;
 }) => {
   const map = useMap();
 
@@ -69,7 +71,6 @@ const LocationPicker = ({
       (result, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && result) {
           const newLocation = getPhysicalLocationFromPlaceResult(result);
-          console.log(newLocation)
           if (newLocation) {
             setLocation(newLocation);
           }
@@ -81,8 +82,11 @@ const LocationPicker = ({
 
   return (
     <div className='relative h-10'>
-      <PlaceAutocomplete onPlaceSelect={updateFromPlace} text={location?.name ?? location?.address ?? ''} />
-   
+      <PlaceAutocomplete 
+        onPlaceSelect={updateFromPlace}
+        text={location?.name ?? location?.address ?? ''} 
+        clearLocation={clearLocation}
+      />
     </div>
   );
 };
