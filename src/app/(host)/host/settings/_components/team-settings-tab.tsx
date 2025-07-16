@@ -21,12 +21,16 @@ export function TeamSettingsTab({ users }: { users: UserDTO[] }) {
               <div className='flex flex-col'>
                 <div className='mb-8'>
                   <div className='flex items-center gap-2 justify-between'>
-                    <p className='text-sm text-neutral-400 mb-4'>
-                      Add team members to your organization. They will be able
-                      to access the organization resources and manage the
-                      organization.
-                    </p>
-                    <TeamAddButton organizationId={organization!.id!} />
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 w-full">
+                      <p className="text-sm text-neutral-400 mb-2 sm:mb-0">
+                        Add team members to your organization. They will be able
+                        to access the organization resources and manage the
+                        organization.
+                      </p>
+                      <div className="sm:ml-auto">
+                        <TeamAddButton organizationId={organization!.id!} />
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <TeamTable users={users} organization={organization!} />
