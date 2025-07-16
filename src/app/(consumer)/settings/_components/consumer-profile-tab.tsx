@@ -8,7 +8,6 @@ import { UpdateProfile } from '../_actions/profile-actions';
 import { VentlyButton } from '@/components/vently-button';
 import { UserDTO } from '@/dal/dto/user.dto';
 import ProfilePhoto from './profile-photo';
-import { CheckCircle } from 'lucide-react';
 
 export function ConsumerProfileTab({ user }: { user: UserDTO }) {
   const [firstName, setFirstName] = useState(user.first_name);
@@ -83,17 +82,10 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
                 </div>
               </div>
               <div className='flex justify-end mt-8'>
-                <VentlyButton onClick={handleSave} disabled={!validateForm()}>
+                <VentlyButton onClick={handleSave} triggerSave={success} triggerSaveText='Saved' disabled={!validateForm()}>
                   Save Changes
                 </VentlyButton>
-               
               </div>
-              {success && (
-                  <div className='text-sm text-green-600 m-6 flex justify-end'>
-                    <CheckCircle className='w-4 h-4 mr-2' />
-                    Changes saved successfully
-                  </div>
-                )}
             </div>
           </div>
         </CardContent>

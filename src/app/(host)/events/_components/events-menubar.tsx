@@ -36,7 +36,7 @@ export function EventsMenubar({ activeTab, onTabChange }: MenubarProps) {
       <VentlyButton>
 
       <Plus className='size-5 mr-1' strokeWidth={2} />
-      Create Event
+      Add Event
       </VentlyButton>
       </Link>
     </div>

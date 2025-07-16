@@ -4,29 +4,31 @@ import { VentlyLogo } from '../../../components/vently-logo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NavItem } from '@/components/nav-item';
-import { SessionPayload } from '@/lib/session';
+import { useSession } from '@/components/session-provider';
 import { isMvp } from '@/configs/client-flags';
 import { UserMenuButton } from '@/components/user-menu-button';
-import { UserDTO } from '@/dal/dto/user.dto';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
-import { useRouter } from 'next/navigation';
+import { useRouter, redirect } from 'next/navigation';
 
 export function HostNavbar({
-  session,
-  user,
   currentOrganization,
   currentRole,
   organizations,
 }: {
-  session?: SessionPayload;
-  user: UserDTO;
   currentOrganization: OrganizationDTO;
   currentRole: string;
   organizations: OrganizationDTO[];
 }) {
+  const { session, user } = useSession();
+
+
 
   const pathname = usePathname();
   const router = useRouter();
+
+  if (!user) {
+    redirect('/login?forHost')
+  }
 
   const handleLogout = () => {
     router.push('/');
@@ -54,7 +56,7 @@ export function HostNavbar({
             <div className='flex items-center justify-end gap-4 relative'>
               {session && (
                 <div className='flex items-center gap-4'>
-                  <UserMenuButton user={user} currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
+                  <UserMenuButton currentOrganization={currentOrganization} currentRole={currentRole} organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
                 </div>
               )}
             </div>
