@@ -11,7 +11,7 @@ import { GeneralSettingsTab } from './general-settings-tab';
 import { TeamSettingsTab } from './team-settings-tab';
 import { userService } from '@/dal/services/user-service';
 
-export async function SettingsContainer({ organization, mapApiKey }: { organization: OrganizationDTO, mapApiKey: string }) {
+export async function SettingsContainer({ organization }: { organization: OrganizationDTO }) {
 
   const users = await userService.getUsersByOrganization(organization.id!);
   console.log(users);
@@ -26,7 +26,7 @@ export async function SettingsContainer({ organization, mapApiKey }: { organizat
         <UnderlinedTabsContent value='profile'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
-              <GeneralSettingsTab apiKey={mapApiKey} />
+              <GeneralSettingsTab />
             </div>
           </Suspense>
         </UnderlinedTabsContent>

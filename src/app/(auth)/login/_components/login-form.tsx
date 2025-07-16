@@ -18,7 +18,6 @@ import { LoginStepOrganization } from './login-step-organization';
 
 export function LoginForm({
   isLoggedIn,
-  apiKey,
   isForHost,
   isForVently,
   redirectPath,
@@ -26,7 +25,6 @@ export function LoginForm({
   isNewOrg,
 }: {
   isLoggedIn: boolean;
-  apiKey: string;
   isForHost: boolean;
   isForVently: boolean;
   redirectPath: string | undefined;
@@ -141,7 +139,6 @@ export function LoginForm({
             )}
             {step === 4 && (
               <LoginStepOrganization
-                apiKey={apiKey}
                 goToNextStep={redirectToDestination}
               />
             )}

@@ -10,7 +10,6 @@ import { OrganizationService } from "@/dal/services/organization-service";
 import { userService } from "@/dal/services/user-service";
 import { CreateOrganizationResponse } from "../_types/validate-form";
 import { OrganizationStatus } from "@/dal/dto/organization.dto";
-import { PhysicalLocation } from "@/dal/dto/physical-location.dto";
 import { OrganizationRole, UserStatus } from "@/dal/dto/user.dto";
 import { resyncSession } from "@/lib/session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
@@ -97,7 +96,7 @@ export async function UpdateUser(firstName: string, lastName: string, instagram:
     return { success: false, isHost: false };
 }
 
-export async function CreateOrganization(name: string, username: string, bio: string, location?: PhysicalLocation, logoUrl?: string, coverImageId?: string): Promise<CreateOrganizationResponse> {
+export async function CreateOrganization(name: string, username: string, bio: string, logoUrl?: string, coverImageId?: string): Promise<CreateOrganizationResponse> {
 
 
     const session = await getSession()
@@ -113,7 +112,6 @@ export async function CreateOrganization(name: string, username: string, bio: st
     const organization = await organizationService.createOrganization({
         name,
         username,
-        primary_location: location,
         bio,
         logo_url: logoUrl,
         cover_image_id: coverImageId,

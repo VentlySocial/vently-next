@@ -133,13 +133,17 @@ export function UserProfileMenu({
       links.push({ label: 'My profile', href: '/settings' });
       if (valShowDashboardLink) {
         links.push({ label: 'Host dashboard', href: '/events' });
+      } 
+      
+      if (!valCurrentOrganization && !valShowDashboardLink) {
+        links.push({ label: 'Create organization', href: '/login?newOrg=true&forHost=true' });
       }
       links.push({ label: 'Sign out', href: '/', onClick: handleLogout });
     } else {
       links.push({ label: 'Login / sign up', href: '/login' });
     }
     setProfileLinks(links);
-  }, [valShowDashboardLink, handleLogout, valUser]);
+  }, [valShowDashboardLink, handleLogout, valUser, valCurrentOrganization]);
 
   const getInitials = () => {
     if (
