@@ -1,6 +1,6 @@
 'use client';
 
-import { UserDTO } from '@/dal/dto/user.dto';
+import { OrganizationRole, UserDTO } from '@/dal/dto/user.dto';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { getImageUrl } from '@/lib/images';
@@ -77,7 +77,7 @@ export function UserProfileMenu({
   onLogout: () => void;
 }) {
 
-  const { user, organization, organizationRole } = useSession();
+  const { user, organization, organizationRole, setOrganization, setOrganizationRole, setSession } = useSession();
 
   const router = useRouter();
   const [valCurrentOrganization, setValCurrentOrganization] = useState<OrganizationDTO | undefined>(organization ?? undefined);
@@ -106,7 +106,12 @@ export function UserProfileMenu({
     setSwitcherOpen(false)
     setOpen(false)
     setValCurrentOrganization(organization)
-    await switchOrg(organization.id!);
+    setOrganization(organization)
+    const session = await switchOrg(organization.id!)
+    if (session) {
+      setOrganizationRole(session.hostOrganizations.find(o => o.organization_id === organization.id)?.role ?? OrganizationRole.ADMIN)
+      setSession(session)
+    }
     router.push('/events');
     router.refresh();
   };
