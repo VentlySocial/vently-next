@@ -142,7 +142,7 @@ export function EventFormContent({
             console.log(data);
           });
         }}>
-        {isEdit ? 'Update Event' : 'Add Event'}
+        {isEdit ? 'Update Event' : 'Save Draft'}
       </VentlyButton>
 
     </div>
