@@ -42,7 +42,7 @@ export function UserMenuButton({
       >
       <div className='bg-purple-500 rounded-full'>
         <Avatar className='cursor-pointer w-[32px] h-[32px]'>
-          <AvatarImage
+          <AvatarImage className='rounded-full'
             src={
               user?.profile_photo_id
                 ? getImageUrl(user?.profile_photo_id)
