@@ -230,6 +230,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
                       aspect={3/4}
                       minWidth={100}
                       minHeight={133}
+                      maxHeight={600}
+                      maxWidth={600}
                       className="w-full h-full"
                     >
                       <Image
