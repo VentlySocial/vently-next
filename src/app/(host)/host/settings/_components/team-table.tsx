@@ -28,7 +28,7 @@ export function TeamTable({ users, organization }: { users: UserDTO[], organizat
                   className={
                     user.organizations?.find(
                       (o) => o.organization_id === organization.id
-                    )?.role === OrganizationRole.OWNER ? 'bg-blue-700' : 'bg-purple-700'
+                    )?.role === OrganizationRole.OWNER ? 'bg-blue-900' : 'bg-purple-900'
                   }>
                     {
                       user.organizations?.find(
@@ -40,7 +40,7 @@ export function TeamTable({ users, organization }: { users: UserDTO[], organizat
                   {user.organizations?.find(
                     (o) => o.organization_id === organization.id
                   )?.role !== OrganizationRole.OWNER && (
-                    <TeamRemoveButton userId={user.id!} />
+                    <TeamRemoveButton userId={user.id!} organizationId={organization.id!} />
                   )}
                 </TableCell>
               </TableRow>

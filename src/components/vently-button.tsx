@@ -9,6 +9,7 @@ interface VentlyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
   className?: string;
   triggerSave?: boolean;
   triggerSaveText?: string;
+  onUnTriggerSave?: () => void;
 }
 
 function CheckmarkIcon({ className }: { className?: string }) {
@@ -38,6 +39,7 @@ export function VentlyButton({
   className,
   triggerSave = false,
   triggerSaveText = 'Saved',
+  onUnTriggerSave,
   ...props
 }: VentlyButtonProps) {
   const [isSaved, setIsSaved] = useState(false);
@@ -46,12 +48,17 @@ export function VentlyButton({
     let timeout: NodeJS.Timeout | undefined;
     if (triggerSave) {
       setIsSaved(true);
-      timeout = setTimeout(() => setIsSaved(false), 5000);
+      timeout = setTimeout(() => {
+        setIsSaved(false);
+        if (onUnTriggerSave) {
+          onUnTriggerSave();
+        }
+      }, 5000);
     }
     return function cleanup() {
       if (timeout) clearTimeout(timeout);
     };
-  }, [triggerSave]);
+  }, [triggerSave, onUnTriggerSave]);
 
   return (
     <Button

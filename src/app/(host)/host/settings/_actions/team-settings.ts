@@ -28,6 +28,7 @@ export async function removeTeamMember(organizationId: string, userId: string) {
             return false;
         }
         await userService.addOrganization(user.id, organizationId, role);
+        revalidatePath('/host/settings');
         return true;
     } catch (error) {
         console.error('Error adding team member:', error);
