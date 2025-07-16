@@ -102,12 +102,14 @@ export async function updateSessionWithPayload(payload: SessionPayload) {
     }
   }
 
-  export async function switchOrganization(organizationId: string) {
+  export async function switchOrganization(organizationId: string) : Promise<SessionPayload | null> {
     const session = await getSession()
     if (session) {
         const payload = await getSessionPayloadForPhoneNumber(session.phoneNumber, organizationId)
         if (payload) {
             await updateSessionWithPayload(payload)
         }
+        return payload
     }
+    return null
   }
