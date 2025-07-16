@@ -41,7 +41,15 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organ
         if (user.organizations && user.organizations.length > 0) {
             sessionPayload.hostOrganizations = user.organizations
 
-            sessionPayload.currentHostOrganizationId = organizationId ?? user.organizations[0].organization_id
+            if (organizationId) {
+                if (sessionPayload.hostOrganizations.find(o => o.organization_id === organizationId)) {
+                    sessionPayload.currentHostOrganizationId = organizationId
+                } else {
+                    return null
+                }
+            } else {
+                sessionPayload.currentHostOrganizationId = user.organizations[0].organization_id
+            }
         
             const organization = await organizationService.getVentlyOrganization()
             if (organization) {
