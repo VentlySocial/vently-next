@@ -42,7 +42,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
   return (
     <html lang='en' className='dark' suppressHydrationWarning>
       {process.env.NODE_ENV === 'production' && (

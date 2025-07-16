@@ -17,7 +17,6 @@ import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
 import { VentlyButton } from '@/components/vently-button';
 import OrgPhotos from './org-photos';
-import { CheckCircle } from 'lucide-react';
 
 export function GeneralSettingsTab({
   apiKey,
@@ -191,16 +190,11 @@ export function GeneralSettingsTab({
             </div>
           </div>
           <div className='flex justify-end mt-8'>
-            <VentlyButton onClick={handleSave} disabled={!validateForm()}>
+            <VentlyButton onClick={handleSave} disabled={!validateForm()} triggerSave={success} triggerSaveText='Saved'>
               Save Changes
             </VentlyButton>
           </div>
-          {success && (
-            <div className='text-sm text-green-600 m-6 flex justify-end'>
-              <CheckCircle className='w-4 h-4 mr-2' />
-              Changes saved successfully
-            </div>
-          )}
+         
         </CardContent>
       </Card>
     </div>

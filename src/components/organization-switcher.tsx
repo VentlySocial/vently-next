@@ -10,6 +10,7 @@ interface OrganizationSwitcherDialogProps {
   organizations: OrganizationDTO[]
   selectedOrganizationId?: string
   onSelect: (org: OrganizationDTO) => void
+  onChange: (isOpen: boolean) => void
   onClose: () => void
   children: React.ReactNode
 }
@@ -19,13 +20,14 @@ export function OrganizationSwitcherDialog({
   organizations,
   selectedOrganizationId,
   onSelect,
+  onChange,
   onClose,
   children,
 }: OrganizationSwitcherDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onChange}>
         <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-md w-full">
+      <DialogContent className="max-w-md w-full bg-neutral-900 border-none rounded-lg">
         <DialogHeader>
           <DialogTitle>Switch Organization</DialogTitle>
           <DialogDescription>All the organizations you are a member of are shown below. Select the organization you would like to manage.</DialogDescription>
@@ -35,6 +37,7 @@ export function OrganizationSwitcherDialog({
             <button
               key={org.id}
               type="button"
+              disabled={selectedOrganizationId === org.id}
               className={cn(
                 'flex flex-col items-center gap-2 p-3 rounded-xl border transition-colors focus:outline-none',
                 selectedOrganizationId === org.id

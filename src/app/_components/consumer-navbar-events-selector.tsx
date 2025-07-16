@@ -10,31 +10,46 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useSearchParams } from "next/navigation"
+import { UserMenuButton } from "@/components/user-menu-button"
 import { VentlyButton } from "@/components/vently-button"
 import { isLaunched } from "@/configs/client-flags"
 import { useRouter } from "next/navigation"
+import { useSession } from "@/components/session-provider"
 
 export default function ConsumerNavBarEventsSelector({ genres }: { genres: string[] }) {
   const searchParams = useSearchParams()
   const genre = searchParams.get('genre') || 'all'
   const date = searchParams.get('date') || 'all'
   const router = useRouter()
+  const { session, setSession, setUser } = useSession()
 
   const handleAddEvent = () => {
     router.push('/events/create')
   }
 
+  const handleLogout = () => {
+    setSession(null);
+    setUser(null);
+    router.push('/')
+  }
+
   return (
     <header className="p-4 w-full">
-      <nav className="mx-auto flex max-w-sm items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full">
+      <nav className={`mx-auto flex ${ session ? 'max-w-md' : 'max-w-md'} items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full`}>
         <div className="flex items-center gap-1 w-full">
+        <div className="flex items-center gap-1 p-2">
+            {session && (
+              <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
+            )}
+          </div>
           <div className="flex items-center w-full gap-1">
+          
             <Select value={genre} onValueChange={(value) => {
               const params = new URLSearchParams(searchParams)
               params.set('genre', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+              <SelectTrigger className="ring-0 border-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -51,7 +66,8 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
               params.set('date', value)
               window.location.search = params.toString()
             }}>
-              <SelectTrigger className="w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground">
+
+              <SelectTrigger className="ring-0 border-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -66,9 +82,10 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
             { isLaunched() && (
             <VentlyButton onClick={handleAddEvent} className="rounded-full">
               Add Event
-            </VentlyButton>
-            )}
+            </VentlyButton>)}
+            
           </div>
+          
         </div>
       </nav>
     </header>

@@ -17,11 +17,11 @@ export function EventsGrid({ activeTab, events }: EventsGridProps) {
       {activeTab === "Upcoming" || activeTab === "Drafts" ? (
         <div className='flex flex-col items-center justify-center h-64 gap-8 text-neutral-400 my-auto mb-20 mt-20'>
         <Image src='/no-events.png' alt='No events' width={100} height={100} />
-        <p className='text-lg text-white font-bold'>{activeTab === "Upcoming" ? "Create" : "Publish"} your first event</p>
+        <p className='text-lg text-white font-bold'>{activeTab === "Upcoming" ? "Add" : "Publish"} your first event</p>
         <VentlyButton>
           <div className='flex items-center gap-2'>
             <PlusIcon className='w-4 h-4' />
-            Create Event
+            Add Event
           </div>
         </VentlyButton>
       </div>
