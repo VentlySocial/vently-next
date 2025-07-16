@@ -9,7 +9,7 @@ export default function OrgPhotos({photoId, setPhotoId, coverId, setCoverId}: {p
   console.log(photoId, coverId)
   
     return (
-    <div className="flex w-full flex-col gap-6 md:flex-row md:items-center md:justify-between items-center">
+    <div className="flex w-full flex-col gap-6 flex-row md:items-center md:justify-between items-center">
       {/* Logo */}
       <div className="flex flex-1 flex-col items-start gap-2 min-w-0">
         <p className="ext-sm text-neutral-400 ">Logo</p>
@@ -26,9 +26,9 @@ export default function OrgPhotos({photoId, setPhotoId, coverId, setCoverId}: {p
         <p className="ext-sm text-neutral-400 ">Banner</p>
         <div className="relative w-full aspect-[3/1] rounded-xl border bg-muted flex items-center justify-center max-w-full md:max-w-[324px] cursor-pointer">
         {coverId && coverId !== '' && coverId !== undefined && coverId !== null && (<VentlyImage id={coverId} fill />)}
-        <ImageUpload onImageUpload={(id) => setCoverId(id)} aspectRatio={3/1}></ImageUpload>
+       
         </div>
-        
+        <div className="items-center justify-center w-full"><ImageUpload onImageUpload={(id) => setCoverId(id)} aspectRatio={3/1}></ImageUpload></div>
       </div>
     </div>
   )

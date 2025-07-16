@@ -36,8 +36,10 @@ export function ConsumerProfileTab({ user }: { user: UserDTO }) {
       <h2 className='text-2xl mt-4 mb-4'>Profile</h2>
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
-          <div className='flex flex-row space-y-0'>
-            <ProfilePhoto photoId={imageId} setPhotoId={setImageId} />
+          <div className='flex flex-col sm:flex-row sm:space-x-8 space-y-6 sm:space-y-0'>
+            <div className='flex-shrink-0 flex justify-center sm:justify-start'>
+              <ProfilePhoto photoId={imageId} setPhotoId={setImageId} />
+            </div>
             <div className='flex-1'>
               <div className='space-y-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>

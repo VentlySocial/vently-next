@@ -126,9 +126,9 @@ export function GeneralSettingsTab({
                 <FormField
                   label='Username'
                   required
-                  success={false}
+                  success={usernameChecked && usernameValid}
                   error={
-                    !usernameValid && usernameChecked
+                    (!usernameValid && usernameChecked)
                       ? 'Username is already taken'
                       : undefined
                   }>
@@ -181,8 +181,8 @@ export function GeneralSettingsTab({
                     name='bio'
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    className='w-full'
-                    rows={3}
+                    className='w-full h-[100px]'
+                    rows={5}
                     maxLength={500}
                   />
                 </FormField>

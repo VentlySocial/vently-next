@@ -32,9 +32,9 @@ export function FormField({
       <div className="relative pt-2">
         {children}
         {error && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+          <div className="absolute right-3 top-2/3 -translate-y-1/2">
             <div className="group relative">
-              <AlertCircle className="h-4 w-4 text-red-500" />
+              <AlertCircle className="my-auto text-red-500" />
               <div className="absolute bottom-full right-0 mb-2 hidden group-hover:block z-50">
                 <div className="bg-gray-900 text-white text-sm rounded px-2 py-1 whitespace-nowrap">
                   {error}
