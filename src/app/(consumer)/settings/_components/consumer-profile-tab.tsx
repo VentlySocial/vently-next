@@ -30,6 +30,8 @@ export function ConsumerProfileTab() {
 
   const [imageId, setImageId] = useState(user?.profile_photo_id ?? '');
 
+  const [isUploading, setIsUploading] = useState(false);
+
   const validateForm = () => {
     if (firstName.length === 0) {
       return false;
@@ -58,7 +60,7 @@ export function ConsumerProfileTab() {
         <CardContent>
           <div className='flex flex-col sm:flex-row sm:space-x-8 space-y-6 sm:space-y-0'>
             <div className='flex-shrink-0 flex justify-center sm:justify-start'>
-              <ProfilePhoto photoId={imageId} setPhotoId={(photoId) => setImageId(photoId ?? '')} />
+              <ProfilePhoto photoId={imageId} setPhotoId={(photoId) => setImageId(photoId ?? '')} onUploadingChanged={(isUploading) => setIsUploading(isUploading)} />
             </div>
             <div className='flex-1'>
               <div className='space-y-4'>
@@ -104,7 +106,7 @@ export function ConsumerProfileTab() {
                 </div>
               </div>
               <div className='flex justify-end mt-8'>
-                <VentlyButton onClick={handleSave} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved' disabled={!validateForm()}>
+                <VentlyButton onClick={handleSave} triggerSave={success} onUnTriggerSave={() => setSuccess(false)} triggerSaveText='Saved' disabled={isUploading || !validateForm()}>
                   Save Changes
                 </VentlyButton>
               </div>

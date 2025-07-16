@@ -3,7 +3,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/forms/form-field';
-import { APIProvider } from '@vis.gl/react-google-maps';
 import { useState } from 'react';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import { useEffect } from 'react';
@@ -11,18 +10,12 @@ import {
   CheckUsernameAvailability,
   UpdateOrganization,
 } from '../_actions/general-settings-actions';
-import { LocationPicker } from '@/components/location-picker';
-import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
 import { VentlyButton } from '@/components/vently-button';
 import OrgPhotos from './org-photos';
 import { useSession } from '@/components/session-provider';
 
-export function GeneralSettingsTab({
-  apiKey,
-}: {
-  apiKey: string;
-}) {
+export function GeneralSettingsTab() {
 
   const { organization, setOrganization } = useSession();
 
@@ -40,13 +33,6 @@ export function GeneralSettingsTab({
   const [organizationName, setOrganizationName] = useState(organization?.name ?? '');
   const [usernameValid, setUsernameValid] = useState(false);
   const [usernameChecked, setUsernameChecked] = useState(false);
-  const [mapLat, setMapLat] = useState(
-    organization?.primary_location?.coordinates.latitude ?? 0
-  );
-  const [mapLong, setMapLong] = useState(
-    organization?.primary_location?.coordinates.longitude ?? 0
-  );
-  const [mapVisible, setMapVisible] = useState(true);
   const [username, setUsername] = useState(organization?.username ?? '');
   const [photoId, setPhotoId] = useState(organization?.logo_url ?? undefined);
   const [coverId, setCoverId] = useState(
@@ -72,16 +58,6 @@ export function GeneralSettingsTab({
     }
   };
 
-  useEffect(() => {
-    if (location) {
-      setMapVisible(true);
-      setMapLat(location.coordinates.latitude);
-      setMapLong(location.coordinates.longitude);
-    } else {
-      setMapVisible(false);
-    }
-  }, [location]);
-
   const validateForm = () => {
     if (organizationName.length === 0) {
       return false;
@@ -104,7 +80,6 @@ export function GeneralSettingsTab({
         ...organization!,
         name: organizationName,
         username: username,
-        primary_location: location!,
         bio: bio,
         logo_url: photoId,
         cover_image_id: coverId,
@@ -113,7 +88,6 @@ export function GeneralSettingsTab({
         ...organization!,
         name: organizationName,
         username: username,
-        primary_location: location!,
         bio: bio,
         logo_url: photoId,
         cover_image_id: coverId,
@@ -174,27 +148,6 @@ export function GeneralSettingsTab({
                 />
               </div>
 
-              <div className='col-span-1 sm:col-span-2 flex flex-col'>
-                <APIProvider apiKey={apiKey}>
-                  <FormField label='Location'>
-                    <LocationPicker
-                      location={location}
-                      setLocation={(location) => {
-                        setLocation(location);
-                        console.log(location);
-                      }}
-                    />
-                  </FormField>
-                  <VentlyMap
-                    props={{
-                      lat: mapLat,
-                      long: mapLong,
-                      visible: mapVisible,
-                      hideIcon: true,
-                    }}
-                  />
-                </APIProvider>
-              </div>
               <div className='col-span-1 sm:col-span-2 flex items-center space-x-2 mt-2'>
                 <FormField label='Bio'>
                   <Textarea

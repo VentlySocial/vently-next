@@ -2,22 +2,16 @@
 
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/forms/form-field';
-import { APIProvider } from '@vis.gl/react-google-maps';
-import { LocationPicker } from '@/components/location-picker';
-import { VentlyMap } from '@/components/map';
 import { Textarea } from '@/components/ui/textarea';
-import React, { useEffect, useState } from 'react';
-import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import React, { useState } from 'react';
 import { CheckUsernameAvailability, CreateOrganization } from '@/app/(auth)/login/_actions/auth';
 import { VentlyButton } from '@/components/vently-button';
 
 interface LoginStepOrganizationProps {
-  apiKey: string;
   goToNextStep: () => void;
 }
 
 export function LoginStepOrganization({
-  apiKey,
   goToNextStep,
 }: LoginStepOrganizationProps) {
   const [error, setError] = useState<string | null>(null);
@@ -26,10 +20,6 @@ export function LoginStepOrganization({
   const [username, setUsername] = useState('');
   const [usernameValid, setUsernameValid] = useState(false);
   const [usernameChecked, setUsernameChecked] = useState(false);
-  const [location, setLocation] = useState<PhysicalLocation | null>(null);
-  const [mapVisible, setMapVisible] = useState(false);
-  const [mapLat, setMapLat] = useState(360);
-  const [mapLong, setMapLong] = useState(360);
   const [bio, setBio] = useState('');
   const checkUsername = async (username: string) => {
     const response = await CheckUsernameAvailability(username);
@@ -44,16 +34,6 @@ export function LoginStepOrganization({
       setUsernameChecked(false);
     }
   };
-
-     useEffect(() => {
-     if (location) {
-       setMapVisible(true);
-       setMapLat(location.coordinates.latitude);
-       setMapLong(location.coordinates.longitude);
-    } else {
-       setMapVisible(false);
-     }
-  }, [location]);
 
   async function handleContinue() {
     if (!organizationName) {
@@ -73,8 +53,7 @@ export function LoginStepOrganization({
     const response = await CreateOrganization(
       organizationName,
       username,
-      bio || '',
-      location
+      bio || ''
     );
     setLoading(false);
     if (!response.success) {
@@ -118,25 +97,6 @@ export function LoginStepOrganization({
               className='w-full'
             />
           </FormField>
-        </div>
-        <div className='col-span-1 sm:col-span-2 flex flex-col'>
-          <APIProvider apiKey={apiKey}>
-            <FormField label='Location' required>
-              <LocationPicker
-                location={location}
-
-                setLocation={setLocation}
-              />
-            </FormField>
-            <VentlyMap
-              props={{
-                lat: mapLat,
-                long: mapLong,
-                visible: mapVisible,
-                hideIcon: true,
-              }}
-            />
-          </APIProvider>
         </div>
         <div className='col-span-1 sm:col-span-2 flex items-center space-x-2 mt-2'>
           <FormField label='Bio'>
