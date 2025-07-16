@@ -33,12 +33,6 @@ export const formSchema = z.object({
             url => /^https?:\/\//.test(url),
             { message: "Ticket URL must start with http:// or https://" }
         ),
-}).refine(
-    data => !data.endTime || data.endTime > data.startTime,
-    {
-        message: "End time must be after start time",
-        path: ["endTime"],
-    }
-);
+});
 
 export type FormData = z.infer<typeof formSchema>;

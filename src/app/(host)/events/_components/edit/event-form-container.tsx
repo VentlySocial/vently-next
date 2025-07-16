@@ -67,7 +67,7 @@ export function EventFormContainer({
       serverAction={onSubmit}
     >
       <FormWithLocationWatcher>
-        <div className="w-full flex flex-col-reverse md:flex-row mx-auto gap-8 h-auto md:h-[90vh] p-4 md:p-12">
+        <div className="w-full flex flex-col-reverse md:flex-row mx-auto gap-8 h-auto md:min-h-[90vh] p-4 md:p-12">
           {/* On mobile, UploadFlyer appears above EventFormContent; on desktop, to the right */}
           <div className="w-full md:w-1/2 flex flex-col justify-center my-auto">
             <div className="w-full mx-auto">
