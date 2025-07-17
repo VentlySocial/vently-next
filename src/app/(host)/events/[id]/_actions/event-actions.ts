@@ -34,7 +34,8 @@ export async function publishEvent(eventId: string): Promise<boolean> {
         return false
     }
 
-    if (session.hostOrganizations.find(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+    const currentRole = session.hostOrganizations.find(org => org.organization_id === event.organization_id)?.role;
+    if (!currentRole || (currentRole !== OrganizationRole.ADMIN && currentRole !== OrganizationRole.OWNER)) {
         return false
     }
 
