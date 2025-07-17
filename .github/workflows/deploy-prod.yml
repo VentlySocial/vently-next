@@ -12,6 +12,7 @@ env:
     AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_PROD }}
     AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
     NEXT_PUBLIC_IMAGES_BASE_URL: https://images.vently.com/
+    ASSET_PREFIX: https://static.vently.com
 
 jobs:
     build-and-push:
@@ -44,6 +45,7 @@ jobs:
                     --build-arg AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION \
                     --build-arg NEXT_PUBLIC_API_URL=$WEB_APP_URL \
                     --build-arg NEXT_PUBLIC_IMAGES_BASE_URL=$NEXT_PUBLIC_IMAGES_BASE_URL \
+                    --build-arg ASSET_PREFIX=$ASSET_PREFIX \
                     -f Dockerfile \
                     -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
                     -t $ECR_REGISTRY/$ECR_REPOSITORY:dev-latest .
