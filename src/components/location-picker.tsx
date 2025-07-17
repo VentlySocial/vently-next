@@ -20,7 +20,7 @@ const LocationPicker = ({
   const placesLib = useMapsLibrary('places');
 
   function getPhysicalLocationFromPlaceResult(
-    result: google.maps.places.PlaceResult
+    result: google.maps.places.PlaceResult, fallback: google.maps.places.PlaceResult
   ): PhysicalLocation | null {
     const addressComponents = result?.address_components ?? [];
     const location = result?.geometry?.location;
@@ -34,14 +34,14 @@ const LocationPicker = ({
 
     const streetNumber = getComponent('street_number');
     const route = getComponent('route');
-    const address = [streetNumber, route].filter(Boolean).join(' ');
+    const address = [streetNumber, route].filter(Boolean).join(' ') || fallback.formatted_address || 'Unknown';
     const city =
       getComponent('locality') ||
       getComponent('sublocality') ||
       getComponent('administrative_area_level_2');
     const state = getComponent('administrative_area_level_1');
     const zip_code = getComponent('postal_code');
-    const name = result?.name || '';
+    const name = result?.name || fallback?.name || result.formatted_address || fallback.formatted_address || city || 'Unknown';
 
 
     
@@ -70,7 +70,7 @@ const LocationPicker = ({
       },
       (result, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && result) {
-          const newLocation = getPhysicalLocationFromPlaceResult(result);
+          const newLocation = getPhysicalLocationFromPlaceResult(result, place);
           console.log(newLocation)
           if (newLocation) {
             setLocation(newLocation);

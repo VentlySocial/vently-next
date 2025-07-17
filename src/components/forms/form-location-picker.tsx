@@ -16,7 +16,7 @@ export function FormLocationPicker<T extends FieldValues>({
   required?: boolean
   className?: string
   icon?: React.ReactNode
-  error?: string
+  error?: string;
   placeholder?: string
   includeLabel?: boolean
   location?: PhysicalLocation | null
@@ -26,7 +26,7 @@ export function FormLocationPicker<T extends FieldValues>({
 
   return (
     <FormField 
-      error={error || fieldState.error?.message} 
+      error={error || fieldState.error?.message || undefined} 
       label={props.includeLabel ? props.name : undefined}
       className={className}
       required={props.required}

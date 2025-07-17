@@ -64,6 +64,12 @@ export abstract class BaseService<
         return docs.map(doc => this.toDTO(doc));
     }
 
+    async findAllRaw(): Promise<Document[]> {
+        await this.ensureConnection();
+        const docs = await this.model.find({});
+        return docs;
+    }
+
     /**
      * Create a new document
      * @param data - The data to create the document with
