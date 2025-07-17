@@ -1,8 +1,18 @@
 "use server"
 
+import { getSession } from "@/lib/session";
 import { formSchema, FormData } from "../_types/form-state"
 
-    export async function submitForm(formData: FormData) : Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
+export async function submitForm(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
+    const session = await getSession();
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+
+    if (!session.isVentlyAdmin) {
+        throw new Error('User does not have access to this action');
+    }
+
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {
