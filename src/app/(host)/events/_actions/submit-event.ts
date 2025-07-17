@@ -128,8 +128,8 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
                     validatedFields.data.eventDate.getFullYear(),
                     validatedFields.data.eventDate.getMonth(),
                     validatedFields.data.eventDate.getDate() + 1,
-                    validatedFields.data.startTime.getHours(),
-                    validatedFields.data.startTime.getMinutes(),
+                    validatedFields.data.endTime.getHours(),
+                    validatedFields.data.endTime.getMinutes(),
                 )
             }
         }

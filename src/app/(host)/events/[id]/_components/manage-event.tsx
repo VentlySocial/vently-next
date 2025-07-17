@@ -1,11 +1,12 @@
 "use client"
 
 import { UnderlinedTabs, UnderlinedTabsTrigger, UnderlinedTabsList, UnderlinedTabsContent } from "@/components/underlined-tabs";
-import { ArrowLeft, Link } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { EventActionButtons } from "./event-action-buttons";
 import EventDetailsTab from "./event-details/event-details-tab";
 import { useState } from "react";
 import { EventDTO, EventStatus } from "@/dal/dto/event.dto";
+import Link from "next/link";
 import { publishEvent } from "../_actions/event-actions";
 
 export function ManageEvent({evt}: {evt: EventDTO}) {
@@ -35,7 +36,6 @@ export function ManageEvent({evt}: {evt: EventDTO}) {
             </UnderlinedTabsTrigger>
           </UnderlinedTabsList>
           <EventActionButtons
-            isDraft={isDraft}
             showSaveButton={false}
             showPublishButton={isDraft}
             onSave={() => {}}

@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/forms/form-field';
 import { useState } from 'react';
-import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import { useEffect } from 'react';
 import {
   CheckUsernameAvailability,
@@ -25,7 +24,6 @@ export function GeneralSettingsTab() {
       setUsername(organization.username);
       setPhotoId(organization.logo_url ?? undefined);
       setCoverId(organization.cover_image_id ?? undefined);
-      setLocation(organization.primary_location ?? null);
       setBio(organization.bio ?? '');
     }
   }, [organization]);
@@ -38,9 +36,6 @@ export function GeneralSettingsTab() {
   const [photoId, setPhotoId] = useState(organization?.logo_url ?? undefined);
   const [coverId, setCoverId] = useState(
     organization?.cover_image_id ?? undefined
-  );
-  const [location, setLocation] = useState<PhysicalLocation | null>(
-    organization?.primary_location ?? null
   );
   const [bio, setBio] = useState(organization?.bio ?? '');
   const [success, setSuccess] = useState(false);
@@ -64,9 +59,6 @@ export function GeneralSettingsTab() {
       return false;
     }
     if (username.length === 0) {
-      return false;
-    }
-    if (location === null) {
       return false;
     }
     if (usernameChecked && !usernameValid) {

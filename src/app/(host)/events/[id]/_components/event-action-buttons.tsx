@@ -1,22 +1,12 @@
 "use client"
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
-export function EventActionButtons({isDraft, showSaveButton, showPublishButton, onSave, onPublish}: {isDraft: boolean, showSaveButton: boolean, showPublishButton: boolean, onSave?: () => void, onPublish?: () => void}) {
+export function EventActionButtons({showSaveButton, showPublishButton, onSave, onPublish}: {showSaveButton: boolean, showPublishButton: boolean, onSave?: () => void, onPublish?: () => void}) {
     return (
       <div className="h-9 relative shrink-0">
         <div className="box-border content-stretch flex flex-row gap-4 h-9 items-center justify-start p-0 relative">
-          {isDraft && (
-            <Badge
-              variant="outline"
-              className="bg-purple-800 text-white"
-            >
-              DRAFT
-            </Badge>
-          )}
-          
-          
+         
           {showSaveButton && <Button
             variant="outline"
             size="sm"
