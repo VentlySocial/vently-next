@@ -65,19 +65,23 @@ export function LoginForm({
   }, [step, isNewOrg]);
 
   const redirectToDestination = useCallback(() => {
+    console.log("redirect to destination")
+    console.log("redirect path", redirectPath)
     if (redirectPath) {
+      console.log("redirecting to redirect path")
       setSendToUrl(redirectPath);
     } else {
       if (isForHost) {
+        console.log("redirecting to events")
         setSendToUrl('/events');
       } else {
+        console.log("redirecting to home")
         setSendToUrl('/');
       }
     }
   }, [isForHost, redirectPath]);
 
   useEffect(() => {
-    console.log(sendToUrl);
     if (sendToUrl && sendToUrl.length > 0) {
       router.push(sendToUrl);
     }
@@ -85,18 +89,18 @@ export function LoginForm({
 
 
   useEffect(() => {
-  if (isLoggedIn && !isForHost) {
-    redirectToDestination();
-  }
+    if (isLoggedIn && !isForHost) {
+      redirectToDestination();
+    }
 
-  if (isLoggedIn && !isVentlyAdmin && isForVently) {
-    setSendToUrl('/forbidden');
-  }
+    if (isLoggedIn && !isVentlyAdmin && isForVently) {
+      setSendToUrl('/forbidden');
+    }
 
-  if (isLoggedIn && isForHost && isLaunched()) {
-    setStep(4)
-  }
-}, [isLoggedIn, isForHost, isVentlyAdmin, isForVently, redirectToDestination]);
+    if (isLoggedIn && isForHost && isLaunched()) {
+      setStep(4)
+    }
+  }, [isLoggedIn, isForHost, isVentlyAdmin, isForVently, redirectToDestination]);
 
   return (
     <div className='w-full flex mx-auto gap-8 h-[90vh] p-12'>

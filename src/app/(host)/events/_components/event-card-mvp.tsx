@@ -45,14 +45,14 @@ export function EventCardMVP({evt}: {evt: EventDTO}) {
             <div className='flex w-full justify-between items-start'>
               <div className='flex items-start gap-2'>
                 <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
-                <p className='text-sm text-muted-foreground' suppressHydrationWarning>
+                <p className='text-md text-muted-foreground' suppressHydrationWarning>
                   {moment(evt.event_times.start_date).calendar()}
                 </p>
               </div>
             </div>
             <div className='flex items-center gap-2'>
               <MapPin className='h-4 w-4 text-muted-foreground flex-shrink-0' />
-              <p className='text-sm text-muted-foreground truncate'>{evt.location.name!}</p>
+              <p className='text-md text-muted-foreground truncate'>{evt.location.name!}</p>
             </div>
           </div>
         </div>

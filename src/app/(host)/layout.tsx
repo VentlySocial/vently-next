@@ -12,12 +12,16 @@ export default async function HostLayout({
   children: React.ReactNode;
 }>) {
   const session = await getSession();
-
-  if (!session) redirect('/login')
+  
+  if (!session) {
+    redirect('/login?forHost=true')
+  }
 
   const user = await userService.getUserById(session.userId)
-
-  if (!user) redirect('/login')
+  
+  if (!user) {
+    redirect('/login?forHost=true')
+  }
 
   const organizations = await organizationService.getOrganizationsByIds(session.hostOrganizations.map(org => org.organization_id))
   const currentOrganization = organizations.find(org => org.id === session.currentHostOrganizationId)

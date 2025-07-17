@@ -14,13 +14,18 @@ export default async function LoginPage({searchParams}: {searchParams: Promise<{
 
 
 const {forHost, redirect, forVently, newOrg} = await searchParams;
- 
+
   const isForHost = forHost === 'true' ? true : false;
   const redirectPath = redirect ? redirect : undefined;
   const isForVently = forVently === 'true' ? true : false;
   let isNewOrg = newOrg === 'true' ? true : false;
 
   const session = await getSession()
+  console.log("session", session)
+  console.log("isForHost", isForHost)
+  console.log("isForVently", isForVently)
+  console.log("redirectPath", redirectPath)
+  console.log("newOrg", newOrg)
 
   if (isNewOrg && !session) {
     isNewOrg = false;
