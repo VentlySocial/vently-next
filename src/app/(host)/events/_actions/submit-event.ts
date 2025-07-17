@@ -4,6 +4,7 @@ import { formSchema, FormData } from "../_types/form-data"
 import { eventService } from "@/dal/services/event-service";
 import { getSession } from "@/lib/session";
 import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
+import { OrganizationRole } from "@/dal/dto/user.dto";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
@@ -38,6 +39,14 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
                 success: false,
                 data: formData,
                 errors: { id: "Event not found" }
+            }
+        }
+
+        if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+            return {
+                success: false,
+                data: formData,
+                errors: { id: "User does not have access to this event" }
             }
         }
 

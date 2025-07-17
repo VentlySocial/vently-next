@@ -10,7 +10,10 @@ import { normalizePhoneNumber } from '@/lib/phoneNumber';
 export async function createUser(firstName: string, lastName: string, phoneNumber: string) {
   try {
     const session = await getSession();
-    
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+
     if (!session?.isVentlyAdmin) {
       throw new Error('Unauthorized');
     }
