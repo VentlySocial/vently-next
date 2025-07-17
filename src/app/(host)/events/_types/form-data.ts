@@ -1,6 +1,23 @@
 import z from "zod";
 import { sanitizeText } from "@/lib/text-sanitization";
 
+// Define the coordinates schema
+const coordinatesSchema = z.object({
+    latitude: z.number().min(-90).max(90, { message: "Latitude must be between -90 and 90" }),
+    longitude: z.number().min(-180).max(180, { message: "Longitude must be between -180 and 180" }),
+});
+
+// Define the location schema to match PhysicalLocation interface
+const locationSchema = z.object({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    address: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    zip_code: z.string().optional(),
+    coordinates: coordinatesSchema.optional(), // Required field
+});
+
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 
 export const formSchema = z.object({

@@ -4,12 +4,28 @@
 import { revalidatePath } from 'next/cache';
 import { eventService } from '@/dal/services/event-service';
 import { TicketTier } from '@/dal/dto/event.dto';
+import { getSession } from '@/lib/session';
+import { OrganizationRole } from '@/dal/dto/user.dto';
 
 export async function createTicketTier(
   eventId: string,
   ticketTier: TicketTier
 ) {
   try {
+
+    const session = await getSession();
+    if (!session) {
+      throw new Error('User not authenticated');
+    }
+
+    const event = await eventService.getEventById(eventId);
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+      throw new Error('User does not have access to this event');
+    }
 
     ticketTier.id = crypto.randomUUID();
     ticketTier.sold = 0;
@@ -31,9 +47,23 @@ export async function updateTicketTier(
 ) {
   try {
 
+    const session = await getSession();
+    if (!session) {
+      throw new Error('User not authenticated');
+    }
+
+    const event = await eventService.getEventById(eventId);
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
     const ticketTier = await eventService.getTicketTierbyId(ticketTierId)
     if (!ticketTier) {
       throw new Error('Ticket tier not found');
+    }
+
+    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+      throw new Error('User does not have access to this event');
     }
 
     const updatedTier = {
@@ -54,6 +84,21 @@ export async function updateTicketTier(
 
 export async function deleteTicketTier(eventId: string, ticketTierId: string) {
   try {
+
+    const session = await getSession();
+    if (!session) {
+      throw new Error('User not authenticated');
+    }
+
+    const event = await eventService.getEventById(eventId);
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+      throw new Error('User does not have access to this event');
+    }
+
     await eventService.removeTicketTier(eventId, ticketTierId)
 
     revalidatePath(`/events/${eventId}`);

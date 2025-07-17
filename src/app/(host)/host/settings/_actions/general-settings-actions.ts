@@ -17,6 +17,16 @@ export async function CheckUsernameAvailability(username: string): Promise<boole
 }
 
 export async function UpdateOrganization(organization: OrganizationDTO): Promise<void> {
+
+    const session = await getSession();
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+
+    if (session.currentHostOrganizationId !== organization.id || !session.hostOrganizations.some(o => o.organization_id === organization.id)) {
+        throw new Error('User does not have access to this organization');
+    }
+
     const organizationService = new OrganizationService();
     await organizationService.updateOrganization(organization);
     revalidatePath('/host/settings');

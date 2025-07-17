@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/session'
- 
+
 // 1. Specify protected and public routes
 const hostRoutes = ['/events*', '/dev*', '/host*']
 const userRoutes = ['/tickets*', '/profile*']
 const ventlyRoutes = ['/dev*']
- 
+
 export default async function middleware(req: NextRequest) {
   // 2. Check if the current route is protected or public
   const path = req.nextUrl.pathname
@@ -24,31 +24,29 @@ export default async function middleware(req: NextRequest) {
     if (route.endsWith('*')) {
       const baseRoute = route.slice(0, -1);
       return path.startsWith(baseRoute);
-        }
-        return path === route;
-      });
+    }
+    return path === route;
+  });
 
-      const isUserRoute = userRoutes.some(route => {
-        if (route.endsWith('*')) {
-          const baseRoute = route.slice(0, -1);
-          return path.startsWith(baseRoute);
-        }
-        return path === route;
-      });
+  const isUserRoute = userRoutes.some(route => {
+    if (route.endsWith('*')) {
+      const baseRoute = route.slice(0, -1);
+      return path.startsWith(baseRoute);
+    }
+    return path === route;
+  });
 
   const isVentlyRoute = ventlyRoutes.some(route => {
     if (route.endsWith('*')) {
       const baseRoute = route.slice(0, -1);
       return path.startsWith(baseRoute);
-        }
-        return path === route;
-      });
- 
-  console.log(path, isHostRoute, isUserRoute, isVentlyRoute)
+    }
+    return path === route;
+  });
 
   // 3. Decrypt the session from the cookie
   const session = await getSession()
- 
+  
   // 4. Redirect to /login if the user is not authenticated
   if (isHostRoute && (!session?.userId || !session?.currentHostOrganizationId)) {
     return NextResponse.redirect(new URL(`/login?forHost=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
@@ -63,10 +61,10 @@ export default async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL(`/login?forVently=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
     }
   }
- 
+
   return NextResponse.next()
 }
- 
+
 // Routes Middleware should not run on
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],

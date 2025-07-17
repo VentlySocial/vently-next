@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
 import { Input } from "./ui/input";
 
-export const PlaceAutocomplete = ({ onPlaceSelect, text }: { onPlaceSelect: (place: google.maps.places.PlaceResult) => void, text: string }) => {
+export const PlaceAutocomplete = ({ 
+  onPlaceSelect,
+  text,
+  clearLocation
+}: { 
+  onPlaceSelect: (place: google.maps.places.PlaceResult) => void, 
+  text: string,
+  clearLocation: () => void
+}) => {
     const [placeAutocomplete, setPlaceAutocomplete] =
       useState<google.maps.places.Autocomplete | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -30,7 +38,15 @@ export const PlaceAutocomplete = ({ onPlaceSelect, text }: { onPlaceSelect: (pla
   
     return (
       <div className="autocomplete-container">
-        <Input ref={inputRef} value={inputText} onChange={(e) => setInputText(e.target.value)} />
+        <Input 
+          ref={inputRef} 
+          value={inputText} 
+          onChange={(e) => {
+            const newValue = e.target.value;
+            setInputText(newValue);
+            clearLocation();
+          }} 
+        />
       </div>
     );
   };

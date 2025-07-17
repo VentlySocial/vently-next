@@ -23,6 +23,15 @@ export interface DevCreateEventFormData {
 }
 
 export async function getEvents() {
+    const session = await getSession();
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+
+    if (!session.isVentlyAdmin) {
+        throw new Error('User does not have access to this action');
+    }
+
     return await eventService.getAllUpcomingActiveEvents()
 }
 
@@ -34,6 +43,9 @@ export async function createEvent(formData: DevCreateEventFormData) {
             redirect('/dev/login')
         }
 
+        if (!session.isVentlyAdmin) {
+            throw new Error('User does not have access to this action');
+        }
 
         const genres_strings = formData.genres
         const genres = genres_strings.split(',').map(genre => sanitizeForDatabase(genre.trim()) as MusicGenres)
