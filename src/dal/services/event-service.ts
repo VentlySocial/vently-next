@@ -109,6 +109,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 status: 'string',
                 geo_area_name: 'string',
                 location: 'object',
+                flyer_image_id: 'string',
+                primary_color: 'string',
                 is_event_series: 'boolean',
                 is_scrapped: 'boolean',
                 third_party_ticketing_details: 'object'

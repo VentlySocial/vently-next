@@ -5,6 +5,7 @@ import { eventService } from "@/dal/services/event-service";
 import { getSession } from "@/lib/session";
 import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 import { OrganizationRole } from "@/dal/dto/user.dto";
+import { revalidatePath } from "next/cache";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
@@ -168,6 +169,13 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
 
         const response = await eventService.createEvent(event)
         validatedFields.data.id = response.id
+
+        revalidatePath(`/events/${response.id}`);
+        revalidatePath(`/events`);
+        revalidatePath(`/`);
+        revalidatePath(`/e/${response.id}`);
+
+
         return {
             success: true,
             data: validatedFields.data,

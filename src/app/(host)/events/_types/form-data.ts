@@ -8,7 +8,7 @@ const coordinatesSchema = z.object({
 });
 
 // Define the location schema to match PhysicalLocation interface
-const locationSchema = z.object({
+export const locationSchema = z.object({
     id: z.string().optional(),
     name: z.string().optional(),
     address: z.string().optional(),
