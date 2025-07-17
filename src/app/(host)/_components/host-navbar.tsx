@@ -38,7 +38,7 @@ export function HostNavbar({
             <VentlyLogo isWhite={false} />
           </Link>
 
-          <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
+          <div className='bg-[#171717] rounded-xl px-1.5 py-1 flex items-center gap-1'>
             <Link href='/events'>
               <NavItem {...(pathname.startsWith('/events') && { active: true })}>Events</NavItem>
             </Link>

@@ -50,7 +50,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
             params.set('genre', value)
             window.location.search = params.toString()
           }}>
-            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
+            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent dark:bg-transparent dark:hover:bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0 shadow-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -68,7 +68,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
             window.location.search = params.toString()
           }}>
 
-            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
+            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent dark:bg-transparent dark:hover:bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0 shadow-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

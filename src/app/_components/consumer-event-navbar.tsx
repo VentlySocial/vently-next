@@ -19,8 +19,7 @@ export function ConsumerEventNavbar({
           <Link href='/' className='hidden md:block'>
             <VentlyLogo isWhite={true} />
           </Link>
-          <div
-            className={`fixed top-[2px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
+          <div className={`fixed left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
             <ConsumerEventsSelector genres={genres} />
           </div>
 
