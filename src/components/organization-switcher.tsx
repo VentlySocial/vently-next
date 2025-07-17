@@ -71,7 +71,7 @@ export function OrganizationSwitcherDialog({
               aria-pressed={selectedOrganizationId === org.id}>
               <Avatar className='cursor-pointer w-[56px] h-[56px]'>
                 <AvatarImage
-                  className='rounded-full'
+                  className='rounded-full w-[56px] h-[56px]'
                   src={org.logo_url ? getImageUrl(org.logo_url) : undefined}
                   width={56}
                   height={56}
