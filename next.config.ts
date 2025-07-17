@@ -26,7 +26,8 @@ const nextconfig: NextConfig = {
       { protocol: 'http', hostname: '*.vently.com' },
     ],
   },
-  assetPrefix: process.env.ASSET_PREFIX === "none" ? undefined : process.env.ASSET_PREFIX
+  assetPrefix: process.env.ASSET_PREFIX === "none" ? undefined : process.env.ASSET_PREFIX,
+  crossOrigin: 'use-credentials'
 };
 
 export default nextconfig;
