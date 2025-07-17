@@ -82,7 +82,8 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
             </Select>
             { isLaunched() && (
             <VentlyButton onClick={handleAddEvent} className="rounded-full">
-              <div className="flex items-center gap-2"><Plus className="size-4"/> Event</div>
+             <div className="flex items-center gap-2 block md:hidden"><Plus className="size-4"/> Event</div>
+             <div className="flex items-center gap-2 hidden md:block">Add Event</div>
             </VentlyButton>)}
             
           </div>

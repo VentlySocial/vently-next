@@ -39,7 +39,7 @@ export default function OrgPhotos({
       </div>
       <div className='w-full md:w-1/2 gap-2'>
       <label className="text-sm text-neutral-400 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Banner</label>
-        <div className="w-[500px] h-[200px] rounded-lg relative bg-neutral-600 mb-2 mt-2"> {coverId &&
+        <div className="w-[500px] h-[200px] rounded-lg relative bg-neutral-600 mb-2 mt- overflow-hidden"> {coverId &&
           coverId !== '' &&
           coverId !== undefined &&
           coverId !== null && <VentlyImage overrideUrl={coverImagePreview} id={coverId} fill />}</div>
