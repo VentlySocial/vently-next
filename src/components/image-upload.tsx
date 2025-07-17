@@ -48,6 +48,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
 
   const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
 
+    console.log('uploadData', uploadData)
+
     const response = await fetch(uploadData.url, {
       method: 'PUT',
       body: file,
@@ -122,6 +124,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
       );
 
       setIsUploading(true);
+      console.log('uploadData', uploadData)
       const id = await uploadToS3(croppedFile, uploadData);
       onImageUpload(id, croppedFile);
       setIsUploading(false);
