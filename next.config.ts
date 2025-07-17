@@ -6,55 +6,41 @@ const nextConfig: NextConfig = {
     nodeMiddleware: true,
   },
   output: "standalone",
-  rewrites: async () => {
-    return [
-      {
-        source: '/a/:path*',
-        destination: '/',
-      },
-    ];
-  },
+  rewrites: async () => [
+    {
+      source: '/a/:path*',
+      destination: '/',
+    },
+  ],
   images: {
     qualities: [90],
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'maps.googleapis.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.googleapis.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.gstatic.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.google.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.googleusercontent.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.dev.vently.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.vently.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.vently.com',  // Specific to your domain
-      },
-      {
-        protocol: 'http',
-        hostname: '*.vently.com',
-      }
+      { protocol: 'https', hostname: 'maps.googleapis.com' },
+      { protocol: 'https', hostname: '*.googleapis.com' },
+      { protocol: 'https', hostname: '*.gstatic.com' },
+      { protocol: 'https', hostname: '*.google.com' },
+      { protocol: 'https', hostname: '*.googleusercontent.com' },
+      { protocol: 'https', hostname: 'images.dev.vently.com' },
+      { protocol: 'https', hostname: 'images.vently.com' },
+      { protocol: 'https', hostname: '**.vently.com' },
+      { protocol: 'http', hostname: '*.vently.com' },
     ],
-  }
+  },
 };
 
-export default nextConfig;
+interface PhaseAwareConfig {
+  (phase: string): NextConfig;
+}
+
+const withAssetPrefix: PhaseAwareConfig = function () {
+
+  const assetPrefix = process.env.ASSET_PREFIX;
+
+
+  return {
+    ...nextConfig,
+    assetPrefix: assetPrefix === "none" ? undefined : assetPrefix
+  };
+};
+
+export default withAssetPrefix;
