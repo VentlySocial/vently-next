@@ -26,11 +26,7 @@ export const formSchema = z.object({
         .min(1, { message: "Event name is required" })
         .max(50, { message: "Event name must be less than 50 characters" })
         .transform(sanitizeText),
-    eventDate: z.date()
-        .refine(
-            date => date > new Date(),
-            { message: "Event date must be in the future" }
-        ),
+    eventDate: z.date(),
     startTime: z.date(),
     endTime: z.date().optional(),
     location: z.custom<PhysicalLocation>(
