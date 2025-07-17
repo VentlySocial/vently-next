@@ -34,7 +34,7 @@ export const formSchema = z.object({
     , { message: "Location is required" }),
     eventDescription: z.string()
         .min(1, { message: "Event description is required" })
-        .max(5000, { message: "Event description must be less than 500 characters" })
+        .max(5000, { message: "Event description must be less than 5000 characters" })
         .transform(sanitizeText),
     flyerImageId: z.string()
         .min(1, { message: "Flyer image is required" }),
@@ -47,7 +47,26 @@ export const formSchema = z.object({
             { message: "Ticket URL must start with http:// or https://" }
         ),
 }).superRefine((data, ctx) => {
-    // 1. Location validation
+    // Combine eventDate and startTime into a single Date object
+    if (data.eventDate && data.startTime) {
+        const eventDateTime = new Date(
+            data.eventDate.getFullYear(),
+            data.eventDate.getMonth(),
+            data.eventDate.getDate(),
+            data.startTime.getHours(),
+            data.startTime.getMinutes(),
+            data.startTime.getSeconds(),
+            data.startTime.getMilliseconds()
+        );
+        if (eventDateTime < new Date()) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Event date must be in the future",
+                path: ["eventDate", "startTime"]
+            });
+        }
+    }
+
     if (!data.location || !data.location.address || data.location.address.trim() === "") {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
@@ -56,28 +75,6 @@ export const formSchema = z.object({
         });
     }
 
-    // 2. Event date must be today or in the future
-    if (!data.eventDate) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Event date must be today or in the future",
-            path: ["eventDate"],
-        });
-    } else {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const selectedDate = new Date(data.eventDate);
-        selectedDate.setHours(0, 0, 0, 0);
-        if (selectedDate < today) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Event date must be today or in the future",
-                path: ["eventDate"],
-            });
-        }
-    }
-
-    // 3. Start time must be in the future
     if (!data.startTime) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
