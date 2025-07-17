@@ -29,7 +29,7 @@ export function HostNavbar({
   const handleLogout = () => {
     router.push('/');
   };
- 
+
   return (
     <div className='w-full'>
       <div className='w-full px-2'>
@@ -37,25 +37,25 @@ export function HostNavbar({
           <Link href='/' className='block'>
             <VentlyLogo isWhite={false} />
           </Link>
-        
-            <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
-              <Link href='/events'>
-                <NavItem { ...(pathname.startsWith('/events') && { active: true }) }>Events</NavItem>
-              </Link>
-              {!isMvp() && <NavItem>Marketing</NavItem>}
-              {!isMvp() && <NavItem>Analytics</NavItem>}
-              <Link href='/host/settings'>
-                <NavItem { ...(pathname.startsWith('/host/settings') && { active: true }) }>Settings</NavItem>
-              </Link>
-            </div>
 
-            <div className='flex items-center justify-end gap-4 relative'>
-              {session && (
-                <div className='flex items-center gap-4'>
-                  <UserMenuButton organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
-                </div>
-              )}
-            </div>
+          <div className='bg-[#101010] rounded-xl px-1.5 py-1 flex items-center gap-1'>
+            <Link href='/events'>
+              <NavItem {...(pathname.startsWith('/events') && { active: true })}>Events</NavItem>
+            </Link>
+            {!isMvp() && <NavItem>Marketing</NavItem>}
+            {!isMvp() && <NavItem>Analytics</NavItem>}
+            <Link href='/host/settings'>
+              <NavItem {...(pathname.startsWith('/host/settings') && { active: true })}>Settings</NavItem>
+            </Link>
+          </div>
+
+          <div className='flex items-center justify-end gap-4 relative'>
+            {session && (
+              <div className='flex items-center gap-4'>
+                <UserMenuButton organizations={organizations} showDashboardLink={false} onLogout={handleLogout} />
+              </div>
+            )}
+          </div>
 
         </div>
       </div>

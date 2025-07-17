@@ -21,9 +21,9 @@ export default async function ConsumerEventLayout({
     });
 
   return (
-    <div className='min-h-screen bg-neutral-950 flex flex-col'>
-        <div className='bg-neutral-900 w-full mb-4'>
-          <div className='container mx-auto px-6 py-0 mt-2 mb-1 flex flex-col items-center w-full max-w-[1232px] flex-1'>
+    <div className='min-h-screen bg-transparent flex flex-col'>
+        <div className='bg-transparent w-full mb-4'>
+          <div className='px-4 lg:px-6 py-0 mt-2 mb-1 flex flex-col items-center w-full flex-1 justify-between'>
             <ConsumerEventNavbar genres={genres} />
           </div>
         </div>
