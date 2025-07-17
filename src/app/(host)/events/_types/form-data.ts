@@ -66,33 +66,6 @@ export const formSchema = z.object({
             });
         }
     }
-
-    if (!data.location || !data.location.address || data.location.address.trim() === "") {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Select a valid address from the dropdown",
-            path: ["location"],
-        });
-    }
-
-    if (!data.startTime) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Start time must be in the future",
-            path: ["startTime"],
-        });
-    } else {
-        const now = new Date();
-        const startDateTime = new Date(data.eventDate);
-        startDateTime.setHours(data.startTime.getHours(), data.startTime.getMinutes(), 0, 0);
-        if (startDateTime <= now) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Start time must be in the future",
-                path: ["startTime"],
-            });
-        }
-    }
 });
 
 export type FormData = z.infer<typeof formSchema>;
