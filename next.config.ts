@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
+const nextconfig: NextConfig = {
   experimental: {
     serverComponentsHmrCache: false,
     nodeMiddleware: true,
@@ -26,21 +26,7 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: '*.vently.com' },
     ],
   },
+  assetPrefix: process.env.ASSET_PREFIX === "none" ? undefined : process.env.ASSET_PREFIX
 };
 
-interface PhaseAwareConfig {
-  (phase: string): NextConfig;
-}
-
-const withAssetPrefix: PhaseAwareConfig = function () {
-
-  const assetPrefix = process.env.ASSET_PREFIX;
-
-
-  return {
-    ...nextConfig,
-    assetPrefix: assetPrefix === "none" ? undefined : assetPrefix
-  };
-};
-
-export default withAssetPrefix;
+export default nextconfig;
