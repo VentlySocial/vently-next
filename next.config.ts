@@ -27,7 +27,7 @@ const nextconfig: NextConfig = {
     ],
   },
   assetPrefix: process.env.ASSET_PREFIX === "none" ? undefined : process.env.ASSET_PREFIX,
-  crossOrigin: 'use-credentials'
+  crossOrigin: 'anonymous'
 };
 
 export default nextconfig;
