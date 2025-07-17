@@ -27,7 +27,7 @@ export default function OrgPhotos({
     <div className='flex flex-col md:flex-row gap-2'>
       <div className='w-full md:w-1/2'>
         <label className="text-sm text-neutral-400 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Logo</label>
-        <div className="flex-1 w-full md:w-[200px] h-[200px] max-w-[200px] max-h-[200px] rounded-full relative bg-neutral-600 mb-2 mt-2">{photoId &&
+        <div className="flex-1 w-full md:w-[200px] h-[200px] max-w-[200px] max-h-[200px] rounded-full relative bg-neutral-600 mb-2 mt-2 overflow-hidden">{photoId &&
           photoId !== '' &&
           photoId !== undefined &&
           photoId !== null && <VentlyImage overrideUrl={profileImagePreview} id={photoId} fill />}</div>
