@@ -36,7 +36,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
           {evt.featured ? (
             <Badge
               variant='outline'
-              className='bg-yellow-400/80 text-black h-7 px-2.5  text-lg font-large'>
+              className='bg-purple-400/80 text-black h-7 px-2.5  text-lg font-large'>
               Vently Pick
             </Badge>
           ) : null}
