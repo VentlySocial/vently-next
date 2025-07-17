@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 export default async function DevDumpPage() {
   //try {
     const [events, users, organizations, attendees, transactions] = await Promise.all([
-      eventService.findAll(),
-      userService.findAll(),
-      organizationService.findAll(),
-      attendeeService.findAll(),
-      transactionService.findAll(),
+      eventService.findAllRaw(),
+      userService.findAllRaw(),
+      organizationService.findAllRaw(),
+      attendeeService.findAllRaw(),
+      transactionService.findAllRaw(),
     ]);
 
     return (
