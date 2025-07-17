@@ -9,7 +9,7 @@ import ReactCrop, {
   type PixelCrop,
 } from "react-image-crop"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { AspectAvatar, AspectAvatarFallback, AspectAvatarImage } from "@/components/aspect-avatar"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -34,6 +34,7 @@ interface ImageCropperProps {
   clearSelectedImage?: () => void
   aspectRatio?: number
   onCropped?: (croppedImage: string) => void
+  circleCrop?: boolean
 }
 
 export function ImageCropper({
@@ -41,8 +42,9 @@ export function ImageCropper({
   setDialogOpen,
   selectedFile,
   clearSelectedImage,
-  aspectRatio = 1,
+  aspectRatio,
   onCropped,
+  circleCrop
 }: ImageCropperProps) {
 
   const imgRef = React.useRef<HTMLImageElement | null>(null)
@@ -114,20 +116,21 @@ export function ImageCropper({
             onChange={(_, percentCrop) => setCrop(percentCrop)}
             onComplete={(c) => onCropComplete(c)}
             aspect={aspectRatio}
+            circularCrop={circleCrop}
             className="w-full"
           >
-            <Avatar className="size-full rounded-none">
-              <AvatarImage
+            <AspectAvatar className="size-full rounded-none">
+              <AspectAvatarImage
                 ref={imgRef}
                 className="size-full rounded-none "
                 alt="Image Cropper Shell"
                 src={selectedFile?.preview}
                 onLoad={onImageLoad}
               />
-              <AvatarFallback className="size-full min-h-[460px] rounded-none">
+              <AspectAvatarFallback className="size-full min-h-[460px] rounded-none">
                 Loading...
-              </AvatarFallback>
-            </Avatar>
+              </AspectAvatarFallback>
+            </AspectAvatar>
           </ReactCrop>
         </div>
         <DialogFooter className="p-6 pt-0 justify-center ">
@@ -165,8 +168,8 @@ export function centerAspectCrop(
     makeAspectCrop(
       {
         unit: "%",
-        width: 50,
-        height: 50,
+        width: 100,
+        height: 100,
       },
       aspect,
       mediaWidth,

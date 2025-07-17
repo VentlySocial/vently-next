@@ -11,11 +11,12 @@ interface ImageUploadProps {
   className?: string
   buttonText?: string
   aspectRatio?: number
+  circleCrop?: boolean
   onImagePreviewReady?: (imagePreview: string) => void
   onUploadingChanged?: (isUploading: boolean) => void
 }
 
-export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4, onUploadingChanged, onImagePreviewReady }: ImageUploadProps) {
+export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4, circleCrop = false, onUploadingChanged, onImagePreviewReady }: ImageUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
   const [imagePreview, setImagePreview] = useState<string>('');
@@ -163,6 +164,7 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
         setDialogOpen={setIsCropDialogOpen}
         selectedFile={selectedFile ? Object.assign(selectedFile, { preview: URL.createObjectURL(selectedFile) }) : null}
         aspectRatio={aspectRatio}
+        circleCrop={circleCrop}
         onCropped={handleCrop}
         clearSelectedImage={()=>{setSelectedFile(null)}}
       />

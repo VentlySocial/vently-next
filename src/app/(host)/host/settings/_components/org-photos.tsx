@@ -34,6 +34,7 @@ export default function OrgPhotos({
         <ImageUpload
           onUploadingChanged={onUploadingChanged}
           onImageUpload={(id) => setPhotoId(id)}
+          circleCrop={true}
           onImagePreviewReady={(imagePreview) => setProfileImagePreview(imagePreview)}
           aspectRatio={1}></ImageUpload>
       </div>
