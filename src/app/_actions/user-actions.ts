@@ -1,6 +1,8 @@
 "use server"
 
-import { deleteSession, SessionPayload, switchOrganization } from "@/lib/session"
+import { OrganizationDTO } from "@/dal/dto/organization.dto"
+import { organizationService } from "@/dal/services/organization-service"
+import { deleteSession, getSession, SessionPayload, switchOrganization } from "@/lib/session"
 
 export async function logout() {
     await deleteSession()
@@ -13,4 +15,12 @@ export async function logout() {
       return session
     }
     return null
+  }
+
+  export async function getAdminOrganizations(): Promise<OrganizationDTO[]> {
+    const session = await getSession()
+    if (session?.isVentlyAdmin) {
+      return await organizationService.getAllOrganizationsForAdmin()
+    }
+    return []
   }

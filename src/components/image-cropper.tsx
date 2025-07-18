@@ -12,12 +12,12 @@ import ReactCrop, {
 import { AspectAvatar, AspectAvatarFallback, AspectAvatarImage } from "@/components/aspect-avatar"
 import { Button } from "@/components/ui/button"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  CropDialog,
+  CropDialogClose,
+  CropDialogContent,
+  CropDialogFooter,
+  CropDialogTitle,
+} from "@/components/ui/crop-dialog"
 
 import "react-image-crop/dist/ReactCrop.css"
 import { CropIcon, Trash2Icon } from "lucide-react"
@@ -107,22 +107,22 @@ export function ImageCropper({
   }
 
   return (
-    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogContent className="p-0 gap-0">
-        <DialogTitle>Crop Image</DialogTitle>
-        <div className="p-6 size-full">
+    <CropDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <CropDialogContent className="p-0 gap-0 w-auto h-auto">
+        <CropDialogTitle>Crop Image</CropDialogTitle>
+        <div className="p-6">
           <ReactCrop
             crop={crop}
             onChange={(_, percentCrop) => setCrop(percentCrop)}
             onComplete={(c) => onCropComplete(c)}
             aspect={aspectRatio}
             circularCrop={circleCrop}
-            className="w-full"
+            className="w-auto"
           >
-            <AspectAvatar className="size-full rounded-none">
+            <AspectAvatar className="rounded-none size-full">
               <AspectAvatarImage
                 ref={imgRef}
-                className="size-full rounded-none "
+                className={`size-full aspect-[${aspectRatio}] rounded-none max-h-[400px] w-auto `}
                 alt="Image Cropper Shell"
                 src={selectedFile?.preview}
                 onLoad={onImageLoad}
@@ -133,8 +133,8 @@ export function ImageCropper({
             </AspectAvatar>
           </ReactCrop>
         </div>
-        <DialogFooter className="p-6 pt-0 justify-center ">
-          <DialogClose asChild>
+        <CropDialogFooter className="p-6 pt-0 justify-center ">
+          <CropDialogClose asChild>
             <Button
               size={"sm"}
               type="reset"
@@ -147,14 +147,14 @@ export function ImageCropper({
               <Trash2Icon className="mr-1.5 size-4" />
               Cancel
             </Button>
-          </DialogClose>
+          </CropDialogClose>
           <Button type="submit" size={"sm"} className="w-fit" onClick={onCrop}>
             <CropIcon className="mr-1.5 size-4" />
             Crop
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </CropDialogFooter>
+      </CropDialogContent>
+    </CropDialog>
   )
 }
 

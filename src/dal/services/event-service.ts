@@ -74,6 +74,14 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
+    async deleteEventsByOrganizationId(organizationId: string): Promise<void> {
+        const events = await this.find({ organization_id: toMongooseId(organizationId), status: { $ne: EventStatus.DELETED } });
+        for (const event of events) {
+            event.status = EventStatus.DELETED;
+            await this.update(event.id!, event);
+        }
+    }
+
     /**
      * Update an existing event
      * @param eventId - The ID of the event to update

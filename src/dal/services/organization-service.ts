@@ -2,7 +2,7 @@ import 'server-only'
 
 import { OrganizationModel, OrganizationDocument, OrganizationDocumentToDTO, OrganizationDTOToOrganizationDocument } from '@/infrastructure/mongodb/models/organization';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { OrganizationDTO } from '../dto/organization.dto';
+import { OrganizationDTO, OrganizationStatus } from '../dto/organization.dto';
 import { getSession } from '@/lib/session';
 
 export class OrganizationService extends BaseService<OrganizationDTO, OrganizationDocument, typeof OrganizationDocumentToDTO, typeof OrganizationDTOToOrganizationDocument> {
@@ -123,6 +123,33 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
         } catch (error) {
             console.error('Failed to get organizations by ids', error);
             throw new ServiceError('Failed to get organizations by ids');
+        }
+    }
+
+    async deleteOrganization(organizationId: string): Promise<void> {
+        try {
+            const organization = await this.getOrganizationById(organizationId);
+            if (!organization) {
+                throw new ServiceError('Organization not found');
+            }
+
+            if (organization.status === OrganizationStatus.ACTIVE) {
+                organization.status = OrganizationStatus.INACTIVE;
+                await this.update(organizationId, organization);
+            }
+
+        } catch (error) {
+            console.error('Failed to delete organization', error);
+            throw new ServiceError('Failed to delete organization');
+        }
+    }
+
+    async getAllOrganizationsForAdmin(): Promise<OrganizationDTO[]> {
+        try {
+            return await this.find({});
+        } catch (error) {
+            console.error('Failed to get all organizations for admin', error);
+            throw new ServiceError('Failed to get all organizations for admin');
         }
     }
 }
