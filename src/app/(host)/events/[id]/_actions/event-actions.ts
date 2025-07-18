@@ -17,7 +17,7 @@ export async function deleteEvent(eventId: string) {
         if (!event) {
             throw new Error('Event not found');
         }
-        if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+        if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER)))) {
             throw new Error('User does not have access to this event');
         }
 
@@ -47,7 +47,7 @@ export async function publishEvent(eventId: string): Promise<boolean> {
         return false
     }
 
-    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER)))) {
         return false
     }
 

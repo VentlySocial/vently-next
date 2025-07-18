@@ -24,7 +24,7 @@ export async function UpdateOrganization(organization: OrganizationDTO): Promise
         throw new Error('User not authenticated');
     }
 
-    if (session.currentHostOrganizationId !== organization.id || !session.hostOrganizations.some(o => o.organization_id === organization.id)) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== organization.id || !session.hostOrganizations.some(o => o.organization_id === organization.id))) {
         throw new Error('User does not have access to this organization');
     }
 
@@ -40,7 +40,7 @@ export async function DeleteOrganization(organizationId: string): Promise<boolea
         throw new Error('User not authenticated');
     }
 
-    if (!session.hostOrganizations.some(o => o.organization_id === organizationId && (o.role === 'admin' || o.role === 'owner'))) {
+    if (!session.isVentlyAdmin && !session.hostOrganizations.some(o => o.organization_id === organizationId && (o.role === 'admin' || o.role === 'owner'))) {
         throw new Error('User does not have access to delete this organization');
     }
 
