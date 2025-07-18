@@ -13,10 +13,7 @@ export function UploadButton({ className, onImageUpload }: UploadButtonProps) {
     <ImageUpload
       onImageUpload={onImageUpload}
       className={cn(
-        "flex items-center justify-center gap-2  w-min-[76px]",
-
-  
-        "shadow-sm rounded-lg",
+        "flex items-center justify-center gap-2  w-min-[76px] shadow-sm rounded-lg",
         className
       )}
     >

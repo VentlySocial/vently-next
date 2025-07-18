@@ -69,10 +69,14 @@ export function UserProfileMenu({
   children,
   showDashboardLink,
   organizations,
+  isVentlyAdmin,
+  adminOrganizations,
   onLogout,
 }: {
   children: React.ReactNode;
   organizations: OrganizationDTO[];
+  isVentlyAdmin?: boolean;
+  adminOrganizations?: OrganizationDTO[];
   showDashboardLink?: boolean;
   onLogout: () => void;
 }) {
@@ -101,9 +105,11 @@ export function UserProfileMenu({
   >([]);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [adminSwitcherOpen, setAdminSwitcherOpen] = useState(false);
 
   const handleOrganizationSelect = async (organization: OrganizationDTO) => {
     setSwitcherOpen(false)
+    setAdminSwitcherOpen(false)
     setOpen(false)
     setValCurrentOrganization(organization)
     setOrganization(organization)
@@ -271,6 +277,31 @@ export function UserProfileMenu({
                     Create organization
                   </Link>
             </div>
+            )}
+            {isVentlyAdmin && (
+              <div className='border-t mt-4'>
+                <div className='flex items-center gap-4 mt-4 mb-4'>
+                <div className='grid gap-0.5'>
+                  <p className='font-medium text-foreground'>
+                    Vently Administrator
+                  </p>
+                </div>
+                </div>
+                <Link href={'/dev'} className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50'>
+                  Admin dashboard
+                </Link>
+                <OrganizationSwitcherDialog
+                    open={adminSwitcherOpen}
+                    organizations={adminOrganizations ?? []}
+                    selectedOrganizationId={valCurrentOrganization?.id}
+                    onSelect={handleOrganizationSelect}
+                    onClose={() => setAdminSwitcherOpen(false)}
+                    onChange={(isOpen) => setAdminSwitcherOpen(isOpen)}>
+                    <div className='block px-2 py-2 text-base font-medium text-muted-foreground rounded-md hover:bg-accent/50 cursor-pointer' onClick={() => setAdminSwitcherOpen(true)}>
+                      Impersonate organization
+                    </div>
+                  </OrganizationSwitcherDialog>
+              </div>
             )}
           </>
         )}

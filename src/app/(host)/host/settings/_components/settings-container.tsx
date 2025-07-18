@@ -7,12 +7,18 @@ import {
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 
 import { Suspense } from 'react';
+import { ProfileSettingsTab } from './profile-settings-tab';
 import { GeneralSettingsTab } from './general-settings-tab';
 import { TeamSettingsTab } from './team-settings-tab';
 import { userService } from '@/dal/services/user-service';
 
-export async function SettingsContainer({ organization }: { organization: OrganizationDTO }) {
-
+export async function SettingsContainer({
+  organization,
+  canDelete,
+}: {
+  organization: OrganizationDTO;
+  canDelete: boolean;
+}) {
   const users = await userService.getUsersByOrganization(organization.id!);
   console.log(users);
 
@@ -22,11 +28,16 @@ export async function SettingsContainer({ organization }: { organization: Organi
         <UnderlinedTabsList>
           <UnderlinedTabsTrigger value='profile'>Profile</UnderlinedTabsTrigger>
           <UnderlinedTabsTrigger value='team'>Team</UnderlinedTabsTrigger>
+          {canDelete && (
+            <UnderlinedTabsTrigger value='general'>
+              General
+            </UnderlinedTabsTrigger>
+          )}
         </UnderlinedTabsList>
         <UnderlinedTabsContent value='profile'>
           <Suspense>
             <div className='flex flex-col gap-[24px]'>
-              <GeneralSettingsTab />
+              <ProfileSettingsTab />
             </div>
           </Suspense>
         </UnderlinedTabsContent>
@@ -38,6 +49,16 @@ export async function SettingsContainer({ organization }: { organization: Organi
             </div>
           </Suspense>
         </UnderlinedTabsContent>
+
+        {canDelete && (
+          <UnderlinedTabsContent value='general'>
+            <Suspense>
+              <div className='flex flex-col gap-[24px]'>
+                <GeneralSettingsTab />
+              </div>
+            </Suspense>
+          </UnderlinedTabsContent>
+        )}
       </UnderlinedTabs>
     </div>
   );

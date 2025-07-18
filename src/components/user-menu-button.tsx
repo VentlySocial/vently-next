@@ -3,6 +3,8 @@ import { getImageUrl } from '@/lib/images';
 import { UserProfileMenu } from './user-profile-menu';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { useSession } from './session-provider';
+import { getAdminOrganizations } from '@/app/_actions/user-actions';
+import { useEffect, useState } from 'react';
 
 export function UserMenuButton({
   organizations,
@@ -13,7 +15,14 @@ export function UserMenuButton({
   showDashboardLink?: boolean;
   onLogout: () => void;
 }) {
-  const { user } = useSession();
+  const { user, session } = useSession();
+  const [adminOrganizations, setAdminOrganizations] = useState<OrganizationDTO[]>([])
+
+  useEffect(() =>{
+    if (session?.isVentlyAdmin) {
+      getAdminOrganizations().then(setAdminOrganizations)
+    }
+  }, [session])
 
   const getInitials = () => {
     if (!user) return 'U';
@@ -39,6 +48,8 @@ export function UserMenuButton({
       organizations={organizations}
       showDashboardLink={showDashboardLink}
       onLogout={onLogout}
+      isVentlyAdmin={session?.isVentlyAdmin}
+      adminOrganizations={adminOrganizations}
       >
       <div className='bg-purple-500 rounded-full w-[32px] h-[32px]'>
         <Avatar className='cursor-pointer w-[32px] h-[32px]'>

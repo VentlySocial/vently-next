@@ -5,7 +5,7 @@ import { organizationService } from "@/dal/services/organization-service"
 import { SessionPayload } from "./session"
 import { normalizePhoneNumber } from './phoneNumber'
 import { updateSessionWithPayload } from './session'
-import { UserStatus } from '@/dal/dto/user.dto'
+import { OrganizationRole, UserStatus } from '@/dal/dto/user.dto'
 
 export async function doesUserExist(phoneNumber: string): Promise<boolean> {
     const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber))
@@ -41,19 +41,27 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organ
         if (user.organizations && user.organizations.length > 0) {
             sessionPayload.hostOrganizations = user.organizations
 
+            const organization = await organizationService.getVentlyOrganization()
+            if (organization) {
+                sessionPayload.isVentlyAdmin = user?.organizations?.find(o => o.organization_id === organization.id && (o.role === 'admin' || o.role === 'owner')) !== undefined
+            }
+
             if (organizationId) {
                 if (sessionPayload.hostOrganizations.find(o => o.organization_id === organizationId)) {
                     sessionPayload.currentHostOrganizationId = organizationId
                 } else {
-                    return null
+                    if (sessionPayload.isVentlyAdmin) {
+                        sessionPayload.currentHostOrganizationId = organizationId
+                        sessionPayload.hostOrganizations.push({
+                            organization_id: organizationId,
+                            role: OrganizationRole.OWNER
+                        })
+                    } else {
+                        return null
+                    }
                 }
             } else {
                 sessionPayload.currentHostOrganizationId = user.organizations[0].organization_id
-            }
-        
-            const organization = await organizationService.getVentlyOrganization()
-            if (organization) {
-                sessionPayload.isVentlyAdmin = user?.organizations?.find(o => o.organization_id === organization.id && (o.role === 'admin' || o.role === 'owner')) !== undefined
             }
         } else {
             sessionPayload.hostOrganizations = []
