@@ -13,14 +13,13 @@ export function ConsumerEventNavbar({
 }) {
 
   return (
-    <div className='bg-neutral-900 w-full'>
+    <div className='bg-transparent w-full'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
           <Link href='/' className='hidden md:block'>
             <VentlyLogo isWhite={true} />
           </Link>
-          <div
-            className={`fixed top-[2px] left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
+          <div className={`fixed left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
             <ConsumerEventsSelector genres={genres} />
           </div>
 
