@@ -7,15 +7,19 @@ import EventDetailsTab from "./event-details/event-details-tab";
 import { useState } from "react";
 import { EventDTO, EventStatus } from "@/dal/dto/event.dto";
 import Link from "next/link";
+import { PublishedDialog } from "./published";
 import { publishEvent } from "../_actions/event-actions";
 
 export function ManageEvent({evt}: {evt: EventDTO}) {
   const [isDraft, setIsDraft] = useState(evt.status === EventStatus.DRAFT);
   
+  const [isPublishedOpen, setIsPublishedOpen] = useState(false);
+
   const onPublish = async () => {
     const success = await publishEvent(evt.id!);
     if (success) {
       setIsDraft(false);
+      setIsPublishedOpen(true);
     }
   }
 
@@ -48,6 +52,7 @@ export function ManageEvent({evt}: {evt: EventDTO}) {
           </div>
         </UnderlinedTabsContent>
       </UnderlinedTabs>
+      <PublishedDialog open={isPublishedOpen} onOpenChange={setIsPublishedOpen} />
     </div>
   );
 }
