@@ -36,59 +36,58 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
 
   return (
     <header className="p-4 w-full">
-      <nav className={`mx-auto flex ${ session ? 'max-w-lg' : 'max-w-md'} items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full`}>
-        <div className="flex items-center gap-1 w-full">
-        <div className="flex items-center gap-1 p-2">
+      <nav className={`mx-auto flex ${session ? 'max-w-lg' : 'max-w-md'} items-center justify-between rounded-full bg-neutral-900 border border-zinc-600 p-2 backdrop-blur-lg w-full`}>
+
+
+        <div className="flex items-center w-full gap-1 p-2">
+          <div className="flex items-center">
             {session && (
               <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
             )}
           </div>
-          <div className="flex items-center w-full gap-1">
-          
-            <Select value={genre} onValueChange={(value) => {
-              const params = new URLSearchParams(searchParams)
-              params.set('genre', value)
-              window.location.search = params.toString()
-            }}>
-              <SelectTrigger className="ring-0 border-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Genres</SelectItem>
-                {genres.map((genreOption: string) => (
-                  <SelectItem key={genreOption} value={genreOption}>
-                    {genreOption}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={date} onValueChange={(value) => {
-              const params = new URLSearchParams(searchParams)
-              params.set('date', value)
-              window.location.search = params.toString()
-            }}>
+          <Select value={genre} onValueChange={(value) => {
+            const params = new URLSearchParams(searchParams)
+            params.set('genre', value)
+            window.location.search = params.toString()
+          }}>
+            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent dark:bg-transparent dark:hover:bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0 shadow-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Genres</SelectItem>
+              {genres.map((genreOption: string) => (
+                <SelectItem key={genreOption} value={genreOption}>
+                  {genreOption}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={date} onValueChange={(value) => {
+            const params = new URLSearchParams(searchParams)
+            params.set('date', value)
+            window.location.search = params.toString()
+          }}>
 
-              <SelectTrigger className="ring-0 border-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Anytime</SelectItem>
-                <SelectItem value="today">Today</SelectItem>
-                <SelectItem value="tomorrow">Tomorrow</SelectItem>
-                <SelectItem value="this-week">This Week</SelectItem>
-                <SelectItem value="next-week">Next Week</SelectItem>
-                <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
-              </SelectContent>
-            </Select>
-            { isLaunched() && (
+            <SelectTrigger className="ring-0 focus-visible:ring-offset-0 focus-visible:ring-0 w-full h-9 bg-transparent dark:bg-transparent dark:hover:bg-transparent rounded-none border-0 text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus:ring-0 focus:border-0 shadow-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Anytime</SelectItem>
+              <SelectItem value="today">Today</SelectItem>
+              <SelectItem value="tomorrow">Tomorrow</SelectItem>
+              <SelectItem value="this-week">This Week</SelectItem>
+              <SelectItem value="next-week">Next Week</SelectItem>
+              <SelectItem value="beyond-next-week">Beyond Next Week</SelectItem>
+            </SelectContent>
+          </Select>
+          {isLaunched() && (
             <VentlyButton onClick={handleAddEvent} className="rounded-full">
-             <div className="flex items-center gap-2 block md:hidden"><Plus className="size-4"/> Event</div>
-             <div className="flex items-center gap-2 hidden md:block">Add Event</div>
+              <div className="items-center gap-2 block md:hidden flex-row">Create</div>
+              <div className="items-center gap-2 hidden md:block">Add Event</div>
             </VentlyButton>)}
-            
-          </div>
-          
+
         </div>
+
       </nav>
     </header>
   )

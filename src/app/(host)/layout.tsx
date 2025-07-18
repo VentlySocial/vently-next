@@ -30,8 +30,8 @@ export default async function HostLayout({
   return (
     <div className='min-h-screen bg-neutral-950 flex flex-col'>
       <SessionProvider initialSession={session} initialUser={user} initialOrganization={currentOrganization} initialOrganizationRole={currentRole}>
-        <div className='bg-neutral-900 w-full mb-4'>
-          <div className='container mx-auto px-6 py-0 mt-2 mb-1 flex flex-col items-center w-full max-w-[1232px] flex-1'>
+        <div className='bg-transparent w-full mb-4'>
+          <div className='py-0 px-4 lg:px-6 mt-2 mb-1 flex flex-col items-center w-full flex-1 justify-between'>
             <HostNavbar organizations={organizations} />
           </div>
         </div>
