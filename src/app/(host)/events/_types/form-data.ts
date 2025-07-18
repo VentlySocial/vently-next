@@ -37,7 +37,7 @@ export const formSchema = z.object({
         .max(5000, { message: "Event description must be less than 5000 characters" })
         .transform(sanitizeText),
     flyerImageId: z.string()
-        .min(1, { message: "Flyer image is required" }),
+        .min(0, { message: "Flyer image is required" }),
     primaryColor: z.string()
         .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, { message: "Primary color must be a valid hex code" }),
     thirdPartyTicketUrl: z.string()
@@ -58,6 +58,10 @@ export const formSchema = z.object({
             data.startTime.getSeconds(),
             data.startTime.getMilliseconds()
         );
+        console.log("event dates")
+        console.log(eventDateTime)
+        console.log(new Date())
+        console.log(eventDateTime < new Date())
         if (eventDateTime < new Date()) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,

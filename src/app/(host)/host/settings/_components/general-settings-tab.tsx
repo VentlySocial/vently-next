@@ -39,7 +39,7 @@ export function GeneralSettingsTab() {
                   </p>
                 <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <AlertDialogTrigger asChild>
-                    {!isDeleting ? <VentlyButton className='h-9 py-2 px-4 bg-[var(--bg-secondary)] rounded-md border-radius'>Delete Organization</VentlyButton> : <VentlyButton className='h-9 py-2 px-4 bg-[var(--bg-secondary)] rounded-md border-radius' disabled>Deleting...</VentlyButton>}
+                    {!isDeleting ? <VentlyButton className='h-9 py-2 px-4 bg-red-500 hover:bg-[var(--card)] hover:text-red-500 rounded-md border-radius'>Delete Organization</VentlyButton> : <VentlyButton className='h-9 py-2 px-4 bg-red-500 hover:bg-[var(--card)] hover:text-red-500 rounded-md border-radius' disabled>Deleting...</VentlyButton>}
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
