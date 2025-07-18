@@ -46,7 +46,7 @@ export function GeneralSettingsTab() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={handleDeleteOrganization}>
+                      <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={handleDeleteOrganization}>Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
