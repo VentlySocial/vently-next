@@ -23,7 +23,7 @@ export async function createTicketTier(
       throw new Error('Event not found');
     }
 
-    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER)))) {
       throw new Error('User does not have access to this event');
     }
 
@@ -62,7 +62,7 @@ export async function updateTicketTier(
       throw new Error('Ticket tier not found');
     }
 
-    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER)))) {
       throw new Error('User does not have access to this event');
     }
 
@@ -95,7 +95,7 @@ export async function deleteTicketTier(eventId: string, ticketTierId: string) {
       throw new Error('Event not found');
     }
 
-    if (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER))) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== event.organization_id || !session.hostOrganizations.some(org => org.organization_id === event.organization_id && (org.role === OrganizationRole.ADMIN || org.role === OrganizationRole.OWNER)))) {
       throw new Error('User does not have access to this event');
     }
 

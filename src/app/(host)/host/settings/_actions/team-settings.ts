@@ -13,7 +13,7 @@ export async function removeTeamMember(organizationId: string, userId: string) {
       throw new Error('User not authenticated');
     }
 
-    if (session.currentHostOrganizationId !== organizationId || !session.hostOrganizations.some(o => o.organization_id === organizationId)) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== organizationId || !session.hostOrganizations.some(o => o.organization_id === organizationId))) {
       throw new Error('User does not have access to this organization');
     }
 
@@ -39,7 +39,7 @@ export async function addTeamMember(organizationId: string, phoneNumber: string,
       throw new Error('User not authenticated');
     }
 
-    if (session.currentHostOrganizationId !== organizationId || !session.hostOrganizations.some(o => o.organization_id === organizationId)) {
+    if (!session.isVentlyAdmin && (session.currentHostOrganizationId !== organizationId || !session.hostOrganizations.some(o => o.organization_id === organizationId))) {
       throw new Error('User does not have access to this organization');
     }
 
