@@ -21,7 +21,7 @@ export function ProfileSettingsTab() {
   useEffect(() => {
     if (organization) {
       setOrganizationName(organization.name);
-      setUsername(organization.username);
+      setUsername(organization.username ?? organization.name.toLowerCase().replace(/ /g, '-'));
       setPhotoId(organization.logo_url ?? undefined);
       setCoverId(organization.cover_image_id ?? undefined);
       setBio(organization.bio ?? '');
