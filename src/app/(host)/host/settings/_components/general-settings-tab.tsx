@@ -8,6 +8,7 @@ import {
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { VentlyButton } from '@/components/vently-button';
 
 export function GeneralSettingsTab() {
 
@@ -31,11 +32,14 @@ export function GeneralSettingsTab() {
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
           <div className='space-y-4'>
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
               <div className='flex flex-col'>
+                <div className='flex flex-row gap-2 justify-between'>
+                  <p className='text-sm text-muted-foreground'>
+                    This will permanently delete your account. This action cannot be undone.
+                  </p>
                 <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <AlertDialogTrigger asChild>
-                    {!isDeleting ? <Button variant='destructive' className='w-full'>Delete Organization</Button> : <Button variant='destructive' className='w-full' disabled>Deleting...</Button>}
+                    {!isDeleting ? <VentlyButton className='h-9 py-2 px-4 bg-[var(--bg-secondary)] rounded-md border-radius'>Delete Organization</VentlyButton> : <VentlyButton className='h-9 py-2 px-4 bg-[var(--bg-secondary)] rounded-md border-radius' disabled>Deleting...</VentlyButton>}
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
@@ -51,8 +55,8 @@ export function GeneralSettingsTab() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+                </div>
               </div>
-            </div>
           </div>
         </CardContent>
       </Card>
