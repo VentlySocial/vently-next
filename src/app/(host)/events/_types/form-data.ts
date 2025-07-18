@@ -58,10 +58,6 @@ export const formSchema = z.object({
             data.startTime.getSeconds(),
             data.startTime.getMilliseconds()
         );
-        console.log("event dates")
-        console.log(eventDateTime)
-        console.log(new Date())
-        console.log(eventDateTime < new Date())
         if (eventDateTime < new Date()) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
