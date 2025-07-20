@@ -2,7 +2,6 @@
 
 import { VentlyLogo } from '@/components/vently-logo';
 import Link from 'next/link';
-import { VentlyButton } from '@/components/vently-button';
 
 import ConsumerEventsSelector from './consumer-navbar-events-selector';
 
@@ -21,14 +20,6 @@ export function ConsumerEventNavbar({
           </Link>
           <div className={`fixed left-0 right-0 z-48 opacity-85 transition-transform duration-20`}>
             <ConsumerEventsSelector genres={genres} />
-          </div>
-
-          <div className='flex items-center justify-end md:justify-start gap-4 z-60'>
-            <div className='flex items-center gap-4'>
-              <a href='https://about.vently.com/' className='hidden md:block'>
-                <VentlyButton>About Vently</VentlyButton>
-              </a>
-            </div>
           </div>
         </div>
       </div>

@@ -140,6 +140,9 @@ export function UserProfileMenu({
       if (valShowDashboardLink) {
         links.push({ label: 'Host dashboard', href: '/events' });
       } 
+      if (!valShowDashboardLink && valCurrentOrganization) {
+        links.push({ label: 'Discover events', href: '/' });
+      }
       
       if (!valCurrentOrganization && !valShowDashboardLink) {
         links.push({ label: 'Create organization', href: '/login?newOrg=true&forHost=true' });

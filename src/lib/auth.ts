@@ -6,6 +6,7 @@ import { SessionPayload } from "./session"
 import { normalizePhoneNumber } from './phoneNumber'
 import { updateSessionWithPayload } from './session'
 import { OrganizationRole, UserStatus } from '@/dal/dto/user.dto'
+import { TZDate } from './tz-date'
 
 export async function doesUserExist(phoneNumber: string): Promise<boolean> {
     const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber))
@@ -18,7 +19,7 @@ export async function createUser(phoneNumber: string): Promise<boolean> {
         first_name: 'New',
         last_name: 'User',
         organizations: [],
-        date_created: new Date(),
+        date_created: TZDate.now().toDate(),
         status: UserStatus.ACTIVE
     })
     return user !== null

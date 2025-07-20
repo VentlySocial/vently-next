@@ -3,6 +3,7 @@ import 'server-only';
 
 import { EventFormContainer } from '../_components/edit/event-form-container';
 import { config } from '@/configs/config';
+import { TIMEZONES } from "@/lib/tz-date";
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export default function CreateEventPage() {
         eventDescription: "",
         flyerImageId: "",
         primaryColor: "#000000",
+        timezone: TIMEZONES.PST,
         location: {
           name: "",
           address: "",

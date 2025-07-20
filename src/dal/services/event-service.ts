@@ -6,6 +6,7 @@ import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatu
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { TZDate } from '@/lib/tz-date';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
 
@@ -20,7 +21,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
      */
     async getAllUpcomingActiveEvents(): Promise<EventDTO[]> {
         try {
-            const currentDate = new Date();
+            const currentDate = TZDate.now().toDate();
             
             // Get all events and filter for upcoming active ones
             const allEvents = await this.findAll();
@@ -152,6 +153,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('No valid fields to update');
             }
             
+            console.log(update);
+
             // Use findOneAndUpdate directly with $set
             const updatedDoc = await this.model.findOneAndUpdate(
                 { _id: toMongooseId(eventId) },
@@ -394,7 +397,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             }
 
             let totalRevenue = 0;
-            const currentDate = new Date();
+            const currentDate = TZDate.now().toDate();
 
             // Filter transactions based on period
             const filteredTransactions = event.ticket_transactions?.filter(transaction => {
@@ -403,7 +406,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 }
                 
                 const transactionDate = new Date(transaction.purchase_date);
-                const startDate = new Date();
+                const startDate = TZDate.now().toDate();
                 
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:
@@ -443,7 +446,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event not found');
             }
 
-            const currentDate = new Date();
+            const currentDate = TZDate.now().toDate();
 
             // Filter transactions based on period
             const filteredTransactions = event.ticket_transactions?.filter(transaction => {
@@ -452,7 +455,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 }
                 
                 const transactionDate = new Date(transaction.purchase_date);
-                const startDate = new Date();
+                const startDate = TZDate.now().toDate();
                 
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:

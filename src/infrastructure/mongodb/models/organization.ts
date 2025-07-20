@@ -2,6 +2,7 @@ import { Schema, Types, Model, HydratedDocument, Document } from 'mongoose';
 import { createModel, toMongooseId } from './index';
 import { OrganizationDTO, OrganizationStatus, StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 import { PhysicalLocationDocument, PhysicalLocationSchema } from './physical-location';
+import { TZDate } from '@/lib/tz-date';
 
 export interface StripeIntegrationSettingsDocument {
     status: StripeIntegrationStatus;
@@ -91,7 +92,7 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
     date_created: {
         type: Date,
         required: true,
-        default: () => new Date(),
+        default: () => TZDate.now().toDate(),
     },
     status: {
         type: String,

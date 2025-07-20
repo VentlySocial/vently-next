@@ -3,6 +3,7 @@ import 'server-only'
 import OpenAI from "openai";
 import { config } from "@/configs/config";
 import { EventDTO } from '@/dal/dto/event.dto';
+import { TZDate } from '@/lib/tz-date';
 
 export interface ChatMessage {
   id: string;
@@ -41,8 +42,8 @@ export class ChatService {
       id: cId,
       title: 'New Conversation',
       messages: [],
-      created_at: new Date(),
-      updated_at: new Date(),
+      created_at: TZDate.now().toDate(),
+      updated_at: TZDate.now().toDate(),
     };
     
     this.conversations.set(cId, conversation);
@@ -76,11 +77,11 @@ export class ChatService {
       id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       content,
       role,
-      timestamp: new Date(),
+      timestamp: TZDate.now().toDate(),
     };
 
     conversation.messages.push(message);
-    conversation.updated_at = new Date();
+    conversation.updated_at = TZDate.now().toDate();
     
     // Update title if this is the first user message
     if (conversation.messages.length === 1 && role === 'user') {
