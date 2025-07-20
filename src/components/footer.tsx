@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { isLaunched, isMvp } from '@/configs/client-flags';
+import { TZDate } from '@/lib/tz-date';
 
 export function Footer() {
   return (
@@ -60,7 +61,7 @@ export function Footer() {
           )}
           {/* Copyright */}
           <div className='text-neutral-500 text-sm'>
-            © {new Date().getFullYear()} Vently. All rights reserved.
+            © {TZDate.now().toDate().getFullYear()} Vently. All rights reserved.
           </div>
         </div>
       </div>

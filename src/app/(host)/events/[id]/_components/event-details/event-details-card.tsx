@@ -33,6 +33,7 @@ import Link from 'next/link';
 import { getImageUrl } from '@/lib/images';
 import { useRouter } from 'next/navigation';
 import { deleteEvent } from '../../_actions/event-actions';
+import LiveBadge from './live-badge';
 
 interface EventDetailsCardProps {
   id: string;
@@ -314,6 +315,9 @@ export default function EventDetailsCard({
                               <EventTitle name={name} />
                               {status === EventStatus.DRAFT && (
                                 <DraftBadge status={status} />
+                              )}
+                              {status === EventStatus.ACTIVE && (
+                                <LiveBadge status={status} />
                               )}
                             </div>
                           </div>

@@ -11,6 +11,7 @@ import {
 } from '@/dal/dto/event.dto';
 import { ticketsService } from '@/dal/services/tickets-service';
 import mongoose from 'mongoose';
+import { TZDate } from '@/lib/tz-date';
 
 async function dropAndRecreateIndexes() {
     try {
@@ -56,7 +57,7 @@ export async function createMockData() {
             name: 'Vently', 
             username: 'vently',
             status: OrganizationStatus.ACTIVE, 
-            date_created: new Date(),
+            date_created: TZDate.now().toDate(),
             bio: 'Vently is a platform for creating and managing events.',
             cover_image_id: 'cover_12345',
             primary_location: {
@@ -83,7 +84,7 @@ export async function createMockData() {
             name: 'Vently2', 
             username: 'vently2',
             status: OrganizationStatus.ACTIVE, 
-            date_created: new Date(),
+            date_created: TZDate.now().toDate(),
             bio: 'Vently2 is another organization for testing purposes.',
             cover_image_id: 'cover_67890',
             primary_location: {
@@ -119,7 +120,7 @@ export async function createMockData() {
         // Create mock users (hosts)
         const user = await userService.createUser({
             phone_number: '+16505564141',
-            date_created: new Date(),
+            date_created: TZDate.now().toDate(),
             first_name: 'Brian',
             last_name: 'Hamachek',
             status: UserStatus.ACTIVE,
@@ -136,7 +137,7 @@ export async function createMockData() {
 
         const user2 = await userService.createUser({
             phone_number: '+16692049364',
-            date_created: new Date(),
+            date_created: TZDate.now().toDate(),
             first_name: 'Aaron',
             last_name: 'Lee',
             status: UserStatus.ACTIVE,
@@ -195,8 +196,8 @@ export async function createMockData() {
                 name: 'Mock Event ' + i,
                 description: 'This is mock event number ' + i,
                 event_times: {
-                    start_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
-                    end_date: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
+                    start_date: TZDate.now().add(7, 'days').toDate(),
+                    end_date: TZDate.now().add(7, 'days').add(1, 'hours').toDate(),
                     timezone: 'America/Los_Angeles'
                 },
                 organization_id: organization!.id!,

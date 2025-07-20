@@ -6,6 +6,7 @@ import { getSession } from "@/lib/session";
 import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { revalidatePath } from "next/cache";
+import { createTZDate } from "@/lib/tz-date";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
@@ -51,46 +52,46 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             }
         }
 
-        const startDateTime = new Date(
+        const startDateTime = createTZDate(new Date(
             validatedFields.data.eventDate.getFullYear(),
             validatedFields.data.eventDate.getMonth(),
             validatedFields.data.eventDate.getDate(),
             validatedFields.data.startTime.getHours(),
-            validatedFields.data.startTime.getMinutes(),
-        )
+            validatedFields.data.startTime.getMinutes()
+        ), validatedFields.data.timezone)
 
         let endDateTime = undefined;
         if (validatedFields.data.endTime) {
-            if (validatedFields.data.endTime > validatedFields.data.startTime) {
-                endDateTime = new Date(
+            if (validatedFields.data.endTime.getTime() > validatedFields.data.startTime.getTime()) {
+                endDateTime = createTZDate(new Date(
                     validatedFields.data.eventDate.getFullYear(),
                     validatedFields.data.eventDate.getMonth(),
                     validatedFields.data.eventDate.getDate(),
                     validatedFields.data.endTime?.getHours() || 0,
                     validatedFields.data.endTime?.getMinutes() || 0,
-                )
+                ), validatedFields.data.timezone)
             } else {
-                endDateTime = new Date(
+                endDateTime = createTZDate(new Date(
                     validatedFields.data.eventDate.getFullYear(),
                     validatedFields.data.eventDate.getMonth(),
                     validatedFields.data.eventDate.getDate() + 1,
                     validatedFields.data.startTime.getHours(),
                     validatedFields.data.startTime.getMinutes(),
-                )
+                ), validatedFields.data.timezone)
             }
         }
 
         event.id = validatedFields.data.id
         event.name = validatedFields.data.eventName
         event.description = validatedFields.data.eventDescription
-        event.event_times.start_date = startDateTime
+        event.event_times.start_date = startDateTime.toDate()
         event.location.address = validatedFields.data.location?.address
         event.location.city = validatedFields.data.location?.city
         event.location.state = validatedFields.data.location?.state
         event.location.zip_code = validatedFields.data.location?.zip_code
         event.location.coordinates.latitude = validatedFields.data.location?.coordinates.latitude || 0
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
-        event.event_times.end_date = endDateTime
+        event.event_times.end_date = endDateTime?.toDate()
         event.flyer_image_id = validatedFields.data.flyerImageId
         event.third_party_ticketing_details = {
             event_page_url: validatedFields.data.thirdPartyTicketUrl
@@ -106,32 +107,32 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
 
     } else {
 
-        const startDateTime = new Date(
+        const startDateTime = createTZDate(new Date(
             validatedFields.data.eventDate.getFullYear(),
             validatedFields.data.eventDate.getMonth(),
             validatedFields.data.eventDate.getDate(),
             validatedFields.data.startTime.getHours(),
             validatedFields.data.startTime.getMinutes(),
-        )
+        ), validatedFields.data.timezone)
 
         let endDateTime = undefined;
         if (validatedFields.data.endTime) {
-            if (validatedFields.data.endTime > validatedFields.data.startTime) {
-                endDateTime = new Date(
+            if (createTZDate(validatedFields.data.endTime, validatedFields.data.timezone) > createTZDate(validatedFields.data.startTime, validatedFields.data.timezone)) {
+                endDateTime = createTZDate(new Date(
                     validatedFields.data.eventDate.getFullYear(),
                     validatedFields.data.eventDate.getMonth(),
                     validatedFields.data.eventDate.getDate(),
                     validatedFields.data.endTime?.getHours() || 0,
                     validatedFields.data.endTime?.getMinutes() || 0,
-                )
+                ), validatedFields.data.timezone)
             } else {
-                endDateTime = new Date(
+                endDateTime = createTZDate(new Date(
                     validatedFields.data.eventDate.getFullYear(),
                     validatedFields.data.eventDate.getMonth(),
                     validatedFields.data.eventDate.getDate() + 1,
                     validatedFields.data.endTime.getHours(),
                     validatedFields.data.endTime.getMinutes(),
-                )
+                ), validatedFields.data.timezone)
             }
         }
 
@@ -144,9 +145,9 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             music_genres: [],
             ticketing_type: TicketingType.THIRD_PARTY,
             event_times: {
-                start_date: startDateTime,
-                end_date: endDateTime,
-                timezone: "America/Los_Angeles"
+                start_date: startDateTime.toDate(),
+                end_date: endDateTime?.toDate(),
+                timezone: validatedFields.data.timezone
             },
             status: EventStatus.DRAFT,
             geo_area_name: "San Francisco",

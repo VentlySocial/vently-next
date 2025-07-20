@@ -34,9 +34,12 @@ export function HostNavbar({
     <div className='w-full'>
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
+          <div className='flex items-center gap-4'>
           <Link href='/' className='block'>
             <VentlyLogo isWhite={false} />
           </Link>
+          <div className='text-muted-foreground text-sm font-medium hidden md:block'>Host Dashboard</div>
+          </div>
 
           <div className='bg-[#171717] rounded-xl px-1.5 py-1 flex items-center gap-1'>
             <Link href='/events'>

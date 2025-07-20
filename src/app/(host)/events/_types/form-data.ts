@@ -19,6 +19,7 @@ export const locationSchema = z.object({
 });
 
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import { createTZDate, TIMEZONES } from "@/lib/tz-date";
 
 export const formSchema = z.object({
     id: z.string().optional(),
@@ -28,6 +29,10 @@ export const formSchema = z.object({
         .transform(sanitizeText),
     eventDate: z.date(),
     startTime: z.date(),
+    timezone: z.string().refine(
+        (val) => Object.values(TIMEZONES).includes(val as string),
+        { message: "Invalid timezone" }
+    ),
     endTime: z.date().optional(),
     location: z.custom<PhysicalLocation>(
         (val): val is PhysicalLocation => !!val && typeof val === 'object' && 'coordinates' in val && val.coordinates !== null
@@ -49,21 +54,37 @@ export const formSchema = z.object({
 }).superRefine((data, ctx) => {
     // Combine eventDate and startTime into a single Date object
     if (data.eventDate && data.startTime) {
-        const eventDateTime = new Date(
+        const eventDateTime = createTZDate(new Date(
             data.eventDate.getFullYear(),
             data.eventDate.getMonth(),
             data.eventDate.getDate(),
             data.startTime.getHours(),
-            data.startTime.getMinutes(),
-            data.startTime.getSeconds(),
-            data.startTime.getMilliseconds()
-        );
-        if (eventDateTime < new Date()) {
+            data.startTime.getMinutes()
+        ), data.timezone);
+        if (eventDateTime.diff(createTZDate(new Date(), data.timezone)) < 0) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: "Event date must be in the future",
                 path: ["eventDate", "startTime"]
             });
+        }
+
+        if (data.endTime) {
+        const endDateTime = createTZDate(new Date(
+            data.eventDate.getFullYear(),
+            data.eventDate.getMonth(),
+            data.eventDate.getDate(),
+            data.endTime?.getHours() || 0,
+            data.endTime?.getMinutes() || 0,
+        ), data.timezone);
+
+        if (endDateTime.diff(eventDateTime) < 0) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                    message: "End time must be after start time",
+                    path: ["endTime"]
+                });
+            }
         }
     }
 });

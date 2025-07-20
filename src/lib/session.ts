@@ -5,6 +5,7 @@ import { config } from '@/configs/config'
 import { cookies } from 'next/headers'
 import { OrganizationMembership } from '@/dal/dto/user.dto'
 import { getSessionPayloadForPhoneNumber } from './auth'
+import { TZDate } from './tz-date'
 
 export type SessionPayload = {
   phoneNumber: string
@@ -75,7 +76,7 @@ export async function updateSession() {
 }
 
 export async function updateSessionWithPayload(payload: SessionPayload) {
-  const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+  const expires = TZDate.now().add(7, 'days').toDate()
 
   const cookieStore = await cookies()
   cookieStore.set(config.auth.cookieName, await encrypt(payload), {

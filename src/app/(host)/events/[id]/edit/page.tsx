@@ -48,11 +48,12 @@ export default async function EditEventPage({
         initialData: {
           id: eventId,
           eventName: eventData.name,
-          eventDate: new Date(eventData.event_times.start_date),
-          startTime: new Date(eventData.event_times.start_date),
+          eventDate: eventData.event_times.start_date,
+          startTime: eventData.event_times.start_date,
+          timezone: eventData.event_times.timezone,
           eventDescription: eventData.description,
           endTime: eventData.event_times.end_date
-            ? new Date(eventData.event_times.end_date)
+            ? eventData.event_times.end_date
             : undefined,
           flyerImageId: eventData.flyer_image_id || "",
           location: {

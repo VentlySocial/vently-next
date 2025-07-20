@@ -8,9 +8,10 @@ import { FormTimePicker } from '@/components/forms/form-time-picker';
 import { FormLocationPicker } from '@/components/forms/form-location-picker';
 import { FormTextareaWithIcon } from '@/components/forms/form-textarea-with-icon';
 import { VentlyMap } from '@/components/map';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { FormData } from '../../_types/form-data';
 import { APIProvider } from '@vis.gl/react-google-maps';
+import { TIMEZONES } from '@/lib/tz-date';
 
 // Child component that can access form context
 export function EventFormContent({
@@ -26,6 +27,11 @@ export function EventFormContent({
   isEdit: boolean;
 }) {
   const form = useFormContext<FormData>();
+
+  const eventDate = useWatch({
+    control: form.control,
+    name: 'eventDate'
+  })
 
   return (
     <div className='flex flex-col gap-6'>
@@ -49,11 +55,12 @@ export function EventFormContent({
             />
           </div>
           {/* TODO: Add timezone picker back in when supporting multiple timezones*/}
-          {/* <div className="flex-shrink-0 w-[100px]">
+          {/*<div className="flex-shrink-0 w-[100px]">
             <FormTimezonePicker
               name="timezone"
             />
           </div> */}
+          <input type="hidden" {...form.register('timezone')} value={form.watch('timezone') || TIMEZONES.PST} />
         </div>
 
         {/* Second row on mobile: Start and End Time */}
@@ -64,6 +71,7 @@ export function EventFormContent({
           <div className='flex-1 flex items-center'>
             <FormTimePicker
               name='startTime'
+              actualDate={eventDate}
               placeholder='Start time'
               className='w-full'
             />
@@ -71,6 +79,7 @@ export function EventFormContent({
           <div className='flex-1'>
             <FormTimePicker
               name='endTime'
+              actualDate={eventDate}
               placeholder='End time'
               className='w-full'
             />
