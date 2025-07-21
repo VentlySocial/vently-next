@@ -15,6 +15,7 @@ export default async function EditEventPage({
 }: {
   params: Promise<{ id?: string }>;
 }) {
+
   const session = await getSession();
   const eventId = (await params).id;
 
@@ -33,6 +34,8 @@ export default async function EditEventPage({
     notFound();
   }
 
+console.log(eventData)
+
   // Check if the user has permission to edit this event
   if (
     eventData.organization_id !== session?.currentHostOrganizationId
@@ -49,12 +52,7 @@ export default async function EditEventPage({
           id: eventId,
           eventName: eventData.name,
           eventDate: eventData.event_times.start_date,
-          startTime: eventData.event_times.start_date,
-          timezone: eventData.event_times.timezone,
           eventDescription: eventData.description,
-          endTime: eventData.event_times.end_date
-            ? eventData.event_times.end_date
-            : undefined,
           flyerImageId: eventData.flyer_image_id || "",
           location: {
             name: eventData.location?.name || "",

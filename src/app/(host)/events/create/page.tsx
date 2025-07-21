@@ -3,7 +3,6 @@ import 'server-only';
 
 import { EventFormContainer } from '../_components/edit/event-form-container';
 import { config } from '@/configs/config';
-import { TIMEZONES } from "@/lib/tz-date";
 
 export const dynamic = 'force-dynamic';
 
@@ -13,18 +12,25 @@ export const metadata: Metadata = {
 };
 
 export default function CreateEventPage() {
+
+  // Calculate next Friday 8pm in PST (UTC-8, no DST handling)
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const daysUntilNextFriday = (5 - dayOfWeek + 7) % 7 || 7;
+  const nextFriday = new Date(now);
+  nextFriday.setDate(now.getDate() + daysUntilNextFriday);
+  // Set to 8pm PST (UTC-8)
+  nextFriday.setUTCHours(20 + 8, 0, 0, 0); // 8pm PST = 4am UTC next day
+
   return (
     <EventFormContainer eventFormProps={{
       apiKey: config.googleMaps.apiKey,
       apiMapsKey: config.googleMaps.mapsApiKey,
       initialData: {
         eventName: "",
-        eventDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        startTime: new Date(new Date().setHours(20, 0, 0, 0)),
         eventDescription: "",
         flyerImageId: "",
         primaryColor: "#000000",
-        timezone: TIMEZONES.PST,
         location: {
           name: "",
           address: "",

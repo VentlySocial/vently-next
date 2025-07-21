@@ -23,7 +23,6 @@ import {
 import { MusicGenres } from '@/dal/dto/event.dto';
 import { UploadButton } from '@/components/upload-button';
 import { DatePicker } from '@/components/date-picker';
-import { TimePicker } from '@/components/time-picker';
 import { VentlyButton } from '@/components/vently-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getImage } from '../_actions/dev-events-actions';
@@ -60,15 +59,6 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
 
     setStartDateTime(combinedDateTime);
   }
-
-  const updateTime = (date: Date) => {
-    setStartTime(date);
-    
-    const combinedDateTime = new Date(startDate);
-    combinedDateTime.setHours(date.getHours(), date.getMinutes(), 0, 0);
-    
-    setStartDateTime(combinedDateTime);
-}
 
   const onImageUploaded = (imageId: string, imageBlob: Blob) => {
     setImageUrl(URL.createObjectURL(imageBlob));
@@ -222,12 +212,6 @@ export function DevCreateEvent({ onChange }: { onChange: () => void }) {
                 date={startDate}
                 setDate={(e) => updateDate(e ?? new Date())}
                 className='w-full'
-              />
-              <TimePicker
-                date={startTime}
-                setDate={(e) => updateTime(e ?? new Date())}
-                className='w-full'
-                placeholder='Start Time'
               />
             
             </div>

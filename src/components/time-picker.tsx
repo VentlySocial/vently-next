@@ -8,13 +8,13 @@ import { useState } from 'react';
 interface TimePickerProps {
   placeholder: string;
   className?: string;
-  date: Date | null;
-  setDate: (date: Date | null) => void;
+  time: string | null;
+  setTime: (time: string | null) => void;
 }
 
-export function TimePicker({ placeholder, className = '', date, setDate }: TimePickerProps) {
+export function TimePicker({ placeholder, className = '', time, setTime }: TimePickerProps) {
 
-  const [entered, setEntered] = useState(date ? true : false);
+  const [entered, setEntered] = useState(time ? true : false);
   return (
     <div className={cn('relative h-10 flex items-center', className)}>
       <Input
@@ -22,12 +22,9 @@ export function TimePicker({ placeholder, className = '', date, setDate }: TimeP
         step='60'
         onClick={() => setEntered(true)}
         onChange={(e) => {
-          const [hours, minutes] = e.target.value.split(':').map(Number);
-          const newDate = new Date();
-          newDate.setHours(hours, minutes, 0, 0);
-          setDate(newDate);
+          setTime(e.target.value);
         }}
-        value={date ? `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}` : ''}
+        value={time ?? undefined}
         className={cn('h-10 text-base w-full bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none', !entered && 'text-transparent')}
       />
       {!entered && (
