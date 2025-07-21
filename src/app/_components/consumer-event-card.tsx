@@ -21,6 +21,8 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
     },
   });
 
+  const isClient = typeof window !== 'undefined';
+
   return (
     <Card className='relative py-0 w-full rounded-2xl no-shadow border-1 border-white/5 bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] box-shadow-none hover:bg-neutral-800'>
       <div className='relative'>
@@ -53,7 +55,7 @@ export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
               <div className='flex items-start gap-2'>
                 <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
                 <p className='text-sm text-muted-foreground' suppressHydrationWarning>
-                  {moment(evt.event_times.start_date).calendar()} @ {moment(evt.event_times.start_date).format('h:mm A')}
+                  {isClient ? moment(evt.event_times.start_date).calendar() : ''} @ {isClient ? moment(evt.event_times.start_date).format('h:mm A') : ''}
                 </p>
               </div>
             </div>
