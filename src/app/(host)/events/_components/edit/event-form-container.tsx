@@ -56,7 +56,7 @@ export function EventFormContainer({
     } else setLocationError(false);
 
     const response = await submitEvent(data);
-    if (response.success) router.push('/events/' + response.data.id + (!data.id ? '?justCreated=true' : ''));
+    if (response.success) router.push('/events/' + response.data.id + (!eventFormProps.initialData.id ? '?justCreated=true' : ''));
     return response;
   }
 
