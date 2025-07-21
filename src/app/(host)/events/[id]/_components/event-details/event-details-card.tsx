@@ -34,6 +34,7 @@ import { getImageUrl } from '@/lib/images';
 import { useRouter } from 'next/navigation';
 import { deleteEvent } from '../../_actions/event-actions';
 import LiveBadge from './live-badge';
+import { VentlyImage } from '@/components/vently-image';
 
 interface EventDetailsCardProps {
   id: string;
@@ -80,15 +81,23 @@ function EventTitle({ name }: { name: string }) {
   );
 }
 
-function MoreMenu({ children, onOpenChange }: { children: React.ReactNode, onOpenChange: (open: boolean) => void }) {
+function MoreMenu({
+  children,
+  onOpenChange,
+}: {
+  children: React.ReactNode;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent>
-          <DropdownMenuItem className='cursor-pointer text-red-400' onClick={() => onOpenChange(true)}>
-            <TrashIcon className='mr-2 size-4 text-red-400' />
-            <span>Delete Event</span>
-          </DropdownMenuItem>
+        <DropdownMenuItem
+          className='cursor-pointer text-red-400'
+          onClick={() => onOpenChange(true)}>
+          <TrashIcon className='mr-2 size-4 text-red-400' />
+          <span>Delete Event</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -97,7 +106,9 @@ function MoreMenu({ children, onOpenChange }: { children: React.ReactNode, onOpe
 function EditButton({ id }: { id: string }) {
   return (
     <Link href={`/events/${id}/edit`}>
-      <Button variant='outline' className='standard-card-button border-none cursor-pointer'>
+      <Button
+        variant='outline'
+        className='standard-card-button border-none cursor-pointer'>
         <div className='relative shrink-0 size-4 mr-2' data-name='Icon / Pen'>
           <Pen className='size-4' />
         </div>
@@ -107,7 +118,11 @@ function EditButton({ id }: { id: string }) {
   );
 }
 
-function DeleteEventDialog({ open, onOpenChange, onConfirm }: DeleteEventDialogProps) {
+function DeleteEventDialog({
+  open,
+  onOpenChange,
+  onConfirm,
+}: DeleteEventDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className='bg-neutral-950 border-[rgba(255,255,255,0.01)] shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] rounded-[10px] max-w-md'>
@@ -142,16 +157,20 @@ function DeleteEventDialog({ open, onOpenChange, onConfirm }: DeleteEventDialogP
   );
 }
 
-function MoreOptionsButton({onDelete}: {onDelete: () => void}) {
+function MoreOptionsButton({ onDelete }: { onDelete: () => void }) {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-    <MoreMenu onOpenChange={setOpen}>
-      <button className='relative shrink-0 size-6 text-neutral-50 hover:text-neutral-300'>
-        <MoreVertical className='size-full' />
-      </button>
-    </MoreMenu>
-    <DeleteEventDialog open={open} onOpenChange={setOpen} onConfirm={onDelete} />
+      <MoreMenu onOpenChange={setOpen}>
+        <button className='relative shrink-0 size-6 text-neutral-50 hover:text-neutral-300'>
+          <MoreVertical className='size-full' />
+        </button>
+      </MoreMenu>
+      <DeleteEventDialog
+        open={open}
+        onOpenChange={setOpen}
+        onConfirm={onDelete}
+      />
     </>
   );
 }
@@ -161,7 +180,6 @@ const DateTimeDetails = ({
 }: {
   event_times: EventDetailsCardProps['event_times'];
 }) => {
-
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -186,14 +204,16 @@ const DateTimeDetails = ({
   };
 
   if (!isMounted) {
-    return null
+    return null;
   }
 
   return (
     <div className='flex gap-4'>
       <Calendar className='w-[22px] h-[22px] text-[#A3A3A3]' />
       <div className='flex flex-col gap-[4px]'>
-        <p className='font-sans text-sm font-medium text-[#A3A3A3]' suppressHydrationWarning>
+        <p
+          className='font-sans text-sm font-medium text-[#A3A3A3]'
+          suppressHydrationWarning>
           {formatDate(event_times.start_date)}
         </p>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>{`${formatTime(
@@ -209,12 +229,18 @@ function LocationDetails({ location }: { location: PhysicalLocation }) {
     <div className='flex gap-4'>
       <MapPin className='w-[22px] h-[22px] text-[#A3A3A3]' />
       <div className='flex flex-col gap-[4px]'>
-          <p className='font-sans text-sm font-medium text-[#A3A3A3]'>
-            {location.name ?? location.address}
-          </p>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>
-          {location.name && location.address && location.city && `${location.address}, ${location.city}`}
-          {!location.name && location.city && location.state && `${location.city} ${location.state}`}
+          {location.name ?? location.address}
+        </p>
+        <p className='font-sans text-sm font-medium text-[#A3A3A3]'>
+          {location.name &&
+            location.address &&
+            location.city &&
+            `${location.address}, ${location.city}`}
+          {!location.name &&
+            location.city &&
+            location.state &&
+            `${location.city} ${location.state}`}
         </p>
       </div>
     </div>
@@ -241,44 +267,24 @@ function EventDescription({ description }: { description: string }) {
   }, [description]);
 
   return (
-    <div
-      className='basis-0 grow min-h-px min-w-px relative shrink-0 w-full mt-4'
-      data-name='Event Description'>
-      <div className='box-border content-stretch flex flex-col items-start justify-between overflow-clip p-0 relative size-full'>
+    <div className="w-full mt-4" data-name="Event Description">
+      <div className="flex flex-col items-start gap-2">
         <div
-          className='basis-0 grow min-h-px min-w-px relative shrink-0 w-full'
-          data-name='Typography / H3'>
-          <div className='overflow-clip relative size-full'>
-            <div className='box-border content-stretch flex flex-row gap-2 items-start justify-start pb-3 pt-0 px-0 relative size-full'>
-              <div
-                ref={descriptionRef}
-                className={`basis-0 font-medium grow leading-[20px] min-h-px min-w-px relative shrink-0 text-[14px] text-left text-neutral-400 ${
-                  !isExpanded ? 'line-clamp-3' : ''
-                }`}>
-                <p className='block mb-0'>{description}</p>
-              </div>
-            </div>
-          </div>
+          ref={descriptionRef}
+          className={`text-[14px] text-left text-neutral-400 font-medium leading-[20px] w-full ${!isExpanded ? 'line-clamp-3' : ''}`}
+        >
+          {description}
         </div>
         {showMoreButton && (
           <button
-            className='relative rounded-sm shrink-0 text-white hover:text-neutral-300'
-            onClick={() => setIsExpanded(!isExpanded)}>
-            <div className='flex flex-row items-center overflow-clip relative size-full'>
-              <div className='box-border content-stretch flex flex-row gap-1 items-center justify-start pb-0 pt-1.5 px-0 relative'>
-                <div className='font-normal leading-[0] overflow-ellipsis overflow-hidden relative shrink-0 text-[14px] text-left text-nowrap'>
-                  <p className='[text-overflow:inherit] block leading-[20px] overflow-inherit whitespace-pre'>
-                    {isExpanded ? 'Show less' : 'Show more'}
-                  </p>
-                </div>
-                <div
-                  className={`relative shrink-0 size-[15px] transition-transform ${
-                    isExpanded ? 'rotate-180' : ''
-                  }`}>
-                  <ChevronDown className='block size-full' />
-                </div>
-              </div>
-            </div>
+            type="button"
+            className="text-white hover:text-neutral-300 text-sm flex items-center gap-1 pt-1.5"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            {isExpanded ? 'Show less' : 'Show more'}
+            <span className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+              <ChevronDown className="size-[15px]" />
+            </span>
           </button>
         )}
       </div>
@@ -295,67 +301,81 @@ export default function EventDetailsCard({
   status,
   location,
 }: EventDetailsCardProps) {
-
   const router = useRouter();
 
   const handleDelete = async () => {
     await deleteEvent(id);
     router.push('/events');
-  }
+  };
 
   return (
-    <div
-      className='bg-neutral-900 relative rounded-2xl size-full w-full mx-auto border-1 border-neutral-800 p-2'
-      data-name='Event Details Card'>
-      <div className='max-w-inherit relative size-full'>
-        <div className='box-border content-stretch flex flex-col gap-2 items-start justify-start max-w-inherit overflow-clip p-[16px] relative size-full'>
-          <div className='relative shrink-0 w-full'>
-            <div className='box-border content-stretch flex flex-row gap-6 items-start justify-start p-0 relative w-full'>
-              <Poster image_url={image_url} />
-              <div className='basis-0 grow h-[220px] min-h-px min-w-px relative shrink-0'>
-                <div className='box-border content-stretch flex flex-col gap-1.5 h-[220px] items-start justify-start p-0 relative w-full'>
-                  {/* Event Header */}
-                  <div className='relative shrink-0 w-full'>
-                    <div className='box-border content-stretch flex flex-col gap-2 items-start justify-start p-0 relative w-full'>
-                      <div className='relative shrink-0 w-full'>
-                        <div className='box-border content-stretch flex flex-row items-start justify-between p-0 relative w-full'>
-                          <div className='relative shrink-0 w-[772px]'>
-                            <div className='box-border content-stretch flex flex-row gap-2 items-center justify-start p-0 relative w-[772px]'>
-                              <EventTitle name={name} />
-                              {status === EventStatus.DRAFT && (
-                                <DraftBadge status={status} />
-                              )}
-                              {status === EventStatus.ACTIVE && (
-                                <LiveBadge status={status} />
-                              )}
-                            </div>
-                          </div>
-                          <div className='opacity-60 relative shrink-0'>
-                            <div className='box-border content-stretch flex flex-row items-center justify-start p-0 relative gap-2'>
-                              <EditButton id={id} />
-                              <MoreOptionsButton onDelete={handleDelete} />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      {/* Date and Location */}
-                      <div className='relative shrink-0'>
-                        <div className='flex gap-[36px]'>
-                          <DateTimeDetails event_times={event_times} />
-                          <LocationDetails location={location} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Event Description */}
-                  <EventDescription description={description} />
-                </div>
-              </div>
+    <>
+      <div className='p-2 w-full flex flex-col gap-4 md:hidden'>
+        <div className='relative'>
+          <VentlyImage
+            id={image_url! || '/create-event-flyer.png'}
+            alt='Event Image'
+            keepAspectRatio={true}
+            height={378}
+            width={284}
+            className='object-cover aspect-[3/4] w-full'
+          />
+        </div>
+        <div className='flex flex-row gap-2 items-center justify-between'>
+          <div className='flex flex-row gap-2 items-center'>
+            <EventTitle name={name} />
+            {status === EventStatus.DRAFT && <DraftBadge status={status} />}
+            {status === EventStatus.ACTIVE && <LiveBadge status={status} />}
+          </div>
+          <div>
+            <div className='box-border content-stretch flex flex-row items-center justify-start p-0 relative gap-2'>
+              <EditButton id={id} />
+              <MoreOptionsButton onDelete={handleDelete} />
             </div>
           </div>
         </div>
+        <div className='flex flex-col gap-2'>
+          <div className='flex flex-row gap-2 md:gap-[36px] justify-between'>
+            <DateTimeDetails event_times={event_times} />
+            <LocationDetails location={location} />
+          </div>
+          <EventDescription description={description} />
+        </div>
       </div>
-      <div className='absolute border border-[rgba(255,255,255,0.01)] border-solid inset-0 pointer-events-none rounded-2xl shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]' />
-    </div>
+      <div
+        className="bg-neutral-900 relative rounded-2xl w-full mx-auto border border-neutral-800 p-4 hidden md:block"
+        data-name="Event Details Card"
+      >
+        <div className="flex flex-row gap-6 items-start w-full">
+          <div>
+            <Poster image_url={image_url} />
+          </div>
+          <div className="flex flex-col gap-2 min-h-[220px] w-full">
+            {/* Event Header */}
+            <div className="flex flex-col gap-2 w-full">
+              <div className="flex flex-row items-center justify-between w-full">
+                <div className="flex flex-row gap-2 items-center w-full max-w-[772px]">
+                  <EventTitle name={name} />
+                  {status === EventStatus.DRAFT && <DraftBadge status={status} />}
+                  {status === EventStatus.ACTIVE && <LiveBadge status={status} />}
+                </div>
+                <div className="opacity-60 flex flex-row items-center gap-2">
+                  <EditButton id={id} />
+                  <MoreOptionsButton onDelete={handleDelete} />
+                </div>
+              </div>
+              {/* Date and Location */}
+              <div className="flex flex-row gap-9">
+                <DateTimeDetails event_times={event_times} />
+                <LocationDetails location={location} />
+              </div>
+            </div>
+            {/* Event Description */}
+            <EventDescription description={description} />
+          </div>
+        </div>
+        <div className="absolute border border-[rgba(255,255,255,0.01)] border-solid inset-0 pointer-events-none rounded-2xl shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]" />
+      </div>
+    </>
   );
 }
