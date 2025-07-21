@@ -6,7 +6,6 @@ import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatu
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
-import { TZDate } from '@/lib/tz-date';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
 
@@ -21,7 +20,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
      */
     async getAllUpcomingActiveEvents(): Promise<EventDTO[]> {
         try {
-            const currentDate = TZDate.now().toDate();
+            const currentDate = new Date();
             
             // Get all events and filter for upcoming active ones
             const allEvents = await this.findAll();
@@ -397,7 +396,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             }
 
             let totalRevenue = 0;
-            const currentDate = TZDate.now().toDate();
+            const currentDate = new Date();
 
             // Filter transactions based on period
             const filteredTransactions = event.ticket_transactions?.filter(transaction => {
@@ -406,7 +405,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 }
                 
                 const transactionDate = new Date(transaction.purchase_date);
-                const startDate = TZDate.now().toDate();
+                const startDate = new Date();
                 
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:
@@ -446,7 +445,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event not found');
             }
 
-            const currentDate = TZDate.now().toDate();
+            const currentDate = new Date();
 
             // Filter transactions based on period
             const filteredTransactions = event.ticket_transactions?.filter(transaction => {
@@ -455,7 +454,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 }
                 
                 const transactionDate = new Date(transaction.purchase_date);
-                const startDate = TZDate.now().toDate();
+                const startDate = new Date();
                 
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:

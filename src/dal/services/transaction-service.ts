@@ -4,7 +4,6 @@ import { TransactionModel, TransactionDocument, TransactionDocumentToDTO, Transa
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { Transaction, TransactionStatus } from '../dto/transactions.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
-import { TZDate } from '@/lib/tz-date';
 
 export class TransactionService extends BaseService<Transaction, TransactionDocument, typeof TransactionDocumentToDTO, typeof TransactionDTOToTransactionDocument> {
 
@@ -118,7 +117,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
             const updateData: Partial<Transaction> = { status, ...additionalData };
             
             // Set appropriate dates based on status
-            const now = TZDate.now().toDate();
+            const now = new Date();
             switch (status) {
                 case TransactionStatus.COMPLETED:
                     updateData.date_completed = now;
@@ -184,7 +183,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
                     $set: {
                         amount_refunded: newRefundedAmount,
                         status: newStatus,
-                        date_refunded: TZDate.now().toDate()
+                        date_refunded: new Date()
                     }
                 },
                 { new: true }

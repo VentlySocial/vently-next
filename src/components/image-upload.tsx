@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { SignedUploadRequest } from '@/lib/images'
 import { ImageCropper } from './image-cropper';
+import { cn } from '@/lib/utils';
 
 interface ImageUploadProps {
   onImageUpload: (imageId: string, imageBlob: Blob) => void
@@ -12,11 +13,12 @@ interface ImageUploadProps {
   buttonText?: string
   aspectRatio?: number
   circleCrop?: boolean
+  buttonClassName?: string
   onImagePreviewReady?: (imagePreview: string) => void
   onUploadingChanged?: (isUploading: boolean) => void
 }
 
-export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4, circleCrop = false, onUploadingChanged, onImagePreviewReady }: ImageUploadProps) {
+export function ImageUpload({ onImageUpload, className, buttonText = 'Choose File', aspectRatio = 3/4, circleCrop = false, onUploadingChanged, onImagePreviewReady, buttonClassName }: ImageUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
   const [imagePreview, setImagePreview] = useState<string>('');
@@ -153,8 +155,8 @@ export function ImageUpload({ onImageUpload, className, buttonText = 'Choose Fil
           fileInputRef.current?.click()
         }}
         disabled={isUploading}
-        variant="outline"
-        className="flex items-center gap-2"
+        variant={buttonClassName ? 'default' : 'outline'}
+        className={cn("flex items-center gap-2", buttonClassName)}
       >
         {isUploading ? 'Uploading...' : buttonText}
       </Button>

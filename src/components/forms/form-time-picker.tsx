@@ -11,25 +11,10 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
   icon?: React.ReactNode
   placeholder?: string
   includeLabel?: boolean
-  actualDate?: Date
 }) {
   const { field, fieldState } = useController(props)
   const { className, icon, placeholder = "Select time" } = props
   const { control } = useFormContext()
-
-  const updateDate = (date?: Date | null) => {
-    if (!date) {
-      field.onChange(null)
-      return
-    }
-    if (props.actualDate) {
-      const newDate = new Date(props.actualDate)
-      newDate.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds())
-      field.onChange(newDate)
-    } else {
-      field.onChange(date)
-    }
-  }
 
   return (
     <FormField 
@@ -52,8 +37,8 @@ export function FormTimePicker<T extends FieldValues>(props: UseControllerProps<
               'w-full'
             )}
             placeholder={placeholder}
-            date={field.value} 
-            setDate={updateDate} 
+            time={field.value} 
+            setTime={(e)=>{field.onChange(e)}} 
           />
         </div>
       </div>

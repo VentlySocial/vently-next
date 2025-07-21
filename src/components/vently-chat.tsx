@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
 import { VentlyLogo } from './vently-logo';
 import { VentlyButton } from './vently-button';
-import { TZDate } from '@/lib/tz-date';
 
 interface VentlyChatProps {
   className?: string;
@@ -109,7 +108,7 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
       id: `user_${Date.now()}`,
       content: userMessage,
       role: 'user',
-      timestamp: TZDate.now().toDate(),
+      timestamp: new Date(),
     };
     setMessages((prev) => [...prev, userMsg]);
 
@@ -120,7 +119,7 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
           id: `ai_${Date.now()}`,
           content: result.aiResponse,
           role: 'assistant',
-          timestamp: TZDate.now().toDate(),
+          timestamp: new Date(),
         };
         setMessages((prev) => [...prev, aiMsg]);
       }
@@ -130,7 +129,7 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
         id: `error_${Date.now()}`,
         content: 'Sorry, I encountered an error. Please try again.',
         role: 'assistant',
-        timestamp: TZDate.now().toDate(),
+        timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {

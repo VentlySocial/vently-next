@@ -13,7 +13,6 @@ import { OrganizationStatus } from "@/dal/dto/organization.dto";
 import { OrganizationRole, UserStatus } from "@/dal/dto/user.dto";
 import { resyncSession } from "@/lib/session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
-import { TZDate } from "@/lib/tz-date";
 
 export async function SendVerificationCode(phoneNumber: string): Promise<SendCodeResponse> {
 
@@ -80,7 +79,7 @@ export async function UpdateUser(firstName: string, lastName: string, instagram:
             instagram: instagram,
             profile_photo_id: photoUrl,
             status: UserStatus.ACTIVE,
-            date_created: TZDate.now().toDate(),
+            date_created: new Date(),
         })
         if (user) {
             const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
@@ -113,7 +112,7 @@ export async function CreateOrganization(name: string, username: string, bio: st
         logo_url: logoUrl,
         cover_image_id: coverImageId,
         created_by_id: userId,
-        date_created: TZDate.now().toDate(),
+        date_created: new Date(),
         status: OrganizationStatus.ACTIVE
     });
 

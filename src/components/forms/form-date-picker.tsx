@@ -33,7 +33,7 @@ export function FormDatePicker<T extends FieldValues>(props: UseControllerProps<
             {...field}
             {...control.register(props.name)}
             date={field.value} 
-            setDate={field.onChange} 
+            setDate={(date)=>{ field.onChange(date)}} 
             className="w-full"
             placeholder={props.placeholder}
             buttonClassName={cn(

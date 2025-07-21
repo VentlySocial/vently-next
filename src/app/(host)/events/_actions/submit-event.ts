@@ -6,7 +6,10 @@ import { getSession } from "@/lib/session";
 import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { revalidatePath } from "next/cache";
-import { createTZDate } from "@/lib/tz-date";
+import { generateImage } from "@/infrastructure/openai/image-gen"
+import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
+import { v4 as uuidv4 } from "uuid";
+import { setTimeout } from "timers/promises";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
@@ -52,46 +55,17 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             }
         }
 
-        const startDateTime = createTZDate(new Date(
-            validatedFields.data.eventDate.getFullYear(),
-            validatedFields.data.eventDate.getMonth(),
-            validatedFields.data.eventDate.getDate(),
-            validatedFields.data.startTime.getHours(),
-            validatedFields.data.startTime.getMinutes()
-        ), validatedFields.data.timezone)
-
-        let endDateTime = undefined;
-        if (validatedFields.data.endTime) {
-            if (validatedFields.data.endTime.getTime() > validatedFields.data.startTime.getTime()) {
-                endDateTime = createTZDate(new Date(
-                    validatedFields.data.eventDate.getFullYear(),
-                    validatedFields.data.eventDate.getMonth(),
-                    validatedFields.data.eventDate.getDate(),
-                    validatedFields.data.endTime?.getHours() || 0,
-                    validatedFields.data.endTime?.getMinutes() || 0,
-                ), validatedFields.data.timezone)
-            } else {
-                endDateTime = createTZDate(new Date(
-                    validatedFields.data.eventDate.getFullYear(),
-                    validatedFields.data.eventDate.getMonth(),
-                    validatedFields.data.eventDate.getDate() + 1,
-                    validatedFields.data.startTime.getHours(),
-                    validatedFields.data.startTime.getMinutes(),
-                ), validatedFields.data.timezone)
-            }
-        }
-
         event.id = validatedFields.data.id
         event.name = validatedFields.data.eventName
         event.description = validatedFields.data.eventDescription
-        event.event_times.start_date = startDateTime.toDate()
+        event.event_times.start_date = validatedFields.data.eventDate!
         event.location.address = validatedFields.data.location?.address
         event.location.city = validatedFields.data.location?.city
         event.location.state = validatedFields.data.location?.state
         event.location.zip_code = validatedFields.data.location?.zip_code
         event.location.coordinates.latitude = validatedFields.data.location?.coordinates.latitude || 0
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
-        event.event_times.end_date = endDateTime?.toDate()
+        event.event_times.timezone = "America/Los_Angeles"
         event.flyer_image_id = validatedFields.data.flyerImageId
         event.third_party_ticketing_details = {
             event_page_url: validatedFields.data.thirdPartyTicketUrl
@@ -106,35 +80,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
         }
 
     } else {
-
-        const startDateTime = createTZDate(new Date(
-            validatedFields.data.eventDate.getFullYear(),
-            validatedFields.data.eventDate.getMonth(),
-            validatedFields.data.eventDate.getDate(),
-            validatedFields.data.startTime.getHours(),
-            validatedFields.data.startTime.getMinutes(),
-        ), validatedFields.data.timezone)
-
-        let endDateTime = undefined;
-        if (validatedFields.data.endTime) {
-            if (createTZDate(validatedFields.data.endTime, validatedFields.data.timezone) > createTZDate(validatedFields.data.startTime, validatedFields.data.timezone)) {
-                endDateTime = createTZDate(new Date(
-                    validatedFields.data.eventDate.getFullYear(),
-                    validatedFields.data.eventDate.getMonth(),
-                    validatedFields.data.eventDate.getDate(),
-                    validatedFields.data.endTime?.getHours() || 0,
-                    validatedFields.data.endTime?.getMinutes() || 0,
-                ), validatedFields.data.timezone)
-            } else {
-                endDateTime = createTZDate(new Date(
-                    validatedFields.data.eventDate.getFullYear(),
-                    validatedFields.data.eventDate.getMonth(),
-                    validatedFields.data.eventDate.getDate() + 1,
-                    validatedFields.data.endTime.getHours(),
-                    validatedFields.data.endTime.getMinutes(),
-                ), validatedFields.data.timezone)
-            }
-        }
+       
 
         const event: EventDTO = {
 
@@ -145,9 +91,8 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             music_genres: [],
             ticketing_type: TicketingType.THIRD_PARTY,
             event_times: {
-                start_date: startDateTime.toDate(),
-                end_date: endDateTime?.toDate(),
-                timezone: validatedFields.data.timezone
+                start_date: validatedFields.data.eventDate!,
+                timezone: "America/Los_Angeles"
             },
             status: EventStatus.DRAFT,
             geo_area_name: "San Francisco",
@@ -183,4 +128,49 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             errors: {}
         }
     }
+}
+
+export async function generateFlyerImage(eventTitle: string, eventDate: Date, location: string, description: string) : Promise<string | null> {
+    const prompt = `Generate a poster flyer image for this event: 
+    Event Title: ${eventTitle}
+    Event Date: ${eventDate}
+    Location: ${location}
+    Description: ${description}
+
+    The flyer should be graphical, fun, colorful, professional, and modern. It should be in a similiar style as a movie poster or convert flyer.
+    The image should be in a 3/4 aspect ratio.
+    The image should be in a high resolution.
+    The image should be in a high quality.
+    `
+    const imageBuffer = await generateImage(prompt)
+    if (imageBuffer) {
+        return await uploadImage(imageBuffer)
+    }
+    return null;
+}
+
+export async function uploadImage(imageBuffer: Buffer) {
+    const imageId = uuidv4()
+    const fileExtension = "jpg"
+    const s3Key = `${imageId}.${fileExtension}`
+    const imageUrl = await generateSignedUploadRequest({
+        fileName: s3Key,
+        contentType: "image/jpeg",
+        fileSize: imageBuffer.length,
+    })
+
+    const response = await fetch(imageUrl.url, {
+        method: 'PUT',
+        body: imageBuffer,
+        headers: {
+            'Content-Type': "image/jpeg",
+        },
+    })
+
+    await setTimeout(10000)
+
+    if (response.ok) {
+        return imageUrl.imageId
+    }
+    return null
 }

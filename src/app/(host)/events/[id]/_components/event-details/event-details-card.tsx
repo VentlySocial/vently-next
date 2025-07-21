@@ -187,9 +187,7 @@ const DateTimeDetails = ({
         </p>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
-        )} ${
-          event_times.end_date ? `- ${formatTime(event_times.end_date)}` : ''
-        }`}</p>
+        )}`}</p>
       </div>
     </div>
   );

@@ -19,7 +19,6 @@ export const locationSchema = z.object({
 });
 
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
-import { createTZDate, TIMEZONES } from "@/lib/tz-date";
 
 export const formSchema = z.object({
     id: z.string().optional(),
@@ -27,13 +26,10 @@ export const formSchema = z.object({
         .min(1, { message: "Event name is required" })
         .max(50, { message: "Event name must be less than 50 characters" })
         .transform(sanitizeText),
-    eventDate: z.date(),
-    startTime: z.date(),
-    timezone: z.string().refine(
-        (val) => Object.values(TIMEZONES).includes(val as string),
-        { message: "Invalid timezone" }
+    eventDate: z.date().optional().refine(
+        (date) => !date || date.getTime() > new Date().getTime(),
+        { message: "Event date must be in the future" }
     ),
-    endTime: z.date().optional(),
     location: z.custom<PhysicalLocation>(
         (val): val is PhysicalLocation => !!val && typeof val === 'object' && 'coordinates' in val && val.coordinates !== null
     , { message: "Location is required" }),
@@ -51,42 +47,6 @@ export const formSchema = z.object({
             url => /^https?:\/\//.test(url),
             { message: "Ticket URL must start with http:// or https://" }
         ),
-}).superRefine((data, ctx) => {
-    // Combine eventDate and startTime into a single Date object
-    if (data.eventDate && data.startTime) {
-        const eventDateTime = createTZDate(new Date(
-            data.eventDate.getFullYear(),
-            data.eventDate.getMonth(),
-            data.eventDate.getDate(),
-            data.startTime.getHours(),
-            data.startTime.getMinutes()
-        ), data.timezone);
-        if (eventDateTime.diff(createTZDate(new Date(), data.timezone)) < 0) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Event date must be in the future",
-                path: ["eventDate", "startTime"]
-            });
-        }
-
-        if (data.endTime) {
-        const endDateTime = createTZDate(new Date(
-            data.eventDate.getFullYear(),
-            data.eventDate.getMonth(),
-            data.eventDate.getDate(),
-            data.endTime?.getHours() || 0,
-            data.endTime?.getMinutes() || 0,
-        ), data.timezone);
-
-        if (endDateTime.diff(eventDateTime) < 0) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                    message: "End time must be after start time",
-                    path: ["endTime"]
-                });
-            }
-        }
-    }
 });
 
 export type FormData = z.infer<typeof formSchema>;
