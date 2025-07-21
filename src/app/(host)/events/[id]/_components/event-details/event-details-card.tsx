@@ -178,12 +178,14 @@ const DateTimeDetails = ({
     });
   };
 
+  const isClient = typeof window !== 'undefined';
+
   return (
     <div className='flex gap-4'>
       <Calendar className='w-[22px] h-[22px] text-[#A3A3A3]' />
       <div className='flex flex-col gap-[4px]'>
-        <p className='font-sans text-sm font-medium text-[#A3A3A3]'>
-          {formatDate(event_times.start_date)}
+        <p className='font-sans text-sm font-medium text-[#A3A3A3]' suppressHydrationWarning>
+          {isClient ? formatDate(event_times.start_date) : ''}
         </p>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
