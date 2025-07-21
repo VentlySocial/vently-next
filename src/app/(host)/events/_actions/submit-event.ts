@@ -9,7 +9,6 @@ import { revalidatePath } from "next/cache";
 import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from "uuid";
-import { setTimeout } from "timers/promises";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
