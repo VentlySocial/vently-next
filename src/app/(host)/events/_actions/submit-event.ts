@@ -167,8 +167,6 @@ export async function uploadImage(imageBuffer: Buffer) {
         },
     })
 
-    await setTimeout(10000)
-
     if (response.ok) {
         return imageUrl.imageId
     }
