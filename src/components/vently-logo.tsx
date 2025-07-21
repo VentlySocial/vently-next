@@ -13,11 +13,12 @@ export function VentlyLogo({
   const height = Math.round(size * aspectRatio);
 
   return (
+    <div className='flex items-center justify-center'>
     <svg
       width={width}
       height={height}
       viewBox="0 0 41 33"
-      className={`block size-full ${size == 45 ? 'shrink-1' : 'full-size'}`}
+      className={`block size-full ${size === 45 ? 'shrink-1' : 'full-size'}`}
       style={{ display: 'block' }}
       aria-label="Vently logo"
     >
@@ -40,6 +41,6 @@ export function VentlyLogo({
           </linearGradient>
         </defs>
       )}
-    </svg>
+    </svg></div>
   );
 }
