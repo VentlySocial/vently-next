@@ -20,7 +20,7 @@ export function ConsumerNavbar() {
       <div className='w-full px-2'>
         <div className='flex items-center justify-between h-20'>
           <Link href='/' className='block'>
-            <VentlyLogo isWhite={true} />
+            <VentlyLogo isWhite={true} size={45} />
           </Link>
 
           <div className='flex items-center justify-end gap-4'>
