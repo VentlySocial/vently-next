@@ -1,3 +1,5 @@
+'use client'
+
 import { Calendar } from 'lucide-react';
 import { Card, CardContent } from '../../../../components/ui/card';  
 import { EventDTO, EventStatus } from '@/dal/dto/event.dto';
@@ -6,10 +8,18 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import moment from 'moment';
 import { MapPin } from 'lucide-react';
+import React from 'react';
 
 export function EventCardMVP({evt}: {evt: EventDTO}) {
 
-  const isClient = typeof window !== 'undefined';
+  const [isMounted, setIsMounted] = React.useState(false);
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null
+  }
 
   return (
 
@@ -48,7 +58,7 @@ export function EventCardMVP({evt}: {evt: EventDTO}) {
               <div className='flex items-start gap-2'>
                 <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
                 <p className='text-md text-muted-foreground' suppressHydrationWarning>
-                  {isClient ? moment(evt.event_times.start_date).calendar() : ''}
+                  {moment(evt.event_times.start_date).calendar()}
                 </p>
               </div>
             </div>

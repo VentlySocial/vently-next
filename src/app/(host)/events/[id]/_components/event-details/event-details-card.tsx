@@ -161,6 +161,13 @@ const DateTimeDetails = ({
 }: {
   event_times: EventDetailsCardProps['event_times'];
 }) => {
+
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',
@@ -178,14 +185,16 @@ const DateTimeDetails = ({
     });
   };
 
-  const isClient = typeof window !== 'undefined';
+  if (!isMounted) {
+    return null
+  }
 
   return (
     <div className='flex gap-4'>
       <Calendar className='w-[22px] h-[22px] text-[#A3A3A3]' />
       <div className='flex flex-col gap-[4px]'>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]' suppressHydrationWarning>
-          {isClient ? formatDate(event_times.start_date) : ''}
+          {formatDate(event_times.start_date)}
         </p>
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
