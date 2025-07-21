@@ -3,12 +3,19 @@
 import { EventDTO, MusicGenres } from "@/dal/dto/event.dto";
 import { useSearchParams } from "next/navigation";
 import { ConsumerEventTime } from "./consumer-event-time";
+import { useEffect, useState } from "react";
 
 interface EventsGridProps {
   events: EventDTO[];
 }
 
 export function ConsumerEventsGrid({ events }: EventsGridProps) {
+
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const searchParams = useSearchParams()
 
@@ -88,6 +95,10 @@ export function ConsumerEventsGrid({ events }: EventsGridProps) {
   const showThisWeek = date === 'this-week' || date === 'all'
   const showNextWeek = date === 'next-week' || date === 'all'
   const showBeyondNextWeek = date === 'beyond-next-week' || date === 'all'
+
+  if (!isMounted) {
+    return null
+  }
 
   return (
     <div className="space-y-6 w-full max-w-[1232px] gap-6 w-full">
