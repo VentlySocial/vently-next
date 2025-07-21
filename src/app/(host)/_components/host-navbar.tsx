@@ -36,7 +36,7 @@ export function HostNavbar({
         <div className='flex items-center justify-between h-20'>
           <div className='flex items-center gap-4'>
           <Link href='/' className='block'>
-            <VentlyLogo isWhite={false} />
+            <VentlyLogo isWhite={false} size={45} />
           </Link>
           <div className='text-muted-foreground text-sm font-medium hidden md:block'>Host Dashboard</div>
           </div>

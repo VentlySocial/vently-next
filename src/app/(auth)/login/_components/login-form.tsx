@@ -112,7 +112,7 @@ export function LoginForm({
             {/* Header */}
             <div className='space-y-2 text-center gap-4 flex flex-col mb-12'>
               <div className='flex justify-center mb-4'>
-                <VentlyLogo size={30} />
+                <VentlyLogo size={45} />
               </div>
               <h1 className='text-5xl font-bold mb-2'>Welcome to Vently</h1>
               <p className='text-muted-foreground'>{topText}</p>

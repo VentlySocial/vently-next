@@ -17,7 +17,7 @@ export function VentlyLogo({
       width={width}
       height={height}
       viewBox="0 0 41 33"
-      className="block size-full"
+      className={`block size-full ${size == 45 ? 'shrink-1' : 'full-size'}`}
       style={{ display: 'block' }}
       aria-label="Vently logo"
     >
