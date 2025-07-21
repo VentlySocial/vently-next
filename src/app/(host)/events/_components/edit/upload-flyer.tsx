@@ -122,7 +122,6 @@ export const UploadFlyer = () => {
                         onClick={async (e) => {
                           e.preventDefault();
 
-                          setIsUploading(true);
                           setIsGenerating(true);
 
                           const eventName = form.getValues('eventName');
