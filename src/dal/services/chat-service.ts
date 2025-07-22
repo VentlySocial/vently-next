@@ -96,11 +96,12 @@ export class ChatService {
   public async generateAIResponse(
     conversationId: string, 
     userMessage: string, 
-    events: EventDTO[]
+    events: EventDTO[],
+    isSMS = false
   ): Promise<string> {
-    const conversation = this.conversations.get(conversationId);
+    let conversation = this.conversations.get(conversationId);
     if (!conversation) {
-      throw new Error('Conversation not found');
+      conversation = this.createConversation(conversationId);
     }
 
     const client = new OpenAI({ apiKey: config.openai.key });
@@ -126,11 +127,13 @@ Your role is to:
 
 Keep responses concise and engaging. If you don't have information about a specific event, let the user know and suggest they check the main events page.`;
 
+const smsPrompt = " Critically, you are communicating via SMS. Your response must be less than 160 characters so be concise and to the point. This is very important."
+
     try {
       const response = await client.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: systemPrompt },
+          { role: "system", content: systemPrompt + (isSMS ? smsPrompt : '') },
           ...conversationHistory,
           { role: "user", content: userMessage }
         ],

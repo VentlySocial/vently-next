@@ -35,7 +35,7 @@ export default async function DevPage() {
       description: 'Manage landing pages',
       href: '/dev/landings',
       icon: '🏠'
-    },
+    }
   ]
 
   return (
