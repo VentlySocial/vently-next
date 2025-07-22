@@ -119,7 +119,7 @@ export function ImageCropper({
   return (
     <CropDialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <CropDialogContent className='p-0 gap-0 w-auto h-auto'>
-        <CropDialogTitle>Crop Image</CropDialogTitle>
+        <CropDialogTitle className='sr-only'>Crop Image</CropDialogTitle>
         <div className='p-6'>
           <ReactCrop
             crop={crop}
