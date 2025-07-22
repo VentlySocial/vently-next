@@ -8,6 +8,7 @@ import {
 import { useSession } from '@/components/session-provider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { VentlyButton } from '@/components/vently-button';
+import { Trash2 } from 'lucide-react';
 
 export function GeneralSettingsTab() {
 
@@ -31,14 +32,14 @@ export function GeneralSettingsTab() {
       <Card className='w-full bg-neutral-900 border-none'>
         <CardContent>
           <div className='space-y-4'>
-              <div className='flex flex-col'>
-                <div className='flex flex-row gap-2 justify-between'>
-                  <p className='text-sm text-muted-foreground'>
-                    This will permanently delete your account. This action cannot be undone.
-                  </p>
+            <div className='flex flex-col'>
+              <div className='flex flex-row gap-2 justify-between'>
+                <p className='text-sm text-muted-foreground'>
+                  This will permanently delete your account. This action cannot be undone.
+                </p>
                 <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <AlertDialogTrigger asChild>
-                    {!isDeleting ? <VentlyButton className='h-9 py-2 px-4 bg-red-500 hover:bg-[var(--card)] hover:text-red-500 rounded-md border-radius'>Delete Organization</VentlyButton> : <VentlyButton className='h-9 py-2 px-4 bg-red-500 hover:bg-[var(--card)] hover:text-red-500 rounded-md border-radius' disabled>Deleting...</VentlyButton>}
+                    {!isDeleting ? <VentlyButton className='h-9 py-2 px-4 bg-red-400 hover:bg-[var(--card)] hover:text-red-400 rounded-md border-radius'><Trash2 className='h-4 w-4 text-white' /></VentlyButton> : <VentlyButton className='h-9 py-2 px-4 bg-red-400 hover:bg-[var(--card)] hover:text-red-400 rounded-md border-radius' disabled><Trash2 className='h-4 w-4 text-white' /></VentlyButton>}
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
@@ -54,8 +55,8 @@ export function GeneralSettingsTab() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-                </div>
               </div>
+            </div>
           </div>
         </CardContent>
       </Card>
