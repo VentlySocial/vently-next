@@ -1,8 +1,8 @@
 "use client";
- 
+
 import * as React from "react";
 import { format } from "date-fns";
- 
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -13,11 +13,11 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { useEffect } from "react";
- 
-export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {date: Date, setDate: (date: Date) => void, placeholder?: string, buttonClassName?: string}) {
+
+export function DateTimePicker({ date, setDate, placeholder, buttonClassName }: { date: Date, setDate: (date: Date) => void, placeholder?: string, buttonClassName?: string }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [currentValueText, setCurrentValueText] = React.useState<string | null>(null)
- 
+
   useEffect(() => {
     if (date) {
       setCurrentValueText(format(date, "EEE, MMM dd, yyyy") + " @ " + format(date, "hh:mm aa"))
@@ -32,7 +32,7 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
       setDate(selectedDate);
     }
   };
- 
+
   const handleTimeChange = (
     type: "hour" | "minute" | "ampm",
     value: string
@@ -55,7 +55,7 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
     }
   };
 
- 
+
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
@@ -63,7 +63,7 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
           variant="outline"
           className={cn("w-full justify-start text-left font-normal p-3", buttonClassName)}
         >
-         {currentValueText}
+          {currentValueText}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
@@ -125,8 +125,8 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
                     size="icon"
                     variant={
                       date &&
-                      ((ampm === "AM" && date.getHours() < 12) ||
-                        (ampm === "PM" && date.getHours() >= 12))
+                        ((ampm === "AM" && date.getHours() < 12) ||
+                          (ampm === "PM" && date.getHours() >= 12))
                         ? "default"
                         : "ghost"
                     }

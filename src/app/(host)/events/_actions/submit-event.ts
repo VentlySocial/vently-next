@@ -79,7 +79,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
         }
 
     } else {
-       
+
 
         const event: EventDTO = {
 
@@ -129,12 +129,15 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
     }
 }
 
-export async function generateFlyerImage(eventTitle: string, eventDate: Date, location: string, description: string) : Promise<string | null> {
+export async function generateFlyerImage(eventTitle: string, eventDate: Date, location: string, description: string): Promise<string | null> {
+
     const prompt = `Generate a poster flyer image for this event: 
     Event Title: ${eventTitle}
     Event Date: ${eventDate}
     Location: ${location}
     Description: ${description}
+
+    The event date is given as a date object, but on the flyer should be displayed as that time in the Pacific timezone.
 
     The flyer should be graphical, fun, colorful, professional, and modern. It should be in a similiar style as a movie poster or convert flyer.
     The image should be in a 3/4 aspect ratio.
