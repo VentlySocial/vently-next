@@ -101,7 +101,7 @@ export function ConsumerEventsGrid({ events }: EventsGridProps) {
   }
 
   return (
-    <div className="space-y-6 w-full max-w-[1232px] gap-6 w-full">
+    <div className="space-y-6 max-w-[1232px] gap-6 w-full">
       {showToday && todaysEvents.length > 0 && <ConsumerEventTime events={todaysEvents} title="Today" />}
       {showTomorrow && tomorrowsEvents.length > 0 && <ConsumerEventTime events={tomorrowsEvents} title="Tomorrow" />}
       {showThisWeek && restOfWeekEvents.length > 0 && <ConsumerEventTime events={restOfWeekEvents} title="This Week" />}
