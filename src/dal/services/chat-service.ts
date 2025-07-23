@@ -129,7 +129,7 @@ Keep responses concise and engaging. If you don't have information about a speci
 
 `;
 
-const systemPromptWeb = `Your response should be formatted as markdown. Whenever you reference an event you should turn the event name into a link to the event's page on Vently.com. You can use markdown's link syntax to do this. For example: [Event Name](https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/123456)`
+const systemPromptWeb = `Your response should be formatted as markdown. Whenever you reference an event you should turn the event name into a link to the event's page. You can use markdown's link syntax to do this. For example: [Event Name](https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/123456)`
 
 
 const smsPrompt = "Your responses should primarily be plain text. Do not use markdown formatting for your responses.Critically, you are communicating via SMS. Your response must be less than 160 characters so be concise and to the point. This is very important.  Whenever you reference an event you should turn the event name into a link to the event's page on Vently.com. You can format the link like this: <a href='https://www.vently.com/e/123456'>Event Name</a>"
@@ -179,7 +179,7 @@ const smsPrompt = "Your responses should primarily be plain text. Do not use mar
       
       const location = event.location?.name || event.geo_area_name || 'Location TBD';
       
-      return `---EVENT---\nEvent name: ${event.name} \nEvent date: ${date}\nEvent location: ${location}\nEvent description: ${event.description}\nEvent page: https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/${event.id}\n---END EVENT---\n\n`;
+      return `---EVENT---\nEvent name: ${event.name} \nEvent date: ${date}\nEvent location: ${location}\nEvent description: ${event.description}\nEvent page: ${event.third_party_ticketing_details?.event_page_url}\n---END EVENT---\n\n`;
     });
 
     return `Upcoming Events:\n${eventSummaries.join('\n')}`;
