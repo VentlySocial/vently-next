@@ -148,7 +148,7 @@ export const UploadFlyer = () => {
                             setIsGenerating(false);
                             return;
                           }
-
+                          
                           const newImageId = await generateFlyerImage(
                             eventName,
                             eventDate,

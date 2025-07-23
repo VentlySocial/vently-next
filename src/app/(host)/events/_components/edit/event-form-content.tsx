@@ -106,14 +106,7 @@ export function EventFormContent({
       <VentlyButton
         type='submit'
         disabled={isSubmitting}
-        onClick={() => {
-          console.log('submit');
-          console.log(form.getValues());
-          form.handleSubmit((data) => {
-            console.log('submit');
-            console.log(data);
-          });
-        }}>
+      >
         {isEdit ? 'Update Event' : 'Save Draft'}
       </VentlyButton>
 
