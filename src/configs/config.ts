@@ -121,7 +121,7 @@ const config: Config = {
     cookieName: 'vently-auth-token',
   },
   debug: {
-    enabled: process.env.DEBUGENABLED === 'true',
+    enabled: process.env.DEBUG_ENABLED === 'true',
     bypassAuth: process.env.BYPASS_AUTH === 'true',
     userId: process.env.USER_ID || '',
   },

@@ -68,6 +68,7 @@
     "react-dropzone": "^14.3.8",
     "react-hook-form": "^7.59.0",
     "react-image-crop": "^11.0.10",
+    "react-markdown": "^10.1.0",
     "react-phone-number-input": "^3.4.12",
     "server-only": "^0.0.1",
     "sonner": "^2.0.5",

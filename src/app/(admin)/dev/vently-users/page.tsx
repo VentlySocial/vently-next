@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { DevCreateUser } from '@/app/(admin)/dev/users/_components/dev-create-user';
+import { DevCreateUser } from '@/app/(admin)/dev/vently-users/_components/dev-create-user';
 import { organizationService } from '@/dal/services/organization-service';
 import { userService } from '@/dal/services/user-service';
 import {
@@ -11,7 +11,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { OrganizationRole } from '@/dal/dto/user.dto';
-import { RemoveButton } from '@/app/(admin)/dev/users/_components/remove-button';
+import { RemoveButton } from '@/app/(admin)/dev/vently-users/_components/remove-button';
 
 export const metadata: Metadata = {
   title: "Vently :: Dev Users",

@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
 import { VentlyLogo } from './vently-logo';
 import { VentlyButton } from './vently-button';
+import { ChatMessageText } from './chat-message-text';
 
 interface VentlyChatProps {
   className?: string;
@@ -243,7 +244,7 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
                       : 'bg-muted text-foreground'
                   )}
                 >
-                  {message.content}
+                 <ChatMessageText text={message.content} />
                 </div>
               </div>
             ))}
