@@ -169,7 +169,8 @@ const smsPrompt = "Your responses should be plain text. Do not use markdown form
     }
 
     const eventSummaries = events.slice(0, 20).map(event => {
-      const date = new Date(event.event_times.start_date).toLocaleDateString('en-US', {
+      const date = new Date(event.event_times.start_date).toLocaleString('en-US', {
+        timeZone: 'America/Los_Angeles',
         weekday: 'short',
         month: 'short',
         day: 'numeric',
