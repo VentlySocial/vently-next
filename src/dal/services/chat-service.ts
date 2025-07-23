@@ -125,15 +125,20 @@ Your role is to:
 3. Answer questions about the nightlife scene in SF
 4. Be friendly, helpful, and knowledgeable about events
 
-Keep responses concise and engaging. If you don't have information about a specific event, let the user know and suggest they check the main events page.`;
+Keep responses concise and engaging. If you don't have information about a specific event, let the user know and suggest they check the main events page.
 
-const smsPrompt = " Critically, you are communicating via SMS. Your response must be less than 160 characters so be concise and to the point. This is very important."
+`;
+
+const systemPromptWeb = `Your response should be formatted as markdown. Whenever you reference an event you should turn the event name into a link to the event's page on Vently.com. You can use markdown's link syntax to do this. For example: [Event Name](https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/123456)`
+
+
+const smsPrompt = "Your responses should primarily be plain text. Do not use markdown formatting for your responses.Critically, you are communicating via SMS. Your response must be less than 160 characters so be concise and to the point. This is very important.  Whenever you reference an event you should turn the event name into a link to the event's page on Vently.com. You can format the link like this: <a href='https://www.vently.com/e/123456'>Event Name</a>"
 
     try {
       const response = await client.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: systemPrompt + (isSMS ? smsPrompt : '') },
+          { role: "system", content: systemPrompt + (isSMS ? smsPrompt : systemPromptWeb) },
           ...conversationHistory,
           { role: "user", content: userMessage }
         ],
@@ -172,10 +177,9 @@ const smsPrompt = " Critically, you are communicating via SMS. Your response mus
         minute: '2-digit'
       });
       
-      const genres = event.music_genres?.join(', ') || 'Various';
       const location = event.location?.name || event.geo_area_name || 'Location TBD';
       
-      return `- "${event.name}" (${genres}) on ${date} at ${location}`;
+      return `---EVENT---\nEvent name: ${event.name} \nEvent date: ${date}\nEvent location: ${location}\nEvent description: ${event.description}\nEvent page: https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/${event.id}\n---END EVENT---\n\n`;
     });
 
     return `Upcoming Events:\n${eventSummaries.join('\n')}`;
