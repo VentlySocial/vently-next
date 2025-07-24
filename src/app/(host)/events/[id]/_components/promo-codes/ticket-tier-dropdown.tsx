@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export interface TicketTierSelection {
-    id: string,
+    id: string | undefined,
     name: string,
     isSelected: boolean
 }

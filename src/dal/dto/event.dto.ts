@@ -87,7 +87,7 @@ export interface PromoCode {
 // ============================================================================
 
 export interface TicketTier {
-    id: string;
+    id?: string;
     name: string;
     description?: string;
     price?: number | null;

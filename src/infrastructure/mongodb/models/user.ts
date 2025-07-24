@@ -27,7 +27,7 @@ export interface UserDocument extends Document {
 type UserModelType = Model<UserDocument>
 
 const organizationMembershipSchema = new Schema<OrganizationMembershipDocument>({
-  _id: { type: Schema.Types.ObjectId, required: true},
+  _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   organization_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true },
   role: { type: String, enum: Object.values(OrganizationRole), required: true }
 });

@@ -23,6 +23,12 @@ export interface TicketTransactionDocument {
   tickets: Types.ObjectId[];
 }
 
+export interface SalesWindowDocument {
+  start_date: Date;
+  end_date?: Date;
+  timezone: string;
+}
+
 export interface TicketTierDocument {
   _id: Types.ObjectId;
   name: string;
@@ -31,11 +37,7 @@ export interface TicketTierDocument {
   price?: number;
   capacity?: number;
   number_remaining?: number;
-  sales_window?: {
-    start_date: Date;
-    end_date?: Date;
-    timezone: string;
-  };
+  sales_window?: SalesWindowDocument;
 }
 
 export interface LineupEntryItemDocument {
@@ -98,7 +100,7 @@ export interface EventDocument extends Document {
 type EventModelType = Model<EventDocument>;
 
 const lineupItemSchema = new Schema<LineupEntryItemDocument>({
-  _id: { type: Schema.Types.ObjectId, required: true },
+  _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   name: { type: String, required: true, trim: true },
   lineup_type: { type: String, enum: Object.values(LineupEntryType), required: true },
   photo_id: { type: String, required: false, trim: true },
@@ -106,7 +108,7 @@ const lineupItemSchema = new Schema<LineupEntryItemDocument>({
 });
 
 const promoCodeSchema = new Schema<PromoCodeDocument>({
-  _id: { type: Schema.Types.ObjectId, required: true },
+  _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   code: { type: String, required: true, trim: true },
   discount_type: { type: String, enum: ['percentage', 'fixed_amount'], required: true },
   discount_value: { type: Number, required: true },
@@ -118,7 +120,7 @@ const promoCodeSchema = new Schema<PromoCodeDocument>({
 }, { _id: false });
 
 const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
-  _id: { type: Schema.Types.ObjectId, required: true },
+  _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   attendee_id: { type: Schema.Types.ObjectId, required: true, ref: 'Attendee' },
   transaction_status: { type: String, enum: Object.values(TicketTransactionStatus), required: true },
   payment_provider: { type: String, enum: Object.values(PaymentProvider), required: true },
@@ -133,8 +135,14 @@ const ticketTransactionSchema = new Schema<TicketTransactionDocument>({
   tickets: { type: [Schema.Types.ObjectId], required: true, ref: 'Ticket' },
 });
 
+const salesWindowSchema = new Schema<SalesWindowDocument>({
+  start_date: { type: Date, required: true },
+  end_date: { type: Date, required: false },
+  timezone: { type: String, required: true, trim: true },
+});
+
 const ticketTierSchema = new Schema<TicketTierDocument>({
-  _id: { type: Schema.Types.ObjectId, required: true },
+  _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   name: { type: String, required: false, minlength: 0, maxlength: 50, default: '', trim: true },
   description: { type: String, required: false, minlength: 0, maxlength: 500, default: '', trim: true },
   sold: { type: Number, required: true, default: 0, min: 0 },
@@ -142,9 +150,9 @@ const ticketTierSchema = new Schema<TicketTierDocument>({
   capacity: { type: Number, required: false, default: null, min: 0 },
   number_remaining: { type: Number, required: false, default: null, min: 0 },
   sales_window: {
-    start_date: { type: Date, required: true },
-    end_date: { type: Date, required: false },
-    timezone: { type: String, required: true, trim: true },
+    type: salesWindowSchema,
+    required: false,
+    default: null,
   },
 }, { _id: false });
 

@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import EventDetailsCard from './event-details-card';
-import { EventDTO } from '@/dal/dto/event.dto';
+import { EventDTO, TicketingType } from '@/dal/dto/event.dto';
 import {
   Tabs,
   TabsContent,
@@ -54,8 +54,8 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
           { !isMvp() && <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger> }
         </TabsList>
         <TabsContent value='tickets'>
-          { !isMvp() && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} /> }
-          { isMvp() && <ThirdPartyTicketing evt={evt} /> }
+          { evt.ticketing_type === TicketingType.FIRST_PARTY && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} /> }
+          { evt.ticketing_type === TicketingType.THIRD_PARTY && <ThirdPartyTicketing evt={evt} /> }
         </TabsContent>
         { !isMvp() && (
           <TabsContent value='lineup'>

@@ -3,7 +3,11 @@ import 'server-only'
 import OpenAI from "openai";
 import { config } from "@/configs/config";
 import { EventDTO } from '@/dal/dto/event.dto';
+import { chatConversationService } from './chat-conversation-service';
+import { ChatConversationDTO, ChatMessageDTO } from '@/dal/dto/chat.dto';
+import { userService } from '@/dal/services/user-service';
 
+// Legacy interfaces for backward compatibility
 export interface ChatMessage {
   id: string;
   content: string;
@@ -21,7 +25,6 @@ export interface ChatConversation {
 
 export class ChatService {
   private static instance: ChatService;
-  private conversations: Map<string, ChatConversation> = new Map();
 
   private constructor() {}
 
@@ -33,75 +36,52 @@ export class ChatService {
   }
 
   /**
-   * Create a new conversation
-   */
-  public createConversation(conversationId?: string): ChatConversation {
-    const cId = conversationId || `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    const conversation: ChatConversation = {
-      id: cId,
-      title: 'New Conversation',
-      messages: [],
-      created_at: new Date(),
-      updated_at: new Date(),
-    };
-    
-    this.conversations.set(cId, conversation);
-    return conversation;
-  }
-
-  /**
    * Get a conversation by ID
    */
-  public getConversation(conversationId: string): ChatConversation | undefined {
-    return this.conversations.get(conversationId);
-  }
-
-  /**
-   * Get all conversations for a user
-   */
-  public getUserConversations(): ChatConversation[] {
-    return Array.from(this.conversations.values());
+  public async getConversation(identity_id: string, conversationType: 'web' | 'sms' = 'web'): Promise<ChatConversation | null> {
+    const conversation = await chatConversationService.getOrCreateConversationByIdentityId(identity_id, conversationType);
+    return conversation ? this.convertToLegacyFormat(conversation) : null;
   }
 
   /**
    * Add a message to a conversation
    */
-  public addMessage(conversationId: string, content: string, role: 'user' | 'assistant'): ChatMessage {
-    let conversation = this.conversations.get(conversationId);
-    if (!conversation) {
-      conversation = this.createConversation(conversationId);
-    }
-
-    const message: ChatMessage = {
-      id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+  public async addMessage(content: string, role: 'user' | 'assistant', identity_id: string): Promise<ChatMessage> {
+    const message: ChatMessageDTO = {
       content,
       role,
       timestamp: new Date(),
     };
 
-    conversation.messages.push(message);
-    conversation.updated_at = new Date();
+    const updatedConversation = await chatConversationService.addMessage(identity_id, message);
     
-    // Update title if this is the first user message
-    if (conversation.messages.length === 1 && role === 'user') {
-      conversation.title = content.length > 50 ? content.substring(0, 50) + '...' : content;
-    }
-
-    return message;
+    // Return the last message (which should be the one we just added)
+    const lastMessage = updatedConversation.messages[updatedConversation.messages.length - 1];
+    
+    return {
+      id: lastMessage.id!,
+      content: lastMessage.content,
+      role: lastMessage.role,
+      timestamp: lastMessage.timestamp,
+    };
   }
 
   /**
    * Generate AI response with event context
    */
   public async generateAIResponse(
-    conversationId: string, 
     userMessage: string, 
+    identity_id: string,
     events: EventDTO[],
     isSMS = false
   ): Promise<string> {
-    let conversation = this.conversations.get(conversationId);
-    if (!conversation) {
-      conversation = this.createConversation(conversationId);
+    const conversation = await chatConversationService.getOrCreateConversationByIdentityId(identity_id);
+
+    let user_name = "";
+
+    const user = await userService.getUserByPhoneNumber(identity_id);
+    if (user) {
+      user_name = user.first_name;
     }
 
     const client = new OpenAI({ apiKey: config.openai.key });
@@ -110,7 +90,7 @@ export class ChatService {
     const eventContext = this.formatEventContext(events);
     
     // Prepare conversation history
-    const conversationHistory = conversation.messages
+    const conversationHistory = conversation?.messages
       .slice(-10) // Keep last 10 messages for context
       .map(msg => ({ role: msg.role, content: msg.content }));
 
@@ -127,7 +107,7 @@ Your role is to:
 
 Keep responses concise and engaging. If you don't have information about a specific event, let the user know and suggest they check the main events page.
 
-`;
+` + (user_name ? `You are talking to ${user_name}. You should address them by name.` : "");
 
 const systemPromptWeb = `Your response should be formatted as markdown. Whenever you reference an event you should turn the event name into a link to the event's page. You can use markdown's link syntax to do this. For example: [Event Name](https://${config.debug.enabled ? 'dev' : 'www'}.vently.com/e/123456)`
 
@@ -149,13 +129,13 @@ const smsPrompt = "Your responses should be plain text. Do not use markdown form
       const aiResponse = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response at the moment.";
       
       // Add the AI response to the conversation
-      this.addMessage(conversationId, aiResponse, 'assistant');
+      await this.addMessage(aiResponse, 'assistant', identity_id);
       
       return aiResponse;
     } catch (error) {
       console.error('Error generating AI response:', error);
       const fallbackResponse = "I'm having trouble connecting right now. Please try again in a moment.";
-      this.addMessage(conversationId, fallbackResponse, 'assistant');
+      await this.addMessage(fallbackResponse, 'assistant', identity_id);
       return fallbackResponse;
     }
   }
@@ -189,15 +169,33 @@ const smsPrompt = "Your responses should be plain text. Do not use markdown form
   /**
    * Delete a conversation
    */
-  public deleteConversation(conversationId: string): boolean {
-    return this.conversations.delete(conversationId);
+  public async deleteConversation(conversationId: string): Promise<boolean> {
+    return await chatConversationService.deleteConversation(conversationId);
   }
 
   /**
    * Clear all conversations (useful for testing)
    */
-  public clearAllConversations(): void {
-    this.conversations.clear();
+  public async clearAllConversations(): Promise<void> {
+    await chatConversationService.clear();
+  }
+
+  /**
+   * Convert ChatConversationDTO to legacy ChatConversation format
+   */
+  private convertToLegacyFormat(conversation: ChatConversationDTO): ChatConversation {
+    return {
+      id: conversation.id!,
+      title: conversation.title,
+      messages: conversation.messages.map(msg => ({
+        id: msg.id!,
+        content: msg.content,
+        role: msg.role,
+        timestamp: msg.timestamp,
+      })),
+      created_at: conversation.created_at,
+      updated_at: conversation.updated_at,
+    };
   }
 }
 

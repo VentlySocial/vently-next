@@ -118,6 +118,14 @@ export class AttendeeService extends BaseService<
         }
     }
 
+    async getAttendeesByUserId(userId: string): Promise<AttendeeDTO[]> {
+        try {
+            return await this.find({ user_id: toMongooseId(userId) });
+        } catch {
+            throw new ServiceError('Failed to get attendee by user id');
+        }
+    }
+
     async getAttendeeByPhoneNumberAndOrganization(phoneNumber: string, organizationId: string): Promise<AttendeeDTO | null> {
         try {
             return await this.findOne({ 
