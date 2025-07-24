@@ -4,6 +4,7 @@ import { config } from '@/configs/config';
 import { eventService } from '@/dal/services/event-service';
 import { EventFormContainer } from '../../_components/edit/event-form-container';
 import { Metadata } from "next";
+import { TicketingType } from '@/dal/dto/event.dto';
 
 export const metadata: Metadata = {
   title: "Vently :: Edit Event",
@@ -53,6 +54,7 @@ console.log(eventData)
           eventName: eventData.name,
           eventDate: eventData.event_times.start_date,
           eventDescription: eventData.description,
+          ticket_provider: eventData.ticketing_type === TicketingType.THIRD_PARTY ? 'third_party' : 'vently',
           flyerImageId: eventData.flyer_image_id || "",
           location: {
             name: eventData.location?.name || "",

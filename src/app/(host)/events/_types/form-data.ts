@@ -32,7 +32,7 @@ export const formSchema = z.object({
     ),
     location: z.custom<PhysicalLocation>(
         (val): val is PhysicalLocation => !!val && typeof val === 'object' && 'coordinates' in val && val.coordinates !== null
-    , { message: "Location is required" }),
+        , { message: "Location is required" }),
     eventDescription: z.string()
         .min(1, { message: "Event description is required" })
         .max(5000, { message: "Event description must be less than 5000 characters" })
@@ -42,11 +42,27 @@ export const formSchema = z.object({
     primaryColor: z.string()
         .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, { message: "Primary color must be a valid hex code" }),
     thirdPartyTicketUrl: z.string()
-        .url({ message: "Ticket URL must be a valid web address (https://...)" })
-        .refine(
-            url => /^https?:\/\//.test(url),
-            { message: "Ticket URL must start with http:// or https://" }
-        ),
+        .optional(),
+    ticket_provider: z.enum(['vently', 'third_party'], { message: "Ticket provider is required" }),
+}).superRefine((data, ctx) => {
+    if (data.ticket_provider === 'third_party' && !data.thirdPartyTicketUrl) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Third party ticket URL is required",
+        });
+    }
+
+    if (data.ticket_provider === 'third_party' && data.thirdPartyTicketUrl) {
+        const url = new URL(data.thirdPartyTicketUrl!);
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Third party ticket URL must start with http:// or https://",
+                path: ['thirdPartyTicketUrl'],
+            });
+        }
+    }
+
 });
 
 export type FormData = z.infer<typeof formSchema>;

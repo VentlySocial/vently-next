@@ -7,8 +7,8 @@ import { X, MessageCircle, Send, Maximize2, Minimize2 } from 'lucide-react';
 import { ChatMessage } from '@/dal/services/chat-service';
 import { useCallback } from 'react';
 import {  
-  createNewConversation,
   sendMessage,
+  getConversation
 } from '@/app/_actions/chat-actions';
 import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
@@ -41,7 +41,6 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -78,17 +77,17 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
       }
       setIsOpen(true);
       
-      if (!conversationId) {
         setIsLoading(true);
         try {
-          const result = await createNewConversation();
-          if (result.success) setConversationId(result.conversationId);
+          const result = await getConversation();
+          if (result.success) {
+            setMessages(result.conversation?.messages || []);
+          }
         } catch (error) {
           console.error('Failed to create conversation:', error);
         } finally {
           setIsLoading(false);
         }
-      }
     } else {
       setIsOpen(false);
       if (isMobile) {
@@ -99,7 +98,7 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
   };
 
   const handleSendMessage = async () => {
-    if (!inputValue.trim() || !conversationId || isGeneratingResponse) return;
+    if (!inputValue.trim() || isGeneratingResponse) return;
 
     const userMessage = inputValue.trim();
     setInputValue('');
@@ -114,11 +113,11 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
     setMessages((prev) => [...prev, userMsg]);
 
     try {
-      const result = await sendMessage(conversationId, userMessage);
+      const result = await sendMessage(userMessage);
       if (result.success) {
         const aiMsg: ChatMessage = {
           id: `ai_${Date.now()}`,
-          content: result.aiResponse,
+          content: result.aiResponse || '',
           role: 'assistant',
           timestamp: new Date(),
         };

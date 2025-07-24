@@ -59,6 +59,7 @@
     "mongodb": "^6.17.0",
     "mongoose": "^8.15.1",
     "next": "^15.4.0-canary.128",
+    "next-qrcode": "^2.5.1",
     "node-fetch": "^2.7.0",
     "openai": "^5.8.1",
     "papaparse": "^5.5.3",

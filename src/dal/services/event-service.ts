@@ -120,6 +120,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 flyer_image_id: 'string',
                 primary_color: 'string',
                 is_event_series: 'boolean',
+                ticket_tiers: 'object',
                 is_scrapped: 'boolean',
                 third_party_ticketing_details: 'object'
             } as const;
@@ -319,7 +320,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
-    async addTicketTier(eventId: string, ticketTier: TicketTier): Promise<EventDTO> {
+    async addTicketTier(eventId: string, ticketTier: Partial<TicketTier>): Promise<EventDTO> {
         try {
             const event = await this.model.findByIdAndUpdate(
                 toMongooseId(eventId),
@@ -333,41 +334,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to add ticket tier');
-        }
-    }
-
-    async updateTicketTier(
-        eventId: string,
-        ticketTierId: string,
-        updateData: Partial<TicketTier>
-    ): Promise<EventDTO> {
-        try {
-            // Remove id from update data if present to prevent changing the ID
-            const safeUpdateData = { ...updateData }
-            delete safeUpdateData.id;
-            
-            const event = await this.model.findOneAndUpdate(
-                { 
-                    _id: toMongooseId(eventId),
-                    'ticket_tiers.id': ticketTierId 
-                },
-                { 
-                    $set: Object.fromEntries(
-                        Object.entries(safeUpdateData).map(([key, value]) => 
-                            [`ticket_tiers.$.${key}`, value]
-                        )
-                    )
-                },
-                { new: true }
-            );
-            
-            if (!event) {
-                throw new ServiceError('Event or ticket tier not found');
-            }
-            return this.toDTO(event);
-        } catch (error) {
-            if (error instanceof ServiceError) throw error;
-            throw new ServiceError('Failed to update ticket tier');
         }
     }
 
@@ -502,6 +468,41 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         } catch (error) {
             if (error instanceof ServiceError) throw error;
             throw new ServiceError('Failed to get total RSVPs for organization');
+        }
+    }
+
+    async updateTicketTier(
+        eventId: string,
+        ticketTierId: string,
+        updateData: Partial<TicketTier>
+    ): Promise<EventDTO> {
+        try {
+            // Remove id from update data if present to prevent changing the ID
+            const safeUpdateData = { ...updateData }
+            delete safeUpdateData.id;
+            
+            const event = await this.model.findOneAndUpdate(
+                { 
+                    _id: toMongooseId(eventId),
+                    'ticket_tiers.id': ticketTierId 
+                },
+                { 
+                    $set: Object.fromEntries(
+                        Object.entries(safeUpdateData).map(([key, value]) => 
+                            [`ticket_tiers.$.${key}`, value]
+                        )
+                    )
+                },
+                { new: true }
+            );
+            
+            if (!event) {
+                throw new ServiceError('Event or ticket tier not found');
+            }
+            return this.toDTO(event);
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to update ticket tier');
         }
     }
 

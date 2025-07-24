@@ -3,7 +3,6 @@
 import { VentlyLogo } from '../../../components/vently-logo';
 import Link from 'next/link';
 import { useSession } from '@/components/session-provider';
-import { VentlyButton } from '@/components/vently-button';
 
 import { UserMenuButton } from '@/components/user-menu-button';
 
@@ -25,9 +24,6 @@ export function ConsumerNavbar() {
 
           <div className='flex items-center justify-end gap-4'>
             <div className='flex items-center gap-4'>
-              <a href='https://about.vently.com/' className='hidden md:block'>
-                <VentlyButton>About Vently</VentlyButton>
-              </a>
               {session && (
                 <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
               )}

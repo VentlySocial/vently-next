@@ -32,7 +32,7 @@ export default function CouponBody({isNew, promoCode, ticketTiers, onPromoCodeUp
         return ticketTiers.map((ticketTier) => ({
             id: ticketTier.id,
             name: ticketTier.name,
-            isSelected: isNew ? false : promoCode.applicable_ticket_tier_ids?.includes(ticketTier.id) ?? false
+            isSelected: isNew ? false : promoCode.applicable_ticket_tier_ids?.includes(ticketTier.id!) ?? false
         }))
     }
 
@@ -56,7 +56,7 @@ export default function CouponBody({isNew, promoCode, ticketTiers, onPromoCodeUp
         discount_type: promoCodeType,
         discount_value: promoCodeValue,
         max_uses: promoCodeLimitUses ? maxUses : 0,
-        applicable_ticket_tier_ids: ticketTierSelections.filter((t) => t.isSelected).map((t) => t.id)
+        applicable_ticket_tier_ids: ticketTierSelections.filter((t) => t.isSelected).map((t) => t.id!)
     })
   }, [promoCodeName, promoCodeType, promoCodeValue, promoCodeLimitUses, maxUses, ticketTierSelections, promoCode, onPromoCodeUpdate])
 

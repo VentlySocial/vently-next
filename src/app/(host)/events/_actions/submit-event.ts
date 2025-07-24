@@ -66,8 +66,28 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
         event.event_times.timezone = "America/Los_Angeles"
         event.flyer_image_id = validatedFields.data.flyerImageId
-        event.third_party_ticketing_details = {
-            event_page_url: validatedFields.data.thirdPartyTicketUrl
+        if (validatedFields.data.ticket_provider === 'third_party') {
+            event.third_party_ticketing_details = {
+                event_page_url: validatedFields.data.thirdPartyTicketUrl
+            }
+            event.ticketing_type = TicketingType.THIRD_PARTY
+        } else {
+            event.third_party_ticketing_details = undefined
+            event.ticketing_type = TicketingType.FIRST_PARTY
+
+            if (!event.ticket_tiers) {
+                event.ticket_tiers = []
+            }
+
+            if (event.ticket_tiers.length === 0) {
+                event.ticket_tiers.push({
+                    name: "General Admission",
+                    description: "General Admission",
+                    price: 0,
+                    capacity: 0,
+                    sold: 0
+                })
+            }
         }
 
         const response = await eventService.updateEvent(validatedFields.data.id, event)
@@ -88,7 +108,6 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             flyer_image_id: validatedFields.data.flyerImageId,
             description: validatedFields.data.eventDescription,
             music_genres: [],
-            ticketing_type: TicketingType.THIRD_PARTY,
             event_times: {
                 start_date: validatedFields.data.eventDate!,
                 timezone: "America/Los_Angeles"
@@ -107,8 +126,24 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             created_by_id: session?.userId || "",
             featured: true,
             primary_color: validatedFields.data.primaryColor,
-            third_party_ticketing_details: {
+        }
+
+        if (validatedFields.data.ticket_provider === 'third_party') {
+            event.third_party_ticketing_details = {
                 event_page_url: validatedFields.data.thirdPartyTicketUrl
+            }
+            event.ticketing_type = TicketingType.THIRD_PARTY
+        } else {
+            event.ticketing_type = TicketingType.FIRST_PARTY
+
+            if (event.ticket_tiers && event.ticket_tiers.length === 0) {
+                event.ticket_tiers.push({
+                    name: "General Admission",
+                    description: "General Admission",
+                    price: 0,
+                    capacity: 0,
+                    sold: 0
+                })
             }
         }
 

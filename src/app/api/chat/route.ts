@@ -20,18 +20,17 @@ export async function POST(req: NextRequest) {
 
     // Normalize phone number for conversation ID
     const normalizedPhone = normalizePhoneNumber(from);
-    const conversationId = `sms_${normalizedPhone}`;
 
     // Get upcoming events for context
     const events = await eventService.getAllUpcomingActiveEvents();
 
     // Add user message to conversation
-    chatService.addMessage(conversationId, bodyText, 'user');
+    await chatService.addMessage(bodyText, 'user', normalizedPhone);
 
     // Generate AI response
     const aiResponse = await chatService.generateAIResponse(
-      conversationId,
       bodyText,
+      normalizedPhone,
       events,
       true
     );

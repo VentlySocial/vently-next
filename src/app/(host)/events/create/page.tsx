@@ -30,6 +30,7 @@ export default function CreateEventPage() {
         eventName: "",
         eventDescription: "",
         flyerImageId: "",
+        ticket_provider: "vently",
         primaryColor: "#000000",
         location: {
           name: "",

@@ -5,6 +5,7 @@ import { TicketDTO } from '@/dal/dto/tickets.dto';
 import { TicketDocument, TicketModel, TicketDocumentToDTO, TicketDTOToTicketDocument } from '@/infrastructure/mongodb/models/tickets';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { transactionService } from './transaction-service';
+import { attendeeService } from './attendee-service';
 
 export interface TicketSalePart {
     ticket_tier_id: string;
@@ -19,6 +20,16 @@ export class TicketsService extends BaseService<
 > {
     constructor() {
         super(TicketModel, TicketDocumentToDTO, TicketDTOToTicketDocument);
+    }
+
+    async getTicketsByUserId(userId: string): Promise<TicketDTO[]> {
+        try {
+            const attendees = await attendeeService.getAttendeesByUserId(userId)
+            return await this.find({ attendee_id: { $in: attendees.map(attendee => attendee.id!) } })
+        } catch (error) {
+            console.error('Failed to get tickets by user id:', error);
+            throw new ServiceError('Failed to get tickets by user id');
+        }
     }
 
     async checkInTicket(ticketId: string): Promise<TicketDTO | null> {

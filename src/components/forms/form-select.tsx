@@ -30,6 +30,7 @@ export function FormSelect<T extends FieldValues>(props: UseControllerProps<T> &
       >
         <SelectTrigger
           className={cn(
+            'w-full',
             fieldState.error && 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50',
           )}
           aria-invalid={fieldState.error ? 'true' : 'false'}

@@ -95,6 +95,7 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           <Switch
             id="quantity-switch"
             checked={hasQuantity}
+            disabled={true}
             onCheckedChange={setHasQuantity}
           />
         </div>
@@ -113,7 +114,7 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           </Label>
           <Switch
             id="paid-ticket-switch"
-            checked={isPaid}
+            checked={isPaid} disabled={true}
             onCheckedChange={setIsPaid}
           />
         </div>
@@ -133,6 +134,7 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           <Switch
             id="sales-window-switch"
             checked={hasSalesWindow}
+            disabled={true}
             onCheckedChange={setHasSalesWindow}
           />
         </div>

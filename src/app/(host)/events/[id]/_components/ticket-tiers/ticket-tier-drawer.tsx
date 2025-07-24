@@ -27,7 +27,7 @@ export default function TicketTierDrawer({ eventId, isNew, ticketTier, children 
     if (isNew) {
       createTicketTier(eventId, updatedTicketTier);
     } else {
-      updateTicketTier(eventId, ticketTier.id, updatedTicketTier);
+      updateTicketTier(eventId, ticketTier.id!, updatedTicketTier);
     }
     setIsOpen(false);
   }
