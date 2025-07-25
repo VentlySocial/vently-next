@@ -37,7 +37,7 @@ export function ConsumerEventTicketRow({
   return (
     <div
       key={item.ticket_tier.id}
-      className='bg-black rounded-xl p-4 flex items-center justify-between'>
+      className='bg-black rounded-xl p-2 flex items-center justify-between'>
       <div className='flex-1'>
         <h3 className='text-xl font-semibold text-neutral-400'>
           {item.ticket_tier.name}
@@ -54,26 +54,26 @@ export function ConsumerEventTicketRow({
           Free
         </span>)}
 
-        <div className='flex items-center gap-6'>
+        <div className='flex items-center gap-0'>
           <Button
             variant='secondary'
             size='icon'
-            className='h-9 w-9 bg-neutral-800'
+            className='h-9 w-9 bg-neutral-700 hover:bg-neutral-600'
             onClick={() => removeTicketQuantity()}
             disabled={ticketQuantities === 0}>
-            <Minus className='h-4 w-4' />
+            <Minus className='h-6 w-6' />
           </Button>
 
-          <span className='text-lg font-semibold text-white w-8 text-center'>
+          <span className='text-xl font-semibold text-white w-8 text-center'>
             {ticketQuantities}
           </span>
 
           <Button
             variant='secondary'
             size='icon'
-            className='h-9 w-9 bg-neutral-800'
+            className='h-9 w-9 bg-neutral-700 hover:bg-neutral-600'
             onClick={() => addTicketQuantity()}>
-            <Plus className='h-4 w-4' />
+            <Plus className='h-6 w-6' />
           </Button>
         </div>
       </div>

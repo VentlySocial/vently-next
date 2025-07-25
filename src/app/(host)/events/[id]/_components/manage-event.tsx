@@ -6,7 +6,7 @@ import {
   UnderlinedTabsList,
   UnderlinedTabsContent,
 } from '@/components/underlined-tabs';
-import { ArrowLeft, QrCode } from 'lucide-react';
+import { ArrowLeftCircleIcon, QrCode } from 'lucide-react';
 import { EventActionButtons } from './event-action-buttons';
 import EventDetailsTab from './event-details/event-details-tab';
 import { useState } from 'react';
@@ -66,10 +66,9 @@ export function ManageEvent({
           <UnderlinedTabsList>
             <Link
               href='/events'
-              className='inline-flex items-center gap-2 text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors mr-8'
+              className='inline-flex items-center gap-2 text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors mr-8 hover:text-blue-200'
               aria-label='Back to events'>
-              <ArrowLeft className='size-4' />
-              Back
+              <ArrowLeftCircleIcon className='size-8' />
             </Link>
             <UnderlinedTabsTrigger value='details'>
               Details
@@ -80,7 +79,7 @@ export function ManageEvent({
           </UnderlinedTabsList>
 
           <div className='flex flex-row gap-2 items-center'>
-            {selectedTab === 'attendees' && (
+            {selectedTab === 'attendees' && attData.length > 0 && (
               <VentlyButton
                 className='flex-end'
                 onClick={() => setQrScannerOpen(true)}>
@@ -93,12 +92,12 @@ export function ManageEvent({
                 direction='right'
               />
             )}
-            <EventActionButtons
+            {selectedTab === 'details' && <EventActionButtons
               showSaveButton={false}
               showPublishButton={isDraft}
               onSave={() => {}}
               onPublish={onPublish}
-            />
+            />}
           </div>
         </div>
         <UnderlinedTabsContent value='details'>
@@ -109,7 +108,7 @@ export function ManageEvent({
         <UnderlinedTabsContent value='attendees'>
           <div className='flex flex-col gap-[12px]'>
             <AttendeesTab
-              attendeeData={attData}
+              initialAttendeeData={attData}
               event_id={evt.id!}
               qrScannerOpen={qrScannerOpen}
               setQrScannerOpen={setQrScannerOpen}

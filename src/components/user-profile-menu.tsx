@@ -136,8 +136,8 @@ export function UserProfileMenu({
     const links = [];
 
     if (valUser) {
-      links.push({ label: 'My profile', href: '/settings' });
-      links.push({ label: 'My tickets', href: '/tickets' });
+      links.push({ label: 'Profile', href: '/settings' });
+      links.push({ label: 'Tickets', href: '/tickets' });
       if (valShowDashboardLink) {
         links.push({ label: 'Host dashboard', href: '/events' });
       } 

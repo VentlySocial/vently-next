@@ -42,6 +42,7 @@ export default function CheckoutSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const [isPending, setIsPending] = useState(false);
   const [phone, setPhone] = useState('');
   const [temporarySession, setTemporarySession] = useState<string | null>();
   const [phoneVerificationStep, setPhoneVerificationStep] = useState(0);
@@ -53,7 +54,9 @@ export default function CheckoutSheet({
   let hasTemporarySession = false;
 
   const onCheckout = async () => {
+    setIsPending(true);
     const result = await checkout(ev.id!, state.items);
+    setIsPending(false);
     if (result.success) {
       if (result.isNewAttendee) {
         setPhoneVerificationStep(5);
@@ -93,11 +96,18 @@ export default function CheckoutSheet({
         <div className='flex-1 overflow-y-auto px-1 pt-1'>
           <div className='flex flex-col gap-8'>
             <Card
-              className='rounded-xl pt-0 pb-0'
+              className='rounded-xl pt-0 pb-0 border-none'
               style={{ backgroundColor: ev.primary_color }}>
               <CardContent className='p-4'>
+                <div className='w-full lg:w-22 flex-shrink-0 rounded-xl block md:hidden mb-6'>
+                  <VentlyImage
+                    id={ev.flyer_image_id ?? ''}
+                    alt='Event poster'
+                    className='w-full h-auto rounded-2xl '
+                  />
+                </div>
                 <div className='flex flex-row items-center gap-4'>
-                  <div className='w-full lg:w-22 flex-shrink-0 rounded-xl'>
+                  <div className='w-full lg:w-22 flex-shrink-0 rounded-xl hidden md:block'>
                     <VentlyImage
                       id={ev.flyer_image_id ?? ''}
                       alt='Event poster'
@@ -121,7 +131,6 @@ export default function CheckoutSheet({
                 </div>
               </CardContent>
             </Card>
-            <hr className='border-white/25' />
             <div className='w-full items-center gap-2 bg-white/5 rounded-xl p-4'>
               {!session && phoneVerificationStep === 0 && (
                 <div className='flex flex-col gap-10'>
@@ -214,7 +223,7 @@ export default function CheckoutSheet({
               )}
               {session && phoneVerificationStep === 0 && (
                 <div className='text-white text-center'>
-                  <p className='text-sm text-white text-center'>
+                  <p className='text-sm text-muted-foreground text-center'>
                     Press &quot;Get Tickets&quot; below to checkout.
                   </p>
                 </div>
@@ -224,13 +233,13 @@ export default function CheckoutSheet({
         </div>
 
         {phoneVerificationStep !== 5 && (
-          <SheetFooter className='p-6'>
+          <SheetFooter className='p-0'>
             <PrimaryColorButton
-              disabled={!session && !allowCheckout}
+              disabled={(!session && !allowCheckout) || isPending}
               className='w-full h-11'
               primaryColor={ev.primary_color ?? '#000000'}
               onClick={onCheckout}>
-              Get Tickets
+              {isPending ? 'Processing...' : 'Get Tickets'}
             </PrimaryColorButton>
           </SheetFooter>
         )}

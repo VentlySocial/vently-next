@@ -122,7 +122,7 @@ const smsPrompt = "Your responses should be plain text. Do not use markdown form
           ...conversationHistory,
           { role: "user", content: userMessage }
         ],
-        max_tokens: 500,
+        max_tokens: 2500,
         temperature: 0.7,
       });
 

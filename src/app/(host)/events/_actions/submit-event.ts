@@ -125,7 +125,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             event_series_parent_id: undefined,
             is_scrapped: false,
             created_by_id: session?.userId || "",
-            featured: true,
+            featured: validatedFields.data.ticket_provider === 'vently' ? true : false,
             primary_color: validatedFields.data.primaryColor,
         }
 
