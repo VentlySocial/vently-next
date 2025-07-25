@@ -2,7 +2,7 @@ import 'server-only'
 
 import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus, TicketTransactionStatus } from '../dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus, TicketTransactionStatus, TicketTransaction } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
@@ -142,6 +142,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                     update[key] = value as EventDTO[K];
                 }
             };
+
+            console.log(updateData);
 
             Object.entries(updateData).forEach(([key, value]) => {
                 if (isEventDTOKey(key)) {
@@ -586,6 +588,19 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         } catch (error) {
             console.error('Error searching for events by name:', error);
             throw new ServiceError('Failed to search for events by name');
+        }
+    }
+
+    async addTicketTransaction(eventId: string, transaction: TicketTransaction): Promise<EventDTO> {
+        try {
+            const event = await this.model.findByIdAndUpdate(toMongooseId(eventId), { $push: { ticket_transactions: transaction } }, { new: true });
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            return this.toDTO(event);
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to add ticket transaction');
         }
     }
 }

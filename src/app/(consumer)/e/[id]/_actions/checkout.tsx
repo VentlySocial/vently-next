@@ -5,7 +5,7 @@ import { TicketCheckoutItem } from "../_components/consumer-checkout-drawer";
 import { ticketsService, eventService, transactionService, attendeeService } from "@/dal/services";
 import { TransactionStatus } from "@/dal/dto/transactions.dto";
 import { TicketSalePart } from "@/dal/services/tickets-service";
-import { TicketTier } from "@/dal/dto/event.dto";
+import { PaymentProvider, TicketTier, TicketTransactionStatus } from "@/dal/dto/event.dto";
 
 export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     const session = await getSession()
@@ -71,6 +71,19 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
             sold: ticketTier.sold,
         })
     }
+
+    await eventService.addTicketTransaction(event.id!, {
+        id: transaction.id!,
+        attendee_id: attendee.attendee.id!,
+        transaction_status: TicketTransactionStatus.SALE_COMPLETED,
+        payment_provider: PaymentProvider.NONE,
+        purchase_date: new Date(),
+        tickets: tickets.map(ticket => ticket.id!),
+        total_amount: transaction.total_price,
+        total_tax: transaction.tax_amount,
+        total_fee: 0,
+        total_refunded: 0,
+    })
 
     return {
         success: true,

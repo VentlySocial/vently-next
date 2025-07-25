@@ -47,7 +47,7 @@ export async function ConsumerEventPageContainer({
   }
 
   return (
-    <div className='min-h-screen bg-black text-white'>
+    <div className='min-h-screen text-white'>
       <div className='container mx-auto px-0 py-8 space-y-6'>
         <Link href='/'>
           <div className='flex items-center gap-2 mb-4 text-neutral-400 hover:text-white'>

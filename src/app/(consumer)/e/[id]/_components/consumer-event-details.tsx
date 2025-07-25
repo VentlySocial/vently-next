@@ -49,12 +49,8 @@ function LocationDetails({ location }: { location: PhysicalLocation }) {
     <div className='flex gap-4 items-center'>
       <MapPin className='w-[24px] h-[24px] text-muted-foreground' />
       <div className='flex flex-col gap-[2px]'>
-        <p className='font-bold text-muted-foreground'>
-          {location.name}
-        </p>
-        <p className='text-muted-foreground'>
-          {location.address}
-        </p>      
+        <p className='font-bold text-muted-foreground'>{location.name}</p>
+        <p className='text-muted-foreground'>{location.address}</p>
         <p className='text-muted-foreground'>
           {location.city}, {location.state}
         </p>
@@ -72,7 +68,7 @@ export function ConsumerEventDetails({
 }) {
   return (
     <Card
-      className={`rounded-3xl overflow-hidden bg-gradient-to-b from-gray-800 to-transparent p-1 border-0 p-1`}>
+      className={`rounded-3xl overflow-hidden bg-gradient-to-neutral-900 from-gray-800 to-neutral-900 p-1 border-0 p-1`}>
       <CardContent
         className='p-6 rounded-3xl overflow-hidden bg-gradient-to-b from-transparent to-black p-6 border-0'
         style={{ backgroundColor: event.primary_color }}>
@@ -86,56 +82,56 @@ export function ConsumerEventDetails({
             />
           </div>
 
-<div className='flex w-full'>
-          {/* Event Details */}
-          <div className='flex-1 space-y-8'>
-            {/* Organizer */}
-            {organization && (
-              <div className='flex items-center gap-3'>
-                <VentlyImage
-                  id={organization.logo_url ?? ''}
-                  alt={organization.name}
-                  className='w-8 h-8 rounded-full'
-                />
-                <div className='flex items-center gap-2'>
-                  <span className='text-white font-medium'>
-                    {organization.name}
-                  </span>
+          <div className='flex w-full'>
+            {/* Event Details */}
+            <div className='flex-1 space-y-8'>
+              {/* Organizer */}
+              {organization && (
+                <div className='flex items-center gap-3'>
+                  <VentlyImage
+                    id={organization.logo_url ?? ''}
+                    alt={organization.name}
+                    className='w-8 h-8 rounded-full'
+                  />
+                  <div className='flex items-center gap-2'>
+                    <span className='text-white font-medium'>
+                      {organization.name}
+                    </span>
+                  </div>
                 </div>
+              )}
+
+              {/* Event Title */}
+              <h1 className='text-3xl lg:text-4xl font-black text-white leading-tight'>
+                {event.name}
+              </h1>
+
+              {/* Date, Time & Location */}
+              <div className='flex flex-col lg:flex-row gap-8 justify-between w-full'>
+                <DateTimeDetails
+                  event_times={{
+                    start_date: event.event_times.start_date,
+                    end_date: event.event_times.end_date,
+                  }}
+                />
+
+                <LocationDetails location={event.location} />
+                <div></div>
               </div>
-            )}
 
-            {/* Event Title */}
-            <h1 className='text-3xl lg:text-4xl font-black text-white leading-tight'>
-              {event.name}
-            </h1>
-
-            {/* Date, Time & Location */}
-            <div className='flex flex-col lg:flex-row gap-8 justify-between w-full'>
-              <DateTimeDetails
-                event_times={{
-                  start_date: event.event_times.start_date,
-                  end_date: event.event_times.end_date,
-                }}
-              />
-
-              <LocationDetails location={event.location} />
-              <div></div>
+              <div className='flex flex-col lg:flex-row gap-8 w-full'>
+                {event.music_genres &&
+                  event.music_genres.map((genre) => (
+                    <Badge
+                      key={genre}
+                      variant='outline'
+                      className='border-neutral-400 text-neutral-400 bg-transparent px-4 py-2 rounded-full text-sm'>
+                      {genre}
+                    </Badge>
+                  ))}
+              </div>
             </div>
-
-            <div className='flex flex-col lg:flex-row gap-8 w-full'>
-            {event.music_genres &&
-              event.music_genres.map((genre) => (
-                <Badge
-                  key={genre}
-                  variant='outline'
-                  
-                  className='border-neutral-400 text-neutral-400 bg-transparent px-4 py-2 rounded-full text-sm'>
-                  {genre}
-                </Badge>
-              ))}
-            </div>
-          </div></div>
+          </div>
         </div>
       </CardContent>
     </Card>

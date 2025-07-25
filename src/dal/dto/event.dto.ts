@@ -35,6 +35,7 @@ export enum LineupEntryType {
 }
 
 export enum PaymentProvider {
+    NONE = 'none',
     STRIPE = 'stripe'
 }
 

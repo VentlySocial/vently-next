@@ -58,7 +58,7 @@ export default function CheckoutSheet({
       if (result.isNewAttendee) {
         setPhoneVerificationStep(5);
       } else {
-        router.push(`/tickets`);
+        router.push(`/tickets?eventId=${ev.id}`);
       }
     } else {
       setError(result.message);
@@ -208,9 +208,16 @@ export default function CheckoutSheet({
                 <GatherAttendeeDetails
                   eventId={ev.id!}
                   onSaved={() => {
-                    router.push(`/tickets`);
+                    router.push(`/tickets?eventId=${ev.id}`);
                   }}
                 />
+              )}
+              {session && phoneVerificationStep === 0 && (
+                <div className='text-white text-center'>
+                  <p className='text-sm text-white text-center'>
+                    Press &quot;Get Tickets&quot; below to checkout.
+                  </p>
+                </div>
               )}
             </div>
           </div>

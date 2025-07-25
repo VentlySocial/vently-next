@@ -29,7 +29,6 @@ export interface TicketInfo {
 
 async function getUserTickets(userId: string): Promise<TicketInfo[]> {
   const t = await ticketsService.getTicketsByUserId(userId);
-  console.log(t);
   const event_tickets: TicketInfo[] = [];
   for (const ticket of t) {
     if (!event_tickets.find((t) => t.eventId === ticket.event_id)) {
@@ -55,7 +54,6 @@ async function getUserTickets(userId: string): Promise<TicketInfo[]> {
     ) {
       const tier = await eventService.getTicketTierbyId(ticket.event_id, ticket.ticket_tier_id);
       if (tier) {
-        console.log(tier);
         event_tickets
           .find((t) => t.eventId === ticket.event_id)
           ?.tiers.push({
@@ -63,8 +61,6 @@ async function getUserTickets(userId: string): Promise<TicketInfo[]> {
             name: tier.name,
             tickets: [],
           });
-      } else {
-        console.log(`tier not found for id ${ticket.ticket_tier_id}`);
       }
     }
 
@@ -80,7 +76,7 @@ async function getUserTickets(userId: string): Promise<TicketInfo[]> {
       ?.tiers.find((t) => t.id === ticket.ticket_tier_id)
       ?.tickets.push(entryTicketInfo);
   }
-  console.log(event_tickets);
+
   return event_tickets.filter((te) => te.eventDate > new Date());
 }
 
@@ -89,8 +85,9 @@ export const metadata: Metadata = {
   description: 'View and manage your event tickets on Vently.',
 };
 
-export default async function TicketsPage() {
+export default async function TicketsPage({ searchParams }: { searchParams: Promise<{ eventId?: string }> }) {
   const session = await getSession();
+  const { eventId } = await searchParams;
 
   if (!session || !session.userId) {
     redirect('/login?redirect=/tickets');
@@ -99,7 +96,7 @@ export default async function TicketsPage() {
   const tickets = await getUserTickets(session.userId);
 
   return (
-    <main className='flex flex-col min-h-screen bg-background'>
+    <main className='flex flex-col min-h-screen'>
       <div className='container mx-auto px-4 py-10 max-w-2xl flex-1'>
         <h1 className='text-3xl font-bold mb-8 text-center mb-12'>
           Your Tickets
@@ -111,7 +108,7 @@ export default async function TicketsPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             {tickets.map((ticket) => (
-              <TicketCard key={ticket.eventId} ticketInfo={ticket} />
+              <TicketCard key={ticket.eventId} ticketInfo={ticket} open={eventId === ticket.eventId}/>
             ))}
           </div>
         )}

@@ -38,7 +38,10 @@ export function ConsumerEventCardDateTime({ datetime }: { datetime: Date }) {
   );
 }
 
-export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
+export function TicketCard({ ticketInfo, open }: { ticketInfo: TicketInfo, open: boolean }) {
+
+  const [isDialogOpen, setIsDialogOpen] = useState(open);
+
   moment.updateLocale('en', {
     calendar: {
       sameDay: '[Today]',
@@ -55,7 +58,7 @@ export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
   }
 
   return (
-    <Card className='relative py-0 w-full rounded-2xl no-shadow border-1 border-white/5 bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] box-shadow-none hover:bg-neutral-800'>
+    <Card className='relative py-0 w-full rounded-2xl no-shadow border-1 border-white/5 bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 box-shadow-none'>
       <div className='relative'>
         <VentlyImage
           id={ticketInfo.flyerImageId}
@@ -98,9 +101,9 @@ export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
             </div>
           </div>
           <div className='flex flex-row gap-2'>
-            <Dialog>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button variant='outline' className='flex-grow'>
+                <Button variant='outline' className='flex-grow bg-neutral-700'>
                   <div className='flex flex-row gap-2'>
                     <QrCodeIcon /> QR Codes
                   </div>
@@ -118,9 +121,13 @@ export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
                   >
                     {ticketInfo.tiers.map((tier) => (
                       <AccordionItem key={tier.id} value={tier.id}>
-                        <AccordionTrigger className='font-medium text-base flex items-center gap-2'>
-                         <span className='text-muted-foreground text-sm font-bold'>{tier.name}</span>
-                        </AccordionTrigger>
+                        {ticketInfo.tiers.length > 1 ? (
+                          <AccordionTrigger className='font-medium text-base flex items-center gap-2'>
+                            <span className='text-muted-foreground text-sm font-bold'>{tier.name}</span>
+                          </AccordionTrigger>
+                        ) : (
+                          <div className='text-muted-foreground text-sm font-bold'>{tier.name}</div>
+                        )}
                         <AccordionContent>
                         <div className='max-h-[500px]'>
                           <div className='grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4'>
@@ -143,7 +150,7 @@ export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
                   </Accordion>
               </DialogContent>
             </Dialog>
-              <AppleWalletDownloadButton className='flex-shrink' ticketIds={getTicketIds()} />
+              <AppleWalletDownloadButton className='flex-shrink bg-neutral-700' ticketIds={getTicketIds()} />
           </div>
         </div>
       </CardContent>
