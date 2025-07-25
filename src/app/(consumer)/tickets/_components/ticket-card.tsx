@@ -1,0 +1,152 @@
+'use client';
+
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, MapPin, QrCodeIcon } from 'lucide-react';
+import { VentlyImage } from '@/components/vently-image';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { TicketInfo } from '@/app/(consumer)/tickets/page';
+import TicketQrCode from '@/components/ticket-qr-code';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { AppleWalletDownloadButton } from '@/components/apple-wallet-pass-button';
+
+export function ConsumerEventCardDateTime({ datetime }: { datetime: Date }) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  return (
+    <>
+      {isMounted && (
+        <p className='text-sm text-muted-foreground'>
+          {moment(datetime).calendar()} @ {moment(datetime).format('h:mm A')}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function TicketCard({ ticketInfo }: { ticketInfo: TicketInfo }) {
+  moment.updateLocale('en', {
+    calendar: {
+      sameDay: '[Today]',
+      nextDay: '[Tomorrow]',
+      nextWeek: 'dddd',
+      lastDay: '[Yesterday]',
+      lastWeek: '[Last] dddd',
+      sameElse: 'MMM D',
+    },
+  });
+
+  const getTicketIds = ()=> {
+    return ticketInfo.tiers.map((tier) => tier.tickets.map((t) => t.id)).flat();
+  }
+
+  return (
+    <Card className='relative py-0 w-full rounded-2xl no-shadow border-1 border-white/5 bg-neutral-900 text-card-foreground shadow-sm overflow-hidden transition-all duration-200 hover:shadow-[0_0_3px_rgba(255,255,255,0.3)] box-shadow-none hover:bg-neutral-800'>
+      <div className='relative'>
+        <VentlyImage
+          id={ticketInfo.flyerImageId}
+          alt='Event Image'
+          keepAspectRatio={true}
+          height={378}
+          width={284}
+          className='object-cover aspect-[3/4] w-full'
+        />
+        <div className='absolute bottom-4 left-4 flex flex-col gap-2'>
+          {ticketInfo.tiers.map((tier) => (
+            <div key={tier.id} className='flex flex-row gap-2'>
+              <Badge
+                variant='outline'
+                className='bg-gray-200 text-black h-7 px-2.5 border-gray-400 text-sm font-large'>
+                {tier.name} x{tier.tickets.length}
+              </Badge>
+            </div>
+          ))}
+        </div>
+      </div>
+      <CardContent className='p-3'>
+        <div className='flex flex-col gap-4'>
+          <h3 className='text-base font-semibold text-card-foreground leading-tight truncate'>
+            {ticketInfo.eventName}
+          </h3>
+          <Separator />
+          <div className='flex flex-col gap-2'>
+            <div className='flex w-full justify-between items-start'>
+              <div className='flex items-start gap-2'>
+                <Calendar className='h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0' />
+                <ConsumerEventCardDateTime datetime={ticketInfo.eventDate} />
+              </div>
+            </div>
+            <div className='flex items-center gap-2'>
+              <MapPin className='h-4 w-4 text-muted-foreground flex-shrink-0' />
+              <p className='text-sm text-muted-foreground truncate'>
+                {ticketInfo.eventLocation}
+              </p>
+            </div>
+          </div>
+          <div className='flex flex-row gap-2'>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant='outline' className='flex-grow'>
+                  <div className='flex flex-row gap-2'>
+                    <QrCodeIcon /> QR Codes
+                  </div>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className='max-w-lg w-full'>
+                <DialogHeader>
+                  <DialogTitle>QR Codes for {ticketInfo.eventName}</DialogTitle>
+                </DialogHeader>
+                
+                  <Accordion
+                    type='single'
+                    className='flex flex-col gap-2'
+                    defaultValue={ticketInfo.tiers[0]?.id}
+                  >
+                    {ticketInfo.tiers.map((tier) => (
+                      <AccordionItem key={tier.id} value={tier.id}>
+                        <AccordionTrigger className='font-medium text-base flex items-center gap-2'>
+                         <span className='text-muted-foreground text-sm font-bold'>{tier.name}</span>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                        <div className='max-h-[500px]'>
+                          <div className='grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4'>
+                            {tier.tickets.map((entry) => (
+                              <div
+                                key={entry.id}
+                                className='flex flex-col items-center gap-1'>
+                                <TicketQrCode
+                                  data={entry.qrCodeData}
+                                  voided={entry.voided}
+                                  checkedIn={entry.checkedIn}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+              </DialogContent>
+            </Dialog>
+              <AppleWalletDownloadButton className='flex-shrink' ticketIds={getTicketIds()} />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

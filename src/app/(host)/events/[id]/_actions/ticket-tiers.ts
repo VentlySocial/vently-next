@@ -57,7 +57,7 @@ export async function updateTicketTier(
       throw new Error('Event not found');
     }
 
-    const ticketTier = await eventService.getTicketTierbyId(ticketTierId)
+    const ticketTier = await eventService.getTicketTierbyId(event.id!, ticketTierId)
     if (!ticketTier) {
       throw new Error('Ticket tier not found');
     }

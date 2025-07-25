@@ -9,26 +9,18 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EventDTO, TicketTier } from '@/dal/dto/event.dto';
 import { useSession } from '@/components/session-provider';
-import { PhoneInput } from '@/components/phone-input';
-import {
-  SendVerificationCode,
-  VerifyCode,
-} from '@/app/(auth)/login/_actions/auth';
 import { PrimaryColorButton } from '@/components/primary-color-button';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from '@/components/ui/input-otp';
 import { VentlyImage } from '@/components/vently-image';
-import { FormField } from '@/components/forms/form-field';
 import { checkout } from '../_actions/checkout';
 import { useRouter } from 'next/navigation';
+import { LoginStepPhone } from '@/app/(auth)/login/_components/login-step-phone';
+import { LoginStepCode } from '@/app/(auth)/login/_components/login-step-code';
+import { LoginStepUserInfo } from '@/app/(auth)/login/_components/login-step-user-info';
+import { GatherAttendeeDetails } from './gather-atttendee-details';
 
 export interface TicketCheckoutItem {
   ticket_tier: TicketTier;
@@ -51,39 +43,37 @@ export default function CheckoutSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
+  const [temporarySession, setTemporarySession] = useState<string | null>();
   const [phoneVerificationStep, setPhoneVerificationStep] = useState(0);
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const session = useSession();
+  const { session } = useSession();
   const [allowCheckout, setAllowCheckout] = useState(false);
+  console.log(session);
   const router = useRouter();
-
-  const handleSubmitCode = (code: string) => {
-    setPending(true);
-    VerifyCode(phone, code).then((response) => {
-      if (response.success) {
-        setAllowCheckout(true);
-        setPhoneVerificationStep(2);
-        setPending(false);
-        setError('');
-      } else {
-        setAllowCheckout(false);
-        setError('Invalid code');
-        setPending(false);
-      }
-    });
-  };
+  let hasTemporarySession = false;
 
   const onCheckout = async () => {
-    const result = await checkout(ev.id!, state.items)
+    const result = await checkout(ev.id!, state.items);
     if (result.success) {
-      onOpenChange(false)
-      router.push(`/tickets`)
+      if (result.isNewAttendee) {
+        setPhoneVerificationStep(5);
+      } else {
+        router.push(`/tickets`);
+      }
     } else {
-      setError(result.message)
+      setError(result.message);
     }
-  }
+  };
+
+  useEffect(() => {
+    if (temporarySession) {
+      setPhoneVerificationStep(4);
+    }
+  }, [temporarySession]);
+
+  useEffect(() => {
+    if (phoneVerificationStep === 3) setAllowCheckout(true);
+  }, [phoneVerificationStep]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -102,7 +92,9 @@ export default function CheckoutSheet({
 
         <div className='flex-1 overflow-y-auto px-1 pt-1'>
           <div className='flex flex-col gap-8'>
-            <Card className='rounded-xl border bg-transparent pt-0 pb-0' style={{ backgroundColor: ev.primary_color }}>
+            <Card
+              className='rounded-xl pt-0 pb-0'
+              style={{ backgroundColor: ev.primary_color }}>
               <CardContent className='p-4'>
                 <div className='flex flex-row items-center gap-4'>
                   <div className='w-full lg:w-22 flex-shrink-0 rounded-xl'>
@@ -129,99 +121,112 @@ export default function CheckoutSheet({
                 </div>
               </CardContent>
             </Card>
-
-            <div className='grid w-full max-w-sm items-center gap-2'>
+            <hr className='border-white/25' />
+            <div className='w-full items-center gap-2 bg-white/5 rounded-xl p-4'>
               {!session && phoneVerificationStep === 0 && (
-                <div className='flex flex-col gap-4'>
-                  <Label
-                    htmlFor='phone'
-                    className='text-sm font-medium text-foreground'>
-                    Phone
-                  </Label>
-                  <div className='flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm'>
-                    <FormField
-                      error={error}
-                      label={'Phone number'}
-                      className={'vently-input'}>
-                      <PhoneInput
-                        value={phone}
-                        onChange={(value) => setPhone(value)}
-                      />
-                    </FormField>
-                    <PrimaryColorButton
-                      onClick={() => {
-                        setPending(true);
-                        SendVerificationCode(phone).then(() => {
-                          setPhoneVerificationStep(1);
-                          setPending(false);
-                        });
-                      }}
-                      className='text-sm font-medium text-muted-foreground'
-                      disabled={pending}
-                      primaryColor={ev.primary_color ?? '#000000'}>
-                      VERIFY
-                    </PrimaryColorButton>
-                  </div>
+                <div className='flex flex-col gap-10'>
+                  <div className='text-white text-center'>
+                    <p className='text-sm text-white text-center'>
+                      Please enter your phone number below before continuing.
+                    </p>
+                  </div>{' '}
+                  <LoginStepPhone
+                    phoneNumber={phone}
+                    setPhoneNumber={setPhone}
+                    goToNextStep={() => {
+                      setPhoneVerificationStep(1);
+                    }}
+                  />
                 </div>
               )}
               {phoneVerificationStep === 1 && (
-                <div className='flex flex-col gap-4'>
-                  <Label
-                    htmlFor='phone'
-                    className='text-sm font-medium text-foreground'>
-                    Verification Code
-                  </Label>
-                  <div className='flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm'>
-                    <InputOTP
-                      maxLength={5}
-                      containerClassName='group flex items-center has-[:disabled]:opacity-30 w-full'
-                      onChange={(e) => {
-                        setCode(e);
-                      }}
-                      value={code}
-                      onComplete={(e) => {
-                        handleSubmitCode(e);
-                      }}>
-                      <InputOTPGroup className='w-full justify-between gap-8 mx-auto'>
-                        {[0, 1, 2, 3, 4].map((idx) => (
-                          <InputOTPSlot
-                            key={idx}
-                            className='flex-1 h-10 text-xl text-white border-1 border-white/50'
-                            index={idx}
-                          />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                    <div className='text-red-500'>{error}</div>
-                    <PrimaryColorButton
-                      onClick={() => {
-                        setPending(true);
-                        handleSubmitCode(code);
-                      }}
-                      className='text-sm font-medium text-muted-foreground'
-                      disabled={pending}
-                      primaryColor={ev.primary_color ?? '#000000'}>
-                      VERIFY
-                    </PrimaryColorButton>
+                <div className='flex flex-col gap-10'>
+                  <div className='text-white text-center'>
+                    <p className='text-sm text-white text-center'>
+                      Please enter the code sent to your phone number below
+                      before continuing.
+                    </p>
                   </div>
+                  <LoginStepCode
+                    phoneNumber={phone}
+                    goToNextStep={() => {
+                      setPhoneVerificationStep(3);
+                      setAllowCheckout(true);
+                    }}
+                    setTemporarySession={(val) => {
+                      hasTemporarySession = true;
+                      setTemporarySession(val);
+                      setPhoneVerificationStep(4);
+                    }}
+                    redirectToDestination={() => {
+                      if (!hasTemporarySession) {
+                        setPhoneVerificationStep(3);
+                        setAllowCheckout(true);
+                      } else {
+                        setPhoneVerificationStep(4);
+                      }
+                    }}
+                  />
                 </div>
               )}
               {phoneVerificationStep === 2 && (
-                <div className='text-red-500'>{error}</div>
+                <div className='text-red-500 text-center'>{error}</div>
+              )}
+              {!temporarySession && phoneVerificationStep === 3 && (
+                <div className='text-white text-center'>
+                  <p className='text-sm text-white text-center'>
+                    Thank you for verifying your phone number.
+                  </p>
+                </div>
+              )}
+              {(temporarySession || phoneVerificationStep === 4) && (
+                <div className='flex flex-col gap-10'>
+                  <div className='text-white text-center'>
+                    <p className='text-sm text-white text-center'>
+                      Please let us know a little bit about yourself before
+                      continuing.
+                    </p>
+                  </div>
+                  <LoginStepUserInfo
+                    temporarySession={temporarySession ?? ''}
+                    isForHost={false}
+                    goToNextStep={() => {
+                      setTemporarySession(null);
+                      setPhoneVerificationStep(3);
+                    }}
+                    redirectToDestination={() => {
+                      setTemporarySession(null);
+                      setPhoneVerificationStep(3);
+                    }}
+                    redirectToForbidden={() => {
+                      setPhoneVerificationStep(3);
+                    }}
+                  />
+                </div>
+              )}
+              {phoneVerificationStep === 5 && (
+                <GatherAttendeeDetails
+                  eventId={ev.id!}
+                  onSaved={() => {
+                    router.push(`/tickets`);
+                  }}
+                />
               )}
             </div>
           </div>
         </div>
 
-        <SheetFooter className='p-6'>
-          <PrimaryColorButton
-            disabled={!session && !allowCheckout}
-            className='w-full h-11'
-            primaryColor={ev.primary_color ?? '#000000'}
-            onClick={onCheckout}>
-            Get Tickets
-          </PrimaryColorButton>
-        </SheetFooter>
+        {phoneVerificationStep !== 5 && (
+          <SheetFooter className='p-6'>
+            <PrimaryColorButton
+              disabled={!session && !allowCheckout}
+              className='w-full h-11'
+              primaryColor={ev.primary_color ?? '#000000'}
+              onClick={onCheckout}>
+              Get Tickets
+            </PrimaryColorButton>
+          </SheetFooter>
+        )}
       </SheetContent>
     </Sheet>
   );

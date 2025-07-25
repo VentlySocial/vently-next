@@ -16,6 +16,7 @@ import { isLaunched } from "@/configs/client-flags"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/components/session-provider"
 
+
 export default function ConsumerNavBarEventsSelector({ genres }: { genres: string[] }) {
   const searchParams = useSearchParams()
   const genre = searchParams.get('genre') || 'all'
@@ -44,7 +45,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
               <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
             )}
           </div>
-          <Select value={genre} onValueChange={(value) => {
+          {genres.length > 100 && <Select value={genre} onValueChange={(value) => {
             const params = new URLSearchParams(searchParams)
             params.set('genre', value)
             window.location.search = params.toString()
@@ -60,7 +61,8 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
+          </Select>}
+
           <Select value={date} onValueChange={(value) => {
             const params = new URLSearchParams(searchParams)
             params.set('date', value)
@@ -84,6 +86,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
               <div className="items-center gap-2 block md:hidden flex-row">Add</div>
               <div className="items-center gap-2 hidden md:block">Add Event</div>
             </VentlyButton>)}
+
 
         </div>
 

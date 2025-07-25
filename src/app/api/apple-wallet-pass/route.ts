@@ -1,0 +1,50 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { appleWalletService } from '@/infrastructure/apple/passkit/apple-wallet-service';
+
+/**
+ * GET /api/apple-wallet-pass/[ticketId]
+ * Download Apple Wallet pass for a specific ticket
+ */
+export async function GET(
+  request: NextRequest,
+) {
+  try {
+    const ids = request.nextUrl.searchParams.get('ids');
+
+    if (!ids) {
+      return NextResponse.json(
+        { error: 'Ticket ID is required' },
+        { status: 400 }
+      );
+    }
+
+    const ticketIds = ids.split(",");
+
+    // Generate the Apple Wallet pass
+    const passes = await appleWalletService.generatePassesForTickets(ticketIds);
+
+    const buffer = passes.getAsBuffer();
+    const filename = "passes.pkpasses"
+
+    // Return the pass as a downloadable file
+    return new NextResponse(buffer, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/vnd.apple.pkpasses',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Length': buffer.length.toString(),
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      },
+    });
+
+  } catch (error) {
+    console.error('Error generating Apple Wallet pass:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+} 
+   

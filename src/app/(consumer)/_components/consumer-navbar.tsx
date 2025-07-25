@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSession } from '@/components/session-provider';
 
 import { UserMenuButton } from '@/components/user-menu-button';
+import { VentlyButton } from '@/components/vently-button';
 
 export function ConsumerNavbar() {
   const { session, setSession, setUser } = useSession();
@@ -27,6 +28,11 @@ export function ConsumerNavbar() {
               {session && (
                 <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
               )}
+              {!session && <Link href="/tickets" className='hidden md:block z-50  '>
+                <VentlyButton className="rounded-full">
+                  My Tickets
+                </VentlyButton></Link>  
+              }
             </div>
           </div>
         </div>

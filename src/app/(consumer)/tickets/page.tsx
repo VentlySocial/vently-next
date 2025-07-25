@@ -1,108 +1,119 @@
-import { getSession } from "@/lib/session";
-import Link from "next/link";
-import { Metadata } from "next";
-import { eventService, ticketsService } from "@/dal/services";
-import { EventDTO } from "@/dal/dto/event.dto";
-import { generateQrCodeData } from "@/lib/qrcodes";
-import QrCode from "@/components/qr-code";
+import { getSession } from '@/lib/session';
+import { Metadata } from 'next';
+import { eventService, ticketsService } from '@/dal/services';
+import { generateQrCodeData } from '@/lib/qrcodes';
+import { redirect } from 'next/navigation';
+import { TicketCard } from './_components/ticket-card';
 
-interface Ticket {
+export interface EntryInfo {
   id: string;
+  qrCodeData: string;
+  voided: boolean;
+  checkedIn: boolean;
+}
+
+export interface TicketTierInfo {
+  id: string;
+  name: string;
+  tickets: EntryInfo[];
+}
+
+export interface TicketInfo {
+  eventId: string;
+  flyerImageId: string;
   eventName: string;
   eventDate: Date;
   eventLocation: string;
-  qrCodeUrl: string;
+  tiers: TicketTierInfo[];
 }
 
-async function getUserTickets(userId: string): Promise<Ticket[]> {
-  const events = new Map<string, EventDTO>()
-  const t = await ticketsService.getTicketsByUserId(userId)
-  const tickets: Ticket[] = []
+async function getUserTickets(userId: string): Promise<TicketInfo[]> {
+  const t = await ticketsService.getTicketsByUserId(userId);
+  console.log(t);
+  const event_tickets: TicketInfo[] = [];
   for (const ticket of t) {
-    if (!events.has(ticket.event_id)) {
-      const event = await eventService.getEventById(ticket.event_id)
+    if (!event_tickets.find((t) => t.eventId === ticket.event_id)) {
+      const event = await eventService.getEventById(ticket.event_id);
       if (event) {
-        events.set(ticket.event_id, event)
+        event_tickets.push({
+          eventId: ticket.event_id,
+          flyerImageId: event.flyer_image_id ?? '',
+          eventName: event.name,
+          eventDate: event.event_times?.start_date ?? new Date(),
+          eventLocation: event.location?.name ?? '',
+          tiers: [],
+        });
+      } else {
+        console.log(`Event not found for id ${ticket.event_id}`);
       }
     }
-    tickets.push({
+
+    if (
+      !event_tickets
+        .find((t) => t.eventId === ticket.event_id)
+        ?.tiers.find((t) => t.id === ticket.ticket_tier_id)
+    ) {
+      const tier = await eventService.getTicketTierbyId(ticket.event_id, ticket.ticket_tier_id);
+      if (tier) {
+        console.log(tier);
+        event_tickets
+          .find((t) => t.eventId === ticket.event_id)
+          ?.tiers.push({
+            id: ticket.ticket_tier_id,
+            name: tier.name,
+            tickets: [],
+          });
+      } else {
+        console.log(`tier not found for id ${ticket.ticket_tier_id}`);
+      }
+    }
+
+    const entryTicketInfo: EntryInfo = {
       id: ticket.id!,
-      eventName: events.get(ticket.event_id)?.name ?? '',
-      eventDate: events.get(ticket.event_id)?.event_times?.start_date ?? new Date(),
-      eventLocation: events.get(ticket.event_id)?.location?.name ?? '',
-      qrCodeUrl: await generateQrCodeData(ticket.id!),
-    })
+      qrCodeData: await generateQrCodeData(ticket.id!),
+      voided: ticket.is_void ?? false,
+      checkedIn: ticket.is_checked_in ?? false,
+    };
+
+    event_tickets
+      .find((t) => t.eventId === ticket.event_id)
+      ?.tiers.find((t) => t.id === ticket.ticket_tier_id)
+      ?.tickets.push(entryTicketInfo);
   }
-
-  return tickets
-}
-
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  console.log(event_tickets);
+  return event_tickets.filter((te) => te.eventDate > new Date());
 }
 
 export const metadata: Metadata = {
-  title: "Vently :: My Tickets",
-  description: "View and manage your event tickets on Vently.",
+  title: 'Vently :: My Tickets',
+  description: 'View and manage your event tickets on Vently.',
 };
 
 export default async function TicketsPage() {
   const session = await getSession();
 
   if (!session || !session.userId) {
-    return (
-      <main className="flex flex-col min-h-screen items-center justify-center bg-background">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-bold">Sign in to view your tickets</h1>
-          <Link
-            href="/login?redirect=/tickets"
-            className="inline-block px-6 py-2 rounded-md bg-primary text-white font-medium hover:bg-primary/90 transition"
-          >
-            Sign In
-          </Link>
-        </div>
-
-      </main>
-    );
+    redirect('/login?redirect=/tickets');
   }
 
   const tickets = await getUserTickets(session.userId);
 
   return (
-    <main className="flex flex-col min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-10 max-w-2xl flex-1">
-        <h1 className="text-3xl font-bold mb-8 text-center mb-12">My Tickets</h1>
+    <main className='flex flex-col min-h-screen bg-background'>
+      <div className='container mx-auto px-4 py-10 max-w-2xl flex-1'>
+        <h1 className='text-3xl font-bold mb-8 text-center mb-12'>
+          Your Tickets
+        </h1>
         {tickets.length === 0 ? (
-          <div className="text-center text-muted-foreground">
+          <div className='text-center text-muted-foreground'>
             You have no tickets yet.
           </div>
         ) : (
-          <ul className="space-y-6 flex flex-col gap-24">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             {tickets.map((ticket) => (
-              <li
-                key={ticket.id}
-                className="bg-white/5 border border-neutral-800 rounded-xl p-6 flex flex-col md:flex-row items-center md:items-start gap-6 shadow-sm"
-              >
-                <div className="flex-1">
-                  <h2 className="text-xl font-semibold mb-1">{ticket.eventName}</h2>
-                  <div className="text-sm text-muted-foreground mb-1">
-                    {formatDate(ticket.eventDate.toISOString())}
-                  </div>
-                  <div className="text-sm text-neutral-400">{ticket.eventLocation}</div>
-                </div>
-                <div className="w-28 h-28 flex-shrink-0 flex items-center justify-center">
-                  <QrCode data={ticket.qrCodeUrl} />
-                </div>
-              </li>
+              <TicketCard key={ticket.eventId} ticketInfo={ticket} />
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </main>

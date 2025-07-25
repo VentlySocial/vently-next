@@ -479,12 +479,11 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         try {
             // Remove id from update data if present to prevent changing the ID
             const safeUpdateData = { ...updateData }
-            delete safeUpdateData.id;
             
             const event = await this.model.findOneAndUpdate(
                 { 
                     _id: toMongooseId(eventId),
-                    'ticket_tiers.id': ticketTierId 
+                    'ticket_tiers._id': toMongooseId(ticketTierId) 
                 },
                 { 
                     $set: Object.fromEntries(
@@ -524,9 +523,10 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
-    async getTicketTierbyId(ticketTierId: string): Promise<TicketTier | null> {
+    async getTicketTierbyId(eventId: string, ticketTierId: string): Promise<TicketTier | null> {
         try {
-            const event = await this.model.findOne({ 'ticket_tiers.id': ticketTierId });
+            const event = await this.model.findOne({"_id": toMongooseId(eventId), 'ticket_tiers._id': toMongooseId(ticketTierId) });
+            console.log(event);
             if (!event) {
                 return null;
             }

@@ -1,79 +1,68 @@
-import { Metadata } from "next";
+"use client"
 
-import { eventService } from "@/dal/services/event-service";
-import { userService } from "@/dal/services/user-service";
-import { organizationService } from "@/dal/services/organization-service";
-import { attendeeService } from "@/dal/services/attendee-service";
-import { transactionService } from "@/dal/services/transaction-service";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { JsonViewer } from "./_components/json-viewer";
+import { useEffect, useState } from "react";
+import { UserDocument } from "@/infrastructure/mongodb/models/user";
+import { Transaction } from "@/dal/dto/transactions.dto";
+import { EventDocument } from "@/infrastructure/mongodb/models/event";
+import { OrganizationDocument } from "@/infrastructure/mongodb/models/organization";
+import { AttendeeDocument } from "@/infrastructure/mongodb/models/attendee";
 
-export const dynamic = 'force-dynamic'
-
-export const metadata: Metadata = {
-  title: "Vently :: MongoDB Data Dump",
-  description: "View and export MongoDB data for Vently development.",
-};
-
-export default async function DevDumpPage() {
-  //try {
-    const [events, users, organizations, attendees, transactions] = await Promise.all([
-      eventService.findAllRaw(),
-      userService.findAllRaw(),
-      organizationService.findAllRaw(),
-      attendeeService.findAllRaw(),
-      transactionService.findAllRaw(),
-    ]);
-
-    return (
-      <div className="flex flex-col gap-6">
-        <h1 className="text-2xl font-bold">MongoDB Data Dump</h1>
-        
-        <div className="grid gap-6">
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Events ({events.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(events, null, 2)}
-            </pre>
-          </div>
-
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Users ({users.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(users, null, 2)}
-            </pre>
-          </div>
-
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Organizations ({organizations.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(organizations, null, 2)}
-            </pre>
-          </div>
-
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Attendees ({attendees.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(attendees, null, 2)}
-            </pre>
-          </div>
-
-          <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Transactions ({transactions.length})</h2>
-            <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(transactions, null, 2)}
-            </pre>
-          </div>
-        </div>
-      </div>
-    );
-  /* catch (error) {
-    return (
-      <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold text-red-500">Error Loading Data</h1>
-        <pre className="text-sm bg-red-900/20 p-4 rounded">
-          {error instanceof Error ? error.message : 'Unknown error occurred'}
-        </pre>
-      </div>
-    );
-  }*/
+interface TabSection {
+  key: string;
+  label: string;
+  data: string;
 }
 
+interface Data {
+
+  events: EventDocument[];
+  users: UserDocument[];
+  organizations: OrganizationDocument[];
+  attendees: AttendeeDocument[];
+  transactions: Transaction[];
+}
+
+  export default function DevDumpPage() {
+
+  const [data, setData] = useState<Data | null>(null);
+
+  useEffect(() => {
+    fetch("/dev/dump/data").then(res => res.json()).then(setData);
+  }, []);
+
+  const sections: TabSection[] = [
+    { key: "events", label: `Events (${data?.events.length})`, data: JSON.stringify(data?.events) },
+    { key: "users", label: `Users (${data?.users.length})`, data: JSON.stringify(data?.users) },
+    { key: "organizations", label: `Organizations (${data?.organizations.length})`, data: JSON.stringify(data?.organizations) },
+    { key: "attendees", label: `Attendees (${data?.attendees.length})`, data: JSON.stringify(data?.attendees) }, 
+    { key: "transactions", label: `Transactions (${data?.transactions.length})`, data: JSON.stringify(data?.transactions) },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-bold">MongoDB Data Dump</h1>
+      <Tabs defaultValue={sections[0].key} className="w-full">
+        <TabsList className="flex flex-wrap gap-2 bg-neutral-900 rounded-lg p-2 mb-4">
+          {sections.map(section => (
+            <TabsTrigger
+              key={section.key}
+              value={section.key}
+              className="data-[state=active]:bg-neutral-800 data-[state=active]:text-white px-4 py-2 rounded text-sm font-medium"
+            >
+              {section.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {sections.map(section => (
+          <TabsContent key={section.key} value={section.key} className="focus:outline-none">
+            <div className="bg-neutral-900 rounded-lg p-4">
+              <JsonViewer data={section.data} />
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
+}
