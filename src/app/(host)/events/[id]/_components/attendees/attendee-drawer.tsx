@@ -24,6 +24,7 @@ interface CheckInDrawerProps {
   onOpenChange?: (open: boolean) => void;
   attendee?: AttendeeTickets;
   event_id: string;
+  onCheckedIn: (attendee: AttendeeTickets) => void;
 }
 const getInitials = (name: string) => {
     if (
@@ -40,7 +41,7 @@ const getInitials = (name: string) => {
     return 'U';
   };
 
-export default function AttendeeDrawer({ open = true, onOpenChange, attendee, event_id }: CheckInDrawerProps) {
+export default function AttendeeDrawer({ open = true, onOpenChange, attendee, event_id, onCheckedIn }: CheckInDrawerProps) {
   const [tickets, setTickets] = useState<TicketState[]>([]);
 
 useEffect(() => {
@@ -61,8 +62,23 @@ useEffect(() => {
   const [selectAll, setSelectAll] = useState(false);
 
 const handleCheckIn = async () => {
-  const ticketIds = tickets.filter(ticket => ticket.checked).map(ticket => ticket.ticket.id!);
+  const ticketIds = tickets.filter(ticket => ticket.checked && !ticket.disabled).map(ticket => ticket.ticket.id!);
   await checkinTickets(event_id, ticketIds);
+  // Rebuild AttendeeTickets from updated tickets state
+  if (attendee) {
+    const updatedTiers = attendee.tiers.map(tier => {
+      const updatedTickets = tier.tickets.map(ticket => {
+        const updated = tickets.find(t => t.ticket.id === ticket.id);
+        return updated
+          ? { ...ticket, is_checked_in: updated.checked }
+          : ticket;
+      });
+      return { ...tier, tickets: updatedTickets };
+    });
+    attendee = { ...attendee, tiers: updatedTiers };
+    onCheckedIn(attendee);
+  }
+
   onOpenChange?.(false);
 }
 

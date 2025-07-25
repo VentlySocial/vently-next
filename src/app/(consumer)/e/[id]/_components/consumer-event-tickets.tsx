@@ -55,7 +55,7 @@ export function ConsumerEventTickets({
 
   return (
     <>
-      <Card className='bg-neutral-900 border-neutral-800 rounded-3xl p-2 pt-2'>
+      <Card className='bg-neutral-900 border-neutral-800 rounded-3xl p-0 pt-2'>
         <CardContent className='p-6'>
           <h2 className='text-2xl font-semibold text-white mb-6'>Tickets</h2>
 
@@ -69,21 +69,6 @@ export function ConsumerEventTickets({
                     onTicketQuantityChange={onTicketQuantityChange}
                   />
                 ))}
-
-                <div className='flex flex-col items-end gap-6 mr-6'>
-                  <div className='flex flex-row gap-2'>
-                    <span className='font-bold'>Total:</span>
-                    <span className='font-bold'>
-                      {checkoutItems
-                        .reduce(
-                          (acc, curr) =>
-                            acc + curr.quantity * (curr.ticket_tier.price ?? 0),
-                          0
-                        )
-                        .toFixed(2)}
-                    </span>
-                  </div>
-                </div>
               </div>
             </>
           )}

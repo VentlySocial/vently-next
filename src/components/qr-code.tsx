@@ -4,7 +4,7 @@ import { useQRCode } from 'next-qrcode';
 
 export default function QrCode({
   data,
-  width = 200,
+  width = 100,
 }: {
   data: string;
   width?: number;

@@ -74,7 +74,7 @@ export function ConsumerEventDetails({
         style={{ backgroundColor: event.primary_color }}>
         <div className='flex flex-col lg:flex-row gap-8 items-center'>
           {/* Event Image */}
-          <div className='w-full lg:w-72 flex-shrink-0 border-2 border-black rounded-3xl'>
+          <div className='w-full lg:w-72 flex-shrink-0 border-2 border-none rounded-3xl'>
             <VentlyImage
               id={event.flyer_image_id ?? ''}
               alt='Event poster'

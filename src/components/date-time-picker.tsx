@@ -17,18 +17,21 @@ import { useEffect } from "react";
 export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {date: Date, setDate: (date: Date) => void, placeholder?: string, buttonClassName?: string}) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [currentValueText, setCurrentValueText] = React.useState<string | null>(null)
+  const [isPlaceholder, setIsPlaceholder] = React.useState(true)
  
   useEffect(() => {
     if (date) {
+      setIsPlaceholder(false)
       setCurrentValueText(format(date, "EEE, MMM dd, yyyy") + " @ " + format(date, "hh:mm aa"))
     } else {
+      setIsPlaceholder(true)
       setCurrentValueText(placeholder ?? "")
     }
   }, [date, placeholder])
 
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);
   const handleDateSelect = (selectedDate: Date | undefined) => {
-    if (selectedDate) {
+    if (selectedDate && selectedDate > new Date()) {
       setDate(selectedDate);
     }
   };
@@ -61,7 +64,7 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
       <PopoverTrigger asChild>
         <Button suppressHydrationWarning={true}
           variant="outline"
-          className={cn("w-full justify-start text-left font-normal p-3", buttonClassName)}
+          className={cn("w-full justify-start text-left font-normal p-3", buttonClassName, isPlaceholder && "text-muted-foreground")}
         >
          {currentValueText}
         </Button>
@@ -71,6 +74,7 @@ export function DateTimePicker({date, setDate, placeholder, buttonClassName}: {d
           <Calendar
             mode="single"
             selected={date}
+            disablePastDates={true}
             onSelect={handleDateSelect}
             initialFocus
           />

@@ -47,18 +47,19 @@ const groupPeopleAlphabetically = (data: AttendeeTickets[]) => {
 };
 
 export default function AttendeesTab({
-  attendeeData,
+  initialAttendeeData,
   event_id,
   qrScannerOpen,
   setQrScannerOpen,
   onCheckedIn,
 }: {
-  attendeeData: AttendeeTickets[];
+  initialAttendeeData: AttendeeTickets[];
   event_id: string;
   qrScannerOpen: boolean;
   setQrScannerOpen: (open: boolean) => void;
   onCheckedIn: (ticketId: string) => void;
 }) {
+  const [attendeeData, setAttendeeData] = useState<AttendeeTickets[]>(initialAttendeeData);
   const groupedPeople = groupPeopleAlphabetically(attendeeData);
   const [selectedAttendee, setSelectedAttendee] = useState<
     AttendeeTickets | undefined
@@ -72,6 +73,19 @@ export default function AttendeesTab({
     else
       setBadScanOpen(true);
   }, [event_id, onCheckedIn]);
+
+
+const handleCheckedIn = (attendee: AttendeeTickets) => {
+  setAttendeeData(prev => prev.map(person => person.attendee.id === attendee.attendee.id ? attendee : person));
+  }
+
+if (attendeeData.length === 0) {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-64 py-16">
+      <p className="text-3xl text-center text-muted-foreground">This event has no attendees yet.</p>
+    </div>
+  )
+}
 
   return (
     <>
@@ -112,7 +126,7 @@ export default function AttendeesTab({
             </div>
             <div className='flex flex-col border-x border-border'>
               {attendeeData.map((person, index) => (
-                <AttendeeRow
+               <a key={index} onClick={() => setSelectedAttendee(person)}> <AttendeeRow
                   key={index}
                   name={getName(person.user)}
                   status={getCheckedInStatus(
@@ -121,7 +135,7 @@ export default function AttendeesTab({
                   checkedIn={getCheckedIn(
                     person.tiers.flatMap((tier) => tier.tickets)
                   )}
-                />
+                /></a>
               ))}
             </div>
           </div>
@@ -132,6 +146,7 @@ export default function AttendeesTab({
         onOpenChange={() => setSelectedAttendee(undefined)}
         attendee={selectedAttendee}
         event_id={event_id}
+        onCheckedIn={handleCheckedIn}
       />
       <QrScanner
         open={!!qrScannerOpen}

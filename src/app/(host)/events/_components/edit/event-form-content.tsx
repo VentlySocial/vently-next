@@ -85,7 +85,7 @@ export function EventFormContent({
           </div>
           <div className='flex-1 flex items-center'>
             <div className='flex flex-col gap-4 w-full'>
-              <FormSelect className='w-full' name='ticket_provider' placeholder='Ticketing Provider' options={[{ label: 'Vently', value: 'vently' }, { label: 'Third Party', value: 'third_party' }]} />
+              <FormSelect className='w-full' name='ticket_provider' placeholder='Ticketing Provider' options={[{ label: 'Vently Ticketing', value: 'vently' }, { label: 'Third Party Ticketing', value: 'third_party' }]} />
             </div>
           </div>
         </div>

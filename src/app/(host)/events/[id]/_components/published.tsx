@@ -11,7 +11,7 @@ interface PublishedDialogProps {
 export function PublishedDialog({ open, onOpenChange }: PublishedDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xs md:max-w-md flex flex-col items-center gap-4 py-8">
+      <DialogContent className="max-w-xs md:max-w-md flex flex-col bg-neutral-900 border-neutral-800 text-white items-center gap-4 py-8">
         {/* Celebration Animation */}
         <div className="flex items-center justify-center mb-2">
           <svg
@@ -63,8 +63,8 @@ export function PublishedDialog({ open, onOpenChange }: PublishedDialogProps) {
             </g>
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-center text-purple-600">Event Published</h2>
-        <p className="text-sm text-center text-muted-foreground">
+        <h2 className="text-xl font-bold text-center text-purple-200">Event Published</h2>
+        <p className="text-sm text-center text-white">
           Your event is now live and visible to attendees!
         </p>
       </DialogContent>
