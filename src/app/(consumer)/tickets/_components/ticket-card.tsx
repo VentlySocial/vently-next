@@ -8,6 +8,8 @@ import { VentlyImage } from '@/components/vently-image';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useSession } from '@/components/session-provider';
+import { PhoneIcon } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -22,6 +24,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { sendAppleWalletPass } from '../_actions/apple-wallet-actions';
 
 export function ConsumerEventCardDateTime({ datetime }: { datetime: Date }) {
   const [isMounted, setIsMounted] = useState(false);
@@ -49,6 +52,7 @@ export function TicketCard({
   open: boolean;
 }) {
   const [isDialogOpen, setIsDialogOpen] = useState(open);
+  const session = useSession();
 
   moment.updateLocale('en', {
     calendar: {
@@ -156,7 +160,7 @@ export function TicketCard({
                 </Accordion>
               </DialogContent>
             </Dialog>
-            <a
+            <a 
               href={`/api/apple-wallet-pass?ids=${getTicketIds()}`}
               download='vently-passes.pkpasses'>
               <Button
@@ -165,6 +169,7 @@ export function TicketCard({
                 <DownloadIcon className='h-4 w-4' />
               </Button>
             </a>
+            <Button variant='outline' className='flex-grow bg-neutral-700 h-12' onClick={() => sendAppleWalletPass(ticketInfo.eventName, ticketInfo.eventId, ticketInfo.attendeeId, session?.user?.phone_number ?? '')}><PhoneIcon className='h-4 w-4' /></Button>
           </div>
         </div>
       </CardContent>

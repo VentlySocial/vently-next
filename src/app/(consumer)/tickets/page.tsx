@@ -21,6 +21,7 @@ export interface TicketTierInfo {
 export interface TicketInfo {
   eventId: string;
   flyerImageId: string;
+  attendeeId: string;
   eventName: string;
   eventDate: Date;
   eventLocation: string;
@@ -36,6 +37,7 @@ async function getUserTickets(userId: string): Promise<TicketInfo[]> {
       if (event) {
         event_tickets.push({
           eventId: ticket.event_id,
+          attendeeId: ticket.attendee_id,
           flyerImageId: event.flyer_image_id ?? '',
           eventName: event.name,
           eventDate: event.event_times?.start_date ?? new Date(),
