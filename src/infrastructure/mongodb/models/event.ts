@@ -272,7 +272,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     is_scrapped: event.is_scrapped,
     created_by_id: event.created_by_id.toString(),
     featured: event.featured ?? false,
-    primary_color: '#4F46E5',
+    primary_color: event.primary_color,
   };
 };
 
@@ -357,7 +357,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     is_scrapped: eventDTO.is_scrapped,
     created_by_id: toMongooseId(eventDTO.created_by_id),
     featured: eventDTO.featured ?? false,
-    primary_color: eventDTO.primary_color ?? '#4F46E5',
+    primary_color: eventDTO.primary_color,
   });
   return doc;
 };

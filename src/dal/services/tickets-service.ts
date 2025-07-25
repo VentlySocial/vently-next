@@ -32,17 +32,23 @@ export class TicketsService extends BaseService<
         }
     }
 
-    async checkInTicket(ticketId: string): Promise<TicketDTO | null> {
+    async checkInTicket(eventId: string, ticketId: string): Promise<TicketDTO | null> {
         try {
-            const ticket = await this.model.findByIdAndUpdate(
+            const ticket = await this.model.findById(toMongooseId(ticketId));
+            if (!ticket)
+                throw new ServiceError('Ticket not found');
+            if (ticket.event_id?.toString() !== toMongooseId(eventId).toString())
+                throw new ServiceError('Ticket does not belong to this event');
+            if (ticket.is_checked_in)
+                throw new ServiceError('Ticket is already checked in');
+            if (ticket.is_void)
+                throw new ServiceError('Ticket is void');
+            const updatedTicket = await this.model.findByIdAndUpdate(
                 toMongooseId(ticketId),
-                {
-                    $set: { is_checked_in: true }
-                },
+                { $set: { is_checked_in: true } },
                 { new: true }
             );
-            
-            return ticket ? this.toDTO(ticket) : null;
+            return updatedTicket ? this.toDTO(updatedTicket) : null;
         } catch (error) {
             console.error('Failed to check in ticket:', error);
             throw new ServiceError('Failed to check in ticket');

@@ -45,7 +45,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
               <UserMenuButton organizations={[]} showDashboardLink={true} onLogout={handleLogout} />
             )}
           </div>
-          {genres.length > 100 && <Select value={genre} onValueChange={(value) => {
+          <Select value={genre} onValueChange={(value) => {
             const params = new URLSearchParams(searchParams)
             params.set('genre', value)
             window.location.search = params.toString()
@@ -61,7 +61,7 @@ export default function ConsumerNavBarEventsSelector({ genres }: { genres: strin
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>}
+          </Select>
 
           <Select value={date} onValueChange={(value) => {
             const params = new URLSearchParams(searchParams)

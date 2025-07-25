@@ -6,7 +6,7 @@ import {
   UnderlinedTabsList,
   UnderlinedTabsContent,
 } from '@/components/underlined-tabs';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, QrCode } from 'lucide-react';
 import { EventActionButtons } from './event-action-buttons';
 import EventDetailsTab from './event-details/event-details-tab';
 import { useState } from 'react';
@@ -16,13 +16,24 @@ import { PublishedDialog } from './published';
 import { publishEvent } from '../_actions/event-actions';
 import { Hint } from '@/components/hint';
 import { useSearchParams } from 'next/navigation';
+import AttendeesTab from './attendees/attendees-tab';
+import { AttendeeTickets } from '../page';
+import { VentlyButton } from '@/components/vently-button';
 
-export function ManageEvent({ evt }: { evt: EventDTO }) {
+export function ManageEvent({
+  evt,
+  attendeeData,
+}: {
+  evt: EventDTO;
+  attendeeData: AttendeeTickets[];
+}) {
   const [isDraft, setIsDraft] = useState(evt.status === EventStatus.DRAFT);
   const searchParams = useSearchParams();
   const [isPublishedOpen, setIsPublishedOpen] = useState(false);
-
+  const [selectedTab, setSelectedTab] = useState('details');
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
   const justCreated = searchParams.get('justCreated') === 'true';
+  const [attData, setAttData] = useState(attendeeData);
 
   const onPublish = async () => {
     const success = await publishEvent(evt.id!);
@@ -32,9 +43,25 @@ export function ManageEvent({ evt }: { evt: EventDTO }) {
     }
   };
 
+  const onCheckedIn = (ticketId: string) => {
+    for (const att of attData) {
+      for (const tier of att.tiers) {
+        for (const ticket of tier.tickets) {
+          if (ticket.id === ticketId) {
+            ticket.is_checked_in = true;
+          }
+        }
+      }
+    }
+    setAttData(attData);
+  };
+
   return (
     <div className='w-full max-w-[1232px] space-y-2'>
-      <UnderlinedTabs defaultValue='details'>
+      <UnderlinedTabs
+        defaultValue='details'
+        value={selectedTab}
+        onValueChange={setSelectedTab}>
         <div className='flex flex-row justify-between'>
           <UnderlinedTabsList>
             <Link
@@ -47,8 +74,19 @@ export function ManageEvent({ evt }: { evt: EventDTO }) {
             <UnderlinedTabsTrigger value='details'>
               Details
             </UnderlinedTabsTrigger>
+            <UnderlinedTabsTrigger value='attendees'>
+              Attendees
+            </UnderlinedTabsTrigger>
           </UnderlinedTabsList>
+
           <div className='flex flex-row gap-2 items-center'>
+            {selectedTab === 'attendees' && (
+              <VentlyButton
+                className='flex-end'
+                onClick={() => setQrScannerOpen(true)}>
+                <QrCode className='size-4' /> Open QR Scanner
+              </VentlyButton>
+            )}
             {justCreated && (
               <Hint
                 text="Your event won't be live until you publish it."
@@ -66,6 +104,17 @@ export function ManageEvent({ evt }: { evt: EventDTO }) {
         <UnderlinedTabsContent value='details'>
           <div className='flex flex-col gap-[12px]'>
             <EventDetailsTab evt={evt} />
+          </div>
+        </UnderlinedTabsContent>
+        <UnderlinedTabsContent value='attendees'>
+          <div className='flex flex-col gap-[12px]'>
+            <AttendeesTab
+              attendeeData={attData}
+              event_id={evt.id!}
+              qrScannerOpen={qrScannerOpen}
+              setQrScannerOpen={setQrScannerOpen}
+              onCheckedIn={onCheckedIn}
+            />
           </div>
         </UnderlinedTabsContent>
       </UnderlinedTabs>
