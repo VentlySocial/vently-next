@@ -48,9 +48,9 @@ export function ConsumerEventTicketRow({
       </div>
 
       <div className='flex items-center gap-6'>
-        <span className='text-xl font-medium text-neutral-400'>
+        {item.ticket_tier.price && (<span className='text-xl font-medium text-neutral-400'>
           ${item.ticket_tier.price?.toFixed(2)}
-        </span>
+        </span>)}
 
         <div className='flex items-center gap-6'>
           <Button

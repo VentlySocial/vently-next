@@ -10,6 +10,8 @@ import { TicketTier } from "@/dal/dto/event.dto";
 export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     const session = await getSession()
 
+    console.log(items);
+
     if (!session) {
         return {
             success: false,
@@ -63,14 +65,54 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
 
     const tickets = await ticketsService.purchaseTickets(transaction.id!, ticketSalesParts)
 
-    await eventService.updateEvent(event.id!, {
-        ticket_tiers: ticketTiers,
-    })
+    for (const ticketTier of ticketTiers) {
+        await eventService.updateTicketTier(event.id!, ticketTier.id!, {
+            number_remaining: ticketTier.number_remaining,
+            sold: ticketTier.sold,
+        })
+    }
 
     return {
         success: true,
         message: 'Tickets purchased successfully',
         isNewAttendee: attendee.isNewAttendee,
         tickets,
+    }
+}
+
+export async function saveAttendeeDetails(eventId: string, allowSms: boolean) {
+    const session = await getSession()
+
+    if (!session) {
+        return {
+            success: false,
+            message: 'Unauthorized',
+        }
+    }
+
+    const event = await eventService.getEventById(eventId)
+    if (!event) {
+        return {
+            success: false,
+            message: 'Event not found',
+        }
+    }
+
+    const attendee = await attendeeService.getAttendeeForOrganization({ userId: session.userId, organizationId: event.organization_id })
+    if (!attendee) {
+        return {
+            success: false,
+            message: 'Attendee not found',
+        }
+    }
+
+    await attendeeService.updateAttendee(attendee.attendee.id!, {
+        ...attendee.attendee,
+        sms_opt_in: allowSms,
+    })
+
+    return {
+        success: true,
+        message: 'Attendee details saved successfully',
     }
 }

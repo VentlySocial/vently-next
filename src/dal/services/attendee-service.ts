@@ -54,7 +54,7 @@ export class AttendeeService extends BaseService<
      * @returns The updated attendee DTO or null if not found
      * @throws ServiceError if update fails
      */
-    async updateAttendee(id: string, updates: AttendeeDTO): Promise<AttendeeDTO | null> {
+    async updateAttendee(id: string, updates: Partial<AttendeeDTO>): Promise<AttendeeDTO | null> {
         try {
             return await this.update(id, updates);
         } catch {

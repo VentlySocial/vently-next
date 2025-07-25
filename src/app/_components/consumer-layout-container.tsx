@@ -4,7 +4,7 @@ import { VentlyChat } from "@/components/vently-chat";
 import { Footer } from "@/components/footer";
 import { useState } from "react";
 import { ConsumerEventNavbar } from "./consumer-event-navbar";
-
+  
 export function ConsumerLayoutContainer({ children, genres }: { children: React.ReactNode, genres: string[] }) {
   const [isChatExpanded, setIsChatExpanded] = useState(false);
 
@@ -19,7 +19,9 @@ export function ConsumerLayoutContainer({ children, genres }: { children: React.
       {!isChatExpanded && (
         <div className='px-4 lg:px-6 py-0 mt-2 mb-1 flex flex-col items-center w-full flex-1 justify-between'>
           <ConsumerEventNavbar genres={genres} />
+           
         </div>
+        
       )}
     </div>
     <div className='container mx-auto px-6 py-0 flex mb-12 flex-col items-center w-full max-w-[1232px] flex-1'>

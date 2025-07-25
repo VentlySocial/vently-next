@@ -13,7 +13,7 @@ interface LoginStepCodeProps {
   phoneNumber: string;
   goToNextStep: () => void;
   setTemporarySession: (val: string) => void;
-  redirectToDestination: () => void;
+  redirectToDestination?: () => void;
 }
 
 export function LoginStepCode({
@@ -51,7 +51,7 @@ export function LoginStepCode({
       }
       goToNextStep();
     } else {
-      redirectToDestination();
+      redirectToDestination?.();
     }
   }
 

@@ -65,6 +65,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
         event.location.coordinates.latitude = validatedFields.data.location?.coordinates.latitude || 0
         event.location.coordinates.longitude = validatedFields.data.location?.coordinates.longitude || 0
         event.event_times.timezone = "America/Los_Angeles"
+        event.primary_color = validatedFields.data.primaryColor
         event.flyer_image_id = validatedFields.data.flyerImageId
         if (validatedFields.data.ticket_provider === 'third_party') {
             event.third_party_ticketing_details = {
