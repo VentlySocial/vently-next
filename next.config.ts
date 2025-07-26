@@ -6,6 +6,9 @@ const nextconfig: NextConfig = {
     nodeMiddleware: true,
   },
   output: "standalone",
+  outputFileTracingIncludes: {
+    '/src/infrastructure/apple/assets/': ['./src/infrastructure/apple/assets/*'],
+  },
   rewrites: async () => [
     {
       source: '/a/:path*',
