@@ -32,7 +32,7 @@ export default function OrgPhotos({
           photoId !== null && <VentlyImage overrideUrl={profileImagePreview} id={photoId} fill />}</div>
         <ImageUpload
           onUploadingChanged={onUploadingChanged}
-          onImageUpload={(id) => setPhotoId(id)}
+          onImageUpload={(id) => { setProfileImagePreview(undefined); setPhotoId(id); }}
           circleCrop={true}
           onImagePreviewReady={(imagePreview) => setProfileImagePreview(imagePreview)}
           aspectRatio={1}></ImageUpload>
@@ -46,7 +46,7 @@ export default function OrgPhotos({
         <div className='items-center justify-center w-full'>
           <ImageUpload
             onUploadingChanged={onUploadingChanged}
-            onImageUpload={(id) => setCoverId(id)}
+            onImageUpload={(id) => { setCoverImagePreview(undefined); setCoverId(id); }}
             onImagePreviewReady={(imagePreview) => setCoverImagePreview(imagePreview)}
             aspectRatio={5 / 2}></ImageUpload>
         </div>

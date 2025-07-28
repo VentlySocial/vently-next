@@ -45,8 +45,8 @@ export function VentlyImage({
       const imageUrl = getImageUrl(id)
       setImageUrl(imageUrl)
     }
-
-    if (!id || id === '') {
+    
+    if ((!id || id === '') && !overrideUrl) {
       setOverrideImageUrl('/create-event.jpg')
     }
   }, [id, overrideUrl])
