@@ -6,6 +6,7 @@ import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatu
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { ticketsService } from './tickets-service';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
 
@@ -408,6 +409,9 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async getRsvpCount(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
+
+
+
             const event = await this.findById(eventId);
             if (!event) {
                 throw new ServiceError('Event not found');
@@ -455,14 +459,14 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
-    async totalRsvpsForOrganization(organizationId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
+    async totalRsvpsForOrganization(organizationId: string): Promise<number> {
         try {
             const events = await this.getOrganizationEvents(organizationId);
             let totalRsvps = 0;
 
             for (const event of events) {
                 if (event.id) {
-                    totalRsvps += await this.getRsvpCount(event.id, period);
+                    totalRsvps += await ticketsService.getTicketCountByEventId(event.id);
                 }
             }
 

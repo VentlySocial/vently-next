@@ -64,6 +64,15 @@ export class TicketsService extends BaseService<
         }
     }
 
+    async getTicketCountByEventId(eventId: string): Promise<number> {
+        try {
+            return await this.count({ event_id: toMongooseId(eventId) });
+        } catch (error) {
+            console.error('Failed to get ticket count by event id:', error);
+            throw new ServiceError('Failed to get ticket count by event id');
+        }
+    }
+
     async getTicketsByAttendeeAndEvent(attendeeId: string, eventId: string): Promise<TicketDTO[]> {
         try {
             return await this.find({ 
