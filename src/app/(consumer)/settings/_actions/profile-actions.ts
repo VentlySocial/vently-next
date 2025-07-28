@@ -22,9 +22,7 @@ export async function UpdateProfile(id: string, firstName: string, lastName?: st
     }
     
     if (instagram && !profilePhotoId) {
-        console.log("downloading instagram profile photo", instagram)
         const instagramProfilePhotoUrl = await downloadAndUploadInstagramProfilePhoto(instagram)
-        console.log("instagram profile photo url", instagramProfilePhotoUrl)
         if (instagramProfilePhotoUrl) {
             profilePhotoId = instagramProfilePhotoUrl
         }

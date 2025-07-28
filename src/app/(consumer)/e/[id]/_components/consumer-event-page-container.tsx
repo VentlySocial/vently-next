@@ -23,8 +23,6 @@ export async function ConsumerEventPageContainer({
   let ev = event;
   let ticketCheckoutItems: TicketCheckoutItem[] = [];
 
-  console.log(event);
-
   if (event.ticketing_type !== TicketingType.THIRD_PARTY) {
     if (!event.ticket_tiers || event.ticket_tiers.length === 0) {
       ev = await eventService.addTicketTier(event.id!, {

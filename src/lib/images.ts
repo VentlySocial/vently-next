@@ -33,8 +33,6 @@ export const getUploadUrl = async (fileName: string, contentType: string, fileSi
 
 export  const uploadToS3 = async (file: File, uploadData: SignedUploadRequest) => {
 
-    console.log('uploadData', uploadData)
-
     const response = await fetch(uploadData.url, {
       method: 'PUT',
       body: file,

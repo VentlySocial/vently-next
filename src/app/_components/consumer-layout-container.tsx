@@ -9,7 +9,6 @@ export function ConsumerLayoutContainer({ children, genres }: { children: React.
   const [isChatExpanded, setIsChatExpanded] = useState(false);
 
   const onChatExpandChanged = (isExpanded: boolean) => {
-    console.log("isExpanded", isExpanded);
     setIsChatExpanded(isExpanded);
   };
 

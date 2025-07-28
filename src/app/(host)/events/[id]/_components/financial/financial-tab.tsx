@@ -32,8 +32,6 @@ if (transactions.length === 0) {
   )
 }
 
-console.log(transactions);
-
   return (
     <>
     <style>

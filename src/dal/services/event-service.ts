@@ -144,8 +144,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 }
             };
 
-            console.log(updateData);
-
             Object.entries(updateData).forEach(([key, value]) => {
                 if (isEventDTOKey(key)) {
                     setValue(key, value);
@@ -156,8 +154,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('No valid fields to update');
             }
             
-            console.log(update);
-
             // Use findOneAndUpdate directly with $set
             const updatedDoc = await this.model.findOneAndUpdate(
                 { _id: toMongooseId(eventId) },
@@ -532,7 +528,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async getTicketTierbyId(eventId: string, ticketTierId: string): Promise<TicketTier | null> {
         try {
             const event = await this.model.findOne({"_id": toMongooseId(eventId), 'ticket_tiers._id': toMongooseId(ticketTierId) });
-            console.log(event);
             if (!event) {
                 return null;
             }

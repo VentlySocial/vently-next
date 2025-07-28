@@ -47,7 +47,6 @@ async function getIdentity() {
   if (!session) {
     const cookie_id = (await cookies()).get("vently-chat-id")?.value
     if (cookie_id) {
-      console.log('cookie_id', cookie_id);
       return cookie_id;
     }
     const new_id = uuidv4();

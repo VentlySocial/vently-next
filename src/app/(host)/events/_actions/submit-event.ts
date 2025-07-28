@@ -23,12 +23,9 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
     }
 
 
-    console.log(formData)
-
     const validatedFields = formSchema.safeParse(formData)
 
     if (!validatedFields.success) {
-        console.log(validatedFields.error)
         return {
             success: false,
             data: formData,

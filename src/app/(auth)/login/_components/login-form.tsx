@@ -65,17 +65,12 @@ export function LoginForm({
   }, [step, isNewOrg]);
 
   const redirectToDestination = useCallback(() => {
-    console.log("redirect to destination")
-    console.log("redirect path", redirectPath)
     if (redirectPath) {
-      console.log("redirecting to redirect path")
       setSendToUrl(redirectPath);
     } else {
       if (isForHost) {
-        console.log("redirecting to events")
         setSendToUrl('/events');
       } else {
-        console.log("redirecting to home")
         setSendToUrl('/');
       }
     }

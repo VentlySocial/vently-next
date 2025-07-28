@@ -39,11 +39,9 @@ export class AppleWalletService {
       // Get ticket tier name
       const ticketTierName = this.getTicketTierName(event, ticket.ticket_tier_id);
 
-console.log(event);
       // Generate the pass
       const pass = await generatePass(event.name, event.event_times.start_date, ticketTierName ?? "General Admission", event.location, ticket.id ?? "Unknown");
 
-console.log(pass);
       return pass;
 
     } catch (error) {

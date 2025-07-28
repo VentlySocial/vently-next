@@ -18,7 +18,6 @@ export default function OrgPhotos({
   setCoverId: (coverId?: string) => void;
   onUploadingChanged?: (isUploading: boolean) => void;
 }) {
-  console.log(photoId, coverId);
 
   const [profileImagePreview, setProfileImagePreview] = useState<string | undefined>(undefined)
   const [coverImagePreview, setCoverImagePreview] = useState<string | undefined>(undefined)

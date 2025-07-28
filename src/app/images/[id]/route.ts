@@ -12,9 +12,7 @@ export async function GET(
   }
 
   const imageUrl = await generateSignedDownloadUrl(id)
-
-  console.log(imageUrl)
-
+  
   const fetchRes = await fetch(imageUrl)
   if (!fetchRes.ok || !fetchRes.body)
     return new NextResponse('Image not found', { status: 404 })

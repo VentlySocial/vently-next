@@ -35,8 +35,6 @@ export default async function EditEventPage({
     notFound();
   }
 
-console.log(eventData)
-
   // Check if the user has permission to edit this event
   if (
     eventData.organization_id !== session?.currentHostOrganizationId
