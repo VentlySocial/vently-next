@@ -12,7 +12,7 @@ export enum TransactionStatus {
     AUTHORIZED = 'authorized',
 }
 
-export interface Transaction extends BaseDTO {
+export interface TransactionDTO extends BaseDTO {
     id?: string;
     organization_id: string;
     attendee_id: string;

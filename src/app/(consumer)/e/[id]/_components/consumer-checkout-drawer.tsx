@@ -99,7 +99,7 @@ export default function CheckoutSheet({
               className='rounded-xl pt-0 pb-0 border-none'
               style={{ backgroundColor: ev.primary_color }}>
               <CardContent className='p-4'>
-                <div className='w-full lg:w-22 flex-shrink-0 rounded-xl block md:hidden mb-6'>
+                <div className='w-full lg:w-22 flex-shrink-0 rounded-xl block md:hidden mb-6 overflow-y-auto'>
                   <VentlyImage
                     id={ev.flyer_image_id ?? ''}
                     alt='Event poster'

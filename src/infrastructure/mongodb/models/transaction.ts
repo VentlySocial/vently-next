@@ -1,6 +1,6 @@
 import { Schema, Types, Model, HydratedDocument, Document } from 'mongoose';
 import { createModel } from './index';
-import { Transaction, TransactionStatus } from '@/dal/dto/transactions.dto';
+import { TransactionDTO, TransactionStatus } from '@/dal/dto/transactions.dto';
 
 export interface TransactionDocument extends Document {
   _id: Types.ObjectId;
@@ -44,7 +44,7 @@ transactionSchema.index({ event_id: 1 });
 transactionSchema.index({ status: 1 });
 transactionSchema.index({ date_completed: 1 });
 
-export const TransactionDocumentToDTO = (transaction: TransactionDocument): Transaction => {
+export const TransactionDocumentToDTO = (transaction: TransactionDocument): TransactionDTO => {
   return {
     id: transaction._id.toString(),
     organization_id: transaction.organization_id.toString(),
@@ -63,7 +63,7 @@ export const TransactionDocumentToDTO = (transaction: TransactionDocument): Tran
   };
 };
 
-export const TransactionDTOToTransactionDocument = (transactionDTO: Transaction): HydratedDocument<TransactionDocument> => {
+export const TransactionDTOToTransactionDocument = (transactionDTO: TransactionDTO): HydratedDocument<TransactionDocument> => {
   const transaction = new TransactionModel({
     _id: transactionDTO.id ? new Types.ObjectId(transactionDTO.id) : new Types.ObjectId(),
     organization_id: new Types.ObjectId(transactionDTO.organization_id),

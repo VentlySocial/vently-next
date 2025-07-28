@@ -7,6 +7,8 @@ import { attendeeService, ticketsService, userService } from '@/dal/services';
 import { AttendeeDTO } from '@/dal/dto/attendee.dto';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
 import { UserDTO } from '@/dal/dto/user.dto';
+import { transactionService } from '@/dal/services/transaction-service';
+import { TransactionDTO } from '@/dal/dto/transactions.dto';
 export const dynamic = 'force-dynamic';
 
 export interface TicketTierTickets {
@@ -18,6 +20,11 @@ export interface TicketTierTickets {
 export interface AttendeeTickets {
   attendee: AttendeeDTO;
   tiers: TicketTierTickets[];
+  user: UserDTO;
+}
+
+export interface TransactionInfo {
+  transaction: TransactionDTO;
   user: UserDTO;
 }
 
@@ -69,12 +76,23 @@ export default async function ManageEventPage({
     }
   }
 
-  console.log(attendeeTickets);
+  const transactions = await transactionService.getTransactionsByEvent(id);
+  const transactionInfo: TransactionInfo[] = [];
+  for (const transaction of transactions) {
+    const attendee = await attendeeService.getAttendeeById(transaction.attendee_id);
+    if (attendee) {
+      const user = await userService.getUserById(attendee.user_id!);
+      if (user) {
+        transactionInfo.push({ transaction, user });
+        console.log(transactionInfo);
+      }
+    }
+  }
 
   if (!evt) {
     redirect('/events');
     return <div>Event not found</div>;
   } else {
-    return <ManageEvent evt={evt} attendeeData={attendeeTickets} />;
+    return <ManageEvent evt={evt} attendeeData={attendeeTickets} transactions={transactionInfo} />;
   }
 }

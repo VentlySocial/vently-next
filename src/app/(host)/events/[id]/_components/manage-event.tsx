@@ -19,13 +19,17 @@ import { useSearchParams } from 'next/navigation';
 import AttendeesTab from './attendees/attendees-tab';
 import { AttendeeTickets } from '../page';
 import { VentlyButton } from '@/components/vently-button';
+import { TransactionInfo } from '../page';
+import FinancialTab from './financial/financial-tab';
 
 export function ManageEvent({
   evt,
   attendeeData,
+  transactions,
 }: {
   evt: EventDTO;
   attendeeData: AttendeeTickets[];
+  transactions: TransactionInfo[];
 }) {
   const [isDraft, setIsDraft] = useState(evt.status === EventStatus.DRAFT);
   const searchParams = useSearchParams();
@@ -76,6 +80,9 @@ export function ManageEvent({
             <UnderlinedTabsTrigger value='attendees'>
               Attendees
             </UnderlinedTabsTrigger>
+            <UnderlinedTabsTrigger value='financial'>
+              Financial
+            </UnderlinedTabsTrigger>
           </UnderlinedTabsList>
 
           <div className='flex flex-row gap-2 items-center'>
@@ -106,16 +113,21 @@ export function ManageEvent({
           </div>
         </UnderlinedTabsContent>
         <UnderlinedTabsContent value='attendees'>
-          <div className='flex flex-col gap-[12px]'>
-            <AttendeesTab
-              initialAttendeeData={attData}
-              event_id={evt.id!}
-              qrScannerOpen={qrScannerOpen}
-              setQrScannerOpen={setQrScannerOpen}
-              onCheckedIn={onCheckedIn}
-            />
-          </div>
-        </UnderlinedTabsContent>
+            <div className='flex flex-col gap-[12px]'>
+              <AttendeesTab
+                initialAttendeeData={attData}
+                event_id={evt.id!}
+                qrScannerOpen={qrScannerOpen}
+                setQrScannerOpen={setQrScannerOpen}
+                onCheckedIn={onCheckedIn}
+              />
+            </div>
+          </UnderlinedTabsContent>
+          <UnderlinedTabsContent value='financial'>
+            <div className='flex flex-col gap-[12px]'>
+              <FinancialTab transactions={transactions} />
+            </div>
+          </UnderlinedTabsContent>
       </UnderlinedTabs>
       <PublishedDialog
         open={isPublishedOpen}
