@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { JsonViewer } from "./_components/json-viewer";
 import { useEffect, useState } from "react";
 import { UserDocument } from "@/infrastructure/mongodb/models/user";
-import { Transaction } from "@/dal/dto/transactions.dto";
+import { TransactionDTO } from "@/dal/dto/transactions.dto";
 import { EventDocument } from "@/infrastructure/mongodb/models/event";
 import { OrganizationDocument } from "@/infrastructure/mongodb/models/organization";
 import { AttendeeDocument } from "@/infrastructure/mongodb/models/attendee";
@@ -21,7 +21,7 @@ interface Data {
   users: UserDocument[];
   organizations: OrganizationDocument[];
   attendees: AttendeeDocument[];
-  transactions: Transaction[];
+  transactions: TransactionDTO[];
 }
 
   export default function DevDumpPage() {

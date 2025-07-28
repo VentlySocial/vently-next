@@ -2,10 +2,10 @@ import 'server-only'
 
 import { TransactionModel, TransactionDocument, TransactionDocumentToDTO, TransactionDTOToTransactionDocument } from '@/infrastructure/mongodb/models/transaction';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { Transaction, TransactionStatus } from '../dto/transactions.dto';
+import { TransactionDTO, TransactionStatus } from '../dto/transactions.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 
-export class TransactionService extends BaseService<Transaction, TransactionDocument, typeof TransactionDocumentToDTO, typeof TransactionDTOToTransactionDocument> {
+export class TransactionService extends BaseService<TransactionDTO, TransactionDocument, typeof TransactionDocumentToDTO, typeof TransactionDTOToTransactionDocument> {
 
     constructor() {
         super(TransactionModel, TransactionDocumentToDTO, TransactionDTOToTransactionDocument);
@@ -16,7 +16,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param transactionData - The transaction data to create
      * @returns The created transaction
      */
-    async createTransaction(transactionData: Transaction): Promise<Transaction> {
+    async createTransaction(transactionData: TransactionDTO): Promise<TransactionDTO> {
         try {
             const transaction = await this.create(transactionData);
             return transaction;
@@ -31,7 +31,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param transactionId - The ID of the transaction to find
      * @returns The transaction found or null
      */
-    async getTransactionById(transactionId: string): Promise<Transaction | null> {
+    async getTransactionById(transactionId: string): Promise<TransactionDTO | null> {
         try {
             const transaction = await this.findById(transactionId);
             return transaction;
@@ -46,7 +46,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param organizationId - The ID of the organization
      * @returns Array of transactions for the organization
      */
-    async getTransactionsByOrganization(organizationId: string): Promise<Transaction[]> {
+    async getTransactionsByOrganization(organizationId: string): Promise<TransactionDTO[]> {
         try {
             const transactions = await this.find({ organization_id: toMongooseId(organizationId) });
             return transactions;
@@ -61,7 +61,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param attendeeId - The ID of the attendee
      * @returns Array of transactions for the attendee
      */
-    async getTransactionsByAttendee(attendeeId: string): Promise<Transaction[]> {
+    async getTransactionsByAttendee(attendeeId: string): Promise<TransactionDTO[]> {
         try {
             const transactions = await this.find({ attendee_id: toMongooseId(attendeeId) });
             return transactions;
@@ -76,7 +76,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param eventId - The ID of the event
      * @returns Array of transactions for the event
      */
-    async getTransactionsByEvent(eventId: string): Promise<Transaction[]> {
+    async getTransactionsByEvent(eventId: string): Promise<TransactionDTO[]> {
         try {
             const transactions = await this.find({ event_id: toMongooseId(eventId) });
             return transactions;
@@ -91,7 +91,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param status - The transaction status to filter by
      * @returns Array of transactions with the specified status
      */
-    async getTransactionsByStatus(status: TransactionStatus): Promise<Transaction[]> {
+    async getTransactionsByStatus(status: TransactionStatus): Promise<TransactionDTO[]> {
         try {
             const transactions = await this.find({ status });
             return transactions;
@@ -111,10 +111,10 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
     async updateTransactionStatus(
         transactionId: string, 
         status: TransactionStatus, 
-        additionalData: Partial<Transaction> = {}
-    ): Promise<Transaction> {
+        additionalData: Partial<TransactionDTO> = {}
+    ): Promise<TransactionDTO> {
         try {
-            const updateData: Partial<Transaction> = { status, ...additionalData };
+            const updateData: Partial<TransactionDTO> = { status, ...additionalData };
             
             // Set appropriate dates based on status
             const now = new Date();
@@ -156,7 +156,7 @@ export class TransactionService extends BaseService<Transaction, TransactionDocu
      * @param refundAmount - The amount to refund (defaults to full amount)
      * @returns The updated transaction
      */
-    async processRefund(transactionId: string, refundAmount?: number): Promise<Transaction> {
+    async processRefund(transactionId: string, refundAmount?: number): Promise<TransactionDTO> {
         try {
             const transaction = await this.findById(transactionId);
             if (!transaction) {
