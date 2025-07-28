@@ -26,39 +26,31 @@ export default async function DashboardPage() {
   const events = await eventService.getOrganizationEvents(session.currentHostOrganizationId)
 
   const upcomingEvents = events.filter(event => event.event_times.start_date > new Date() && (event.status !== EventStatus.DELETED && event.status !== EventStatus.DRAFT))
-  const pastEvents = events.filter(event => event.event_times.start_date < new Date() && event.status !== EventStatus.DELETED)
+  const pastEvents = events.filter(event => event.event_times.start_date < new Date() && event.status !== EventStatus.DELETED && event.status !== EventStatus.DRAFT)
   const drafts = events.filter(event => event.status === EventStatus.DRAFT)
 
-  /*
-  const revenue = await eventService.totalRevenueForOrganization(session.currentOrganization?.organization_id ?? '')
-  const rsvps = await eventService.totalRsvpsForOrganization(session.currentOrganization?.organization_id ?? '')
+  //const revenue = await eventService.totalRevenueForOrganization(session.currentHostOrganizationId)
+  const rsvps = await eventService.totalRsvpsForOrganization(session.currentHostOrganizationId)
 
   const stats = [
     {
       title: 'Total Revenue',
-      value: new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(revenue),
-      change: '-'
+      value: 'No paid events',
+      change: ''
     },
     {
       title: 'Pending Payout',
-      value: new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(revenue),
-      change: '-'
+      value: 'No pending payments',
+      change: ''
     },
     {
       title: 'RSVPs',
       value: rsvps.toString(),
-      change: '-'
+      change: ''
     }
   ]
-*/
 
   return (
-   <DashboardContainer upcomingEvents={upcomingEvents} pastEvents={pastEvents} drafts={drafts} stats={[]} />
+   <DashboardContainer upcomingEvents={upcomingEvents} pastEvents={pastEvents} drafts={drafts} stats={stats} />
   );
 }
