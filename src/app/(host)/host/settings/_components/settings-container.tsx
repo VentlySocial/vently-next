@@ -20,7 +20,6 @@ export async function SettingsContainer({
   canDelete: boolean;
 }) {
   const users = await userService.getUsersByOrganization(organization.id!);
-  console.log(users);
 
   return (
     <div className='w-full max-w-[1232px] space-y-6'>

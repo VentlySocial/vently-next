@@ -35,7 +35,6 @@ export async function SendVerificationCode(phoneNumber: string): Promise<SendCod
 
 export async function VerifyCode(phoneNumber: string, code: string): Promise<VerifyCodeResponse> {
 
-    console.log("BYPASS AUTH: ", config.debug.bypassAuth)
     const response = config.debug.bypassAuth ? true : await verifyCode(normalizePhoneNumber(phoneNumber), code);
     if (response) {
 

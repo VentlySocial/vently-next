@@ -70,8 +70,6 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organ
         }
     }
 
-    console.log('sessionPayload', sessionPayload)
-
     await updateSessionWithPayload(sessionPayload)
 
     return sessionPayload

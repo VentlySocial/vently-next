@@ -84,7 +84,6 @@ export default async function ManageEventPage({
       const user = await userService.getUserById(attendee.user_id!);
       if (user) {
         transactionInfo.push({ transaction, user });
-        console.log(transactionInfo);
       }
     }
   }

@@ -54,7 +54,6 @@ export function convertFromUtc(date: Date | string, timezone: string): Date {
  */
 export function assumeZonedDateToUtc(date: Date): Date {
   const result = convertToUtc(date)
-  console.log("assumeZonedDateToUtc: " + date + " to " + result)
   return result
 }
 
@@ -63,6 +62,5 @@ export function assumeZonedDateToUtc(date: Date): Date {
  */
 export function utcDateToZoned(date: Date | string, timezone: string): Date {
   const result = convertFromUtc(date, timezone)
-  console.log("utcDateToZoned: " + date + " to " + result)
   return result
 }

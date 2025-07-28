@@ -38,9 +38,6 @@ const getStatusText = (status: TransactionStatus) => {
 
 export const FinancialRow = ({ transaction, onSelected }: { transaction: TransactionInfo, onSelected: (transaction: TransactionInfo) => void }) => {
 
-
-  console.log(transaction);
-
   return (
   
     <tr className="justify-between p-4 border-b bg-card border-border cursor-pointer" onClick={() => onSelected(transaction)}>

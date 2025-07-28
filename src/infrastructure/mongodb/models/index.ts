@@ -8,8 +8,7 @@ export async function initializeDatabase() {
     const db = await connectToDatabase();
     
     // Log connected collections for verification
-    const collections = Object.keys(mongoose.connection.collections);
-    console.log('Connected to MongoDB. Available collections:', collections);
+    //const collections = Object.keys(mongoose.connection.collections);
     
     return db;
 }

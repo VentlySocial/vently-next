@@ -49,7 +49,6 @@ export default function CheckoutSheet({
   const [error, setError] = useState('');
   const { session } = useSession();
   const [allowCheckout, setAllowCheckout] = useState(false);
-  console.log(session);
   const router = useRouter();
   let hasTemporarySession = false;
 

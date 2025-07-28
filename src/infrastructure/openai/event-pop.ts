@@ -31,8 +31,6 @@ export async function generateEventPop(uri: string): Promise<z.infer<typeof Even
         response_format: zodResponseFormat(EventDetails, "event_details"),
     });
 
-    console.log(response.choices[0].message.content);
-
     if (response.choices[0].message.content) {
         const parsed = EventDetails.parse(JSON.parse(response.choices[0].message.content));
         return parsed;

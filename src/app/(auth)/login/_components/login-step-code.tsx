@@ -39,7 +39,6 @@ export function LoginStepCode({
     setError(null);
     setLoading(true);
     const response = await VerifyCode(phoneNumber, value);
-    console.log(response);
     setLoading(false);
     if (!response.success) {
       setError('Failed to verify code');

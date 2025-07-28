@@ -11,12 +11,10 @@ class DatabaseClient {
     private constructor() {
         // Set up connection event handlers
         mongoose.connection.on('connected', () => {
-            console.log('MongoDB connected');
             this.isConnected = true;
         });
 
         mongoose.connection.on('disconnected', () => {
-            console.log('MongoDB disconnected');
             this.isConnected = false;
         });
 
@@ -96,7 +94,6 @@ class DatabaseClient {
             await mongoose.connection.close();
             this.isConnected = false;
             this.connectionPromise = null;
-            console.log('Disconnected from MongoDB');
         } catch (error) {
             console.error('Failed to disconnect from MongoDB:', error);
             throw error;
@@ -111,10 +108,8 @@ class DatabaseClient {
     }
 
     private async gracefulShutdown(): Promise<void> {
-        console.log('Received shutdown signal. Closing MongoDB connection...');
         try {
             await this.disconnect();
-            console.log('MongoDB connection closed successfully');
             process.exit(0);
         } catch (error) {
             console.error('Error during graceful shutdown:', error);

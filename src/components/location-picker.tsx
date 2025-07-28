@@ -61,7 +61,6 @@ const LocationPicker = ({
   }
 
   function updateFromPlace(place: google.maps.places.PlaceResult) {
-    console.log(place)
     if (!placesLib || !map || !place || !place.place_id) return;
 
     const svc = new placesLib.PlacesService(map);
@@ -73,7 +72,6 @@ const LocationPicker = ({
       (result, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && result) {
           const newLocation = getPhysicalLocationFromPlaceResult(result, place);
-          console.log(newLocation)
           if (newLocation) {
             setLocation(newLocation);
           }

@@ -9,7 +9,6 @@ export async function logout() {
   }
 
   export async function switchOrg(organizationId: string) : Promise<SessionPayload | null> {
-    console.log('switching org', organizationId)
     const session = await switchOrganization(organizationId)
     if (session) {
       return session

@@ -10,8 +10,6 @@ import { PaymentProvider, TicketTier, TicketTransactionStatus } from "@/dal/dto/
 export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     const session = await getSession()
 
-    console.log(items);
-
     if (!session) {
         return {
             success: false,

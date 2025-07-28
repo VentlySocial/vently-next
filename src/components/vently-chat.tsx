@@ -47,7 +47,6 @@ export function VentlyChat({ className, onExpandChanged }: VentlyChatProps) {
   const isMobile = useIsMobile();
 
   const updateExpanded = useCallback((isExpanded: boolean) => {
-    console.log("updateExpanded", isExpanded);
     setIsExpanded(isExpanded);
     onExpandChanged?.(isExpanded);
   }, [onExpandChanged]);
