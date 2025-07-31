@@ -18,9 +18,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { MoreHorizontal, Power, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Power, Trash2, DollarSign } from 'lucide-react';
 import { OrganizationStatus } from '@/dal/dto/organization.dto';
-import { toggleOrganizationStatus, deleteOrganization } from '../_actions/dev-organizations-actions';
+import { toggleOrganizationStatus, deleteOrganization, enableStripe } from '../_actions/dev-organizations-actions';
 interface OrganizationActionsProps {
   organizationId: string;
   status: OrganizationStatus;
@@ -80,6 +80,9 @@ export function OrganizationActions({ organizationId, status, name }: Organizati
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => enableStripe(organizationId)} disabled={isLoading}>
+           <DollarSign className="mr-2 h-4 w-4" /> Enable Stripe
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={handleToggleStatus} disabled={isLoading}>
             <Power className="mr-2 h-4 w-4" />
             {status === OrganizationStatus.ACTIVE ? 'Deactivate' : 'Activate'}

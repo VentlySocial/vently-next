@@ -90,7 +90,9 @@ export default async function DevOrganizationsPage() {
                     {org.date_created ? new Date(org.date_created).toLocaleDateString() : 'N/A'}
                   </TableCell>
                   <TableCell>
-                    {org.stripe_integration_settings ? (
+                    {org.allow_stripe === false ? (
+                      <Badge variant='outline'>STRIPE DISABLED</Badge>
+                    ) : org.stripe_integration_settings ? (
                       <Badge 
                         variant={
                           org.stripe_integration_settings.status === 'active' 

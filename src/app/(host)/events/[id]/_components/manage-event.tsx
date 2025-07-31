@@ -27,11 +27,13 @@ export function ManageEvent({
   attendeeData,
   transactions,
   canSellTickets,
+  ticketingEnabled,
 }: {
   evt: EventDTO;
   attendeeData: AttendeeTickets[];
   transactions: TransactionInfo[];
   canSellTickets: boolean;
+  ticketingEnabled: boolean;
 }) {
   const [isDraft, setIsDraft] = useState(evt.status === EventStatus.DRAFT);
   const searchParams = useSearchParams();
@@ -111,7 +113,7 @@ export function ManageEvent({
         </div>
         <UnderlinedTabsContent value='details'>
           <div className='flex flex-col gap-[12px]'>
-            <EventDetailsTab evt={evt} canSellTickets={canSellTickets} />
+            <EventDetailsTab evt={evt} canSellTickets={canSellTickets} ticketingEnabled={ticketingEnabled} />
           </div>
         </UnderlinedTabsContent>
         <UnderlinedTabsContent value='attendees'>

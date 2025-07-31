@@ -16,7 +16,7 @@ function formatCurrency(amount: number, currency: string) {
   });
 }
 
-export function TicketsTable({eventId, tickets, canSellTickets}: {eventId: string, tickets: TicketTier[], canSellTickets: boolean}) {
+export function TicketsTable({eventId, tickets, canSellTickets, ticketingEnabled}: {eventId: string, tickets: TicketTier[], canSellTickets: boolean, ticketingEnabled: boolean}) {
 
   const router = useRouter();
 
@@ -49,12 +49,13 @@ export function TicketsTable({eventId, tickets, canSellTickets}: {eventId: strin
             className='bg-neutral-900 border-neutral-700 text-neutral-200 hover:bg-neutral-800'>
             + Add
           </Button>
-        </TicketTierDrawer> : <VentlyButton
+        </TicketTierDrawer> : ticketingEnabled && (
+          <VentlyButton
             onClick={() => {
               router.push(`/host/finances`);
             }}>
             Sell Tickets
-          </VentlyButton>}
+          </VentlyButton>)}
       </div>
       <div className='flex flex-col gap-2'>
         {tickets.map((ticket) => (

@@ -62,3 +62,18 @@ export async function getOrganizationStats() {
     return { success: false, stats: null };
   }
 } 
+
+export async function enableStripe(organizationId: string) {
+  try {
+    const organization = await organizationService.getOrganizationById(organizationId);
+    if (!organization) {
+      throw new Error('Organization not found');
+    }
+
+    await organizationService.updateOrganization({ id: organizationId, allow_stripe: true });
+    revalidatePath('/dev/organizations');
+  } catch (error) {
+    console.error('Failed to enable stripe:', error);
+    return { success: false, message: 'Failed to enable stripe' };
+  }
+}

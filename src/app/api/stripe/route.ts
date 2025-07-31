@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
                 const account = evt.data.object;
                 if (account.details_submitted) {
                     await organizationService.updateOrganization({
-                        id: account.metadata?.organizationId,
+                        id: account.metadata?.organization_id,
                         stripe_integration_settings: {
                             stripe_account_id: account.id,
                             status: StripeIntegrationStatus.PENDING_APPROVAL
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
                     });
                 } else if (account.payouts_enabled) {
                     await organizationService.updateOrganization({
-                        id: account.metadata?.organizationId,
+                        id: account.metadata?.organization_id,
                         stripe_integration_settings: {
                             stripe_account_id: account.id,
                             status: StripeIntegrationStatus.ACTIVE
