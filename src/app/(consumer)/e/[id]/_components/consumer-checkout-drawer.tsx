@@ -51,7 +51,7 @@ export default function CheckoutSheet({
   const [isPaid, setIsPaid] = useState(false);
 
   useEffect(() => {
-    setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0));
+    setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0 && item.quantity > 0));
   }, [state.items]);
 
   const router = useRouter();
