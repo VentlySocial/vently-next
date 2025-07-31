@@ -1,7 +1,7 @@
 "use server";
 
 import { getSession } from '@/lib/session';
-import { getAccountSessionForOrganization, StripeAccountSessionUI } from '@/infrastructure/stripe/stripe-account-manager';
+import { getAccountSessionForOrganization, getPendingPayoutAmount, getTotalRevenue, StripeAccountSessionUI } from '@/infrastructure/stripe/stripe-account-manager';
 import { organizationHasSellerAccount } from '@/infrastructure/stripe/stripe-account-manager';
 import { config } from '@/configs/config';
 
@@ -48,6 +48,31 @@ export async function getPayoutsSession(organizationId: string) : Promise<Stripe
     console.error('Error getting payouts session:', error);
     return { success: false, error: 'Failed to create payouts session' };
   }
+}
+
+export async function getDisputesSession(organizationId: string) : Promise<StripeSession> {
+  const session = await getSession();
+  if (!session) {
+    throw new Error('User not authenticated');
+  }
+
+  if (!session.isVentlyAdmin && !session.hostOrganizations.some(o => o.organization_id === organizationId)) {
+    throw new Error('User does not have access to this organization');
+  }
+
+  try {
+    const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.DISPUTES);
+    return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
+  } catch (error) {
+    console.error('Error getting payouts session:', error);
+    return { success: false, error: 'Failed to create payouts session' };
+  }
+}
+
+export async function getStats(organizationId: string) {
+  const pendingPayoutAmount = await getPendingPayoutAmount(organizationId);
+  const totalRevenue = await getTotalRevenue(organizationId);
+  return { pendingPayoutAmount, totalRevenue };
 }
 
 export async function getPaymentsSession(organizationId: string) : Promise<StripeSession> {

@@ -66,7 +66,7 @@ export function FinancesSummary({ stats }: FinancesSummaryProps) {
         </CardHeader>
         <CardContent>
           <div className='text-2xl font-bold'>
-            {stats.onboardingStatus === StripeIntegrationStatus.UNKNOWN ? 'Onboarding' : stats.onboardingStatus}
+            {stats.onboardingStatus === StripeIntegrationStatus.UNKNOWN ? 'Onboarding' : stats.onboardingStatus.charAt(0).toUpperCase() + stats.onboardingStatus.slice(1)}
           </div>
         
         </CardContent>

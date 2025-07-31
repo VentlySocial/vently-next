@@ -95,7 +95,35 @@ export enum StripeAccountSessionUI {
     NOTIFICATION_BANNER = "notification_banner",
     PAYOUTS = "payouts",
     PAYMENTS = "payments",
+    DISPUTES = "disputes",
 }
+
+export async function getPendingPayoutAmount(organizationId: string) {
+    const account = await getStripeAccountForOrganization(organizationId);
+    if (!account) {
+        throw new Error("No stripe account found for organization");
+    }
+
+    const payouts = await stripe.payouts.list({
+        limit: 100,
+        status: "pending",
+    });
+
+    return payouts.data.reduce((acc, payout) => acc + payout.amount, 0) / 100;
+}
+
+export async function getTotalRevenue(organizationId: string) {
+    const account = await getStripeAccountForOrganization(organizationId);
+    if (!account) {
+        throw new Error("No stripe account found for organization");
+    }
+    
+    const transactions = await stripe.balanceTransactions.list({
+        limit: 100,
+    });
+
+    return transactions.data.reduce((acc, transaction) => acc + transaction.amount, 0) / 100;
+}   
 
 export async function getAccountSessionForOrganization(organizationId: string, ui: StripeAccountSessionUI) {
 
@@ -164,6 +192,19 @@ export async function getAccountSessionForOrganization(organizationId: string, u
                     }
                 }
                 break;
+                case "disputes":
+                    components = {
+                        disputes_list: {
+                            enabled: true,
+                            features: {
+                                refund_management: true,
+                                dispute_management: true,
+                                capture_payments: true,
+                                destination_on_behalf_of_charge_management: true,
+                            }
+                        }
+                    }
+                    break;
         }
 
         if (!components) {

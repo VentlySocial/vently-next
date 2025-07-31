@@ -15,6 +15,7 @@ import { AlertCircle, CreditCard, DollarSign, Settings } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getNotificationBannerSession } from '../_actions/finances-actions';
 import { StripeConnectContainer } from '../../../../../components/stripe-connect-container';
+import { DisputesTab } from './tabs/disputes-tab';
 
 interface FinancesContainerProps {
   isOnboarded: boolean;
@@ -72,6 +73,10 @@ export function FinancesContainer({
                     <CreditCard className='h-4 w-4 mr-2' />
                     Payments
                   </UnderlinedTabsTrigger>
+                  <UnderlinedTabsTrigger value='disputes'>
+                    <AlertCircle className='h-4 w-4 mr-2' />
+                    Disputes
+                  </UnderlinedTabsTrigger>
                 </>
               )}
             </UnderlinedTabsList>
@@ -96,6 +101,13 @@ export function FinancesContainer({
                   <Suspense
                     fallback={<div className='p-6'>Loading payments...</div>}>
                     <PaymentsTab publishableKey={publishableKey} />
+                  </Suspense>
+                </UnderlinedTabsContent>
+
+                <UnderlinedTabsContent value='disputes'>
+                  <Suspense
+                    fallback={<div className='p-6'>Loading disputes...</div>}>
+                    <DisputesTab publishableKey={publishableKey} />
                   </Suspense>
                 </UnderlinedTabsContent>
               </>
