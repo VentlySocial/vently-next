@@ -12,6 +12,12 @@ export enum TransactionStatus {
     AUTHORIZED = 'authorized',
 }
 
+export interface TransactionDetailsDTO extends BaseDTO {
+    id?: string;
+    ticket_tier_id: string;
+    quantity: number;
+}
+
 export interface TransactionDTO extends BaseDTO {
     id?: string;
     organization_id: string;
@@ -27,4 +33,5 @@ export interface TransactionDTO extends BaseDTO {
     date_completed?: Date;
     date_refunded?: Date;
     date_voided?: Date;
+    details?: TransactionDetailsDTO[];
 }

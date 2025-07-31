@@ -8,6 +8,18 @@ interface JwtSecretValue {
   SecretKey: string;
 }
 
+interface StripeConfig {
+  apiKey: string;
+  publishableKey: string;
+  webhookSecret: string;
+}
+
+interface StripeSecretValue {
+  ApiKey: string;
+  PublishableKey: string;
+  WebhookSecret: string;
+}
+
 interface TwilioConfig {
   accountSid: string;
   authToken: string;
@@ -65,7 +77,8 @@ export interface Config {
   },
   openai: {
     key: string;
-  }
+  },
+  stripe: StripeConfig;
 }
 
 const twilioConfig: TwilioConfig = {
@@ -109,7 +122,19 @@ if (jwtSecretValue) {
   jwtConfig.secret = secretValue.SecretKey
 }
 
+const stripeConfig: StripeConfig = {
+  apiKey: process.env.STRIPE_API_KEY || '',
+  publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
+  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+}
 
+const stripeSecretValue = process.env.STRIPE_SECRET_VALUE
+if (stripeSecretValue) {
+  const secretValue = JSON.parse(stripeSecretValue) as StripeSecretValue
+  stripeConfig.apiKey = secretValue.ApiKey
+  stripeConfig.publishableKey = secretValue.PublishableKey
+  stripeConfig.webhookSecret = secretValue.WebhookSecret
+}
 
 
 // Load environment variables
@@ -143,7 +168,8 @@ const config: Config = {
   },
   openai: {
     key: process.env.OPENAI_KEY || '',
-  }
+  },
+  stripe: stripeConfig,
 };
 
 export { config };

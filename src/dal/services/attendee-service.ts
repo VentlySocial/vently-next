@@ -143,16 +143,8 @@ export class AttendeeService extends BaseService<
      * @returns The created or updated attendee DTO
      * @throws ServiceError if the operation fails
      */
-    async getAttendeeForOrganization(params: {
-        userId: string;
-        organizationId: string;
-    }): Promise<{ attendee: AttendeeDTO, isNewAttendee: boolean }> {
+    async getAttendeeForOrganization(userId: string, organizationId: string): Promise<{ attendee: AttendeeDTO | null, isNewAttendee: boolean}> {
         try {
-            const {
-                userId,
-                organizationId
-            } = params;
-
             let isNewAttendee = false;
 
             // Check if attendee exists

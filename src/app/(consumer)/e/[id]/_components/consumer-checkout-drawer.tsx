@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { useEffect, useState } from 'react';
-import { EventDTO, TicketTier } from '@/dal/dto/event.dto';
+import { EventDTO } from '@/dal/dto/event.dto';
 import { useSession } from '@/components/session-provider';
 import { PrimaryColorButton } from '@/components/primary-color-button';
 import { VentlyImage } from '@/components/vently-image';
@@ -21,11 +21,8 @@ import { LoginStepPhone } from '@/app/(auth)/login/_components/login-step-phone'
 import { LoginStepCode } from '@/app/(auth)/login/_components/login-step-code';
 import { LoginStepUserInfo } from '@/app/(auth)/login/_components/login-step-user-info';
 import { GatherAttendeeDetails } from './gather-atttendee-details';
-
-export interface TicketCheckoutItem {
-  ticket_tier: TicketTier;
-  quantity: number;
-}
+import { StripePaymentForm } from './stripe-payment-form';
+import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 
 export interface TicketCheckoutState {
   items: TicketCheckoutItem[];
@@ -36,12 +33,14 @@ export default function CheckoutSheet({
   state,
   open,
   onOpenChange,
+  publishableKey,
 }: {
   ev: EventDTO;
   state: TicketCheckoutState;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+  publishableKey: string;
+  }) {
   const [isPending, setIsPending] = useState(false);
   const [phone, setPhone] = useState('');
   const [temporarySession, setTemporarySession] = useState<string | null>();
@@ -49,6 +48,13 @@ export default function CheckoutSheet({
   const [error, setError] = useState('');
   const { session } = useSession();
   const [allowCheckout, setAllowCheckout] = useState(false);
+
+  const [isPaid, setIsPaid] = useState(false);
+
+  useEffect(() => {
+    setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0));
+  }, [state.items]);
+
   const router = useRouter();
   let hasTemporarySession = false;
 
@@ -180,13 +186,18 @@ export default function CheckoutSheet({
               {phoneVerificationStep === 2 && (
                 <div className='text-red-500 text-center'>{error}</div>
               )}
-              {!temporarySession && phoneVerificationStep === 3 && (
+              {!temporarySession && phoneVerificationStep === 3 && !isPaid && (
                 <div className='text-white text-center'>
                   <p className='text-sm text-white text-center'>
                     Thank you for verifying your phone number.
                   </p>
-                </div>
-              )}
+                </div>)
+              }
+              {!temporarySession && phoneVerificationStep === 3 && isPaid && (
+                
+              <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey}  />
+              )
+              }
               {(temporarySession || phoneVerificationStep === 4) && (
                 <div className='flex flex-col gap-10'>
                   <div className='text-white text-center'>
@@ -220,18 +231,22 @@ export default function CheckoutSheet({
                   }}
                 />
               )}
-              {session && phoneVerificationStep === 0 && (
+              {session && phoneVerificationStep === 0 && !isPaid && (
                 <div className='text-white text-center'>
                   <p className='text-sm text-muted-foreground text-center'>
                     Press &quot;Get Tickets&quot; below to checkout.
                   </p>
                 </div>
               )}
+
+              {session && phoneVerificationStep === 0 && isPaid && (
+                <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey} />
+              )}
             </div>
           </div>
         </div>
 
-        {phoneVerificationStep !== 5 && (
+        {phoneVerificationStep !== 5 && !isPaid &&(
           <SheetFooter className='p-0'>
             <PrimaryColorButton
               disabled={(!session && !allowCheckout) || isPending}

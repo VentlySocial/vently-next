@@ -3,12 +3,13 @@ import { Metadata } from 'next';
 import { eventService } from '@/dal/services/event-service';
 import { redirect } from 'next/navigation';
 import { ManageEvent } from './_components/manage-event';
-import { attendeeService, ticketsService, userService } from '@/dal/services';
+import { attendeeService, organizationService, ticketsService, userService } from '@/dal/services';
 import { AttendeeDTO } from '@/dal/dto/attendee.dto';
 import { TicketDTO } from '@/dal/dto/tickets.dto';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { transactionService } from '@/dal/services/transaction-service';
 import { TransactionDTO } from '@/dal/dto/transactions.dto';
+import { StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 export const dynamic = 'force-dynamic';
 
 export interface TicketTierTickets {
@@ -88,10 +89,17 @@ export default async function ManageEventPage({
     }
   }
 
+  const organization = await organizationService.getOrganizationById(evt!.organization_id!);
+
+  if (!organization) {
+    redirect('/events');
+    return <div>Organization not found</div>;
+  }
+
   if (!evt) {
     redirect('/events');
     return <div>Event not found</div>;
   } else {
-    return <ManageEvent evt={evt} attendeeData={attendeeTickets} transactions={transactionInfo} />;
+    return <ManageEvent evt={evt} attendeeData={attendeeTickets} transactions={transactionInfo} canSellTickets={organization.stripe_integration_settings?.status === StripeIntegrationStatus.ACTIVE} />;
   }
 }

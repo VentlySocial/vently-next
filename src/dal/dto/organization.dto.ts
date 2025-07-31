@@ -18,6 +18,7 @@ export enum OrganizationStatus {
 export enum StripeIntegrationStatus {
     UNKNOWN = 'unknown',
     ONBOARDING = 'onboarding',
+    PENDING_APPROVAL = 'pending_approval',
     ACTIVE = 'active',
     INACTIVE = 'inactive',
 }

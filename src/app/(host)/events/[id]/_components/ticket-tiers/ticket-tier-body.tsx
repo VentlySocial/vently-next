@@ -1,14 +1,8 @@
 "use client";
 
+import { CurrencyInput } from "@/components/currency-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { TicketTier } from "@/dal/dto/event.dto";
@@ -65,16 +59,6 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
   return (
     <div className="px-6 py-4 space-y-6">
       <div className="space-y-4">
-        <Select>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Ticket Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="standard">Standard</SelectItem>
-            <SelectItem value="vip">VIP</SelectItem>
-            <SelectItem value="early-bird">Early Bird</SelectItem>
-          </SelectContent>
-        </Select>
         <Input 
             placeholder="Name" 
             value={localTicketTier.name}
@@ -95,7 +79,6 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           <Switch
             id="quantity-switch"
             checked={hasQuantity}
-            disabled={true}
             onCheckedChange={setHasQuantity}
           />
         </div>
@@ -114,15 +97,14 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           </Label>
           <Switch
             id="paid-ticket-switch"
-            checked={isPaid} disabled={true}
+            checked={isPaid}
             onCheckedChange={setIsPaid}
           />
         </div>
-        {isPaid && <Input 
+        {isPaid && <CurrencyInput 
             placeholder="Ticket Price"
-            type="number"
-            value={localTicketTier.price || ''}
-            onChange={(e) => handleFieldChange('price', e.target.value ? parseFloat(e.target.value) : null)}
+            value={localTicketTier.price || null}
+            onChange={(e) => handleFieldChange('price', e)}
         />}
       </div>
 
@@ -134,7 +116,7 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
           <Switch
             id="sales-window-switch"
             checked={hasSalesWindow}
-            disabled={true}
+            disabled
             onCheckedChange={setHasSalesWindow}
           />
         </div>

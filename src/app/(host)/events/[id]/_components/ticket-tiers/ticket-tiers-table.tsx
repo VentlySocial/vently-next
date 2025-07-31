@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import TicketTierDrawer from './ticket-tier-drawer';
 import { TicketTier } from '@/dal/dto/event.dto';
+import { VentlyButton } from '@/components/vently-button';
+import { useRouter } from 'next/navigation';
 
 function formatCurrency(amount: number, currency: string) {
   return amount.toLocaleString('en-US', {
@@ -14,7 +16,10 @@ function formatCurrency(amount: number, currency: string) {
   });
 }
 
-export function TicketsTable({eventId, tickets}: {eventId: string, tickets: TicketTier[]}) {
+export function TicketsTable({eventId, tickets, canSellTickets}: {eventId: string, tickets: TicketTier[], canSellTickets: boolean}) {
+
+  const router = useRouter();
+
   const newTicketTier: TicketTier = {
     id: '',
     name: '',
@@ -37,14 +42,19 @@ export function TicketsTable({eventId, tickets}: {eventId: string, tickets: Tick
           Create different ticket types and coupons to offer flexible options
           for your attendees
         </span>
-        <TicketTierDrawer eventId={eventId} isNew={true} ticketTier={newTicketTier}>
+       { canSellTickets ? <TicketTierDrawer eventId={eventId} isNew={true} ticketTier={newTicketTier}>
           <Button
             variant='outline'
             size='sm'
-            className='bg-neutral-900 border-neutral-700 text-neutral-200 hover:bg-neutral-800 hidden'>
+            className='bg-neutral-900 border-neutral-700 text-neutral-200 hover:bg-neutral-800'>
             + Add
           </Button>
-        </TicketTierDrawer>
+        </TicketTierDrawer> : <VentlyButton
+            onClick={() => {
+              router.push(`/host/finances`);
+            }}>
+            Sell Tickets
+          </VentlyButton>}
       </div>
       <div className='flex flex-col gap-2'>
         {tickets.map((ticket) => (
@@ -59,9 +69,12 @@ export function TicketsTable({eventId, tickets}: {eventId: string, tickets: Tick
             </span>
           </div>
           <div className='flex items-center gap-4'>
-            <span className='text-xs text-neutral-400 font-mono'>
+            { ticket.capacity && ticket.capacity > 0 ? <span className='text-xs text-neutral-400 font-mono'>
               {ticket.sold}/{ticket.capacity}
-            </span>
+            </span> : <span className='text-xs text-neutral-400 font-mono'>
+            {ticket.sold}/Unlimited
+            </span>}
+            
             <Button
               variant='ghost'
               size='icon'

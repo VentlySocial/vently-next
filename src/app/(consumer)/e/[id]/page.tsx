@@ -4,6 +4,7 @@ import NotFound from '@/app/_not-found/page';
 import { eventService, organizationService } from '@/dal/services';
 import { ConsumerEventPageContainer } from './_components/consumer-event-page-container';
 import { Metadata } from "next";
+import { config } from '@/configs/config';
 
 interface EventPageProps {
   params: Promise<{
@@ -37,5 +38,5 @@ export default async function EventPage({ params }: EventPageProps) {
 
   const organization = await organizationService.getOrganizationById(event.organization_id);
 
-  return <ConsumerEventPageContainer event={event} organization={organization ?? undefined} />;
+  return <ConsumerEventPageContainer event={event} organization={organization ?? undefined} publishableKey={config.stripe.publishableKey} />;
 }
