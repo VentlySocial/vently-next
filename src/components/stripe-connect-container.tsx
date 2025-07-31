@@ -55,7 +55,7 @@ export function StripeConnectContainer({
             badgeDangerColorBorder: '#61092D',
             badgeDangerColorText: '#F46B7D',
             offsetBackgroundColor: '#1B1E25',
-            formBackgroundColor: '##00000',
+            formBackgroundColor: '#0a0a0a',
             overlayBackdropColor: 'rgba(0,0,0,0.5)',
           },
         },

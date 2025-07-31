@@ -158,7 +158,7 @@ const ticketTierSchema = new Schema<TicketTierDocument>({
 
 const eventSchema = new Schema<EventDocument, EventModelType>({
   organization_id: { type: Schema.Types.ObjectId, required: true, ref: 'Organization' },
-  name: { type: String, required: true, minlength: 1, maxlength: 50, trim: true },
+  name: { type: String, required: true, minlength: 1, maxlength: 100, trim: true },
   flyer_image_id: { type: String, required: false, default: null, trim: true },
   description: { type: String, required: true, minlength: 1, maxlength: 5000, default: '', trim: true },
   music_genres: { type: [String], enum: Object.values(MusicGenres), required: false, default: [] },

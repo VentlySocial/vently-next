@@ -18,11 +18,11 @@ const normalizePhoneNumber = (phoneNumber: string): string => {
     return normalizedNumber;
 }
 
-export const sendVerificationCode = async (phoneNumber: string): Promise<boolean> => {
+export const sendVerificationCode = async (phoneNumber: string, byCalling: boolean): Promise<boolean> => {
     try {
         await verifyService.verifications.create({
             to: normalizePhoneNumber(phoneNumber),
-            channel: 'sms'
+            channel: byCalling ? 'call' : 'sms'
         });
         return true;
     } catch (error) {

@@ -10,6 +10,7 @@ export function FormInput<T extends FieldValues>(props: UseControllerProps<T> & 
   className?: string;
   includeLabel?: boolean;
   placeholder?: string;
+  maxLength?: number;
 }) {
   const { field, fieldState } = useController(props)
   const { control } = useFormContext()
@@ -35,6 +36,7 @@ export function FormInput<T extends FieldValues>(props: UseControllerProps<T> & 
         )}
         aria-invalid={fieldState.error ? 'true' : 'false'}
         placeholder={props.placeholder}
+        maxLength={props.maxLength}
       />
     </FormField>
   )
