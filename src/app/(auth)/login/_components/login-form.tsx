@@ -147,7 +147,7 @@ export function LoginForm({
             {/* Sign-in button */}
             <div className='mt-8 flex justify-center'>
               <Link href='/' className='text-sm text-muted-foreground'>
-                Cancel
+                <p className='text-sm text-muted-foreground text-underline border-b-1 border-muted-foreground hover:border-blue-200 hover:text-blue-200'>Cancel login</p>
               </Link>
             </div>
           </div>

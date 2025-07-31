@@ -60,9 +60,20 @@ export function LoginStepPhone({
           onChange={setPhoneNumber}
         />
       </div>
-      <p className='text-sm text-muted-foreground text-center'>
-        Vently will send you a one-time SMS to your mobile phone to verify your
-        phone number. 1 msg/attempt. Msg and data rates may apply. Full
+      {error && <p className='text-red-500 text-center'>{error}</p>}
+      <VentlyButton
+        type='button'
+        className='w-[75%] mt-4 mx-auto'
+        onClick={() => handleContinue(false)}
+        disabled={loading}>
+        Send Code
+      </VentlyButton>
+      <p className='text-xs text-muted-foreground text-center'>
+        Vently will send a verification code to your phone using a one-time SMS.
+        Msg and data rates may apply. 1 msg/attempt.
+      </p>
+      <p className='text-xs text-muted-foreground text-center'>
+        Please review our{' '}
         <Link
           target='_blank'
           className='text-blue-500 underline'
@@ -78,7 +89,7 @@ export function LoginStepPhone({
         </Link>
         .
       </p>
-      <p className='text-sm text-muted-foreground text-center'>
+      <p className='text-xs text-muted-foreground text-center'>
         You can also receive a verification code via{' '}
         <a
           onClick={sendUsingPhoneCall}
@@ -88,14 +99,8 @@ export function LoginStepPhone({
         </a>
         .
       </p>
-      {error && <p className='text-red-500'>{error}</p>}
-      <VentlyButton
-        type='button'
-        className='w-[75%] mt-4 mx-auto'
-        onClick={() => handleContinue(false)}
-        disabled={loading}>
-        Send Code
-      </VentlyButton>
+
+
     </div>
   );
 }
