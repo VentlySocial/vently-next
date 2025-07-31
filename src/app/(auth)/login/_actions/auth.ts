@@ -14,7 +14,7 @@ import { OrganizationRole, UserStatus } from "@/dal/dto/user.dto";
 import { resyncSession } from "@/lib/session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
 
-export async function SendVerificationCode(phoneNumber: string): Promise<SendCodeResponse> {
+export async function SendVerificationCode(phoneNumber: string, byCalling: boolean): Promise<SendCodeResponse> {
 
     if (!phoneNumber) {
         return { success: false };
@@ -25,7 +25,7 @@ export async function SendVerificationCode(phoneNumber: string): Promise<SendCod
         return { success: true };
     }
 
-    const response = await sendVerificationCode(phoneNumber as string);
+    const response = await sendVerificationCode(phoneNumber as string, byCalling);
     if (response) {
         return { success: true };
     } else {

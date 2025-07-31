@@ -24,7 +24,7 @@ export const formSchema = z.object({
     id: z.string().optional(),
     eventName: z.string()
         .min(1, { message: "Event name is required" })
-        .max(50, { message: "Event name must be less than 50 characters" })
+        .max(100, { message: "Event name must be less than 100 characters" })
         .transform(sanitizeText),
     eventDate: z.date().optional().refine(
         (date) => !date || date.getTime() > new Date().getTime(),

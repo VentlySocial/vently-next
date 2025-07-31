@@ -32,6 +32,7 @@ export function EventFormContent({
       {/* Event Name */}
       <FormInput
         name='eventName'
+        maxLength={100}
         className='h-10 border-0 bg-transparent px-0 text-4xl font-semibold placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 lg:h-14 lg:text-4xl lg:font-normal pt-2'
         placeholder='Event Name'
       />

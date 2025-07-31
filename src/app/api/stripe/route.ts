@@ -73,7 +73,8 @@ export async function POST(req: NextRequest) {
                             status: StripeIntegrationStatus.PENDING_APPROVAL
                         }
                     });
-                } else if (account.payouts_enabled) {
+                }
+                if (account.charges_enabled) {
                     await organizationService.updateOrganization({
                         id: account.metadata?.organization_id,
                         stripe_integration_settings: {
