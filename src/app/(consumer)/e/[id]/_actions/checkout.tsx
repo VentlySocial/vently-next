@@ -23,16 +23,16 @@ import {
   createStripeCheckoutSession,
 } from '@/infrastructure/stripe/stripe-account-manager';
 
-export async function getCheckoutSession(eventId: string, items: TicketCheckoutItem[]): Promise<string> {
+export async function getCheckoutSession(eventId: string, items: TicketCheckoutItem[]): Promise<{success: boolean, clientId: string, isNewAttendee: boolean}> {
   const event = await eventService.getEventById(eventId);
-  if (!event) {
-    return "";
+    if (!event) {
+      return {success: false, clientId: "", isNewAttendee: false};
   }
 
   const session = await getSession();
 
   if (!session) {
-    return "";
+    return {success: false, clientId: "", isNewAttendee: false};
   }
 
   const attendee = await attendeeService.getAttendeeForOrganization(
@@ -40,21 +40,21 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     event.organization_id
   );
   if (!attendee) {
-    return "";
+    return {success: false, clientId: "", isNewAttendee: false};
   }
 
   const organization = await organizationService.getOrganizationById(
     event.organization_id
   );
   if (!organization) {
-    return "";
+    return {success: false, clientId: "", isNewAttendee: false};
   }
 
   if (
     organization.stripe_integration_settings?.status !==
     StripeIntegrationStatus.ACTIVE
   ) {
-    return "";
+    return {success: false, clientId: "", isNewAttendee: false};
   }
 
   const transaction = await transactionService.createTransaction({
@@ -83,7 +83,7 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     items.filter(item => item.quantity > 0)
   )
 
-  return clientId ?? "";
+  return {success: true, clientId: clientId ?? "", isNewAttendee: attendee.isNewAttendee};
 }
 
 export async function saveEmail(email: string) {
