@@ -4,6 +4,7 @@ import DashboardContainer from './_components/dashboard-container';
 import { redirect } from 'next/navigation';
 import { eventService } from '@/dal/services';
 import { EventStatus } from '@/dal/dto/event.dto';
+import { getStats } from "./_actions/fin";
 
 export const dynamic = 'force-dynamic';
 
@@ -32,15 +33,17 @@ export default async function DashboardPage() {
   //const revenue = await eventService.totalRevenueForOrganization(session.currentHostOrganizationId)
   const rsvps = await eventService.totalRsvpsForOrganization(session.currentHostOrganizationId)
 
+  const finStats = await getStats(session.currentHostOrganizationId);
+
   const stats = [
     {
       title: 'Total Revenue',
-      value: 'No paid events',
+      value: finStats.totalRevenue === -1 ? 'No data' : `$${(finStats.totalRevenue).toFixed(2)}`,
       change: ''
     },
     {
       title: 'Pending Payout',
-      value: 'No pending payments',
+      value: finStats.pendingPayoutAmount === -1 ? 'No data' : `$${(finStats.pendingPayoutAmount).toFixed(2)}`,
       change: ''
     },
     {
