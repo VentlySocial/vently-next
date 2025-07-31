@@ -48,7 +48,6 @@ export default function CheckoutSheet({
   const [error, setError] = useState('');
   const { session } = useSession();
   const [allowCheckout, setAllowCheckout] = useState(false);
-
   const [isPaid, setIsPaid] = useState(false);
 
   useEffect(() => {
@@ -57,6 +56,14 @@ export default function CheckoutSheet({
 
   const router = useRouter();
   let hasTemporarySession = false;
+
+const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
+  if (isNewAttendee) {
+    setPhoneVerificationStep(5);
+  } else {
+    router.push(`/tickets?eventId=${ev.id}`);
+  }
+}
 
   const onCheckout = async () => {
     setIsPending(true);
@@ -195,7 +202,7 @@ export default function CheckoutSheet({
               }
               {!temporarySession && phoneVerificationStep === 3 && isPaid && (
                 
-              <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey}  />
+              <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey} onSuccess={onPaidCheckoutSuccess} />
               )
               }
               {(temporarySession || phoneVerificationStep === 4) && (
@@ -240,7 +247,7 @@ export default function CheckoutSheet({
               )}
 
               {session && phoneVerificationStep === 0 && isPaid && (
-                <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey} />
+                <StripePaymentForm eventId={ev.id!} items={state.items} publishableKey={publishableKey} onSuccess={onPaidCheckoutSuccess} />
               )}
             </div>
           </div>

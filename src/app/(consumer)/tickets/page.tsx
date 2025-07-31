@@ -105,7 +105,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
         </h1>
         {tickets.length === 0 ? (
           <div className='text-center text-muted-foreground'>
-            You have no tickets yet.
+            You have no tickets yet. If you just purchased tickets, we may still be processing your payment. Please check back in a few minutes.
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">

@@ -16,9 +16,10 @@ interface StripeCheckoutComponentProps {
   eventId: string;
   publishableKey: string;
   items: TicketCheckoutItem[];
+  onSuccess: (isNewAttemdee: boolean) => void;
 }
 
-export function InnerPaymentForm() {
+export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
   const { user } = useSession();
   const [showEmail, setShowEmail] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
@@ -34,18 +35,18 @@ export function InnerPaymentForm() {
     }
   }, [user]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = async () => {
     if (showEmail && email && email.length > 0) {
       await saveEmail(email);
     }
-
+    console.log(email);
+    await checkout.updateEmail(email ?? '');
     const result = await checkout.confirm({
       email: email ?? undefined,
     });
-
+console.log(result);
     if (result && result.type === 'success') {
-      
+      onSuccess();
     }
   };
 
@@ -89,7 +90,7 @@ export function InnerPaymentForm() {
       <SheetFooter className='p-0'>
         <VentlyButton
           className='w-full h-11'
-          onClick={async () => await checkout.confirm()}>
+          onClick={handleSubmit}>
           Checkout
         </VentlyButton>
       </SheetFooter>
@@ -101,12 +102,25 @@ export function StripePaymentForm({
   eventId,
   publishableKey,
   items,
+  onSuccess,
 }: StripeCheckoutComponentProps) {
+
+const [isNewAttendee, setIsNewAttendee] = useState(false);
+
+const loadClientId = async () => {
+  const result = await getCheckoutSession(eventId, items);
+  if (result.success) {
+    setIsNewAttendee(result.isNewAttendee);
+    return result.clientId ?? ""
+  }
+  return ""
+}
+
   return (
     <StripeCheckoutContainer
-      sessionLoader={async () => await getCheckoutSession(eventId, items)}
+      sessionLoader={loadClientId}
       publishableKey={publishableKey}>
-      <InnerPaymentForm />
+      <InnerPaymentForm onSuccess={() => onSuccess(isNewAttendee)} />
     </StripeCheckoutContainer>
   );
 }
