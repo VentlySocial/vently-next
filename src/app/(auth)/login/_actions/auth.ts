@@ -13,6 +13,9 @@ import { OrganizationStatus } from "@/dal/dto/organization.dto";
 import { OrganizationRole, UserStatus } from "@/dal/dto/user.dto";
 import { resyncSession } from "@/lib/session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
+import { attendeeService } from "@/dal/services";
+import { organizationService } from "@/dal/services";
+import { AttendeeStatus } from "@/dal/dto/attendee.dto";
 
 export async function SendVerificationCode(phoneNumber: string, byCalling: boolean): Promise<SendCodeResponse> {
 
@@ -84,6 +87,18 @@ export async function UpdateUser(firstName: string, lastName: string, instagram:
             const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
             if (payload) {
                 await updateSessionWithPayload(payload)
+
+                const vently = await organizationService.getVentlyOrganization()
+
+                await attendeeService.createAttendee({
+                    user_id: user.id!,
+                    organization_id: vently!.id!,
+                    sms_opt_in: true,
+                    email_opt_in: true,
+                    push_opt_in: true,
+                    status: AttendeeStatus.ACTIVE,
+                })
+
                 return { success: true, isHost: payload.currentHostOrganizationId !== undefined };
             }
         }

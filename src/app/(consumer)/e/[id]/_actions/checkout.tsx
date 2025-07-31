@@ -8,6 +8,7 @@ import {
   transactionService,
   attendeeService,
   organizationService,
+  userService,
 } from '@/dal/services';
 import { TransactionStatus } from '@/dal/dto/transactions.dto';
 import { TicketSalePart } from '@/dal/services/tickets-service';
@@ -79,10 +80,37 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     session.userId,
     event.id!,
     transaction.id!,
-    items
+    items.filter(item => item.quantity > 0)
   )
 
   return clientId ?? "";
+}
+
+export async function saveEmail(email: string) {
+  const session = await getSession();
+
+  if (!session) {
+    return {
+      success: false,
+      message: 'Unauthorized',
+    };
+  }
+
+
+  const user = await userService.getUserById(session.userId);
+
+  if (!user) {
+    return {
+      success: false,
+      message: 'User not found',
+    };
+  }
+  await userService.updateUser(user.id!, { email: email })
+
+  return {
+    success: true,
+    message: 'Email saved successfully',
+  };
 }
 
 export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
@@ -113,6 +141,7 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
       message: 'Attendee not found',
     };
   }
+
 
   const transaction = await transactionService.createTransaction({
     organization_id: event.organization_id,
