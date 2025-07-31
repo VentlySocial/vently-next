@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
 
         switch (evt.type) {
             case 'checkout.session.async_payment_succeeded':
+            case 'checkout.session.completed':
                 const checkout = evt.data.object;
                 const transactionId = checkout.metadata?.transaction_id;
                 const eventId = checkout.metadata?.event_id;
