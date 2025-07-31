@@ -124,7 +124,7 @@ export default function CheckoutSheet({
                       {ev.name}
                     </p>
                     <div className='flex flex-wrap gap-x-2'>
-                      {state.items.map((item) => (
+                      {state.items.filter(item => item.quantity > 0).map((item) => (
                         <div
                           className='text-xs text-gray-100 border-1 border-gray-300 rounded-md p-1'
                           key={item.ticket_tier.id}>

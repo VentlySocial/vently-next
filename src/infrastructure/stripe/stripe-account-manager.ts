@@ -209,19 +209,20 @@ export async function createStripeCheckoutSession(userId: string, eventId: strin
             product_data: {
                 name: item.ticket_tier.name,
             },
-            unit_amount: item.ticket_tier.price ?? 0,
+            unit_amount: ((item.ticket_tier.price ?? 0) * 100)
         },
         quantity: item.quantity,
     }));
 
-    const totalPrice = items.reduce((acc, item) => acc + (item.ticket_tier.price ?? 0) * item.quantity, 0);
+    const totalPrice = lineItems.reduce((acc, item) => acc + item.price_data.unit_amount * item.quantity, 0);
+
     const applicationFee = totalPrice * 0.08 + 1;
 
     const session = await stripe.checkout.sessions.create({
-        success_url: 'https://www.vently.com/tickets?eventId=' + eventId,
+        return_url: 'https://www.vently.com/tickets?eventId=' + eventId,
         line_items: lineItems,
         mode: 'payment',
-        ui_mode: 'embedded',
+        ui_mode: 'custom',
         metadata: {
             event_id: eventId,
             organization_id: organization.id!,

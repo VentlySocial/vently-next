@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 
 interface PublishedDialogProps {
   open: boolean
@@ -12,6 +12,8 @@ export function PublishedDialog({ open, onOpenChange }: PublishedDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xs md:max-w-md flex flex-col bg-neutral-900 border-neutral-800 text-white items-center gap-4 py-8">
+        <DialogTitle className="sr-only">Event Published Successfully</DialogTitle>
+        
         {/* Celebration Animation */}
         <div className="flex items-center justify-center mb-2">
           <svg

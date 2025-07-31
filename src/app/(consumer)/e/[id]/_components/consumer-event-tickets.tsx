@@ -46,13 +46,18 @@ export function ConsumerEventTickets({
     item: TicketCheckoutItem,
     quantity: number
   ) => {
-    setCheckoutItems(
-      checkoutItems.map((item) =>
-        item.ticket_tier.id === item.ticket_tier.id
-          ? { ...item, quantity }
-          : item
-      )
-    );
+
+    let total_tickets = 0
+
+    for (let i = 0; i < checkoutItems.length; i++) {
+      if (checkoutItems[i].ticket_tier.id === item.ticket_tier.id) {
+        checkoutItems[i].quantity = quantity;
+      }
+      total_tickets += checkoutItems[i].quantity;
+    }
+
+    setCheckoutItems(checkoutItems);
+    setTotalTickets(total_tickets);
   };
 
   return (
