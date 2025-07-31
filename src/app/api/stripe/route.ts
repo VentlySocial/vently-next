@@ -4,11 +4,31 @@ import { organizationService, ticketsService, transactionService } from "@/dal/s
 import { StripeIntegrationStatus } from "@/dal/dto/organization.dto";
 import { TransactionStatus } from "@/dal/dto/transactions.dto";
 import { eventService } from "@/dal/services";
+import { config } from "@/configs/config";
 
 export async function POST(req: NextRequest) {
     try {
-        const evt = req.body as unknown as Stripe.Event;
+        let evt = req.body as unknown as Stripe.Event;
         
+        if (config.stripe.webhookSecret) {
+            // Get the signature sent by Stripe
+            const signature = req.headers.get('stripe-signature');
+            if (!signature) {
+                return NextResponse.json({ error: 'No signature found' }, { status: 400 });
+            }
+            try {
+              const body = await req.text();
+              evt = Stripe.webhooks.constructEvent(
+                body,
+                signature,
+                config.stripe.webhookSecret
+              );
+            } catch (err) {
+              console.log(`⚠️  Webhook signature verification failed.`, err);
+              return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 });
+            }
+          }
+
         switch (evt.type) {
             case 'checkout.session.async_payment_succeeded':
                 const checkout = evt.data.object;

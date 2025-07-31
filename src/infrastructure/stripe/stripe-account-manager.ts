@@ -186,9 +186,7 @@ export async function getAccountSessionForOrganization(organizationId: string, u
 }
 
 export async function createStripeCheckoutSession(userId: string, eventId: string, transactionId: string, items: TicketCheckoutItem[]) {
-
-console.log("eventId", eventId);
-
+    
     const event = await eventService.getEventById(eventId);
     if (!event) {
         throw new Error("Event not found");
