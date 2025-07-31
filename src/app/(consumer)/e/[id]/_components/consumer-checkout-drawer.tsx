@@ -130,10 +130,10 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
                     <p className='text-sm font-semibold text-white leading-tight'>
                       {ev.name}
                     </p>
-                    <div className='flex flex-wrap gap-x-2'>
+                    <div className='flex flex-wrap gap-1'>
                       {state.items.filter(item => item.quantity > 0).map((item) => (
                         <div
-                          className='text-xs text-gray-100 border-1 border-gray-300 rounded-md p-1'
+                          className='text-xs text-gray-100 border-1 border-gray-300 rounded-md p-0.5 bg-white/10'
                           key={item.ticket_tier.id}>
                           {item.quantity}× {item.ticket_tier.name}
                         </div>

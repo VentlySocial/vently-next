@@ -1,7 +1,7 @@
 'use client';
 
 import { StripeCheckoutContainer } from '@/components/stripe-checkout-container';
-import { getCheckoutSession, saveEmail } from '../_actions/checkout';
+import { checkout, getCheckoutSession, saveEmail } from '../_actions/checkout';
 import { PaymentElement, useCheckout } from '@stripe/react-stripe-js';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import { SheetFooter } from '@/components/ui/sheet';
@@ -9,8 +9,6 @@ import { VentlyButton } from '@/components/vently-button';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/components/session-provider';
 import { cn } from '@/lib/utils';
-import { LightInput } from '@/components/ui/input-light';
-import { FormFieldLight } from '@/components/forms/form-field-light';
 
 interface StripeCheckoutComponentProps {
   eventId: string;
@@ -24,10 +22,11 @@ export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
   const [showEmail, setShowEmail] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const checkout = useCheckout();
+  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (user?.email && user.email.length > 0) {
-      setShowEmail(true);
+      setShowEmail(false);
       setEmail(user.email);
     } else {
       setShowEmail(true);
@@ -36,62 +35,66 @@ export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
   }, [user]);
 
   const handleSubmit = async () => {
-    if (showEmail && email && email.length > 0) {
-      await saveEmail(email);
-    }
-    console.log(email);
-    await checkout.updateEmail(email ?? '');
-    const result = await checkout.confirm({
-      email: email ?? undefined,
-    });
-console.log(result);
-    if (result && result.type === 'success') {
-      onSuccess();
+    setIsPending(true);
+    try {
+      if (showEmail && email && email.length > 0) {
+        await saveEmail(email);
+      }
+      console.log(email);
+      await checkout.updateEmail(email ?? '');
+      const result = await checkout.confirm({
+        email: email ?? undefined,
+      });
+      if (result && result.type === 'error') {
+        throw new Error(result.error.message);
+      }
+      console.log(result);
+      if (result && result.type === 'success') {
+        onSuccess();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsPending(false);
     }
   };
 
   return (
     <>
       <form onSubmit={handleSubmit}>
-      <div className='flex flex-col gap-2 w-full p-4 rounded-md'>
-        <PaymentElement options={{fields: {
-          billingDetails: {
-            email: 'auto',
-          },
-        }}} />
+        <div className='flex flex-col gap-2 w-full rounded-md'>
+          <PaymentElement
+            options={{
+              fields: {
+                billingDetails: {
+                  email: 'auto',
+                },
+              },
+            }}
+          />
 
-{ showEmail && (
-    
-       <div className='bg-white p-4'>
-      
-      <FormFieldLight 
-      label="Email address" 
-      className={cn(
-        'vently-input light-input'
-      )}
-    >
-      <LightInput
-        autoComplete="off"
-        value={email ?? ''}
-        onChange={(e) => setEmail(e.target.value)}
-        className={cn(
-          'bg-white text-black border-1 border-neutral-300 placeholder:text-neutral-600'
-        )}
-        placeholder="Enter email address"
-      />
-    </FormFieldLight>
-    <p className='text-neutral-900 text-sm mb-2 mt-2 text-italic'>
-            We need this email to send you a receipt and any other important information about your order.
-        </p>
-    </div>
-        )}
+          {showEmail && (
+            <div className='bg-[#FFFFFF0C] p-4'>
+              <input
+                autoComplete='off'
+                value={email ?? ''}
+                onChange={(e) => setEmail(e.target.value)}
+                className={cn(
+                  'border-1 border-none bg-[#FFFFFF0C] placeholder:text-neutral-200 p-4 w-full rounded-md'
+                )}
+                placeholder='Email address'
+              />
+              <p className='text-muted-foreground text-sm mb-2 mt-2 text-italic'>
+                We need your email address to send you a receipt and any other
+                important information about your order.
+              </p>
+            </div>
+          )}
         </div>
       </form>
       <SheetFooter className='p-0'>
-        <VentlyButton
-          className='w-full h-11'
-          onClick={handleSubmit}>
-          Checkout
+        <VentlyButton className='w-full h-11' onClick={handleSubmit} disabled={isPending}>
+          {isPending ? 'Processing...' : 'Checkout'}
         </VentlyButton>
       </SheetFooter>
     </>
@@ -104,23 +107,27 @@ export function StripePaymentForm({
   items,
   onSuccess,
 }: StripeCheckoutComponentProps) {
+  const [isNewAttendee, setIsNewAttendee] = useState(false);
 
-const [isNewAttendee, setIsNewAttendee] = useState(false);
+  const loadClientId = async () => {
+    const result = await getCheckoutSession(eventId, items);
+    if (result.success) {
+      setIsNewAttendee(result.isNewAttendee);
+      return result.clientId ?? '';
+    }
+    return '';
+  };
 
-const loadClientId = async () => {
-  const result = await getCheckoutSession(eventId, items);
-  if (result.success) {
-    setIsNewAttendee(result.isNewAttendee);
-    return result.clientId ?? ""
-  }
-  return ""
-}
+  const handleSuccess = async (isNewAttendee: boolean) => {
+    await checkout(eventId, items);
+    await onSuccess(isNewAttendee);
+  };
 
   return (
     <StripeCheckoutContainer
       sessionLoader={loadClientId}
       publishableKey={publishableKey}>
-      <InnerPaymentForm onSuccess={() => onSuccess(isNewAttendee)} />
+      <InnerPaymentForm onSuccess={() => handleSuccess(isNewAttendee)} />
     </StripeCheckoutContainer>
   );
 }

@@ -33,7 +33,50 @@ export function StripeCheckoutContainer({
       fetchClientSecret: fetchClientSecret,
       elementsOptions: {
         appearance: {
-          theme: 'stripe'
+          theme: 'night',
+          variables: {
+            colorBackground: '#FFFFFF0C',
+            iconColor: '#FFFFFF',
+            logoColor: '#FFFFFF',
+            tabIconColor: '#FFFFFF',
+            blockLogoColor: '#FFFFFF',
+            colorPrimary: '#FFFFFF',
+            colorText: '#000000',
+            colorTextPlaceholder: '#cccccc',
+            colorTextSecondary: '#cccccc',
+          },
+          rules: {
+            '.AccordionItem': {
+              border: 'none',
+              boxShadow: 'none',
+            },
+            '.Label': {
+              color: '#FFFFFF',
+            },
+            '.Label--empty': {
+              color: '#FFFFFF',
+            },
+            '.Input': {
+              border: 'none',
+              boxShadow: 'none',
+              color: '#FFFFFF',
+              backgroundColor: '#FFFFFF0C',
+            },
+            '.Dropdown': {
+              border: 'none',
+              boxShadow: 'none',
+              color: '#FFFFFF',
+            },
+            '.DropdownItem': {
+              color: '#ffffff',
+            },
+            '.DropdownItem:active': {
+              color: '#ffffff',
+            },
+            '.DropdownItem--highlight': {
+              color: '#ffffff',
+            },
+          },
         },
       },
     };
