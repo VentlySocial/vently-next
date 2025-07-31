@@ -216,7 +216,7 @@ export async function createStripeCheckoutSession(userId: string, eventId: strin
 
     const totalPrice = lineItems.reduce((acc, item) => acc + item.price_data.unit_amount * item.quantity, 0);
 
-    const applicationFee = totalPrice * 0.08 + 1;
+    const applicationFee = totalPrice * 0.08 + 100;
 
     const session = await stripe.checkout.sessions.create({
         return_url: 'https://www.vently.com/tickets?eventId=' + eventId,
@@ -230,7 +230,7 @@ export async function createStripeCheckoutSession(userId: string, eventId: strin
             user_id: userId,
         },
         payment_intent_data: {
-            application_fee_amount: applicationFee * 100,
+            application_fee_amount: applicationFee,
             transfer_data: {
                 destination: account,
             }

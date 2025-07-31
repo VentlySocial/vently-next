@@ -12,12 +12,14 @@ interface StripeConfig {
   apiKey: string;
   publishableKey: string;
   webhookSecret: string;
+  actWebhookSecret: string;
 }
 
 interface StripeSecretValue {
   ApiKey: string;
   PublishableKey: string;
   WebhookSecret: string;
+  ActWebhookSecret: string;
 }
 
 interface TwilioConfig {
@@ -126,6 +128,7 @@ const stripeConfig: StripeConfig = {
   apiKey: process.env.STRIPE_API_KEY || '',
   publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+  actWebhookSecret: process.env.STRIPE_WEBHOOK_ACT_SECRET || '',
 }
 
 const stripeSecretValue = process.env.STRIPE_SECRET_VALUE
@@ -134,6 +137,7 @@ if (stripeSecretValue) {
   stripeConfig.apiKey = secretValue.ApiKey
   stripeConfig.publishableKey = secretValue.PublishableKey
   stripeConfig.webhookSecret = secretValue.WebhookSecret
+  stripeConfig.actWebhookSecret = secretValue.ActWebhookSecret
 }
 
 

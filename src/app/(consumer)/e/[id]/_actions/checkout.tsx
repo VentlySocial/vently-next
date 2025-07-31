@@ -70,7 +70,7 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     amount_refunded: 0,
     currency: 'USD',
     status: TransactionStatus.PENDING,
-    details: items.map(item => ({
+    details: items.filter(item => item.quantity > 0 && (item.ticket_tier.price && item.ticket_tier.price > 0)).map(item => ({
       ticket_tier_id: item.ticket_tier.id!,
       quantity: item.quantity,
     })),
@@ -80,7 +80,7 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     session.userId,
     event.id!,
     transaction.id!,
-    items.filter(item => item.quantity > 0)
+    items.filter(item => item.quantity > 0 && item.ticket_tier.price && item.ticket_tier.price > 0)
   )
 
   return {success: true, clientId: clientId ?? "", isNewAttendee: attendee.isNewAttendee};
@@ -149,15 +149,12 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     event_id: event.id!,
     amount_paid: 0,
     tax_amount: 0,
-    total_price: items.reduce(
-      (acc, item) => acc + (item.ticket_tier.price ?? 0) * item.quantity,
-      0
-    ),
+    total_price: 0,
     amount_refunded: 0,
     currency: 'USD',
     status: TransactionStatus.COMPLETED,
     date_completed: new Date(),
-    details: items.map(item => ({
+    details: items.filter(item => item.quantity > 0 && (!item.ticket_tier.price || item.ticket_tier.price === 0)).map(item => ({
       ticket_tier_id: item.ticket_tier.id!,
       quantity: item.quantity,
     })),
