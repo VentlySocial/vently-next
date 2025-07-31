@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
               evt = Stripe.webhooks.constructEvent(
                 body,
                 signature,
-                config.stripe.webhookSecret
+                config.stripe.actWebhookSecret
               );
             } catch (err) {
               console.log(`⚠️  Webhook signature verification failed.`, err);
