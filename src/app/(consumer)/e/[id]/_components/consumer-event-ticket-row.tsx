@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Minus } from 'lucide-react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { TicketCheckoutItem } from './consumer-event-page-container';
+import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 
 export function ConsumerEventTicketRow({
   item,

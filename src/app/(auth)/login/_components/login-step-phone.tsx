@@ -4,6 +4,7 @@ import { PhoneInput } from '@/components/phone-input';
 import React, { useState } from 'react';
 import { SendVerificationCode } from '@/app/(auth)/login/_actions/auth';
 import { VentlyButton } from '@/components/vently-button';
+import Link from 'next/link';
 
 interface LoginStepPhoneProps {
   goToNextStep: () => void;
@@ -51,7 +52,7 @@ export function LoginStepPhone({
           onChange={setPhoneNumber}
         />
       </div>
-      <p className='text-sm text-muted-foreground text-center'>Don&apos;t worry - we will never send you messages without your permission.</p>
+      <p className='text-sm text-muted-foreground text-center'>Vently will send you a one-time SMS to your mobile phone to verify your phone number. Msg and data rates may apply. Full <Link target='_blank' className='text-blue-500 underline' href='/sms-terms'>terms</Link> and <Link target='_blank' className='text-blue-500 underline' href='/privacy'>privacy policy</Link>.</p><p className='text-sm text-muted-foreground text-center'>You can also receive a verification code via <Link target='_blank' className='text-blue-500 underline' href='/'>phone call</Link>.</p>
       {error && <p className='text-red-500'>{error}</p>}
       <VentlyButton
         type='button'

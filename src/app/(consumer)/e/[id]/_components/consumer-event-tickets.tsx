@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PrimaryColorButton } from '@/components/primary-color-button';
-import { TicketCheckoutItem } from './consumer-event-page-container';
+import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import { ConsumerEventTicketRow } from './consumer-event-ticket-row';
 import CheckoutSheet from './consumer-checkout-drawer';
 import { EventDTO } from '@/dal/dto/event.dto';
@@ -19,12 +19,14 @@ export function ConsumerEventTickets({
   event,
   checkout_items,
   third_party_ticketing_details,
+  publishableKey,
   primary_color,
 }: {
   event: EventDTO;
   checkout_items: TicketCheckoutItem[];
   third_party_ticketing_details?: ThirdPartyTicketingDetails;
   primary_color: string;
+  publishableKey: string;
 }) {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const isFreeEvent = checkout_items.every(
@@ -99,6 +101,7 @@ export function ConsumerEventTickets({
         </CardContent>
       </Card>
       <CheckoutSheet
+        publishableKey={publishableKey}
         ev={event}
         state={{ items: checkoutItems }}
         open={isCheckoutOpen}

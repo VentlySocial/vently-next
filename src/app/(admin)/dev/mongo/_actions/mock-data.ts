@@ -80,3 +80,29 @@ For more details, check your email or contact our team. See you soon! 👋`,
 
     return createdEvent;
 }
+
+export async function fixOrganization() {
+
+    const session = await getSession();
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+
+    if (!session.isVentlyAdmin) {
+        throw new Error('User does not have access to this action');
+    }
+
+    if (process.env.NODE_ENV !== 'development') {
+        return
+    }
+
+    const organization = await organizationService.getVentlyOrganization();
+
+    if (!organization) {
+        throw new Error('Organization not found');
+    }
+
+    await organizationService.removeStripeIntegrationSettings(organization.id!);
+
+    return organization;
+}

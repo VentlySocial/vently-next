@@ -1,6 +1,6 @@
 import { VentlyButton } from '@/components/vently-button';
 import { databaseClient } from '@/infrastructure/mongodb/database-client';
-import { createMockDataAction, createMockEvent } from './_actions/mock-data';
+import { createMockDataAction, createMockEvent, fixOrganization } from './_actions/mock-data';
 import { Suspense } from 'react';
 import { Metadata } from "next";
 
@@ -43,6 +43,8 @@ export default async function MongoTestPage() {
           <VentlyButton className='hidden' onClick={createMockDataAction}>Create Mock Data</VentlyButton>
         )}
         <br />
+        <br />
+        <VentlyButton onClick={fixOrganization}>Fix Organization</VentlyButton>
         <br />
         <VentlyButton onClick={createMockEvent}>Create Mock Event</VentlyButton>
       </div>

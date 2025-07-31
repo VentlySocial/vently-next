@@ -1,5 +1,5 @@
 import { ConsumerEventDetails } from './consumer-event-details';
-import { EventDTO, TicketingType, TicketTier } from '@/dal/dto/event.dto';
+import { EventDTO, TicketingType } from '@/dal/dto/event.dto';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { ConsumerEventTickets } from './consumer-event-tickets';
 import { ConsumerEventDescription } from './consumer-event-description';
@@ -7,18 +7,18 @@ import { ConsumerEventLineupCard } from './consumer-event-lineup-card';
 import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import { eventService } from '@/dal/services';
+import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 
-export interface TicketCheckoutItem {
-  ticket_tier: TicketTier;
-  quantity: number;
-}
+
 
 export async function ConsumerEventPageContainer({
   event,
   organization,
+  publishableKey,
 }: {
   event: EventDTO;
   organization?: OrganizationDTO;
+  publishableKey: string;
 }) {
   let ev = event;
   let ticketCheckoutItems: TicketCheckoutItem[] = [];
@@ -55,7 +55,8 @@ export async function ConsumerEventPageContainer({
         </Link>
         <ConsumerEventDetails event={ev} organization={organization} />
         <ConsumerEventTickets
-          event={ev}
+          event={ev} 
+          publishableKey={publishableKey}
           primary_color={ev.primary_color ?? '#000000'}
           checkout_items={ticketCheckoutItems}
           third_party_ticketing_details={

@@ -2,6 +2,12 @@ import { Schema, Types, Model, HydratedDocument, Document } from 'mongoose';
 import { createModel } from './index';
 import { TransactionDTO, TransactionStatus } from '@/dal/dto/transactions.dto';
 
+export interface TransactionDetailsDocument extends Document {
+  _id: Types.ObjectId;
+  ticket_tier_id: Types.ObjectId;
+  quantity: number;
+}
+
 export interface TransactionDocument extends Document {
   _id: Types.ObjectId;
   organization_id: Types.ObjectId;
@@ -14,14 +20,31 @@ export interface TransactionDocument extends Document {
   amount_refunded: number;
   currency: string;
   status: TransactionStatus;
+  details: TransactionDetailsDocument[];
   date_completed?: Date;
   date_refunded?: Date;
   date_voided?: Date;
 }
 
 type TransactionModelType = Model<TransactionDocument>;
+type TransactionDetailsModelType = Model<TransactionDetailsDocument>;
+
+const transactionDetailsSchema = new Schema<TransactionDetailsDocument, TransactionDetailsModelType>({
+  _id: {
+    type: Schema.Types.ObjectId,
+    required: true,
+    default: () => new Types.ObjectId(),
+  },
+  ticket_tier_id: { type: Schema.Types.ObjectId, required: true, ref: 'TicketTier' },
+  quantity: { type: Number, required: true, min: 0 },
+});
 
 const transactionSchema = new Schema<TransactionDocument, TransactionModelType>({
+  _id: {
+    type: Schema.Types.ObjectId,
+    required: true,
+    default: () => new Types.ObjectId(),
+  },
   organization_id: { type: Schema.Types.ObjectId, required: true, ref: 'Organization' },
   attendee_id: { type: Schema.Types.ObjectId, required: true, ref: 'Attendee' },
   event_id: { type: Schema.Types.ObjectId, required: true, ref: 'Event' },
@@ -35,6 +58,7 @@ const transactionSchema = new Schema<TransactionDocument, TransactionModelType>(
   date_completed: { type: Date, required: false },
   date_refunded: { type: Date, required: false },
   date_voided: { type: Date, required: false },
+  details: { type: [transactionDetailsSchema], required: true, default: [] },
 }, { timestamps: true });
 
 // Indexes for better query performance
@@ -60,6 +84,11 @@ export const TransactionDocumentToDTO = (transaction: TransactionDocument): Tran
     date_completed: transaction.date_completed,
     date_refunded: transaction.date_refunded,
     date_voided: transaction.date_voided,
+    details: transaction.details.map(detail => ({
+      id: detail._id.toString(),
+      ticket_tier_id: detail.ticket_tier_id.toString(),
+      quantity: detail.quantity,
+    })),
   };
 };
 
@@ -79,6 +108,10 @@ export const TransactionDTOToTransactionDocument = (transactionDTO: TransactionD
     date_completed: transactionDTO.date_completed,
     date_refunded: transactionDTO.date_refunded,
     date_voided: transactionDTO.date_voided,
+    details: transactionDTO.details?.map(detail => ({
+      ticket_tier_id: new Types.ObjectId(detail.ticket_tier_id),
+      quantity: detail.quantity,
+    })) ?? [],
   });
 
   return transaction;

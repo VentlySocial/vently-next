@@ -78,7 +78,7 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
      * @returns The updated organization
      * @throws {ServiceError} If the organization is not found or update fails
      */
-    async updateOrganization(organizationData: OrganizationDTO): Promise<OrganizationDTO> {
+    async updateOrganization(organizationData: Partial<OrganizationDTO>): Promise<OrganizationDTO> {
         try {
 
             const session = await getSession()
@@ -106,6 +106,15 @@ export class OrganizationService extends BaseService<OrganizationDTO, Organizati
             }
             console.error('Failed to update organization', error);
             throw new ServiceError('Failed to update organization');
+        }
+    }
+
+    async removeStripeIntegrationSettings(organizationId: string): Promise<void> {
+        try {
+            await this.update(organizationId, { stripe_integration_settings: undefined });
+        } catch (error) {
+            console.error('Failed to remove stripe integration settings', error);
+            throw new ServiceError('Failed to remove stripe integration settings');
         }
     }
 

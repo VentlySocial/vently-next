@@ -48,7 +48,7 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         type: String,
         required: true,
         minlength: 1,
-        maxlength: 50,
+        maxlength: 25,
         trim: true,
     },
     username: {

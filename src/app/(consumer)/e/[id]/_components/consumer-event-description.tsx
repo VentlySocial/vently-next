@@ -1,3 +1,4 @@
+import { SemiRtf } from "@/components/semi-rtf";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function ConsumerEventDescription({ description }: { description: string }) {
@@ -7,7 +8,7 @@ export function ConsumerEventDescription({ description }: { description: string 
             <h2 className="text-2xl font-semibold text-white mb-6">Description</h2>
             
             <div className="prose prose-lg text-neutral-400 max-w-none">
-              <p>{description}</p>
+              <SemiRtf value={description} />
             </div>
           </CardContent>
         </Card>

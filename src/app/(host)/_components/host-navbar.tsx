@@ -47,6 +47,9 @@ export function HostNavbar({
             </Link>
             {!isMvp() && <NavItem>Marketing</NavItem>}
             {!isMvp() && <NavItem>Analytics</NavItem>}
+            <Link href='/host/finances'>
+              <NavItem {...(pathname.startsWith('/host/finances') && { active: true })}>Finances</NavItem>
+            </Link>
             <Link href='/host/settings'>
               <NavItem {...(pathname.startsWith('/host/settings') && { active: true })}>Settings</NavItem>
             </Link>

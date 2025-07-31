@@ -158,6 +158,15 @@ export default function TermsPage() {
         </div>
 
         <div>
+          <h2 className='text-xl font-semibold mt-6'>
+            12. SMS Terms of Service
+          </h2>
+          <p>
+            Please refer to our <Link href='/sms-terms' className='text-blue-500 hover:underline'>SMS Terms of Service</Link> for additional terms and information related to SMS messaging.
+          </p>
+        </div>
+
+        <div>
           <h2 className='text-xl font-semibold mt-6'>12. Governing Law</h2>
           <p>
             These Terms are governed by California law. All disputes must be

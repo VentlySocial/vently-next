@@ -15,7 +15,7 @@ import { redirect } from 'next/navigation';
 import { isMvp } from '@/configs/client-flags';
 import ThirdPartyTicketing from '../ticket-tiers/third-party-ticketing';
 
-export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
+export function EventDetailsTab({evt, canSellTickets}: {evt: EventDTO | null, canSellTickets: boolean}) {
   if (!evt || !evt.id) {
     redirect('/events');
     return;
@@ -54,7 +54,7 @@ export function EventDetailsTab({evt}: {evt: EventDTO | null}) {
           { !isMvp() && <TabsTrigger value='promo-codes'>Promo codes</TabsTrigger> }
         </TabsList>
         <TabsContent value='tickets'>
-          { evt.ticketing_type === TicketingType.FIRST_PARTY && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} /> }
+          { evt.ticketing_type === TicketingType.FIRST_PARTY && <TicketsTable eventId={evt.id ?? ''} tickets={evt.ticket_tiers ?? []} canSellTickets={canSellTickets} /> }
           { evt.ticketing_type === TicketingType.THIRD_PARTY && <ThirdPartyTicketing evt={evt} /> }
         </TabsContent>
         { !isMvp() && (
