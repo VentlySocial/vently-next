@@ -39,4 +39,5 @@ export interface OrganizationDTO extends BaseDTO {
     created_by_id?: string;
     status: OrganizationStatus;
     stripe_integration_settings?: StripeItegrationSettings;
+    allow_stripe?: boolean;
 }

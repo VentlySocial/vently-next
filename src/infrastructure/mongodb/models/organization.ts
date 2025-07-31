@@ -22,6 +22,7 @@ export interface OrganizationDocument extends Document{
     date_created: Date;
     status: OrganizationStatus;
     stripe_integration_settings?: StripeIntegrationSettingsDocument;
+    allow_stripe?: boolean;
 }
 
 const stripeIntegrationSettingsSchema = new Schema<StripeIntegrationSettingsDocument>({
@@ -104,6 +105,11 @@ const organizationSchema = new Schema<OrganizationDocument, OrganizationModelTyp
         required: false,
         default: null,
     },
+    allow_stripe: {
+        type: Boolean,
+        required: false,
+        default: false,
+    },
 }, { timestamps: true });
 
 export const OrganizationDocumentToDTO = (organization: OrganizationDocument): OrganizationDTO => {
@@ -130,6 +136,7 @@ export const OrganizationDocumentToDTO = (organization: OrganizationDocument): O
             status: organization.stripe_integration_settings.status,
             stripe_account_id: organization.stripe_integration_settings.stripe_account_id,
         } : undefined,
+        allow_stripe: organization.allow_stripe ?? false,
     }
 }
 
@@ -157,6 +164,7 @@ export const OrganizationDTOToOrganizationDocument = (organizationDTO: Organizat
             status: organizationDTO.stripe_integration_settings.status,
             stripe_account_id: organizationDTO.stripe_integration_settings.stripe_account_id,
         } : undefined,
+        allow_stripe: organizationDTO.allow_stripe ?? false,
     });
 }
 

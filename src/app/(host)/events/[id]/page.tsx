@@ -100,6 +100,6 @@ export default async function ManageEventPage({
     redirect('/events');
     return <div>Event not found</div>;
   } else {
-    return <ManageEvent evt={evt} attendeeData={attendeeTickets} transactions={transactionInfo} canSellTickets={organization.stripe_integration_settings?.status === StripeIntegrationStatus.ACTIVE} />;
+    return <ManageEvent evt={evt} attendeeData={attendeeTickets} transactions={transactionInfo} canSellTickets={organization.stripe_integration_settings?.status === StripeIntegrationStatus.ACTIVE} ticketingEnabled={organization.allow_stripe ?? false} />;
   }
 }

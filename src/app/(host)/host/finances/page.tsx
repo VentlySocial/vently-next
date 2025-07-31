@@ -24,6 +24,10 @@ export default async function FinancesPage() {
     redirect('/login');
   }
 
+  if (!organization.allow_stripe) {
+    redirect('/host/settings');
+  }
+
   const financesSummaryStats: FinancesSummaryStats = {
     totalRevenue: 0,
     pendingPayouts: 0,
