@@ -1,5 +1,3 @@
-'use server';
-
 import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { organizationService } from '@/dal/services';
