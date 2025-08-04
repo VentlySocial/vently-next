@@ -51,7 +51,7 @@ export default function CheckoutSheet({
   const [isPaid, setIsPaid] = useState(false);
 
   useEffect(() => {
-    setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0 && item.quantity > 0));
+    setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0 && item.quantity && item.quantity > 0));
   }, [state.items]);
 
   const router = useRouter();
@@ -68,14 +68,15 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
   const onCheckout = async () => {
     setIsPending(true);
     const result = await checkout(ev.id!, state.items);
-    setIsPending(false);
     if (result.success) {
       if (result.isNewAttendee) {
+        setIsPending(false);
         setPhoneVerificationStep(5);
       } else {
         router.push(`/tickets?eventId=${ev.id}`);
       }
     } else {
+      setIsPending(false);
       setError(result.message);
     }
   };

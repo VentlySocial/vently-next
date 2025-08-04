@@ -1,3 +1,5 @@
+'use client';
+
 import { EventDTO } from '@/dal/dto/event.dto';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, MapPin } from 'lucide-react';
@@ -5,42 +7,32 @@ import { Badge } from '@/components/ui/badge';
 import { VentlyImage } from '@/components/vently-image';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
 
-interface EventTimes {
-  start_date: Date;
-  end_date?: Date;
-}
+export function DateTimeDetails({ evt }: { evt: EventDTO }) {
+  const [isMounted, setIsMounted] = useState(false);
 
-function DateTimeDetails({ event_times }: { event_times: EventTimes }) {
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
-
-  const formatTime = (date: Date) => {
-    return new Date(date).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-  };
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   return (
-    <div className='flex gap-4 items-center'>
-      <Calendar className='w-[24px] h-[24px] text-muted-foreground' />
-      <div className='flex flex-col gap-[2px]'>
-        <p className='font-medium text-muted-foreground'>
-          {formatDate(event_times.start_date)}
-        </p>
-        <p className='font-medium text-muted-foreground'>{`${formatTime(
-          event_times.start_date
-        )}`}</p>
-      </div>
-    </div>
+    <>
+      {isMounted && (
+        <div className='flex gap-4 items-center'>
+          <Calendar className='w-[24px] h-[24px] text-muted-foreground' />
+          <div className='flex flex-col gap-[2px]'>
+            <p className='font-medium text-muted-foreground'>
+              {moment(evt.event_times.start_date).format('MMM D, YYYY')}
+            </p>
+            <p className='font-medium text-muted-foreground'>
+              {moment(evt.event_times.start_date).format('h:mm A')}
+            </p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -108,12 +100,7 @@ export function ConsumerEventDetails({
 
               {/* Date, Time & Location */}
               <div className='flex flex-col lg:flex-row gap-8 justify-between w-full'>
-                <DateTimeDetails
-                  event_times={{
-                    start_date: event.event_times.start_date,
-                    end_date: event.event_times.end_date,
-                  }}
-                />
+                <DateTimeDetails evt={event} />
 
                 <LocationDetails location={event.location} />
                 <div></div>
