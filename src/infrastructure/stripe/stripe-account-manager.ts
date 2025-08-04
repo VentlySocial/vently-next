@@ -1,12 +1,10 @@
+import 'server-only'
+
 import { config } from "@/configs/config";
 import Stripe from "stripe";
 import { eventService, organizationService } from "@/dal/services";
 import { StripeIntegrationStatus } from "@/dal/dto/organization.dto";
 import { TicketCheckoutItem } from "@/dal/dto/ticket-checkout-item.dto";
-
-
-
-const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
 
 export async function organizationHasSellerAccount(organizationId: string) {
     try {
@@ -30,9 +28,10 @@ export async function getStripeAccountForOrganization(organizationId: string) {
 
 export async function createStripeAccountForOrganization(organizationId: string) {
     try {
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
 
         const organization = await organizationService.getOrganizationById(organizationId);
-                    
+
         if (!organization) {
             throw new Error("Organization not found");
         }
@@ -99,35 +98,48 @@ export enum StripeAccountSessionUI {
 }
 
 export async function getPendingPayoutAmount(organizationId: string) {
-    const account = await getStripeAccountForOrganization(organizationId);
-    if (!account) {
-        throw new Error("No stripe account found for organization");
+    try {
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
+        const account = await getStripeAccountForOrganization(organizationId);
+        if (!account) {
+            throw new Error("No stripe account found for organization");
+        }
+
+        const payouts = await stripe.payouts.list({
+            limit: 100,
+            status: "pending",
+        });
+
+        return payouts.data.reduce((acc, payout) => acc + payout.amount, 0) / 100;
+    } catch (error) {
+        console.error('Error getting pending payout amount:', error);
+        return 0;
     }
-
-    const payouts = await stripe.payouts.list({
-        limit: 100,
-        status: "pending",
-    });
-
-    return payouts.data.reduce((acc, payout) => acc + payout.amount, 0) / 100;
 }
 
 export async function getTotalRevenue(organizationId: string) {
-    const account = await getStripeAccountForOrganization(organizationId);
-    if (!account) {
-        throw new Error("No stripe account found for organization");
-    }
-    
-    const transactions = await stripe.balanceTransactions.list({
-        limit: 100,
-    });
+    try {
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
+        const account = await getStripeAccountForOrganization(organizationId);
+        if (!account) {
+            throw new Error("No stripe account found for organization");
+        }
 
-    return transactions.data.reduce((acc, transaction) => acc + transaction.amount, 0) / 100;
-}   
+        const transactions = await stripe.balanceTransactions.list({
+            limit: 100,
+        });
+
+        return transactions.data.reduce((acc, transaction) => acc + transaction.amount, 0) / 100;
+    } catch (error) {
+        console.error('Error getting total revenue:', error);
+        return 0;
+    }
+}
 
 export async function getAccountSessionForOrganization(organizationId: string, ui: StripeAccountSessionUI) {
 
     try {
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
         const account = await createStripeAccountForOrganization(organizationId);
 
         if (!account) {
@@ -139,7 +151,7 @@ export async function getAccountSessionForOrganization(organizationId: string, u
         switch (ui) {
             case "onboarding":
                 components = {
-                    account_management: { 
+                    account_management: {
                         enabled: true,
                         features: {
                             external_account_collection: true,
@@ -192,19 +204,19 @@ export async function getAccountSessionForOrganization(organizationId: string, u
                     }
                 }
                 break;
-                case "disputes":
-                    components = {
-                        disputes_list: {
-                            enabled: true,
-                            features: {
-                                refund_management: true,
-                                dispute_management: true,
-                                capture_payments: true,
-                                destination_on_behalf_of_charge_management: true,
-                            }
+            case "disputes":
+                components = {
+                    disputes_list: {
+                        enabled: true,
+                        features: {
+                            refund_management: true,
+                            dispute_management: true,
+                            capture_payments: true,
+                            destination_on_behalf_of_charge_management: true,
                         }
                     }
-                    break;
+                }
+                break;
         }
 
         if (!components) {
@@ -227,57 +239,61 @@ export async function getAccountSessionForOrganization(organizationId: string, u
 }
 
 export async function createStripeCheckoutSession(userId: string, eventId: string, transactionId: string, items: TicketCheckoutItem[]) {
-    
-    const event = await eventService.getEventById(eventId);
-    if (!event) {
-        throw new Error("Event not found");
-    }
-
-    const organization = await organizationService.getOrganizationById(event.organization_id);
-    if (!organization) {
-        throw new Error("Organization not found");
-    }
-
-    const account = await createStripeAccountForOrganization(organization.id!);
-
-    if (!account) {
-        throw new Error("No stripe account found for organization");
-    }
-
-    const lineItems = items.map((item) => ({
-        price_data: {
-            currency: 'usd',
-            product_data: {
-                name: item.ticket_tier.name,
-            },
-            unit_amount: ((item.ticket_tier.price ?? 0) * 100)
-        },
-        quantity: item.quantity,
-    }));
-
-    const totalPrice = lineItems.reduce((acc, item) => acc + item.price_data.unit_amount * item.quantity, 0);
-
-    const applicationFee = totalPrice * 0.08 + 100;
-
-    const session = await stripe.checkout.sessions.create({
-        return_url: 'https://www.vently.com/tickets?eventId=' + eventId,
-        line_items: lineItems,
-        mode: 'payment',
-        ui_mode: 'custom',
-        metadata: {
-            event_id: eventId,
-            organization_id: organization.id!,
-            transaction_id: transactionId,
-            user_id: userId,
-        },
-        payment_intent_data: {
-            application_fee_amount: applicationFee,
-            transfer_data: {
-                destination: account,
-            }
+    try {
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-06-30.basil', typescript: true });
+        const event = await eventService.getEventById(eventId);
+        if (!event) {
+            throw new Error("Event not found");
         }
-    });
 
-    return session.client_secret ?? "";
-    
+        const organization = await organizationService.getOrganizationById(event.organization_id);
+        if (!organization) {
+            throw new Error("Organization not found");
+        }
+
+        const account = await createStripeAccountForOrganization(organization.id!);
+
+        if (!account) {
+            throw new Error("No stripe account found for organization");
+        }
+
+        const lineItems = items.map((item) => ({
+            price_data: {
+                currency: 'usd',
+                product_data: {
+                    name: item.ticket_tier.name,
+                },
+                unit_amount: ((item.ticket_tier.price ?? 0) * 100)
+            },
+            quantity: item.quantity,
+        }));
+
+        const totalPrice = lineItems.reduce((acc, item) => acc + item.price_data.unit_amount * item.quantity, 0);
+
+        const applicationFee = totalPrice * 0.08 + 100;
+
+        const session = await stripe.checkout.sessions.create({
+            return_url: 'https://www.vently.com/tickets?eventId=' + eventId,
+            line_items: lineItems,
+            mode: 'payment',
+            ui_mode: 'custom',
+            metadata: {
+                event_id: eventId,
+                organization_id: organization.id!,
+                transaction_id: transactionId,
+                user_id: userId,
+            },
+            payment_intent_data: {
+                application_fee_amount: applicationFee,
+                transfer_data: {
+                    destination: account,
+                }
+            }
+        });
+
+        return session.client_secret ?? "";
+    } catch (error) {
+        console.error('Error creating stripe checkout session:', error);
+        throw error;
+    }
 }
