@@ -11,6 +11,8 @@ import { eventService } from '@/dal/services/event-service';
 import { getStats } from './_actions/finances-actions';
 import { EventStatus } from '@/dal/dto/event.dto';
 
+export const dynamic = 'force-dynamic';
+
 export default async function FinancesPage() {
   const session = await getSession();
   
