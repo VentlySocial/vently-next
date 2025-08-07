@@ -52,7 +52,7 @@ export default function CheckoutSheet({
 
   useEffect(() => {
     setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0 && item.quantity && item.quantity > 0));
-  }, [state.items]);
+  }, [state]);
 
   const router = useRouter();
   let hasTemporarySession = false;
