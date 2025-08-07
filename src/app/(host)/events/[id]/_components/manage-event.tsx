@@ -90,12 +90,14 @@ export function ManageEvent({
           </UnderlinedTabsList>
 
           <div className='flex flex-row gap-2 items-center'>
-            {selectedTab === 'attendees' && attData.length > 0 && (
+            {selectedTab === 'attendees' && attData.length > 0 && (<>
+              <Link href={`/events/${evt.id}/export`} target='_blank' className='flex-end button-outline mr-4'>Export All</Link>
               <VentlyButton
                 className='flex-end'
                 onClick={() => setQrScannerOpen(true)}>
                 <QrCode className='size-4' /> Open QR Scanner
-              </VentlyButton>
+              </VentlyButton></>
+              
             )}
             {justCreated && (
               <Hint

@@ -236,8 +236,10 @@ export class EmailService {
     }
 
     const startDatePST = new Date(event.event_times.start_date).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const qrCodes = await Promise.all(tickets.map(async (ticket) => ({ ticketType: event.ticket_tiers!.find(a=>a.id === ticket.ticket_tier_id)?.name ?? "Unknown", qrCodeUrl: config.debug.enabled ? "https://dev.vently.com/" : "https://www.vently.com/" + "images/qr?id=" + ticket.id!.toString() })));
-    const confirmationEmailHtml = getConfirmationEmail(event.name, startDatePST, event.location.name ?? event.location.address ?? event.location.city ?? event.location.state ?? 'TBD', event.location.address ?? 'TBD', 'https://www.vently.com/e/' + event.id!, user.first_name, organization.name, qrCodes);
+    const qrCodes = await Promise.all(tickets.map(async (ticket) => ({ ticketType: event.ticket_tiers!.find(a=>a.id === ticket.ticket_tier_id)?.name ?? "Unknown", qrCodeUrl: (config.debug.enabled ? "https://dev.vently.com/" : "https://www.vently.com/") + "images/qr/" + ticket.id!.toString() })));
+    const applePassUrl = (config.debug.enabled ? "https://dev.vently.com/" : "https://www.vently.com/") + "api/apple-wallet-pass/" + event.id! + "/" + user.id!;
+    const confirmationEmailHtml = getConfirmationEmail(event.name, startDatePST, event.location.name ?? event.location.address ?? event.location.city ?? event.location.state ?? 'TBD', event.location.address ?? 'TBD', 'https://www.vently.com/e/' + event.id!, user.first_name, organization.name, qrCodes, applePassUrl);
+    
 
     if (user.email) {
 

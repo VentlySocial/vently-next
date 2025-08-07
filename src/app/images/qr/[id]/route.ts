@@ -2,9 +2,8 @@ import { generateQrCodeData } from '@/lib/qrcodes';
 import { NextRequest, NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const id = searchParams.get('id');
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
+  const { id } = await params;
 
   if (!id) {
     return NextResponse.json({ error: 'Missing id query parameter' }, { status: 400 });

@@ -58,9 +58,9 @@ export async function generatePass(eventName: string, eventDate: Date, eventSeat
 
   const pass = new PKPass({}, getCertificates(), passProps);
   pass.type = "eventTicket";
-  pass.addBuffer("icon.png", fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/icon.png'));
-  pass.addBuffer("logo.png", fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/logo.png'));
-  pass.addBuffer("strip.png", fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/strip.png'));
+  pass.addBuffer("icon.png", fs.readFileSync(process.cwd() +'/assets/icon.png'));
+  pass.addBuffer("logo.png", fs.readFileSync(process.cwd() +'/assets/logo.png'));
+  pass.addBuffer("strip.png", fs.readFileSync(process.cwd() +'/assets/strip.png'));
   pass.setBarcodes({
     message: ticketId,
     format: "PKBarcodeFormatQR",

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import CopyPlugin from 'copy-webpack-plugin'; 
 
 const nextconfig: NextConfig = {
   experimental: {
@@ -7,8 +8,8 @@ const nextconfig: NextConfig = {
   },
   output: "standalone",
   outputFileTracingIncludes: {
-    '/src/infrastructure/apple/assets/': ['./src/infrastructure/apple/assets/*'],
-    '/src/infrastructure/aws/email_templates/': ['./src/infrastructure/aws/email_templates/*'],
+    '/src/infrastructure/apple/passkit/assets/': ['./assets/*'],
+    '/src/infrastructure/aws/email_templates/': ['./assets/*'],
   },
   rewrites: async () => [
     {
@@ -31,7 +32,18 @@ const nextconfig: NextConfig = {
     ],
   },
   assetPrefix: process.env.ASSET_PREFIX === "none" ? undefined : process.env.ASSET_PREFIX,
-  crossOrigin: 'anonymous'
+  crossOrigin: 'anonymous',
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.plugins.push(new CopyPlugin({
+        patterns: [
+          { from: 'src/infrastructure/apple/passkit/assets', to: 'assets' },
+          { from: 'src/infrastructure/aws/email_templates', to: 'assets' },
+        ],
+      }));
+    }
+    return config;
+  },
 };
 
 export default nextconfig;
