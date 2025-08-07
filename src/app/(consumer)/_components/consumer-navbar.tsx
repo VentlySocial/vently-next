@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useSession } from '@/components/session-provider';
 
 import { UserMenuButton } from '@/components/user-menu-button';
-import { VentlyButton } from '@/components/vently-button';
 import { Button } from '@/components/ui/button';
 import { usePathname, useRouter } from 'next/navigation';
 
