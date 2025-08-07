@@ -6,12 +6,12 @@ enum EmailTemplate {
 }
 
 function getEmailTemplate(templateName: EmailTemplate): string {
-    const templatePath = path.join(process.cwd(), 'src', 'infrastructure', 'aws', 'email_templates', `${templateName}.html`);
+    const templatePath = path.join(process.cwd(), 'aseets', `${templateName}.html`);
     const template = fs.readFileSync(templatePath, 'utf8');
     return template;
 }
 
-export function getConfirmationEmail(eventName: string, eventDate: string, eventLocation: string, eventAddress: string, eventUrl: string, userName: string, organizerName: string, tickets: { ticketType: string, qrCodeUrl: string }[]) {
+export function getConfirmationEmail(eventName: string, eventDate: string, eventLocation: string, eventAddress: string, eventUrl: string, userName: string, organizerName: string, tickets: { ticketType: string, qrCodeUrl: string }[], applePassUrl: string) {
     const template = getEmailTemplate(EmailTemplate.CONFIRMATION);
     const emailContent = template
         .replace(/{{eventName}}/g, eventName)
@@ -21,6 +21,7 @@ export function getConfirmationEmail(eventName: string, eventDate: string, event
         .replace(/{{eventUrl}}/g, eventUrl)
         .replace(/{{userName}}/g, userName)
         .replace(/{{organizerName}}/g, organizerName)
+        .replace(/{{applePassUrl}}/g, applePassUrl)
         .replace(/{{qrcodes}}/g, () => {
             return tickets.map(ticket => `
                 <div class="ticket-qr">
