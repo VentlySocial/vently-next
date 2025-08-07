@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";   
+import { useEffect, useState } from "react";   
 import { VentlyButton } from "@/components/vently-button";
 import {
   Sheet,
@@ -8,16 +8,24 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TicketTier } from "@/dal/dto/event.dto";
 import TicketTierBody from "./ticket-tier-body";
 import { createTicketTier, updateTicketTier } from "../../_actions/ticket-tiers";
 
-export default function TicketTierDrawer({ eventId, isNew, ticketTier, children }: { eventId: string, isNew: boolean, ticketTier: TicketTier, children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function TicketTierDrawer({ open, onOpenChange, eventId, isNew, ticketTier }: { open: boolean, onOpenChange: (open: boolean) => void, eventId: string, isNew: boolean, ticketTier: TicketTier }) {
+  const [isOpen, setIsOpen] = useState(open);
   const [updatedTicketTier, setUpdatedTicketTier] = useState<TicketTier>(ticketTier);
+
+  useEffect(() => {
+    setIsOpen(open);
+  }, [open]);
+
+  useEffect(() => {
+    setUpdatedTicketTier(ticketTier);
+  }, [ticketTier]);
+
 
   const ticketTierUpdate = (ticketTier: TicketTier) => {
     setUpdatedTicketTier(ticketTier);
@@ -29,14 +37,17 @@ export default function TicketTierDrawer({ eventId, isNew, ticketTier, children 
     } else {
       updateTicketTier(eventId, ticketTier.id!, updatedTicketTier);
     }
-    setIsOpen(false);
+    onOpenChanged(false);
+  }
+
+  const onOpenChanged = (open: boolean) => {
+    setIsOpen(open);
+    onOpenChange(open);
+    console.log('onOpenChanged', open);
   }
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        {children}
-      </SheetTrigger>
+    <Sheet open={isOpen} onOpenChange={onOpenChanged}>
       <SheetContent className="sm:max-w-[500px] flex flex-col">
         <SheetHeader className="px-6 pt-6">
           <SheetTitle>{isNew ? 'Add Ticket' : 'Edit Ticket'}</SheetTitle>

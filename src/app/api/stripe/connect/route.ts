@@ -5,6 +5,7 @@ import { StripeIntegrationStatus } from "@/dal/dto/organization.dto";
 import { TransactionStatus } from "@/dal/dto/transactions.dto";
 import { eventService } from "@/dal/services";
 import { config } from "@/configs/config";
+import { emailService } from "@/infrastructure/aws/emails";
 
 export async function POST(req: NextRequest) {
     try {
@@ -51,12 +52,14 @@ export async function POST(req: NextRequest) {
                                     });
                                 } 
 
-                                ticketsService.purchaseTickets(transactionId, [
+                                const tickets = await ticketsService.purchaseTickets(transactionId, [
                                     {
                                         ticket_tier_id: detail.ticket_tier_id,
                                         quantity: detail.quantity,
                                     }
                                 ]);
+
+                                emailService.sendConfirmationEmail(tickets);
                             }
                         }   
                         await transactionService.updateTransactionStatus(transactionId, TransactionStatus.COMPLETED);

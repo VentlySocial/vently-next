@@ -9,6 +9,7 @@ import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export function DateTimeDetails({ evt }: { evt: EventDTO }) {
   const [isMounted, setIsMounted] = useState(false);
@@ -79,7 +80,7 @@ export function ConsumerEventDetails({
             <div className='flex-1 space-y-8'>
               {/* Organizer */}
               {organization && (
-                <div className='flex items-center gap-3'>
+                <Link href={`/o/${organization.username}`}><div className='flex items-center gap-3'>
                   <VentlyImage
                     id={organization.logo_url ?? ''}
                     alt={organization.name}
@@ -90,7 +91,7 @@ export function ConsumerEventDetails({
                       {organization.name}
                     </span>
                   </div>
-                </div>
+              </div></Link>
               )}
 
               {/* Event Title */}

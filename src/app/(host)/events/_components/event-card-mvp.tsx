@@ -45,6 +45,13 @@ export function EventCardMVP({evt}: {evt: EventDTO}) {
               Vently Pick
             </Badge>
           ) : null}
+          {evt.is_event_series ? (
+            <Badge
+              variant='outline'
+              className='bg-red-800 text-white h-7 px-2.5 border-red-800 text-lg font-large'>
+              Series
+            </Badge>
+          ) : null}
         </div>
       </div>
       <CardContent className='p-3'>

@@ -2,7 +2,7 @@ import 'server-only'
 
 import { EventModel, EventDocument } from '@/infrastructure/mongodb/models/event';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus, TicketTransactionStatus, TicketTransaction } from '../dto/event.dto';
+import { EventDTO, LineupEntry, PromoCode, TicketTier, RevenuePeriod, EventStatus, TicketTransactionStatus, TicketTransaction, EventSeriesType } from '../dto/event.dto';
 import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mongodb/models/event';
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
@@ -21,39 +21,128 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
      */
     async getAllUpcomingActiveEvents(): Promise<EventDTO[]> {
         try {
-            const currentDate = new Date();
-            
-            // Get all events and filter for upcoming active ones
-            const allEvents = await this.findAll();
-            
-            const upcomingActiveEvents = allEvents.filter(event => {
-                // Check if event is active (not draft)
-                const isActive = event.status !== EventStatus.DRAFT && event.status !== EventStatus.DELETED;
-                
-                // Check if event is upcoming (start date is in the future)
-                const isUpcoming = event.event_times.start_date > currentDate;
-                
-                return isActive && isUpcoming;
-            });
-            
-            // Sort by start date (earliest first)
-            upcomingActiveEvents.sort((a, b) => 
+            const nonRecurringEvents = await this.getAllNonRecurringActiveUpcomingEvents();
+            const parentEvents = await this.getAllParentEvents();
+
+            const nextInSeriesEvents = await Promise.all(parentEvents.map(async (event) => {
+                return await this.getNextUpcomingEventSeriesInstance(event.id!);
+            }));
+
+            const allEvents = [...nonRecurringEvents, ...nextInSeriesEvents];
+
+            return allEvents.sort((a, b) =>
                 a.event_times.start_date.getTime() - b.event_times.start_date.getTime()
             );
-            return upcomingActiveEvents;
+
         } catch (error) {
             console.error('Error getting upcoming active events:', error);
             throw new ServiceError('Failed to get upcoming active events');
         }
     }
 
-    async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
+    async deleteEvent(eventId: string): Promise<void> {
+        const event = await this.getEventById(eventId);
+
+        if (!event) {
+            throw new ServiceError('Event not found');
+        }
+
+        if (event.is_event_series_parent) {
+            await this.deleteAllChildEvents(eventId);
+        }
+        else {
+            await this.update(eventId, { status: EventStatus.DELETED });
+        }
+    }
+
+    async deleteAllChildEvents(parentEventId: string): Promise<void> {
+        const childEvents = await this.find({ event_series_parent_id: parentEventId });
+        for (const childEvent of childEvents) {
+            await this.update(childEvent.id!, { status: EventStatus.DELETED });
+        }
+    }
+
+    async getAllParentEvents(): Promise<EventDTO[]> {
         try {
-            const events = await this.find({ organization_id: toMongooseId(organizationId) });
+            const events = await this.find({
+                $and: [
+                    { $or: [
+                        { is_event_series_parent: true }
+                    ] },
+                    { status: { $ne: EventStatus.DELETED } },
+                    { status: { $ne: EventStatus.DRAFT } }
+                ]
+            });
+            return events;
+        } catch {
+            throw new ServiceError('Failed to get all parent events');
+        }
+    }
+
+    async getAllNonRecurringActiveUpcomingEvents(): Promise<EventDTO[]> {
+        try {
+            const events = await this.find({
+                $and: [
+                    { $or: [
+                        { event_series_type: EventSeriesType.NOT_SERIES },
+                        { event_series_type: { $eq: undefined } }
+                    ] },
+                    { status: { $ne: EventStatus.DELETED } },
+                    { status: { $ne: EventStatus.DRAFT } },
+                    { "event_times.start_date": { $gt: new Date() } }
+                ]
+            });
+            return events;
+        } catch {
+            throw new ServiceError('Failed to get all non-recurring events');
+        }
+    }
+
+    async getRecurringParentOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
+        try {
+            const events = await this.find({ organization_id: toMongooseId(organizationId), is_event_series_parent: true, event_series_type: { $ne: EventSeriesType.NOT_SERIES } });
             return events;
         } catch {
             throw new ServiceError('Failed to get community events');
         }
+    }
+
+    async getNonRecurringOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
+        try {
+            const events = await this.find({
+                organization_id: toMongooseId(organizationId),
+                $or: [
+                    { event_series_type: { $eq: EventSeriesType.NOT_SERIES } },
+                    { event_series_type: { $eq: undefined } }
+                ]
+            });
+            return events;
+        } catch {
+            throw new ServiceError('Failed to get community events');
+        }
+    }
+
+    async getPastOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
+        try {
+            const events = await this.find({ organization_id: toMongooseId(organizationId), "event_times.start_date": { $lt: new Date() } });
+            return events;
+        } catch {
+            throw new ServiceError('Failed to get community events');
+        }
+    }
+
+    async getOrganizationEvents(organizationId: string): Promise<EventDTO[]> {
+        const nonRecurringEvents = await this.getNonRecurringOrganizationEvents(organizationId);
+        const recurringParentEvents = await this.getRecurringParentOrganizationEvents(organizationId);
+        const nextInSeriesEvents = await Promise.all(recurringParentEvents.map(async (event) => {
+            return await this.getNextUpcomingEventSeriesInstance(event.id!);
+        }));
+
+        const allEvents = [...nonRecurringEvents, ...nextInSeriesEvents];
+
+        return allEvents.sort((a, b) =>
+            a.event_times.start_date.getTime() - b.event_times.start_date.getTime()
+        );
     }
 
     async getEventById(eventId: string): Promise<EventDTO | null> {
@@ -96,7 +185,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             if (!eventId || typeof eventId !== 'string') {
                 throw new ServiceError('Valid event ID is required');
             }
-            
+
             if (!updateData || typeof updateData !== 'object' || Object.keys(updateData).length === 0) {
                 throw new ServiceError('Update data is required');
             }
@@ -109,7 +198,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
             // Create a clean update object with only the fields we want to update
             const update: Partial<EventDTO> = {};
-            
+
             // Define allowed fields and their types for type safety
             const allowedFields = {
                 name: 'string',
@@ -125,7 +214,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 is_scrapped: 'boolean',
                 third_party_ticketing_details: 'object'
             } as const;
-            
+
             // Only include fields that are in the allowed list and have the correct type
             // Type guard to check if key is a valid key of EventDTO and get its type
             type AllowedKey = keyof typeof allowedFields;
@@ -136,7 +225,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             // Function to safely set the value with proper type checking
             const setValue = <K extends AllowedKey>(key: K, value: unknown) => {
                 const allowedType = allowedFields[key];
-                if (value === null || 
+                if (value === null ||
                     (allowedType === 'object' && value !== null && typeof value === 'object') ||
                     (allowedType !== 'object' && typeof value === allowedType)) {
                     // At this point, TypeScript knows the types match
@@ -149,18 +238,18 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                     setValue(key, value);
                 }
             });
-            
+
             if (Object.keys(update).length === 0) {
                 throw new ServiceError('No valid fields to update');
             }
-            
+
             // Use findOneAndUpdate directly with $set
             const updatedDoc = await this.model.findOneAndUpdate(
                 { _id: toMongooseId(eventId) },
                 { $set: update },
                 { new: true, runValidators: true }
             );
-            
+
             if (!updatedDoc) {
                 throw new ServiceError('Failed to update event');
             }
@@ -207,22 +296,22 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             // Remove id from update data if present to prevent changing the ID
             const safeUpdateData = { ...updateData }
             delete safeUpdateData.id;
-            
+
             const event = await this.model.findOneAndUpdate(
-                { 
+                {
                     _id: toMongooseId(eventId),
-                    'lineup.id': lineupEntryId 
+                    'lineup.id': lineupEntryId
                 },
-                { 
+                {
                     $set: Object.fromEntries(
-                        Object.entries(safeUpdateData).map(([key, value]) => 
+                        Object.entries(safeUpdateData).map(([key, value]) =>
                             [`lineup.$.${key}`, value]
                         )
                     )
                 },
                 { new: true }
             );
-            
+
             if (!event) {
                 throw new ServiceError('Event or lineup entry not found');
             }
@@ -276,22 +365,22 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             // Remove id from update data if present to prevent changing the ID
             const safeUpdateData = { ...updateData }
             delete safeUpdateData.id;
-            
+
             const event = await this.model.findOneAndUpdate(
-                { 
+                {
                     _id: toMongooseId(eventId),
-                    'promo_codes.id': promoCodeId 
+                    'promo_codes.id': promoCodeId
                 },
-                { 
+                {
                     $set: Object.fromEntries(
-                        Object.entries(safeUpdateData).map(([key, value]) => 
+                        Object.entries(safeUpdateData).map(([key, value]) =>
                             [`promo_codes.$.${key}`, value]
                         )
                     )
                 },
                 { new: true }
             );
-            
+
             if (!event) {
                 throw new ServiceError('Event or promo code not found');
             }
@@ -368,10 +457,10 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 if (period === RevenuePeriod.LIFETIME) {
                     return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
                 }
-                
+
                 const transactionDate = new Date(transaction.purchase_date);
                 const startDate = new Date();
-                
+
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:
                         startDate.setHours(0, 0, 0, 0);
@@ -385,10 +474,10 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                     default:
                         return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
                 }
-                
-                return transactionDate >= startDate && 
-                       transactionDate <= currentDate && 
-                       transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+
+                return transactionDate >= startDate &&
+                    transactionDate <= currentDate &&
+                    transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
             }) || [];
 
             // Calculate total revenue
@@ -420,10 +509,10 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 if (period === RevenuePeriod.LIFETIME) {
                     return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
                 }
-                
+
                 const transactionDate = new Date(transaction.purchase_date);
                 const startDate = new Date();
-                
+
                 switch (period) {
                     case RevenuePeriod.LAST_24_HOURS:
                         startDate.setHours(0, 0, 0, 0);
@@ -437,10 +526,10 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                     default:
                         return transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
                 }
-                
-                return transactionDate >= startDate && 
-                       transactionDate <= currentDate && 
-                       transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
+
+                return transactionDate >= startDate &&
+                    transactionDate <= currentDate &&
+                    transaction.transaction_status === TicketTransactionStatus.SALE_COMPLETED;
             }) || [];
 
             // Count unique attendees
@@ -481,22 +570,22 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         try {
             // Remove id from update data if present to prevent changing the ID
             const safeUpdateData = { ...updateData }
-            
+
             const event = await this.model.findOneAndUpdate(
-                { 
+                {
                     _id: toMongooseId(eventId),
-                    'ticket_tiers._id': toMongooseId(ticketTierId) 
+                    'ticket_tiers._id': toMongooseId(ticketTierId)
                 },
-                { 
+                {
                     $set: Object.fromEntries(
-                        Object.entries(safeUpdateData).map(([key, value]) => 
+                        Object.entries(safeUpdateData).map(([key, value]) =>
                             [`ticket_tiers.$.${key}`, value]
                         )
                     )
                 },
                 { new: true }
             );
-            
+
             if (!event) {
                 throw new ServiceError('Event or ticket tier not found');
             }
@@ -527,7 +616,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
 
     async getTicketTierbyId(eventId: string, ticketTierId: string): Promise<TicketTier | null> {
         try {
-            const event = await this.model.findOne({"_id": toMongooseId(eventId), 'ticket_tiers._id': toMongooseId(ticketTierId) });
+            const event = await this.model.findOne({ "_id": toMongooseId(eventId), 'ticket_tiers._id': toMongooseId(ticketTierId) });
             if (!event) {
                 return null;
             }
@@ -535,7 +624,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             if (event.ticket_tiers) {
                 const ticketTier = event.ticket_tiers.find(tier => tier._id.toString() === ticketTierId);
                 if (ticketTier) {
-                    return { 
+                    return {
                         id: ticketTier._id.toString(),
                         name: ticketTier.name,
                         description: ticketTier.description,
@@ -562,7 +651,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     ): Promise<{ events: EventDTO[]; total: number; page: number; totalPages: number }> {
         try {
             const sanitizedSearchText = sanitizeSearchText(searchText);
-            
+
             // Create the base query with regex search on both name and description
             const textSearchQuery = {
                 $or: [
@@ -570,14 +659,14 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                     { description: { $regex: sanitizedSearchText, $options: 'i' } }
                 ]
             };
-            
+
             // Add community filter if provided
-            const query = organizationId 
+            const query = organizationId
                 ? { ...textSearchQuery, organization_id: toMongooseId(organizationId) }
                 : textSearchQuery;
-            
+
             const result = await this.findPaginated(query, page, limit);
-            
+
             return {
                 events: result.data,
                 total: result.pagination.total,
@@ -602,7 +691,193 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             throw new ServiceError('Failed to add ticket transaction');
         }
     }
-}
 
+    async getNextEventSeriesDates(eventId: string, count: number): Promise<Date[]> {
+        try {
+            const event = await this.findById(eventId);
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            if (!event.event_series_type || event.event_series_type === EventSeriesType.NOT_SERIES) {
+                throw new ServiceError('Event is not a series');
+            }
+
+            const dates: Date[] = [];
+            const currentDate = new Date();
+            let nextDate = new Date(event.event_times.start_date);
+
+            // Defensive: ensure event_series_selections is present and non-empty
+            const selections = event.event_series_selections ?? [];
+            if (!Array.isArray(selections) || selections.length === 0)
+                throw new ServiceError('Event series selections are missing or empty');
+
+            while (dates.length < count) {
+                if (nextDate > currentDate)
+                    dates.push(new Date(nextDate));
+
+                if (event.event_series_type === EventSeriesType.WEEKLY) {
+                    const dayOfWeek = nextDate.getDay();
+                    // Find the next selected day after the current day of week
+                    const sortedDays = [...selections].sort((a, b) => a - b);
+                    const nextSelected = sortedDays.find(day => day > dayOfWeek);
+                    let daysToAdd: number;
+                    if (typeof nextSelected === 'number') {
+                        daysToAdd = nextSelected - dayOfWeek;
+                    } else {
+                        // Wrap to the first selected day in the next week
+                        daysToAdd = 7 - dayOfWeek + sortedDays[0];
+                    }
+                    nextDate = new Date(nextDate);
+                    nextDate.setDate(nextDate.getDate() + daysToAdd);
+                } else if (event.event_series_type === EventSeriesType.MONTHLY) {
+                    const dayOfMonth = nextDate.getDate();
+                    const sortedDays = [...selections].sort((a, b) => a - b);
+                    const nextSelected = sortedDays.find(day => day > dayOfMonth);
+                    let monthToAdd: number, targetDay: number;
+                    if (typeof nextSelected === 'number') {
+                        monthToAdd = 0;
+                        targetDay = nextSelected;
+                    } else {
+                        monthToAdd = 1;
+                        targetDay = sortedDays[0];
+                    }
+                    nextDate = new Date(nextDate);
+                    nextDate.setMonth(nextDate.getMonth() + monthToAdd, targetDay);
+                } else {
+                    // Defensive: break to avoid infinite loop for unsupported types
+                    break;
+                }
+            }
+
+            return dates;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get next event series dates');
+        }
+    }
+
+    async getEventSeriesParent(eventId: string): Promise<EventDTO> {
+        try {
+            const event = await this.findById(eventId);
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            if (!event.event_series_type || event.event_series_type === EventSeriesType.NOT_SERIES) {
+                throw new ServiceError('Event is not a series');
+            }
+
+            if (!event.event_series_parent_id) {
+                return event;
+            }
+
+            const parentEvent = await this.findById(event.event_series_parent_id!);
+            return parentEvent!
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get event series parent');
+        }
+    }
+
+    async getNextEventSeriesInstance(eventId: string): Promise<EventDTO> {
+        const nextDate = (await this.getNextEventSeriesDates(eventId, 1))[0];
+
+        const nextEvent = await this.getEventFromParentAndDate(eventId, nextDate);
+        if (nextEvent) {
+            return nextEvent;
+        }
+
+        return await this.getEventSeriesInstance(eventId, nextDate);
+    }
+
+    async isValidEventSeriesDate(eventId: string, date: Date): Promise<boolean> {
+        try {
+            const event = await this.getEventSeriesParent(eventId);
+
+            let eventDate = new Date(event.event_times.start_date);
+            while (eventDate < date) {
+                eventDate = (await this.getNextEventSeriesDates(event.id!, 1))[0];
+
+                if (eventDate === date) {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to check if date is a valid event series date');
+        }
+    }
+
+    async getEventFromParentAndDate(eventId: string, date: Date): Promise<EventDTO | null> {
+        try {
+
+            return await this.findOne({
+                $or: [
+                    { event_series_parent_id: eventId },
+                    { "event_times.start_date": date }
+                ],
+                event_series_type: { $ne: EventSeriesType.NOT_SERIES }
+            });
+
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get event from parent and date');
+        }
+    }
+
+    async getEventSeriesInstance(eventId: string, date: Date): Promise<EventDTO> {
+        try {
+            const event = await this.getEventSeriesParent(eventId);
+            const isValid = await this.isValidEventSeriesDate(event.id!, date);
+
+            if (!isValid) {
+                throw new ServiceError('Date is not a valid event series date');
+            }
+
+            const existingEvent = await this.getEventFromParentAndDate(event.id!, date);
+            if (existingEvent) {
+                return existingEvent;
+            }
+
+
+            const newEvent = {
+                ...event,
+                id: undefined,
+                created_at: undefined,
+                updated_at: undefined,
+                event_times: {
+                    start_date: date,
+                    timezone: event.event_times.timezone,
+                },
+                is_event_series_parent: false,
+                event_series_parent_id: event.id!,
+            }
+
+            return await this.create(newEvent);
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to create event series instance');
+        }
+    }
+
+    async getNextUpcomingEventSeriesInstance(eventId: string): Promise<EventDTO> {
+        try {
+            let event = await this.getEventSeriesParent(eventId);
+
+            const currentDate = new Date();
+
+            while (event.event_times.start_date < currentDate) {
+                event = await this.getNextEventSeriesInstance(event.id!);
+            }
+
+            return event;
+
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to get next upcoming event series instance');
+        }
+    }
+}
 // Export a singleton instance
 export const eventService = new EventService();

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Confirmation - {{eventName}}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .event-details {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        .event-details h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+        .detail-value {
+            color: #2c3e50;
+            padding-left: 2px;
+        }
+        .ticket-info {
+            background-color: #e8f5e8;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+        .ticket-info h3 {
+            margin-top: 0;
+            color: #155724;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #c9c9c9 0%, #d4c1e8 100%);
+            color: black;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .social-links {
+            margin: 20px 0;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #6c757d;
+            text-decoration: none;
+        }
+        .ticket-qr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 0;
+                box-shadow: none;
+            }
+            .header, .content, .footer {
+                padding: 20px;
+            }
+            .detail-row {
+                flex-direction: column;
+            }
+            .detail-value {
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Event Confirmation</h1>
+            <p>Your ticket has been confirmed!</p>
+        </div>
+        
+        <div class="content">
+            <h2>Hello {{userName}},</h2>
+            <p>Thank you for your purchase! Your ticket(s) for <strong>{{eventName}}</strong> have been confirmed and are ready for you.</p>
+            
+            <div class="event-details">
+                <h2>Event Details</h2>
+                <div class="detail-row">
+                    <span class="detail-label">Event:</span>
+                    <span class="detail-value">{{eventName}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value">{{eventDate}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Location:</span>
+                    <span class="detail-value">{{eventLocation}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Address:</span>
+                    <span class="detail-value">{{eventAddress}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Organizer:</span>
+                    <span class="detail-value">{{organizerName}}</span>
+                </div>
+            </div>
+
+            <div class="qr-code-section">
+                <h3>🔗 Your QR Codes</h3>
+                <p>Scan these QR codes at the event entrance:</p>
+                <div style="text-align: center;">
+                    {{qrcodes}}
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{eventUrl}}" class="cta-button">View Event Details</a>
+            </div>
+            
+            <p><strong>Important Notes:</strong></p>
+            <ul>
+                <li>Please arrive 15 minutes before the event starts</li>
+                <li>Bring a valid ID for verification</li>
+                <li>Check your email for any updates before the event</li>
+                <li>Contact support if you have any questions</li>
+            </ul>
+            
+            <p>We're excited to see you at the event!</p>
+            
+            <p>Best regards,<br>
+            <strong>The Vently Team</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Vently. All rights reserved.</p>
+            <p>If you have any questions, please contact us at <a href="mailto:support@vently.com">support@vently.com</a></p>
+        </div>
+    </div>
+</body>
+</html>

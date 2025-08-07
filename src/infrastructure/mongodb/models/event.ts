@@ -3,7 +3,8 @@ import { createModel } from './index';
 import { toMongooseId } from '../utils/mongooseId';
 import { PhysicalLocationDocument } from './physical-location';
 import {
-  EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntryType, TicketTransactionStatus, PaymentProvider
+  EventDTO, EventStatus, MusicGenres, TicketingType, LineupEntryType, TicketTransactionStatus, PaymentProvider,
+  EventSeriesType
 } from '@/dal/dto/event.dto';
 import { PhysicalLocationSchema } from './physical-location';
 
@@ -95,6 +96,9 @@ export interface EventDocument extends Document {
   created_by_id: Types.ObjectId;
   featured?: boolean;
   primary_color?: string;
+  is_event_series_parent?: boolean;
+  event_series_type?: EventSeriesType;
+  event_series_selections?: number[];
 }
 
 type EventModelType = Model<EventDocument>;
@@ -194,6 +198,9 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   created_by_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
   featured: { type: Boolean, required: false, default: false },
   primary_color: { type: String, required: false, default: '#000000' },
+  is_event_series_parent: { type: Boolean, required: false, default: false },
+  event_series_type: { type: String, enum: Object.values(EventSeriesType), required: false, default: EventSeriesType.NOT_SERIES },
+  event_series_selections: { type: [Number], required: false, default: [] },
 }, { timestamps: true });
 
 // Indexes for better query performance
@@ -268,11 +275,14 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     })),
     web_links: event.web_links,
     is_event_series: event.is_event_series,
-    event_series_parent_id: event.event_series_parent_id?.toString() ?? undefined,
+    event_series_parent_id: (event.is_event_series_parent ? event.id.toString() : event.event_series_parent_id?.toString()) ?? undefined,
     is_scrapped: event.is_scrapped,
     created_by_id: event.created_by_id.toString(),
     featured: event.featured ?? false,
     primary_color: event.primary_color,
+    is_event_series_parent: event.is_event_series_parent ?? false,
+    event_series_type: event.event_series_type ?? EventSeriesType.NOT_SERIES,
+    event_series_selections: event.event_series_selections ?? [],
   };
 };
 
@@ -358,6 +368,9 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     created_by_id: toMongooseId(eventDTO.created_by_id),
     featured: eventDTO.featured ?? false,
     primary_color: eventDTO.primary_color,
+    is_event_series_parent: eventDTO.is_event_series_parent ?? false,
+    event_series_type: eventDTO.event_series_type ?? EventSeriesType.NOT_SERIES,
+    event_series_selections: eventDTO.event_series_selections ?? [],
   });
   return doc;
 };

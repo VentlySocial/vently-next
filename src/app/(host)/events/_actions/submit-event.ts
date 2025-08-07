@@ -3,7 +3,7 @@
 import { formSchema, FormData } from "../_types/form-data"
 import { eventService } from "@/dal/services/event-service";
 import { getSession } from "@/lib/session";
-import { EventDTO, EventStatus, TicketingType } from "@/dal/dto/event.dto";
+import { EventDTO, EventSeriesType, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { revalidatePath } from "next/cache";
 import { generateImage } from "@/infrastructure/openai/image-gen"
@@ -118,12 +118,15 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             ticket_transactions: [],
             promo_codes: [],
             web_links: [],
-            is_event_series: false,
+            is_event_series: validatedFields.data.recurrence_type !== 'one-time' ? true : false,
+            is_event_series_parent: validatedFields.data.recurrence_type !== 'one-time' ? true : false,
             event_series_parent_id: undefined,
             is_scrapped: false,
             created_by_id: session?.userId || "",
             featured: validatedFields.data.ticket_provider === 'vently' ? true : false,
             primary_color: validatedFields.data.primaryColor,
+            event_series_type: validatedFields.data.recurrence_type === 'weekly' ? EventSeriesType.WEEKLY : validatedFields.data.recurrence_type === 'monthly' ? EventSeriesType.MONTHLY : EventSeriesType.NOT_SERIES,
+            event_series_selections: validatedFields.data.recurrence_type === 'weekly' ? validatedFields.data.recurrence_weekdays : validatedFields.data.recurrence_type === 'monthly' ? validatedFields.data.recurrence_month_days : [],
         }
 
         if (validatedFields.data.ticket_provider === 'third_party') {

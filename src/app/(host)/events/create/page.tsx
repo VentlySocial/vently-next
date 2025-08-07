@@ -32,6 +32,9 @@ export default function CreateEventPage() {
         flyerImageId: "",
         ticket_provider: "vently",
         primaryColor: "#000000",
+        recurrence_type: "one-time",
+        recurrence_weekdays: [],
+        recurrence_month_days: [],
         location: {
           name: "",
           address: "",

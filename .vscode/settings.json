@@ -41,5 +41,8 @@
     },
     "javascript.updateImportsOnFileMove.enabled": "always",
     "vue.server.hybridMode": false,
-    "update.releaseTrack": "prerelease"
+    "update.releaseTrack": "prerelease",
+    "yaml.schemas": {
+        "https://spec.openapis.org/oas/3.1/schema/2022-10-07": "file:///Users/brianhamachek/ventlylabs/vently-next/docs/app-api.yaml"
+    }
 }
