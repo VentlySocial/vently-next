@@ -49,6 +49,10 @@ interface MongoDbSecretValue {
   password: string;
 }
 
+interface EmailConfig {
+  roleArn: string;
+}
+
 export interface Config {
   twilio: TwilioConfig;
   mongodb: MongoDbConfig;
@@ -81,6 +85,11 @@ export interface Config {
     key: string;
   },
   stripe: StripeConfig;
+  email: EmailConfig;
+}
+
+const emailConfig: EmailConfig = {
+  roleArn: process.env.EMAIL_ROLE_ARN || '',
 }
 
 const twilioConfig: TwilioConfig = {
@@ -174,6 +183,7 @@ const config: Config = {
     key: process.env.OPENAI_KEY || '',
   },
   stripe: stripeConfig,
+  email: emailConfig,
 };
 
 export { config };

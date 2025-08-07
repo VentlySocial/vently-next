@@ -11,6 +11,7 @@ import { useFormContext } from 'react-hook-form';
 import { FormData } from '../../_types/form-data';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { FormSelect } from '@/components/forms/form-select';
+import { EventFormRecurring } from './event-form-recurring';
 
 // Child component that can access form context
 export function EventFormContent({
@@ -80,13 +81,29 @@ export function EventFormContent({
           placeholder='Event Description'
           icon={<TextIcon className='h-5 w-5 text-muted-foreground' />}
         />
+
+
+        <div className='flex gap-4 md:col-span-3 items-center'>
+          <div className='flex-shrink-0 flex items-start justify-center w-5 h-5'>
+            <Calendar className='h-5 w-5 text-muted-foreground' />
+          </div>
+          <div className='flex-1 flex items-center'>
+            <div className='flex flex-col gap-4 w-full'>
+              <EventFormRecurring isEdit={isEdit} />
+            </div>
+          </div>
+        </div>
+
+        
+
+        
          <div className='flex gap-4 md:col-span-3 items-center'>
           <div className='flex-shrink-0 flex items-center justify-center w-5 h-5'>
             <Ticket className='h-5 w-5 text-muted-foreground' />
           </div>
           <div className='flex-1 flex items-center'>
             <div className='flex flex-col gap-4 w-full'>
-              <FormSelect className='w-full' name='ticket_provider' placeholder='Ticketing Provider' options={[{ label: 'Vently Ticketing', value: 'vently' }, { label: 'Third Party Ticketing', value: 'third_party' }]} />
+              <FormSelect disabled={isEdit} className='w-full' name='ticket_provider' placeholder='Ticketing Provider' options={[{ label: 'Vently Ticketing', value: 'vently' }, { label: 'Third Party Ticketing', value: 'third_party' }]} />
             </div>
           </div>
         </div>

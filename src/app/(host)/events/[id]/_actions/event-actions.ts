@@ -21,9 +21,8 @@ export async function deleteEvent(eventId: string) {
             throw new Error('User does not have access to this event');
         }
 
-        await eventService.updateEvent(eventId, {
-            status: EventStatus.DELETED,
-        })
+        await eventService.deleteEvent(eventId);
+
         revalidatePath(`/events/${eventId}`);
         revalidatePath(`/events`);
         revalidatePath(`/`);

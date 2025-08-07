@@ -12,7 +12,6 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
   const [localTicketTier, setLocalTicketTier] = useState<TicketTier>(ticketTier);
   const [isPaid, setIsPaid] = useState(isNew ? false : !!ticketTier.price);
   const [hasQuantity, setHasQuantity] = useState(isNew ? false : !!ticketTier.capacity);
-  const [hasSalesWindow, setHasSalesWindow] = useState(isNew ? false : !!ticketTier.sales_window);
 
   useEffect(() => {
     onTicketTierUpdate(localTicketTier);
@@ -34,7 +33,6 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
       });
       setIsPaid(false);
       setHasQuantity(false);
-      setHasSalesWindow(false);
     }
   }, [isNew, ticketTier]);
 
@@ -42,19 +40,7 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
     setLocalTicketTier(prev => ({ ...prev, [field]: value }));
   };
 
-  const getStartDate = () => {
-    if (localTicketTier.sales_window) {
-      return new Date(localTicketTier.sales_window.start_date).toISOString().split('T')[0];
-    }
-    return '';
-  }
 
-  const getEndDate = () => {
-    if (localTicketTier.sales_window?.end_date) {
-      return new Date(localTicketTier.sales_window.end_date).toISOString().split('T')[0];
-    }
-    return '';
-  }
 
   return (
     <div className="px-6 py-4 space-y-6">
@@ -106,52 +92,6 @@ export default function TicketTierBody({ isNew, ticketTier, onTicketTierUpdate }
             value={localTicketTier.price || null}
             onChange={(e) => handleFieldChange('price', e)}
         />}
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="sales-window-switch" className="font-medium">
-            Sales Window
-          </Label>
-          <Switch
-            id="sales-window-switch"
-            checked={hasSalesWindow}
-            disabled
-            onCheckedChange={setHasSalesWindow}
-          />
-        </div>
-        {hasSalesWindow && (
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 space-y-2">
-              <Label className="text-muted-foreground font-medium">Sales Start</Label>
-              <div className="flex">
-                <Input
-                  type="date"
-                  className="rounded-r-none"
-                  value={getStartDate()}
-                />
-                <Input
-                  type="time"
-                  className="rounded-l-none border-l-0"
-                />
-              </div>
-            </div>
-            <div className="flex-1 space-y-2">
-              <Label className="text-muted-foreground font-medium">Sales End</Label>
-              <div className="flex">
-                <Input
-                  type="date"
-                  className="rounded-r-none"
-                  value={getEndDate()}
-                />
-                <Input
-                  type="time"
-                  className="rounded-l-none border-l-0"
-                />
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

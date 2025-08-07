@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import EventDetailsCard from './event-details-card';
-import { EventDTO, TicketingType } from '@/dal/dto/event.dto';
+import { EventDTO, EventSeriesType, TicketingType } from '@/dal/dto/event.dto';
 import {
   Tabs,
   TabsContent,
@@ -33,6 +33,9 @@ export function EventDetailsTab({evt, canSellTickets, ticketingEnabled}: {evt: E
           end_date: evt.event_times.end_date ?? null,
           timezone: evt.event_times.timezone,
         }}
+        is_series={evt.is_event_series}
+        series_type={evt.event_series_type ?? EventSeriesType.NOT_SERIES}
+        selected_days={evt.event_series_selections ?? []}
         status={evt.status}
         location={{
           address: evt.location.address,

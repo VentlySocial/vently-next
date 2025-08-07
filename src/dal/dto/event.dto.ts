@@ -119,6 +119,16 @@ export interface TicketTransaction {
 }
 
 // ============================================================================
+// INTERFACES - EVENT SERIES
+// ============================================================================
+
+export enum EventSeriesType {
+    NOT_SERIES = 'not_series',
+    WEEKLY = 'weekly',
+    MONTHLY = 'monthly',
+}
+
+// ============================================================================
 // INTERFACES - EVENT DTOs
 // ============================================================================
 
@@ -156,4 +166,7 @@ export interface EventDTO extends BaseDTO {
     created_by_id: string;
     featured?: boolean;
     primary_color?: string;
+    is_event_series_parent?: boolean;
+    event_series_type?: EventSeriesType;
+    event_series_selections?: number[];
 }

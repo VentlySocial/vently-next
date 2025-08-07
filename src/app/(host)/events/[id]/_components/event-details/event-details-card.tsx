@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { EventStatus } from '@/dal/dto/event.dto';
+import { EventSeriesType, EventStatus } from '@/dal/dto/event.dto';
 import DraftBadge from './draft-badge';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import {
@@ -35,6 +35,7 @@ import { useRouter } from 'next/navigation';
 import { deleteEvent } from '../../_actions/event-actions';
 import LiveBadge from './live-badge';
 import { VentlyImage } from '@/components/vently-image';
+import SeriesBadge from './series-badge';
 
 interface EventDetailsCardProps {
   id: string;
@@ -48,6 +49,9 @@ interface EventDetailsCardProps {
   };
   status: EventStatus;
   location: PhysicalLocation;
+  is_series: boolean;
+  series_type: EventSeriesType;
+  selected_days: number[];
 }
 
 interface DeleteEventDialogProps {
@@ -159,6 +163,9 @@ function DeleteEventDialog({
 
 function MoreOptionsButton({ onDelete }: { onDelete: () => void }) {
   const [open, setOpen] = React.useState(false);
+  
+  
+  
   return (
     <>
       <MoreMenu onOpenChange={setOpen}>
@@ -177,8 +184,14 @@ function MoreOptionsButton({ onDelete }: { onDelete: () => void }) {
 
 const DateTimeDetails = ({
   event_times,
+  is_series,
+  series_type,
+  selected_days
 }: {
   event_times: EventDetailsCardProps['event_times'];
+  is_series: boolean;
+  series_type: EventSeriesType;
+  selected_days: number[];
 }) => {
   const [isMounted, setIsMounted] = React.useState(false);
 
@@ -203,6 +216,20 @@ const DateTimeDetails = ({
     });
   };
 
+const daysOfWeek = {
+  0: "Sun",
+  1: "Mon",
+  2: "Tue",
+  3: "Wed",
+  4: "Thu",
+  5: "Fri",
+  6: "Sat",
+};
+
+  const formatSelectedDaysOfWeek = (days: number[]) => {
+    return days.map(day => daysOfWeek[day as keyof typeof daysOfWeek]).join(', ');
+  };
+
   if (!isMounted) {
     return null;
   }
@@ -219,6 +246,17 @@ const DateTimeDetails = ({
         <p className='font-sans text-sm font-medium text-[#A3A3A3]'>{`${formatTime(
           event_times.start_date
         )}`}</p>
+        {is_series && (
+          <p className='font-sans text-sm font-medium text-[#A3A3A3]'>
+           {series_type === EventSeriesType.WEEKLY ? ( <> 
+            <span>Repeats weekly on </span> {formatSelectedDaysOfWeek(selected_days)}
+            </>
+           ) : ( <>
+            <span>Repeats monthly on </span> {formatSelectedDaysOfWeek(selected_days)}
+            </>
+           )}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -300,6 +338,9 @@ export default function EventDetailsCard({
   event_times,
   status,
   location,
+  is_series,
+  series_type,
+  selected_days
 }: EventDetailsCardProps) {
   const router = useRouter();
 
@@ -326,6 +367,7 @@ export default function EventDetailsCard({
             <EventTitle name={name} />
             {status === EventStatus.DRAFT && <DraftBadge status={status} />}
             {status === EventStatus.ACTIVE && <LiveBadge status={status} />}
+            {is_series && <SeriesBadge />}
           </div>
           <div>
             <div className='box-border content-stretch flex flex-row items-center justify-start p-0 relative gap-2'>
@@ -336,7 +378,7 @@ export default function EventDetailsCard({
         </div>
         <div className='flex flex-col gap-2'>
           <div className='flex flex-row gap-2 md:gap-[36px] justify-between'>
-            <DateTimeDetails event_times={event_times} />
+            <DateTimeDetails event_times={event_times} is_series={is_series} series_type={series_type} selected_days={selected_days} />
             <LocationDetails location={location} />
           </div>
           <EventDescription description={description} />
@@ -358,6 +400,7 @@ export default function EventDetailsCard({
                   <EventTitle name={name} />
                   {status === EventStatus.DRAFT && <DraftBadge status={status} />}
                   {status === EventStatus.ACTIVE && <LiveBadge status={status} />}
+                  {is_series && <SeriesBadge />}
                 </div>
                 <div className="opacity-60 flex flex-row items-center gap-2">
                   <EditButton id={id} />
@@ -366,7 +409,7 @@ export default function EventDetailsCard({
               </div>
               {/* Date and Location */}
               <div className="flex flex-row gap-9">
-                <DateTimeDetails event_times={event_times} />
+                <DateTimeDetails event_times={event_times} is_series={is_series} series_type={series_type} selected_days={selected_days} />
                 <LocationDetails location={location} />
               </div>
             </div>

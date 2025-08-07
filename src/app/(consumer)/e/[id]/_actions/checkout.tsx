@@ -19,20 +19,22 @@ import {
 } from '@/dal/dto/event.dto';
 import { StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 
-import {
-  createStripeCheckoutSession,
-} from '@/infrastructure/stripe/stripe-account-manager';
+import { createStripeCheckoutSession } from '@/infrastructure/stripe/stripe-account-manager';
+import { emailService } from '@/infrastructure/aws/emails';
 
-export async function getCheckoutSession(eventId: string, items: TicketCheckoutItem[]): Promise<{success: boolean, clientId: string, isNewAttendee: boolean}> {
+export async function getCheckoutSession(
+  eventId: string,
+  items: TicketCheckoutItem[]
+): Promise<{ success: boolean; clientId: string; isNewAttendee: boolean }> {
   const event = await eventService.getEventById(eventId);
-    if (!event) {
-      return {success: false, clientId: "", isNewAttendee: false};
+  if (!event) {
+    return { success: false, clientId: '', isNewAttendee: false };
   }
 
   const session = await getSession();
 
   if (!session) {
-    return {success: false, clientId: "", isNewAttendee: false};
+    return { success: false, clientId: '', isNewAttendee: false };
   }
 
   const attendee = await attendeeService.getAttendeeForOrganization(
@@ -40,21 +42,21 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     event.organization_id
   );
   if (!attendee) {
-    return {success: false, clientId: "", isNewAttendee: false};
+    return { success: false, clientId: '', isNewAttendee: false };
   }
 
   const organization = await organizationService.getOrganizationById(
     event.organization_id
   );
   if (!organization) {
-    return {success: false, clientId: "", isNewAttendee: false};
+    return { success: false, clientId: '', isNewAttendee: false };
   }
 
   if (
     organization.stripe_integration_settings?.status !==
     StripeIntegrationStatus.ACTIVE
   ) {
-    return {success: false, clientId: "", isNewAttendee: false};
+    return { success: false, clientId: '', isNewAttendee: false };
   }
 
   const transaction = await transactionService.createTransaction({
@@ -70,20 +72,36 @@ export async function getCheckoutSession(eventId: string, items: TicketCheckoutI
     amount_refunded: 0,
     currency: 'USD',
     status: TransactionStatus.PENDING,
-    details: items.filter(item => item.quantity > 0 && (item.ticket_tier.price && item.ticket_tier.price > 0)).map(item => ({
-      ticket_tier_id: item.ticket_tier.id!,
-      quantity: item.quantity,
-    })),
+    details: items
+      .filter(
+        (item) =>
+          item.quantity > 0 &&
+          item.ticket_tier.price &&
+          item.ticket_tier.price > 0
+      )
+      .map((item) => ({
+        ticket_tier_id: item.ticket_tier.id!,
+        quantity: item.quantity,
+      })),
   });
 
   const clientId = await createStripeCheckoutSession(
     session.userId,
     event.id!,
     transaction.id!,
-    items.filter(item => item.quantity > 0 && item.ticket_tier.price && item.ticket_tier.price > 0)
-  )
+    items.filter(
+      (item) =>
+        item.quantity > 0 &&
+        item.ticket_tier.price &&
+        item.ticket_tier.price > 0
+    )
+  );
 
-  return {success: true, clientId: clientId ?? "", isNewAttendee: attendee.isNewAttendee};
+  return {
+    success: true,
+    clientId: clientId ?? '',
+    isNewAttendee: attendee.isNewAttendee,
+  };
 }
 
 export async function saveEmail(email: string) {
@@ -96,7 +114,6 @@ export async function saveEmail(email: string) {
     };
   }
 
-
   const user = await userService.getUserById(session.userId);
 
   if (!user) {
@@ -105,7 +122,7 @@ export async function saveEmail(email: string) {
       message: 'User not found',
     };
   }
-  await userService.updateUser(user.id!, { email: email })
+  await userService.updateUser(user.id!, { email: email });
 
   return {
     success: true,
@@ -123,11 +140,29 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     };
   }
 
+  const user = await userService.getUserById(session.userId);
+  if (!user) {
+    return {
+      success: false,
+      message: 'User not found',
+    };
+  }
+
   const event = await eventService.getEventById(eventId);
   if (!event) {
     return {
       success: false,
       message: 'Event not found',
+    };
+  }
+
+  const organization = await organizationService.getOrganizationById(
+    event.organization_id
+  );
+  if (!organization) {
+    return {
+      success: false,
+      message: 'Organization not found',
     };
   }
 
@@ -142,7 +177,6 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     };
   }
 
-
   const transaction = await transactionService.createTransaction({
     organization_id: event.organization_id,
     attendee_id: attendee.attendee?.id ?? '',
@@ -154,10 +188,16 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     currency: 'USD',
     status: TransactionStatus.COMPLETED,
     date_completed: new Date(),
-    details: items.filter(item => item.quantity > 0 && (!item.ticket_tier.price || item.ticket_tier.price === 0)).map(item => ({
-      ticket_tier_id: item.ticket_tier.id!,
-      quantity: item.quantity,
-    })),
+    details: items
+      .filter(
+        (item) =>
+          item.quantity > 0 &&
+          (!item.ticket_tier.price || item.ticket_tier.price === 0)
+      )
+      .map((item) => ({
+        ticket_tier_id: item.ticket_tier.id!,
+        quantity: item.quantity,
+      })),
   });
 
   const ticketSalesParts: TicketSalePart[] = [];
@@ -203,6 +243,8 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     total_fee: 0,
     total_refunded: 0,
   });
+
+  emailService.sendConfirmationEmail(tickets);
 
   return {
     success: true,

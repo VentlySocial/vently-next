@@ -8,6 +8,7 @@ const nextconfig: NextConfig = {
   output: "standalone",
   outputFileTracingIncludes: {
     '/src/infrastructure/apple/assets/': ['./src/infrastructure/apple/assets/*'],
+    '/src/infrastructure/aws/email_templates/': ['./src/infrastructure/aws/email_templates/*'],
   },
   rewrites: async () => [
     {

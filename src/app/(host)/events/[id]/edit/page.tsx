@@ -4,7 +4,7 @@ import { config } from '@/configs/config';
 import { eventService } from '@/dal/services/event-service';
 import { EventFormContainer } from '../../_components/edit/event-form-container';
 import { Metadata } from "next";
-import { TicketingType } from '@/dal/dto/event.dto';
+import { EventSeriesType, TicketingType } from '@/dal/dto/event.dto';
 
 export const metadata: Metadata = {
   title: "Vently :: Edit Event",
@@ -54,6 +54,9 @@ export default async function EditEventPage({
           eventDescription: eventData.description,
           ticket_provider: eventData.ticketing_type === TicketingType.THIRD_PARTY ? 'third_party' : 'vently',
           flyerImageId: eventData.flyer_image_id || "",
+          recurrence_type: eventData.event_series_type === EventSeriesType.WEEKLY ? 'weekly' : eventData.event_series_type === EventSeriesType.MONTHLY ? 'monthly' : 'one-time',
+          recurrence_weekdays: eventData.event_series_type === EventSeriesType.WEEKLY ? eventData.event_series_selections : [],
+          recurrence_month_days: eventData.event_series_type === EventSeriesType.MONTHLY ? eventData.event_series_selections : [],
           location: {
             name: eventData.location?.name || "",
             address: eventData.location?.address || "",
