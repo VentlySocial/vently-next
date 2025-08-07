@@ -10,6 +10,7 @@ import { followOrganization } from '../_actions/organization-actions';
 import { PostFollowPrompt } from './post-follow-prompt';
 import { useState } from 'react';
 import { VentlyButton } from '@/components/vently-button';
+import Link from 'next/link';
 
 export function OrganizationCoverImageContainer({
   organization,
@@ -25,7 +26,7 @@ export function OrganizationCoverImageContainer({
           className='object-cover'
         />
       )}
-      <div className='absolute inset-0 bg-gradient-to-b from-transparent to-neutral-950' />
+      <div className='absolute inset-0 bg-gradient-to-b from-transparent to-neutral-900' />
     </div>
   );
 }
@@ -46,7 +47,7 @@ export default function OrganizationPageContainer({
   return (
     <main className='container mx-auto w-full px-12 py-10'>
       <div className='flex flex-col gap-10'>
-        <Card className='w-full rounded-3xl bg-card text-card-foreground overflow-hidden py-0 border-none'>
+        <Card className='w-full rounded-3xl bg-card text-card-foreground overflow-hidden py-0 border-none bg-neutral-900'>
           <OrganizationCoverImageContainer organization={organization} />
 
           <div className='p-6 md:p-12'>
@@ -109,7 +110,7 @@ export default function OrganizationPageContainer({
             {events
               .filter((e) => e.event_times.start_date >= new Date())
               .map((event, index) => (
-                <ConsumerEventCard key={index} evt={event} />
+                <Link href={`/e/${event.id}`} key={index}><ConsumerEventCard key={index} evt={event} /></Link>
               ))}
           </div>
           <h2 className='text-2xl font-semibold'>Past Events</h2>
@@ -117,7 +118,7 @@ export default function OrganizationPageContainer({
             {events
               .filter((e) => e.event_times.start_date < new Date())
               .map((event, index) => (
-                <ConsumerEventCard key={index} evt={event} />
+                <Link href={`/e/${event.id}`} key={index}><ConsumerEventCard key={index} evt={event} /></Link>
               ))}
           </div>
         </section>
