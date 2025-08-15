@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from "next/server";
+import { MobileErrors } from "@/lib/mobile-errors";
+import { getTemporarySessionFromMobileApiRequest } from "@/lib/session/mobile-session";
+import { UpdateProfileRequest } from "@/dal/dto/mobile-api/requests/update-profile.request";
+import { userService } from "@/dal/services/user-service";
+import { UserStatus } from "@/dal/dto/user.dto";
+import { createMobileSessionJwt } from "@/lib/session/mobile-session";
+import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
+
+export async function POST(request: NextRequest) {
+    try {
+        const phone_number = await getTemporarySessionFromMobileApiRequest(request);
+        if (!phone_number) {
+            return MobileErrors.unauthorized();
+        }
+
+        const body: UpdateProfileRequest = await request.json();
+        
+        if (!body.name || !body.profile_visibility) {
+            return MobileErrors.badRequest('Name and profile visibility are required');
+        }
+
+        let firstName = body.name;
+        let lastName = '';
+
+        // Split name into first and last name
+        if (body.name.includes(' ')) {
+            const nameParts = body.name.trim().split(' ');
+            firstName = nameParts[0];
+            lastName = nameParts.slice(1).join(' ') || '';
+        }
+
+        const createdUser = await userService.createUser({
+            phone_number: phone_number.phoneNumber,
+            first_name: firstName,
+            last_name: lastName,
+            profile_photo_id: body.profile_photo_id,
+            profile_visibility: body.profile_visibility,
+            status: UserStatus.ACTIVE,
+            instagram: body.instagram,
+            has_logged_in: true,
+            date_created: new Date()
+        });
+
+        if (!createdUser) {
+            return MobileErrors.internalServerError();
+        }
+
+        const payload = await getSessionPayloadForPhoneNumber(phone_number.phoneNumber, undefined, true)
+        if (!payload) {
+            return MobileErrors.internalServerError();
+        }
+        const token = await createMobileSessionJwt(payload);
+
+        return NextResponse.json({
+            user: createdUser,
+            token: token
+        });
+    } catch (error) {
+        console.error('Error creating user profile:', error);
+        return MobileErrors.internalServerError();
+    }
+}

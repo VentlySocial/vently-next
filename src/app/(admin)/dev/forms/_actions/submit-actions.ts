@@ -1,6 +1,6 @@
 "use server"
 
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { formSchema, FormData } from "../_types/form-state"
 
 export async function submitForm(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {

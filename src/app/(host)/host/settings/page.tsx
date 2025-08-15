@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { SettingsContainer } from './_components/settings-container';
 import { Metadata } from 'next';
 import { OrganizationRole } from '@/dal/dto/user.dto';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 
 export const metadata: Metadata = {
   title: 'Vently :: Organization Settings',

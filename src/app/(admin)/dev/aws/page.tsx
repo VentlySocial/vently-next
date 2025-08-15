@@ -1,4 +1,4 @@
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { redirect } from 'next/navigation';
 import { config } from '@/configs/config';
 import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts';

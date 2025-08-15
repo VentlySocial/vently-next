@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
+import { MobileErrors } from '@/lib/mobile-errors';
+import { planService } from '@/dal/services/mobile/plan-service';
+import { getPlanResponse } from '../routes';
+import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
+
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
+  try {
+    const { id } = await params;
+
+    if (!id) {
+        return MobileErrors.badRequest('Plan ID is required');
+    }
+
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) {
+        return MobileErrors.unauthorized();
+    }
+
+    const plan = await planService.addParticipant(id, session.userId);
+    if (!plan) {
+        return MobileErrors.notFound('Plan not found');
+    }
+
+    await addMemberToChannel(id, session.userId);
+    
+    return NextResponse.json(await getPlanResponse(plan));
+  } catch (error) {
+    console.error('Error adding participant to plan:', error);
+    return MobileErrors.internalServerError();
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
+  try {
+    const { id } = await params;
+
+    if (!id) {
+        return MobileErrors.badRequest('Plan ID is required');
+    }
+    
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) {
+        return MobileErrors.unauthorized();
+    }
+
+    const plan = await planService.removeParticipant(id, session.userId);
+    if (!plan) {
+        return MobileErrors.notFound('Plan not found');
+    }
+
+    await removeMemberFromChannel(id, session.userId);
+      
+    return NextResponse.json(await getPlanResponse(plan));
+  } catch (error) {
+    console.error('Error removing participant from plan:', error);
+    return MobileErrors.internalServerError();
+  }
+}

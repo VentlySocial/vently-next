@@ -1,0 +1,133 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { MobilePlanResponseDTO } from '@/dal/dto/mobile-api/responses/plan.response';
+import { planService } from '@/dal/services/mobile/plan-service';
+import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
+import { groupService } from '@/dal/services/mobile/group-service';
+import { MobileErrors } from '@/lib/mobile-errors';
+import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
+import { NewPlanRequestDTO } from '@/dal/dto/mobile-api/requests/new-plan.request';
+import { MobileGroupType, MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
+import { getPlanResponse } from './[id]/routes';
+import { createChannel } from '@/infrastructure/streamchat/chatService';
+
+export async function GET(request: NextRequest) {
+    try {
+
+        let groups: MobileGroupDTO[] = [];
+
+        const session = await getSessionFromMobileApiRequest(request);
+        if (!session) {
+            groups = await groupService.getLocationBasedGroups();
+        } else {
+            groups = await groupService.getGroupsForUser(session.userId);
+        }
+
+        const searchParams = request.nextUrl.searchParams;
+
+        const latitude = parseFloat(searchParams.get('latitude') || '0');
+        const longitude = parseFloat(searchParams.get('longitude') || '0');
+        const limit = parseInt(searchParams.get('limit') || '20');
+        const offset = parseInt(searchParams.get('offset') || '0');
+        const radius = parseInt(searchParams.get('radius') || '5000');
+
+        // Validate required parameters
+        if (!latitude || !longitude) {
+            return NextResponse.json(
+                { error: 'Latitude and longitude are required' },
+                { status: 400 }
+            );
+        }
+
+        // Validate parameter ranges
+        if (isNaN(latitude) || isNaN(longitude)) {
+            return NextResponse.json(
+                { error: 'Invalid latitude or longitude format' },
+                { status: 400 }
+            );
+        }
+
+        if (radius > 50000) {
+            return NextResponse.json(
+                { error: 'Radius cannot exceed 50000 meters' },
+                { status: 400 }
+            );
+        }
+
+        const plans = (await planService.getActivePlansNearLocation(latitude, longitude, radius)).filter(plan => {
+            return plan._groups.some(group => groups.some(g => g.id === group));
+        })
+
+        const plansToReturn = await Promise.all(plans.slice(offset, offset + limit).map(async (plan): Promise<MobilePlanResponseDTO> => {
+            return await getPlanResponse(plan);
+        }));
+
+        const totalCount = plans.length;
+        const hasMore = totalCount > offset + limit;
+
+        return NextResponse.json({
+            plans: plansToReturn,
+            total: totalCount || 0,
+            has_more: hasMore
+        });
+
+    } catch (error) {
+        console.error('Unexpected error in GET /api/mobile/plans:', error);
+        return MobileErrors.internalServerError();
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const session = await getSessionFromMobileApiRequest(request);
+        if (!session) {
+            return MobileErrors.unauthorized();
+        }
+
+        const groups = await groupService.getGroupsForUser(session.userId);
+        
+        const newPlanRequest = await request.json() as NewPlanRequestDTO;
+        
+        if (newPlanRequest.groups.some(group => !groups.some(g => g.id === group))) {
+            return MobileErrors.badRequest('User is not a member of all the groups');
+        }
+
+        if (!newPlanRequest.groups.every(group => { 
+            const groupDto = groups.find(g => g.id === group)
+            if (groupDto?.allow_members_to_create_plans || groupDto?.creator_id == session.userId || groupDto?.group_type == MobileGroupType.LOCATION_BASED)
+                return true;
+            return false;
+        })) {
+            return MobileErrors.badRequest('User is not allowed to create plans in all the groups');
+        }
+
+        // Validate required fields
+        if (!newPlanRequest.activity_description || !newPlanRequest.type || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || !newPlanRequest.groups || newPlanRequest.groups.length === 0) {
+            return MobileErrors.badRequest('Missing required fields: activity_description, type, start_date, approval_type, location, groups');
+        }
+
+        // Create the plan
+        const planData = {
+            creator_id: session.userId,
+            activity_description: newPlanRequest.activity_description,
+            when: { 
+                type: newPlanRequest.type,
+                start_date: newPlanRequest.start_date
+            },
+            location: newPlanRequest.location,
+            _groups: newPlanRequest.groups,
+            approval_type: newPlanRequest.approval_type,
+            status: MobilePlanStatus.ACTIVE,
+            _participants: [session.userId]
+        };
+
+        const createdPlan = await planService.create(planData);
+
+        await createChannel(createdPlan.id!, session.userId);
+
+        return NextResponse.json(await getPlanResponse(createdPlan), { status: 201 });
+
+    } catch (error) {
+        console.error('Unexpected error in POST /api/mobile/plans:', error);
+        return MobileErrors.internalServerError();
+    }
+}

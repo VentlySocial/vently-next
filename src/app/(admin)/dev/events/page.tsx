@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 1000;
 
 import { Metadata } from "next";
-import { getSession } from "@/lib/session"
+import { getSession } from "@/lib/session/web-session"
 import { redirect } from "next/navigation"
 import DevCreateEventContainer from "./_components/dev-create-event-container"
 

@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { config } from '@/configs/config';
 import { eventService } from '@/dal/services/event-service';
 import { EventFormContainer } from '../../_components/edit/event-form-container';

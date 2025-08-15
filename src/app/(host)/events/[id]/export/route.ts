@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { eventService } from '@/dal/services/event-service'
-import { getSession } from '@/lib/session'
+import { getSession } from '@/lib/session/web-session'
 import { TicketDTO } from '@/dal/dto/tickets.dto'
 import { OrganizationRole } from '@/dal/dto/user.dto'
 import { ticketsService } from '@/dal/services/tickets-service'

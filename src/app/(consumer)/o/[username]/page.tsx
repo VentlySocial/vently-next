@@ -3,7 +3,7 @@ import OrganizationPageContainer from "./_components/organization-page-container
 import { eventService } from "@/dal/services/event-service";
 import NotFound from "@/app/_not-found/page";
 import { attendeeService } from "@/dal/services/attendee-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 
 export default async function OrganizationPage({params}: {params: Promise<{username: string}>}) {
 

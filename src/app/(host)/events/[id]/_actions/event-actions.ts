@@ -3,7 +3,7 @@
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { EventStatus } from "@/dal/dto/event.dto";
 import { eventService } from "@/dal/services/event-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { revalidatePath } from "next/cache";
 
 export async function deleteEvent(eventId: string) {

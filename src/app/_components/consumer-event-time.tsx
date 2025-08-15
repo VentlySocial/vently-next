@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { ConsumerEventCard } from './consumer-event-card';
-import { EventDTO } from '@/dal/dto/event.dto';
+import { EventResponseDTO } from '@/dal/dto/event.dto';
 
 export function ConsumerEventTime({
   events,
   title,
 }: {
-  events: EventDTO[];
+  events: EventResponseDTO[];
   title: string;
 }) {
   if (events.length === 0) {

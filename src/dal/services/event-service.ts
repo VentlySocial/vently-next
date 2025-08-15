@@ -23,7 +23,6 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         try {
             const nonRecurringEvents = await this.getAllNonRecurringActiveUpcomingEvents();
             const parentEvents = await this.getAllParentEvents();
-
             const nextInSeriesEvents = await Promise.all(parentEvents.map(async (event) => {
                 return await this.getNextUpcomingEventSeriesInstance(event.id!);
             }));
@@ -766,7 +765,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 throw new ServiceError('Event is not a series');
             }
 
-            if (!event.event_series_parent_id) {
+            if (!event.event_series_parent_id || event.is_event_series_parent) {
                 return event;
             }
 
@@ -797,10 +796,13 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
             while (eventDate < date) {
                 eventDate = (await this.getNextEventSeriesDates(event.id!, 1))[0];
 
-                if (eventDate === date) {
+                if (eventDate.getTime() === date.getTime()) {
                     return true;
                 }
             }
+
+            console.log('event', event);
+            console.log('date', date);
 
             return false;
         } catch (error) {
@@ -812,10 +814,15 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async getEventFromParentAndDate(eventId: string, date: Date): Promise<EventDTO | null> {
         try {
 
+            const startOfDay = new Date(date);
+            startOfDay.setHours(0, 0, 0, 0);
+            const endOfDay = new Date(date);
+            endOfDay.setHours(23, 59, 59, 999);
+
             return await this.findOne({
-                $or: [
+                $and: [
                     { event_series_parent_id: eventId },
-                    { "event_times.start_date": date }
+                    { "event_times.start_date": { $gte: startOfDay, $lte: endOfDay } }
                 ],
                 event_series_type: { $ne: EventSeriesType.NOT_SERIES }
             });

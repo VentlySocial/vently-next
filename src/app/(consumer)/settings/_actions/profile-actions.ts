@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { userService } from "@/dal/services/user-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
 import { attendeeService } from "@/dal/services/attendee-service";
 

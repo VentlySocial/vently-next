@@ -47,7 +47,7 @@ import { eventService } from '@/dal/services/event-service';
 import { ConsumerEventsGrid } from './_components/consumer-events-grid';
 import ConsumerEventLayout from './_components/consumer-event-layout';
 import { SessionProvider } from '@/components/session-provider';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { userService } from '@/dal/services/user-service';
 
 export default async function HomePage() {

@@ -2,7 +2,7 @@ import 'server-only';
 import { connectToDatabase } from '../mongo-db-connection';
 import { eventService, organizationService, userService, attendeeService } from '@/dal/services';
 import { OrganizationStatus, StripeIntegrationStatus, type OrganizationDTO } from '@/dal/dto/organization.dto';
-import { UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
+import { UserStatus, OrganizationRole, ProfileVisibility } from '@/dal/dto/user.dto';
 import {
     EventStatus,
     TicketingType,
@@ -126,7 +126,9 @@ export async function createMockData() {
             organizations: [{
                 organization_id: organization.id,
                 role: OrganizationRole.OWNER
-            }]
+            }],
+            profile_visibility: ProfileVisibility.PRIVATE,
+            has_logged_in: true,
         });
         
         if (!user?.id) {
@@ -141,6 +143,8 @@ export async function createMockData() {
             last_name: 'Lee',
             status: UserStatus.ACTIVE,
             organizations: [],
+            profile_visibility: ProfileVisibility.PRIVATE,
+            has_logged_in: true,
         });
 
         if (!user2?.id) {

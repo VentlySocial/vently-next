@@ -3,7 +3,7 @@
 import { OrganizationDTO } from "@/dal/dto/organization.dto";
 import { EventService } from "@/dal/services/event-service";
 import { OrganizationService } from "@/dal/services/organization-service";
-import { getSession, resyncSession } from "@/lib/session";
+import { getSession, resyncSession } from "@/lib/session/web-session";
 import { revalidatePath } from "next/cache";
 
 export async function CheckUsernameAvailability(username: string): Promise<boolean> {

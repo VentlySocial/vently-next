@@ -1,0 +1,28 @@
+meta {
+  name: Create Group
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:3000/api/mobile/groups
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Weekend Warriors",
+    "group_type": "private",
+    "allow_members_to_invite_others": true,
+    "allow_members_to_create_plans": true,
+    "members": [
+      { "phone_number": "16505561234", "name": "Alice" },
+      { "phone_number": "16505562345", "name": "Bob" }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+}

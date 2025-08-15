@@ -2,7 +2,7 @@
 
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { userService } from "@/dal/services/user-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { revalidatePath } from "next/cache";
 
 export async function removeTeamMember(organizationId: string, userId: string) {

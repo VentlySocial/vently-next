@@ -1,7 +1,7 @@
 "use server"
 
 import { attendeeService } from "@/dal/services/attendee-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 
 export async function followOrganization(
   organizationId: string

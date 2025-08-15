@@ -4,14 +4,15 @@ import { config } from "@/configs/config";
 import { getSessionPayloadForPhoneNumber, doesUserExist } from "@/lib/auth";
 import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { SendCodeResponse, UpdateUserResponse, VerifyCodeResponse } from "../_types/validate-form";
-import { getSession, getTemporarySession, resolveTemporarySession, updateSessionWithPayload, } from "@/lib/session";
+import { getSession, updateSessionWithPayload } from "@/lib/session/web-session";
+import { getTemporarySession, resolveTemporarySession } from "@/lib/session/common-session";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
 import { OrganizationService } from "@/dal/services/organization-service";
 import { userService } from "@/dal/services/user-service";
 import { CreateOrganizationResponse } from "../_types/validate-form";
 import { OrganizationStatus } from "@/dal/dto/organization.dto";
-import { OrganizationRole, UserStatus } from "@/dal/dto/user.dto";
-import { resyncSession } from "@/lib/session";
+import { OrganizationRole, ProfileVisibility, UserStatus } from "@/dal/dto/user.dto";
+import { resyncSession } from "@/lib/session/web-session";
 import { downloadAndUploadInstagramProfilePhoto } from "@/infrastructure/ig/instagram-extract";
 import { attendeeService } from "@/dal/services";
 import { organizationService } from "@/dal/services";
@@ -44,7 +45,7 @@ export async function VerifyCode(phoneNumber: string, code: string): Promise<Ver
         const userExists = await doesUserExist(phoneNumber);
 
         if (userExists) {
-            const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
+            const payload = await getSessionPayloadForPhoneNumber(phoneNumber, undefined, true);
             if (payload) {
                 await updateSessionWithPayload(payload)
                 return { success: true, isNewUser: false, isHost: payload.currentHostOrganizationId !== undefined };
@@ -82,9 +83,11 @@ export async function UpdateUser(firstName: string, lastName: string, instagram:
             profile_photo_id: photoUrl,
             status: UserStatus.ACTIVE,
             date_created: new Date(),
+            profile_visibility: ProfileVisibility.PRIVATE,
+            has_logged_in: true,
         })
         if (user) {
-            const payload = await getSessionPayloadForPhoneNumber(phoneNumber);
+            const payload = await getSessionPayloadForPhoneNumber(phoneNumber, undefined, true);
             if (payload) {
                 await updateSessionWithPayload(payload)
 

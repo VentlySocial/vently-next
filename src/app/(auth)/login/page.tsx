@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { LoginForm } from "./_components/login-form";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic'; 

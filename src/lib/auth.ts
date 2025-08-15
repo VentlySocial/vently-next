@@ -2,10 +2,10 @@ import 'server-only'
 
 import { userService } from "@/dal/services/user-service"
 import { organizationService } from "@/dal/services/organization-service"
-import { SessionPayload } from "./session"
 import { normalizePhoneNumber } from './phoneNumber'
-import { updateSessionWithPayload } from './session'
-import { OrganizationRole, UserStatus } from '@/dal/dto/user.dto'
+import { OrganizationRole, ProfileVisibility, UserStatus } from '@/dal/dto/user.dto'
+import { SessionPayload } from '@/lib/session/common-session'
+
 
 export async function doesUserExist(phoneNumber: string): Promise<boolean> {
     const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber))
@@ -19,13 +19,15 @@ export async function createUser(phoneNumber: string): Promise<boolean> {
         last_name: 'User',
         organizations: [],
         date_created: new Date(),
-        status: UserStatus.ACTIVE
+        status: UserStatus.ACTIVE,
+        profile_visibility: ProfileVisibility.PRIVATE,
+        has_logged_in: true,
     })
     return user !== null
 }
 
 
-export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organizationId?: string): Promise<SessionPayload | null> {
+export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organizationId?: string, isInteractiveLogin: boolean = false): Promise<SessionPayload | null> {
 
     const sessionPayload: SessionPayload = {
         phoneNumber: phoneNumber,
@@ -36,7 +38,15 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organ
     }
 
     const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(phoneNumber))
+
+
     if (user) {
+
+        if (isInteractiveLogin && !user.has_logged_in) {
+            await userService.markUserAsLoggedIn(user.id!)
+            user.has_logged_in = true
+        }
+
         sessionPayload.userId = user.id!
         if (user.organizations && user.organizations.length > 0) {
             sessionPayload.hostOrganizations = user.organizations
@@ -69,8 +79,6 @@ export async function getSessionPayloadForPhoneNumber(phoneNumber: string, organ
             sessionPayload.isVentlyAdmin = false
         }
     }
-
-    await updateSessionWithPayload(sessionPayload)
 
     return sessionPayload
 }

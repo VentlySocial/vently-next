@@ -1,0 +1,31 @@
+meta {
+  name: Update Location
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:3000/api/mobile/location
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Home",
+    "address": "123 Main St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip_code": "94105",
+    "coordinates": {
+      "latitude": 37.7749,
+      "longitude": -122.4194
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+
