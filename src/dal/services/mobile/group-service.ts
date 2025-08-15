@@ -1,0 +1,186 @@
+import 'server-only'
+
+import { MobileGroupDocument, MobileGroupDocumentToDTO, MobileGroupDTOToDocument, MobileGroupModel } from '@/infrastructure/mongodb/models/mobile/group';
+import { BaseService, ServiceError, NotFoundError } from '@/dal/services/base-service';
+import { MobileGroupDTO } from '../../dto/mobile-group.dto';
+import { MobileGroupMemberRole, MobileGroupType } from '@/dal/dto/mobile-common.dto';
+
+export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocument, typeof MobileGroupDocumentToDTO, typeof MobileGroupDTOToDocument> {
+
+    constructor() {
+        super(MobileGroupModel, MobileGroupDocumentToDTO, MobileGroupDTOToDocument);
+    }
+
+    /**
+     * Create a new group
+     * @param groupData - The group data to create
+     * @returns The created group
+     */
+    async createGroup(groupData: MobileGroupDTO): Promise<MobileGroupDTO> {
+        try {
+            return await this.create(groupData);
+        } catch (error) {
+            console.error('Failed to create group', error);
+            throw new ServiceError('Failed to create group');
+        }
+    }
+
+    /**
+     * Get a group by its ID
+     * @param groupId - The ID of the group to retrieve
+     * @returns The group if found, null otherwise
+     */
+    async getGroupById(groupId: string): Promise<MobileGroupDTO | null> {
+        try {
+            return await this.findById(groupId);
+        } catch (error) {
+            console.error('Failed to get group by ID', error);
+            throw new ServiceError('Failed to get group by ID');
+        }
+    }
+
+    /**
+     * Get groups by creator ID
+     * @param creatorId - The ID of the creator
+     * @returns Array of groups created by the user
+     */
+    async getActiveGroupsByCreatorId(creatorId: string): Promise<MobileGroupDTO[]> {
+        try {
+            return await this.find({ creator_id: creatorId });
+        } catch (error) {
+            console.error('Failed to get groups by creator ID', error);
+            throw new ServiceError('Failed to get groups by creator ID');
+        }
+    }
+
+    /**
+     * Get groups where user is a member
+     * @param userId - The ID of the user
+     * @returns Array of groups where user is a member
+     */
+    async getGroupsForUser(userId: string): Promise<MobileGroupDTO[]> {
+        try {
+            return await this.find({ 
+                $or: [
+                    { creator_id: userId },
+                    { _members: userId }
+                ]
+            });
+        } catch (error) {
+            console.error('Failed to get groups by member ID', error);
+            throw new ServiceError('Failed to get groups by member ID');
+        }
+    }
+
+    async getLocationBasedGroups() {
+        try {
+            return await this.find({group_type: MobileGroupType.LOCATION_BASED})
+        } catch (error) {
+            console.error('Failed to get location based groups', error);
+            throw new ServiceError('Failed to get location based groups');
+        }
+    }
+
+    /**
+     * Update an existing group
+     * @param groupData - The group data to update
+     * @returns The updated group
+     * @throws {ServiceError} If the group is not found or update fails
+     */
+    async updateGroup(groupData: Partial<MobileGroupDTO>): Promise<MobileGroupDTO> {
+        try {
+            const updatedGroup = await this.update(groupData.id!, groupData);
+            if (!updatedGroup) {
+                throw new NotFoundError('Group', groupData.id!);
+            }
+            return updatedGroup;
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            console.error('Failed to update group', error);
+            throw new ServiceError('Failed to update group');
+        }
+    }
+
+    /**
+     * Delete a group (soft delete by changing status)
+     * @param groupId - The ID of the group to delete
+     */
+    async deleteGroup(groupId: string): Promise<void> {
+        try {
+            this.deleteById(groupId);
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            console.error('Failed to delete group', error);
+            throw new ServiceError('Failed to delete group');
+        }
+    }
+
+    /**
+     * Add a member to a group
+     * @param groupId - The ID of the group
+     * @param userId - The ID of the user to add
+     * @returns The updated group
+     */
+    async addMember(groupId: string, userId: string): Promise<MobileGroupDTO> {
+        try {
+            const group = await this.getGroupById(groupId);
+            if (!group) {
+                throw new NotFoundError('Group', groupId);
+            }
+
+            // Check if user is already a member
+            const isAlreadyMember = group._members?.some(m => m.user_id === userId);
+            if (isAlreadyMember) {
+                throw new ServiceError('User is already a member of this group');
+            }
+
+            if (!group._members) {
+                group._members = [];
+            }
+
+            group._members.push({ user_id: userId, joined_at: new Date(), role: MobileGroupMemberRole.MEMBER, last_active: new Date() });
+
+            return await this.updateGroup(group);
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            console.error('Failed to add member to group', error);
+            throw new ServiceError('Failed to add member to group');
+        }
+    }
+
+    /**
+     * Remove a member from a group
+     * @param groupId - The ID of the group
+     * @param userId - The ID of the user to remove
+     * @returns The updated group
+     */
+    async removeMember(groupId: string, userId: string): Promise<MobileGroupDTO> {
+        try {
+            const group = await this.getGroupById(groupId);
+            if (!group) {
+                throw new NotFoundError('Group', groupId);
+            }
+
+            if (group._members) {
+                group._members = group._members.filter(m => m.user_id !== userId);
+            }
+
+            return await this.updateGroup(group);
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            console.error('Failed to remove member from group', error);
+            throw new ServiceError('Failed to remove member from group');
+        }
+    }
+}
+
+// Export a singleton instance
+export const groupService = new GroupService();

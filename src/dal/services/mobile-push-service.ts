@@ -12,6 +12,56 @@ export class MobilePushService extends BaseService<MobilePushToken, MobilePushTo
     }
 
     /**
+     * Upsert a mobile push token for a user and platform
+     * @param userId - The ID of the user
+     * @param platform - The platform (ios, android, web-safari, web-chrome)
+     * @param token - The push token
+     * @returns The created or updated token
+     */
+    async upsertToken(userId: string, platform: MobilePlatform, token: string): Promise<boolean> {
+        try {
+            // First, deactivate any existing tokens for this user and platform
+            await this.model.updateMany(
+                { 
+                    user_id: toMongooseId(userId), 
+                    platform: platform 
+                },
+                { is_active: false }
+            );
+
+            // Create new token or update existing one
+            const result = await this.model.findOneAndUpdate(
+                { 
+                    user_id: toMongooseId(userId), 
+                    platform: platform,
+                    token: token
+                },
+                {
+                    user_id: toMongooseId(userId),
+                    platform: platform,
+                    token: token,
+                    is_active: true
+                },
+                { 
+                    upsert: true, 
+                    new: true,
+                    runValidators: true
+                }
+            );
+
+            if (!result) {
+                throw new ServiceError('Failed to upsert mobile push token');
+            }
+
+            return true
+        } catch (error) {
+            console.error('Failed to upsert mobile push token:', error);
+            throw new ServiceError('Failed to upsert mobile push token');
+        }
+    }
+
+    
+    /**
      * Create a new mobile push token
      * @param tokenData - The token data to create
      * @returns The created token

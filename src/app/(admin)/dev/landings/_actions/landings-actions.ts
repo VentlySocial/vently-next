@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { adLandingPageService } from '@/dal/services/ad-landing-page-service';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 
 export async function deleteLanding(id: string) {
   const session = await getSession();

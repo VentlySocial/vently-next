@@ -1,4 +1,4 @@
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { redirect } from 'next/navigation';
 import { organizationService } from '@/dal/services';
 import { FinancesContainer } from './_components/finances-container';

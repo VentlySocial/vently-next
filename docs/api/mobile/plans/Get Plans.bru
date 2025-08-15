@@ -1,0 +1,23 @@
+meta {
+  name: Get Plans
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:3000/api/mobile/plans?latitude=37&longitude=122&limit=10&offset=0&radius=1000
+  body: none
+  auth: inherit
+}
+
+params:query {
+  latitude: 37
+  longitude: 122
+  limit: 10
+  offset: 0
+  radius: 1000
+}
+
+settings {
+  encodeUrl: true
+}

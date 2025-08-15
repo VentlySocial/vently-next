@@ -1,0 +1,19 @@
+meta {
+  name: Send Verification Code
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:3000/api/mobile/auth/send-verification-code
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"phone_number": "16505564141"}
+}
+
+settings {
+  encodeUrl: true
+}

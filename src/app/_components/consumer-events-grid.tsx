@@ -1,12 +1,12 @@
 'use client'
 
-import { EventDTO, MusicGenres } from "@/dal/dto/event.dto";
+import { EventResponseDTO, MusicGenres } from "@/dal/dto/event.dto";
 import { useSearchParams } from "next/navigation";
 import { ConsumerEventTime } from "./consumer-event-time";
 import { useEffect, useState } from "react";
 
 interface EventsGridProps {
-  events: EventDTO[];
+  events: EventResponseDTO[];
 }
 
 export function ConsumerEventsGrid({ events }: EventsGridProps) {

@@ -1,5 +1,5 @@
 import { ConsumerNavbar } from './_components/consumer-navbar';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { Footer } from '../../components/footer';
 
 import { userService } from '@/dal/services/user-service';

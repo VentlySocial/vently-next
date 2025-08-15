@@ -4,12 +4,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, MapPin } from 'lucide-react';
-import { EventDTO } from '@/dal/dto/event.dto';
+import { EventResponseDTO } from '@/dal/dto/event.dto';
 import { VentlyImage } from '@/components/vently-image';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 
-export function ConsumerEventCardDateTime({ evt }: { evt: EventDTO }) {
+export function ConsumerEventCardDateTime({ evt }: { evt: EventResponseDTO }) {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function ConsumerEventCardDateTime({ evt }: { evt: EventDTO }) {
   )
 }
 
-export function ConsumerEventCard({ evt }: { evt: EventDTO }) {
+export function ConsumerEventCard({ evt }: { evt: EventResponseDTO }) {
 
   moment.updateLocale('en', {
     calendar: {

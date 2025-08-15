@@ -3,7 +3,7 @@
 import { createMockData } from "@/infrastructure/mongodb/mock-data/mock-data"
 import { redirect } from "next/navigation"
 import { getSessionPayloadForPhoneNumber } from "@/lib/auth"
-import { getSession, updateSessionWithPayload } from "@/lib/session"
+import { getSession, updateSessionWithPayload } from "@/lib/session/web-session"
 import { eventService, organizationService } from "@/dal/services"
 import { EventDTO, EventStatus, MusicGenres, TicketingType } from "@/dal/dto/event.dto"
 

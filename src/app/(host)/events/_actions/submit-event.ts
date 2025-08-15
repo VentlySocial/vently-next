@@ -2,7 +2,7 @@
 
 import { formSchema, FormData } from "../_types/form-data"
 import { eventService } from "@/dal/services/event-service";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/session/web-session";
 import { EventDTO, EventSeriesType, EventStatus, TicketingType } from "@/dal/dto/event.dto";
 import { OrganizationRole } from "@/dal/dto/user.dto";
 import { revalidatePath } from "next/cache";

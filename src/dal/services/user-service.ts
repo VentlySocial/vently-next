@@ -2,13 +2,20 @@ import 'server-only'
 
 import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from '@/infrastructure/mongodb/models/user';
 import { BaseService, ServiceError } from '@/dal/services/base-service';
-import { UserDTO, OrganizationRole, OrganizationMembership } from '../dto/user.dto';
+import { UserDTO, OrganizationRole, OrganizationMembership, UserStatus } from '../dto/user.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+import { MobileGroupMemberFromContactListEntryDTO } from '../dto/mobile-group.dto';
+import { ProfileVisibility } from '../dto/user.dto';
 
 export class UserService extends BaseService<UserDTO, UserDocument, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
 
     constructor() {
         super(User, UserDocumentToUserDTO, UserDTOToUserDocument);
+    }
+
+    async getPublicActivePeople(): Promise<UserDTO[]> {
+        const users = await this.find({ has_logged_in: true, status: UserStatus.ACTIVE, profile_visibility: ProfileVisibility.PUBLIC });
+        return users;
     }
 
     /**
@@ -41,18 +48,65 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
     }
 
     /**
+     * Get the name and photo for a user
+     * @param userId - The ID of the user
+     * @returns The name and photo for the user
+     */
+    async getNameAndPhotoForUser(userId: string): Promise<{ name: string, photo: string }> {
+        const user = await this.findById(userId);
+        return { name: user?.first_name + ' ' + user?.last_name || '', photo: user?.profile_photo_id || '' };
+    }
+
+    /**
      * Create a new user
      * @param userData - The user data to create
      * @returns The created user
      */
     async createUser(userData: UserDTO): Promise<UserDTO> {
         try {
+            console.log('Creating user', userData);
             const user = await this.create(userData);
             return user;
         } catch (error) {
             console.error('Failed to create user', error);
             throw new ServiceError('Failed to create user');
         }
+ 
+    }
+
+    async markUserAsLoggedIn(userId: string): Promise<void> {
+        try {
+            await this.update(userId, { has_logged_in: true });
+        } catch (error) {
+            console.error('Failed to mark user as logged in', error);
+            throw new ServiceError('Failed to mark user as logged in');
+        }
+    }
+
+    async createUserFromContactListEntry(contact: MobileGroupMemberFromContactListEntryDTO): Promise<UserDTO> {
+        
+        let first_name = '';
+        let last_name = '';
+
+        if (contact.name.includes(' ')) {
+            first_name = contact.name.split(' ')[0];
+            last_name = contact.name.split(' ').slice(1).join(' ');
+        } else {
+            first_name = contact.name;
+            last_name = '';
+        }
+        
+        const user = {
+            phone_number: contact.phone_number,
+            first_name: first_name,
+            last_name: last_name,
+            date_created: new Date(),
+            status: UserStatus.ACTIVE,
+            profile_visibility: ProfileVisibility.PRIVATE,
+            has_logged_in: false
+        };
+
+        return await this.createUser(user);
     }
 
     /**

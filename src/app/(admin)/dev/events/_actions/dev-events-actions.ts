@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { eventService } from "@/dal/services/event-service"
 import { EventDTO, TicketingType, EventStatus, MusicGenres } from "@/dal/dto/event.dto"
 import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session"
+import { getSession } from "@/lib/session/web-session"
 import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from 'uuid';

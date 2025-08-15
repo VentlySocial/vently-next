@@ -1,6 +1,6 @@
 'use server';
 
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import {
   ticketsService,

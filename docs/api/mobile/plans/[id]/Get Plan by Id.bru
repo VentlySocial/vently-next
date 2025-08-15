@@ -1,0 +1,21 @@
+meta {
+  name: Get Plan by Id
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:3000/api/mobile/plans/{{plan_id}}
+  body: none
+  auth: inherit
+}
+
+vars:local {
+  plan_id: 000000000000000000000000
+}
+
+settings {
+  encodeUrl: true
+}
+
+

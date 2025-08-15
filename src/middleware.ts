@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSession } from '@/lib/session'
+import { getSession } from '@/lib/session/web-session'
 
 // 1. Specify protected and public routes
 const hostRoutes = ['/events*', '/dev*', '/host*']

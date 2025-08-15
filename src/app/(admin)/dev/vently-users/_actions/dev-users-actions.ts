@@ -1,10 +1,10 @@
 'use server';
 
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { userService } from '@/dal/services/user-service';
 import { revalidatePath } from 'next/cache';
 import { organizationService } from '@/dal/services/organization-service';
-import { OrganizationRole, UserStatus } from '@/dal/dto/user.dto';
+import { OrganizationRole, ProfileVisibility, UserStatus } from '@/dal/dto/user.dto';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export async function createUser(firstName: string, lastName: string, phoneNumber: string) {
@@ -44,6 +44,8 @@ export async function createUser(firstName: string, lastName: string, phoneNumbe
             }],
             date_created: new Date(),
             status: UserStatus.ACTIVE,
+            profile_visibility: ProfileVisibility.PRIVATE,
+            has_logged_in: true,
         });
     }
     revalidatePath('/dev/users');

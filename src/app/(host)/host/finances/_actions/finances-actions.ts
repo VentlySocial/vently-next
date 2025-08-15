@@ -1,6 +1,6 @@
 "use server";
 
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { getAccountSessionForOrganization, getPendingPayoutAmount, getTotalRevenue, StripeAccountSessionUI } from '@/infrastructure/stripe/stripe-account-manager';
 import { organizationHasSellerAccount } from '@/infrastructure/stripe/stripe-account-manager';
 import { config } from '@/configs/config';

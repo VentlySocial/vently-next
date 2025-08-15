@@ -1,5 +1,5 @@
 
-import { getSession } from '@/lib/session'
+import { getSession } from '@/lib/session/web-session'
 import { redirect } from 'next/navigation'
 import { ConsumerSettingsContainer } from './_components/consumer-settings-container'
 import { userService } from '@/dal/services/user-service'

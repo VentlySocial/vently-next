@@ -4,7 +4,7 @@
 import { revalidatePath } from 'next/cache';
 import { eventService } from '@/dal/services/event-service';
 import { TicketTier } from '@/dal/dto/event.dto';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { OrganizationRole } from '@/dal/dto/user.dto';
 
 export async function createTicketTier(

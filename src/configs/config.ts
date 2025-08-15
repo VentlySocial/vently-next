@@ -53,6 +53,16 @@ interface EmailConfig {
   roleArn: string;
 }
 
+interface StreamChatSecretValue {
+  ApiKey: string;
+  SecretKey: string;
+}
+
+interface StreamChatConfig {
+  apiKey: string;
+  secretKey: string;
+}
+
 export interface Config {
   twilio: TwilioConfig;
   mongodb: MongoDbConfig;
@@ -86,6 +96,7 @@ export interface Config {
   },
   stripe: StripeConfig;
   email: EmailConfig;
+  streamChat: StreamChatConfig;
 }
 
 const emailConfig: EmailConfig = {
@@ -149,6 +160,18 @@ if (stripeSecretValue) {
   stripeConfig.actWebhookSecret = secretValue.ActWebhookSecret
 }
 
+const streamChatConfig: StreamChatConfig = {
+  apiKey: process.env.STREAM_CHAT_API_KEY || '',
+  secretKey: process.env.STREAM_CHAT_SECRET_KEY || '',
+}
+
+const streamChatSecretValue = process.env.STREAM_CHAT_SECRET_VALUE
+if (streamChatSecretValue) {
+  const secretValue = JSON.parse(streamChatSecretValue) as StreamChatSecretValue
+  streamChatConfig.apiKey = secretValue.ApiKey
+  streamChatConfig.secretKey = secretValue.SecretKey
+}
+
 
 // Load environment variables
 const config: Config = {
@@ -184,6 +207,7 @@ const config: Config = {
   },
   stripe: stripeConfig,
   email: emailConfig,
+  streamChat: streamChatConfig,
 };
 
 export { config };

@@ -1,5 +1,5 @@
 import { AdminNavbar } from './_components/admin-navbar';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { Footer } from '../../components/footer';
 import { redirect } from 'next/navigation';
 import { userService } from '@/dal/services/user-service';

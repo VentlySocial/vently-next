@@ -3,6 +3,9 @@ import { createModel } from './index';
 import { UserDTO, UserStatus, OrganizationRole } from '@/dal/dto/user.dto';
 import { toMongooseId } from '../utils/mongooseId';
 import { HydratedDocument } from 'mongoose';
+import { ProfileVisibility } from '@/dal/dto/user.dto';
+import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import { PhysicalLocationSchema } from './physical-location';
 
 export interface OrganizationMembershipDocument {
   _id: Types.ObjectId;
@@ -22,6 +25,9 @@ export interface UserDocument extends Document {
   date_created: Date;
   organizations: OrganizationMembershipDocument[];
   status: UserStatus;
+  profile_visibility: ProfileVisibility;
+  has_logged_in: boolean;
+  last_location?: PhysicalLocation;
 }
 
 type UserModelType = Model<UserDocument>
@@ -84,6 +90,22 @@ const userSchema = new Schema<UserDocument, UserModelType>({
     enum: Object.values(UserStatus),
     default: UserStatus.UNKNOWN,
   },
+  profile_visibility: {
+    type: String,
+    required: true,
+    enum: Object.values(ProfileVisibility),
+    default: ProfileVisibility.PUBLIC,
+  },
+  has_logged_in: {
+    type: Boolean,
+    required: true,
+    default: false,
+  },
+  last_location: {
+    type: PhysicalLocationSchema,
+    required: false,
+    default: null,
+  }
 }, {
   timestamps: true,
 });
@@ -110,6 +132,9 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
         role: o.role
       })),
       status: user.status,
+      profile_visibility: user.profile_visibility,
+      has_logged_in: user.has_logged_in,
+      last_location: user.last_location,
   }
 }
 
@@ -129,6 +154,9 @@ export const UserDTOToUserDocument = (userDTO: UserDTO): HydratedDocument<UserDo
       role: o.role
     })),
     status: userDTO.status,
+    profile_visibility: userDTO.profile_visibility,
+    has_logged_in: userDTO.has_logged_in,
+    last_location: userDTO.last_location,
   });
 
   return doc;

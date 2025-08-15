@@ -2,7 +2,7 @@
 
 import { chatService } from '@/dal/services/chat-service';
 import { eventService } from '@/dal/services/event-service';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { v4 as uuidv4 } from 'uuid';

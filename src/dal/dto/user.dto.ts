@@ -1,8 +1,14 @@
 import { BaseDTO } from "./base.dto";
+import { PhysicalLocation } from "./physical-location.dto";
 
 // ============================================================================
 // ENUMS
 // ============================================================================
+
+export enum ProfileVisibility {
+    PUBLIC = 'public',
+    PRIVATE = 'private',
+}
 
 export enum UserStatus {
     UNKNOWN = 'unknown',
@@ -45,4 +51,7 @@ export interface UserDTO extends BaseDTO {
     date_created: Date;
     organizations?: OrganizationMembership[];
     status: UserStatus;
+    profile_visibility: ProfileVisibility;
+    has_logged_in: boolean;
+    last_location?: PhysicalLocation;
 }

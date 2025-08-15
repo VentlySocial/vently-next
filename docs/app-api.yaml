@@ -1,388 +1,65 @@
-openapi: '3.0.3'
+openapi: 3.0.3
 info:
-  title: Vently App API
-  version: '1.0'
+  title: Vently Mobile App Backend API
+  description: |
+    # Vently Mobile App Backend API
+    
+    This API provides comprehensive functionality for the Vently mobile application, enabling users to create, discover, and participate in social activities and events. The API supports real-time location-based plan discovery, group management, and user profile customization.
+    
+    ## Key Features
+    - **Authentication**: Phone number-based verification with JWT tokens
+    - **Plans**: Create and discover location-based activities with flexible time options
+    - **Groups**: Manage private and public groups for organized activities
+    - **User Profiles**: Customizable profiles with photo uploads and visibility settings
+    - **Push Notifications**: Real-time notifications for plan updates and invitations
+    
+    ## Authentication
+    Most endpoints require JWT Bearer token authentication. Obtain tokens through the phone verification process.
+    
+    ## Error Handling
+    All endpoints return standardized error responses with appropriate HTTP status codes and descriptive messages.
+  version: 0.0.2
+  contact:
+    name: Brian Hamachek
+    email: brian@vently.com
+
 servers:
   - url: https://api.vently.com/v1
-paths:
-  /auth/send-verification:
-    post:
-      summary: Send verification code
-      tags:
-        - Authentication
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                phone_number:
-                  type: string
-                  description: Phone number to send verification code to
-              required:
-                - phone_number
-      responses:
-        '200':
-          description: Verification code sent successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-        '400':
-          description: Invalid phone number
-        '429':
-          description: Rate limit exceeded
+    description: Production server
+  - url: https://staging-api.vently.com/v1
+    description: Staging server
+  - url: http://localhost:8000/v1
+    description: Development server
 
-  /auth/verify-code:
-    post:
-      summary: Verify verification code
-      tags:
-        - Authentication
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                phone_number:
-                  type: string
-                  description: Phone number used for verification
-                verification_code:
-                  type: string
-                  description: Verification code received
-              required:
-                - phone_number
-                - verification_code
-      responses:
-        '200':
-          description: Code verified successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  access_token:
-                    type: string
-                  user:
-                    $ref: '#/components/schemas/User'
-        '400':
-          description: Invalid verification code
-        '404':
-          description: User not found
-
-  /profile:
-    get:
-      summary: Get user profile
-      tags:
-        - Profile
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: User profile retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          description: Unauthorized
-    put:
-      summary: Update user profile
-      tags:
-        - Profile
-      security:
-        - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                bio:
-                  type: string
-                age:
-                  type: integer
-                interests:
-                  type: array
-                  items:
-                    type: string
-                photos:
-                  type: array
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Profile updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '400':
-          description: Invalid request data
-        '401':
-          description: Unauthorized
-
-  /plans/nearby:
-    get:
-      summary: Get nearby plans
-      tags:
-        - Plans
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: latitude
-          in: query
-          required: true
-          schema:
-            type: number
-            format: double
-        - name: longitude
-          in: query
-          required: true
-          schema:
-            type: number
-            format: double
-        - name: radius
-          in: query
-          schema:
-            type: integer
-            default: 50
-            description: Search radius in kilometers
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-            maximum: 100
-      responses:
-        '200':
-          description: Nearby plans retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  plans:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Plan'
-                  total:
-                    type: integer
-        '400':
-          description: Invalid location parameters
-        '401':
-          description: Unauthorized
-
-  /plans:
-    post:
-      summary: Create a new plan
-      tags:
-        - Plans
-      security:
-        - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                description:
-                  type: string
-                date_time:
-                  type: string
-                  format: date-time
-                location:
-                  $ref: '#/components/schemas/Location'
-                category:
-                  type: string
-                max_participants:
-                  type: integer
-                is_private:
-                  type: boolean
-                  default: false
-              required:
-                - title
-                - description
-                - date_time
-                - location
-                - category
-      responses:
-        '201':
-          description: Plan created successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Plan'
-        '400':
-          description: Invalid request data
-        '401':
-          description: Unauthorized
-
-  /chats:
-    get:
-      summary: Get user's chats
-      tags:
-        - Chat
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 20
-            maximum: 100
-        - name: offset
-          in: query
-          schema:
-            type: integer
-            default: 0
-      responses:
-        '200':
-          description: Chats retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  chats:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Chat'
-                  total:
-                    type: integer
-        '401':
-          description: Unauthorized
-
-  /chats/{chatId}:
-    get:
-      summary: Get specific chat with messages
-      tags:
-        - Chat
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: chatId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
-            maximum: 100
-        - name: before
-          in: query
-          schema:
-            type: string
-            format: date-time
-            description: Get messages before this timestamp
-      responses:
-        '200':
-          description: Chat retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  chat:
-                    $ref: '#/components/schemas/Chat'
-                  messages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Message'
-        '401':
-          description: Unauthorized
-        '403':
-          description: Access denied to this chat
-        '404':
-          description: Chat not found
-
-  /chats/{chatId}/messages:
-    post:
-      summary: Send message to chat
-      tags:
-        - Chat
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: chatId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                content:
-                  type: string
-                message_type:
-                  type: string
-                  enum: [text, image, location]
-                  default: text
-              required:
-                - content
-      responses:
-        '201':
-          description: Message sent successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Message'
-        '400':
-          description: Invalid message content
-        '401':
-          description: Unauthorized
-        '403':
-          description: Access denied to this chat
-        '404':
-          description: Chat not found
-
-  /users/{userId}/profile:
-    get:
-      summary: View another user's profile
-      tags:
-        - Profile
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: User profile retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublicUser'
-        '401':
-          description: Unauthorized
-        '404':
-          description: User not found
+tags:
+  - name: General
+    description: General endpoints for the application
+  - name: Authentication
+    description: |
+      User authentication and profile management endpoints.
+      
+      Handles phone number verification, JWT token generation, and user profile creation/updates.
+      All authentication is phone-based with SMS verification codes.
+  - name: Plans
+    description: |
+      Plan creation, management, and discovery endpoints.
+      
+      Enables users to create location-based activities with flexible time options,
+      discover nearby plans, join existing activities, and manage plan participation.
+      Plans can be shared to specific groups or location-based audiences.
+  - name: Groups
+    description: |
+      Group management for private and public groups.
+      
+      Allows users to create private groups, join public groups, search for groups,
+      and manage group membership. Groups can be used to organize activities and
+      control plan visibility and participation.
+  - name: Users
+    description: |
+      User profile and settings management.
+      
+      Handles user profile creation, updates, photo uploads, visibility settings,
+      and push notification token registration for real-time updates.
 
 components:
   securitySchemes:
@@ -394,131 +71,1198 @@ components:
   schemas:
     User:
       type: object
+      description: |
+        User profile information including authentication details, personal information,
+        and privacy settings. Users are identified by phone numbers and can customize
+        their profile visibility and photo.
       properties:
         id:
           type: string
+          format: uuid
+          description: Unique user identifier generated upon account creation
         phone_number:
           type: string
-        email:
+          description: User's phone number used for authentication and identification
+        name:
           type: string
-        first_name:
-          type: string
-        last_name:
-          type: string
+          description: User's display name shown to other users
         profile_photo_id:
           type: string
-        instagram:
+          format: uuid
+          description: ID of the user's profile photo for display in the app
+        profile_visibility:
           type: string
-        date_created:
-          type: string
-          format: date-time
-        status:
-          type: string
-          enum: [unknown, active, deleted, suspended, banned]
-
-    PublicUser:
-      type: object
-      properties:
-        id:
-          type: string
-        first_name:
-          type: string
-        last_name:
-          type: string
-        profile_photo_id:
-          type: string
-        instagram:
-          type: string
-
-    Plan:
-      type: object
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        description:
-          type: string
-        creator:
-          $ref: '#/components/schemas/PublicUser'
-        date_time:
-          type: string
-          format: date-time
-        location:
-          $ref: '#/components/schemas/Location'
-        category:
-          type: string
-        max_participants:
-          type: integer
-        current_participants:
-          type: integer
-        participants:
-          type: array
-          items:
-            $ref: '#/components/schemas/PublicUser'
-        is_private:
-          type: boolean
-        status:
-          type: string
-          enum: [active, cancelled, completed]
+          enum: [public, private]
+          description: Controls whether the user's profile is visible to other users
         created_at:
           type: string
           format: date-time
-
-    Chat:
-      type: object
-      properties:
-        id:
-          type: string
-        participants:
-          type: array
-          items:
-            $ref: '#/components/schemas/PublicUser'
-        last_message:
-          $ref: '#/components/schemas/Message'
-        unread_count:
-          type: integer
-        created_at:
-          type: string
-          format: date-time
+          description: Timestamp when the user account was created
         updated_at:
           type: string
           format: date-time
+          description: Timestamp when the user profile was last updated
+      required:
+        - id
+        - phone_number
+        - name
 
-    Message:
+    Plan:
       type: object
+      description: |
+        A social activity or event created by a user. Plans can be location-based activities
+        with flexible time options and various sharing settings. Plans support different
+        approval workflows and participant management.
       properties:
         id:
           type: string
-        sender:
-          $ref: '#/components/schemas/PublicUser'
-        content:
+          format: uuid
+          description: Unique plan identifier
+        creator_id:
           type: string
-        message_type:
+          format: uuid
+          description: ID of the user who created this plan
+        creator_name:
           type: string
-          enum: [text, image, location]
-        timestamp:
+          description: Name of the user who created this plan
+        creator_photo_id:
+          type: string
+          format: uuid
+          description: ID of the user's profile photo for display in the app
+        activity_description:
+          type: string
+          description: Human-readable description of the activity or event
+        event_id:
+          type: string
+          format: uuid
+          description: ID of the event this plan is associated with
+        when:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [now, other]
+              description: Relative time description for when the activity occurs
+            start_date:
+              type: string
+              format: date-time
+              description: Specific timestamp for the activity (used when 'type' is 'other')
+        location:
+          $ref: '#/components/schemas/Location'
+          description: Location where the activity takes place
+        groups:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: IDs of groups this plan is shared with
+        approval_type:
+          type: string
+          enum: [auto_approve, manual_approve]
+          description: Whether participants are automatically approved or require manual approval
+        status:
+          type: string
+          enum: [active, removed, cancelled, completed]
+          description: Current status of the plan
+        participants:
+          type: array
+          description: List of users participating in this plan
+          items:
+            type: object
+            properties:
+              user_id:
+                type: string
+                format: uuid
+                description: ID of the user participating in the plan
+              name:
+                type: string
+                description: Name of the user participating in the plan
+              photo_id:
+                type: string
+                format: uuid
+                description: ID of the user's profile photo for display in the app
+            required:
+              - user_id
+        created_at:
           type: string
           format: date-time
-        is_read:
+          description: Timestamp when the plan was created
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the plan was last updated
+      required:
+        - id
+        - creator_id
+        - activity_description
+        - when
+        - location
+        - approval_type
+
+    PlanParticipant:
+      type: object
+      description: |
+        Represents a user's participation in a plan. Tracks the user's status,
+        invitation timing, and response to the plan invitation.
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          description: ID of the user participating in the plan
+        name:
+          type: string
+          description: Name of the user participating in the plan
+        photo_id:
+          type: string
+          format: uuid
+          description: ID of the user's profile photo for display in the app
+        status:
+          type: string
+          enum: [invited, accepted, declined]
+          description: Current status of the user's participation in the plan
+        invited_at:
+          type: string
+          format: date-time
+          description: Timestamp when the user was invited to the plan
+        accepted_or_declined_at:
+          type: string
+          format: date-time
+          description: Timestamp when the user accepted or declined the invitation
+      required:
+        - user_id
+        - status
+
+    Group:
+      type: object
+      description: |
+        A collection of users organized around common interests or activities.
+        Groups can be public (anyone can join) or private (invitation only).
+        Groups are often associated with specific locations and can be used
+        to organize and share plans.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique group identifier
+        name:
+          type: string
+          description: Display name of the group
+        group_type:
+          type: string
+          enum: [private, interest_based, location_based]
+          description: Type of group
+        creator_id:
+          type: string
+          format: uuid
+          description: ID of the user who created this group
+        location:
+          $ref: '#/components/schemas/Location'
+          description: Primary location associated with this group
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMember'
+          description: List of users who are members of this group
+        allow_members_to_invite_others:
           type: boolean
+          description: Whether members of the group can invite others to the group
+        allow_members_to_create_plans:
+          type: boolean
+          description: Whether members of the group can create plans
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when the group was created
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the group was last updated
+      required:
+        - id
+        - name
+        - group_type
+        - creator_id
+        - members
+        - allow_members_to_invite_others
+        - allow_members_to_create_plans
+        - created_at
+        - updated_at
+
+    GroupMemberFromContactListEntry:
+      type: object
+      description: |
+        Represents a user's contact list entry which they would like to add to a group.
+      properties:
+        phone_number: 
+          type: string
+          description: Phone number of the user to add to the group
+        name:
+          type: string
+          description: Name of the user to add to the group
+      required:
+        - phone_number
+        - name
+
+    GroupMemberFromContactListResponse:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          description: Phone number of the user to add to the group
+        user_id:
+          type: string
+          format: uuid
+          description: ID of the user who is a member of the group
+        name:
+          type: string
+          description: Display name of the group member
+        photo_id:
+          type: string
+          format: uuid
+          description: ID of the member's profile photo
+        is_on_app:
+          type: boolean
+          description: Whether the user is on the app
+      required:
+        - user_id
+        - name
+        - phone_number
+        - is_on_app
+
+    GroupMember:
+      type: object
+      description: |
+        Represents a user's membership in a group. Tracks the user's role,
+        join date, and activity within the group.
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          description: ID of the user who is a member of the group
+        name:
+          type: string
+          description: Display name of the group member
+        photo_id: 
+          type: string
+          format: uuid
+          description: ID of the member's profile photo
+        role:
+          type: string
+          enum: [owner, member]
+          description: User's role within the group (owner has administrative privileges)
+        is_on_app:
+          type: boolean
+          description: Whether the user is on the app
+        joined_at:
+          type: string
+          format: date-time
+          description: Timestamp when the user joined the group
+        last_active:
+          type: string
+          format: date-time
+          description: Timestamp when the user was last active in the group
+      required:
+        - user_id
+        - name
+        - role
+        - joined_at
+        - last_active
+        - is_on_app
 
     Location:
       type: object
+      description: |
+        Geographic location information used for plan discovery and group organization.
+        Locations can include precise coordinates and human-readable address information.
       properties:
-        latitude:
-          type: number
-          format: double
-        longitude:
-          type: number
-          format: double
+        name:
+          type: string
+          description: Human-readable name for the location (e.g., "Central Park")
         address:
           type: string
+          description: Street address of the location
         city:
           type: string
-        country:
+          description: City where the location is situated
+        state:
           type: string
+          description: State or province where the location is situated
+        zip_code:
+          type: string
+          description: ZIP or postal code for the location
+        coordinates:
+          type: object
+          description: Geographic coordinates for the location
+          properties:
+            latitude:
+              type: number
+              format: double
+              description: Latitude coordinate in decimal degrees
+            longitude:
+              type: number
+              format: double
+              description: Longitude coordinate in decimal degrees
+          required:
+            - latitude
+            - longitude
       required:
-        - latitude
-        - longitude
+        - coordinates
 
+    Error:
+      type: object
+      description: |
+        Standardized error response format used across all API endpoints.
+        Provides consistent error information for client applications.
+      properties:
+        error:
+          type: string
+          description: Error type or category (e.g., "validation_error", "not_found")
+        message:
+          type: string
+          description: Human-readable error message describing what went wrong
+        code:
+          type: string
+          description: Application-specific error code for programmatic handling
+      required:
+        - error
+
+    Event:
+      type: object
+      description: |
+        Event information including timing and location details.
+        Events are discoverable by users within a specified geographic radius.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique event identifier
+        name:
+          type: string
+          description: Name or title of the event
+        start_date:
+          type: string
+          format: date-time
+          description: When the event starts (ISO 8601 format)
+        location:
+          $ref: '#/components/schemas/Location'
+      required:
+        - id
+        - name
+        - start_date
+        - location
+
+paths:
+  # Authentication endpoints
+  /auth/send-verification-code:
+    post:
+      tags:
+        - Authentication
+      summary: Send verification code to phone number
+      description: |
+        Initiates the phone number verification process by sending a 5-digit SMS code.
+        This is the first step in user authentication and account creation.
+        The verification code expires after 10 minutes for security.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone_number:
+                  type: string
+                  description: |
+                    Phone number in 10 or 11 digit format (e.g., "1234567890" or "11234567890").
+                    Must include country code if using 11 digits. Used for SMS verification.
+                  pattern: ^\d{10,11}$
+                method:
+                  type: string
+                  enum: [sms, call]
+                  description: Optional delivery method. Defaults to SMS.
+              required:
+                - phone_number
+      responses:
+        '200':
+          description: Verification code sent successfully
+        '400':
+          description: Invalid phone number format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/verify-code:
+    post:
+      tags:
+        - Authentication
+      summary: Verify phone number with code
+      description: |
+        Completes the phone number verification process by validating the SMS code.
+        Returns a JWT token for authenticated requests and indicates whether the user
+        is new (requiring profile creation) or existing. New users will need to
+        complete their profile before accessing most features.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone_number:
+                  type: string
+                  description: 10 or 11 digit phone number
+                  pattern: ^\d{10,11}$
+                code:
+                  type: string
+                  minLength: 5
+                  maxLength: 5
+                  description: |
+                    5-digit SMS verification code sent to the phone number.
+                    Code expires after 10 minutes for security.
+              required:
+                - phone_number
+                - code
+      responses:
+        '200':
+          description: Code verified successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+                    description: JWT authentication token
+                  is_new_user:
+                    type: boolean
+                    description: Whether this is a new user requiring profile creation
+                required:
+                  - token
+                  - is_new_user
+        '400':
+          description: Invalid verification code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/profile:
+    post:
+      tags:
+        - Authentication
+      summary: Create profile for new user
+      description: |
+        Completes new user onboarding using a temporary token from verify-code.
+        Returns a full session token and created user profile.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                profile_visibility:
+                  type: string
+                  enum: [public, private]
+                profile_photo_id:
+                  type: string
+                  format: uuid
+                instagram:
+                  type: string
+              required:
+                - name
+                - profile_visibility
+      responses:
+        '200':
+          description: Profile created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+        '401':
+          description: Unauthorized - missing or invalid temporary token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # App information endpoint
+  /app_info:
+    get:
+      tags:
+        - General
+      summary: Get application information
+      description: |
+        Returns application metadata, version information, and configuration details.
+        This endpoint is useful for client applications to determine API compatibility,
+        feature availability, and server status. No authentication required.
+      responses:
+        '200':
+          description: Application information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  app_name:
+                    type: string
+                    description: Name of the application
+                    example: "Vently"
+                  version:
+                    type: string
+                    description: Current API version
+                    example: "0.0.2"
+                  build_number:
+                    type: string
+                    description: Build number for client compatibility
+                    example: "2024.1.15"
+                  min_client_version:
+                    type: string
+                    description: Minimum required client version
+                    example: "1.0.0"
+                  features:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          description: Feature name
+                        status:
+                          type: string
+                          enum: [available, unavailable]
+                          description: Feature status
+                      required:
+                        - name
+                        - status
+                  server_time:
+                    type: string
+                    format: date-time
+                    description: Current server timestamp
+                  maintenance_mode:
+                    type: boolean
+                    description: Whether the server is in maintenance mode
+                  contact_info:
+                    type: object
+                    description: Contact information for support
+                    properties:
+                      support_email:
+                        type: string
+                        description: Support email address
+                      website:
+                        type: string
+                        description: Application website URL
+                required:
+                  - app_name
+                  - version
+                  - min_client_version
+                  - features
+                  - server_time
+                  - maintenance_mode
+
+  # User profile endpoints
+  /profile:
+    get:
+      tags:
+        - Users
+      summary: Get current user profile
+      description: |
+        Retrieves the complete profile information for the authenticated user.
+        Returns all user data including privacy settings and profile photo URL.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Users
+      summary: Create or update user profile
+      description: |
+        Creates a new user profile or updates an existing one. Required for new users
+        after phone verification. Allows setting display name, profile visibility,
+        and optional profile photo. Profile visibility affects how other users
+        can see and interact with this user's information.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                photo_id: 
+                  type: string
+                  format: uuid
+                profile_visibility:
+                  type: string
+                  enum: [public, private]
+              required:
+                - name
+                - profile_visibility
+      responses:
+        '200':
+          description: Profile created/updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid profile data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /photos:
+    post:
+      tags:
+        - Users
+      summary: Get signed upload request for a photo
+      description: |
+        Generates a signed upload request for uploading a photo to storage.
+        The client should PUT the binary to the returned URL.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fileName:
+                  type: string
+                contentType:
+                  type: string
+                fileSize:
+                  type: integer
+              required:
+                - fileName
+                - contentType
+                - fileSize
+      responses:
+        '200':
+          description: Signed upload request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  fields:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  imageId:
+                    type: string
+
+  /push:
+    post:
+      tags:
+        - Users
+      summary: Register push token
+      description: |
+        Registers a device push notification token for receiving real-time updates.
+        Supports multiple platforms (iOS, Android, Web) and enables notifications
+        for plan invitations, updates, and group activities. Tokens are validated
+        and stored securely for targeted notifications.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: Push token
+                platform:
+                  type: string
+                  enum: [ios, android]
+              required:
+                - token
+                - platform
+      responses:
+        '200':
+          description: Push token registered successfully
+        '400':
+          description: Invalid push token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Plans endpoints
+  /plans:
+    get:
+      tags:
+        - Plans
+      summary: Get nearby plans
+      description: |
+        Discovers plans near the specified location within the given radius.
+        Supports filtering by plan type (all plans or private plans only) and
+        pagination for large result sets. Results are sorted by proximity and
+        recency. Location parameters are required for accurate discovery.
+      security: []
+      parameters:
+        - name: latitude
+          in: query
+          description: Latitude
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: longitude
+          in: query
+          description: Longitude
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: limit
+          in: query
+          description: Number of plans to return
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          description: Number of plans to skip
+          schema:
+            type: integer
+            default: 0
+        - name: radius
+          in: query
+          description: |
+            Search radius in meters for discovering nearby plans.
+            Default is 5000m (5km) if not specified. Maximum is 50000m (50km).
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Plans retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  plans:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Plan'
+                  total:
+                    type: integer
+                  has_more:
+                    type: boolean
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Plans
+      summary: Create a new plan
+      description: |
+        Creates a new plan. The creator must belong to all specified groups
+        or have permission to create in them.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                activity_description:
+                  type: string
+                event_id:
+                  type: string
+                  format: uuid
+                type:
+                  type: string
+                  enum: [now, other]
+                start_date:
+                  type: string
+                  format: date-time
+                approval_type:
+                  type: string
+                  enum: [auto_approve, manual_approve]
+                location:
+                  $ref: '#/components/schemas/Location'
+                groups:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+              required:
+                - activity_description
+                - type
+                - start_date
+                - approval_type
+                - location
+                - groups
+      responses:
+        '201':
+          description: Plan created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '400':
+          description: Invalid plan data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /plans/{id}:
+    get:
+      tags:
+        - Plans
+      summary: Get plan details
+      description: |
+        Retrieves complete information about a specific plan including all
+        participant details, location information, and current status.
+        Access is controlled based on plan visibility and user permissions.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Plan details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /plans/{id}/participants:
+    post:
+      tags:
+        - Plans
+      summary: Join a plan
+      description: Adds the current user as a participant in the plan.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Plan updated with participant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+        - Plans
+      summary: Leave a plan
+      description: Removes the current user from the plan participants.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Plan updated without participant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Groups endpoints
+  /groups:
+    get:
+      tags:
+        - Groups
+      summary: Get groups
+      description: |
+        Retrieves groups that the user is a member of or can discover.
+        Supports filtering by membership type and pagination for large result sets.
+        Returns both public and private groups based on user permissions.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          description: Filter groups by type
+          schema:
+            type: string
+            enum: [member, all]
+        - name: limit
+          in: query
+          description: Number of groups to return
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          description: Number of groups to skip
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: Groups retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+        - Groups
+      summary: Create a group
+      description: Creates a new group and optionally invites members from the contact list.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                group_type:
+                  type: string
+                  enum: [private, interest_based, location_based]
+                allow_members_to_invite_others:
+                  type: boolean
+                allow_members_to_create_plans:
+                  type: boolean
+                members:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/GroupMemberFromContactListEntry'
+              required:
+                - name
+                - group_type
+                - allow_members_to_invite_others
+                - allow_members_to_create_plans
+                - members
+      responses:
+        '201':
+          description: Group created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          description: Invalid group data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /groups/{id}:
+    delete:
+      tags:
+        - Groups
+      summary: Leave a group
+      description: Removes the current user from the specified group.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Left group successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '404':
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /events:
+    get:
+      tags:
+        - Events
+      summary: Get upcoming events
+      description: Retrieves upcoming active events.
+      security: []
+      responses:
+        '200':
+          description: Successfully retrieved events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+
+  /location:
+    post:
+      tags:
+        - Users
+      summary: Update current location
+      description: Updates the authenticated user's last known location.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Location'
+      responses:
+        '200':
+          description: Location updated
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

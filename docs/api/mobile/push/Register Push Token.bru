@@ -1,0 +1,24 @@
+meta {
+  name: Register Push Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:3000/api/mobile/push
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+    "platform": "ios"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+

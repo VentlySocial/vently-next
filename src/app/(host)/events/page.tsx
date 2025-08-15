@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import DashboardContainer from './_components/dashboard-container';
 import { redirect } from 'next/navigation';
 import { eventService } from '@/dal/services';

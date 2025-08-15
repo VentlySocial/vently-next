@@ -1,4 +1,4 @@
-import { getSession } from '@/lib/session';
+import { getSession } from '@/lib/session/web-session';
 import { Metadata } from 'next';
 import { eventService, ticketsService } from '@/dal/services';
 import { generateQrCodeData } from '@/lib/qrcodes';
