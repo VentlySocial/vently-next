@@ -6,7 +6,7 @@ import { NewGroupRequestDTO } from '@/dal/dto/mobile-api/requests/new-group.requ
 import { userService } from '@/dal/services/user-service';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { MobileGroupMemberRole } from '@/dal/dto/mobile-common.dto';
-import { NewGroupResponseDTO, MobileGroupMemberFromContactListEntryResponseDTO } from '@/dal/dto/mobile-api/responses/group.response';
+import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
 
 export async function GET(request: NextRequest) {
     try {
@@ -56,25 +56,6 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json() as NewGroupRequestDTO;
 
-        const membersResponse: MobileGroupMemberFromContactListEntryResponseDTO[] = []
-        const members: string[] = []
-
-        for (const contact of body.members) {
-            let is_on_app = true
-            let user = await userService.getUserByPhoneNumber(contact.phone_number);
-            if (!user) {
-                is_on_app = false
-                user = await userService.createUserFromContactListEntry(contact);
-            }
-            members.push(user.id!);
-            membersResponse.push({
-                user_id: user.id!,
-                name: (user.first_name + ' ' + user.last_name).trim(),
-                photo_id: user.profile_photo_id,
-                is_on_app: is_on_app,
-                phone_number: contact.phone_number,
-            });
-        }
 
         let group: MobileGroupDTO = {
             name: body.name,
@@ -82,7 +63,7 @@ export async function POST(request: NextRequest) {
             allow_members_to_invite_others: body.allow_members_to_invite_others,
             allow_members_to_create_plans: body.allow_members_to_create_plans,
             creator_id: session.userId,
-            _members: members.map(member => ({
+            _members: body.members.map(member => ({
                 user_id: member,
                 role: MobileGroupMemberRole.MEMBER,
                 joined_at: new Date(),
@@ -103,14 +84,7 @@ export async function POST(request: NextRequest) {
             return MobileErrors.badRequest('Failed to create group');
         }
 
-        const creator = await userService.getNameAndPhotoForUser(session.userId);
-
-        const group_response: NewGroupResponseDTO = {
-            ...group,
-            creator_name: creator.name,
-            creator_photo_id: creator.photo,
-            members: membersResponse,
-        }
+        const group_response = await getGroupResponse(group);
 
         return NextResponse.json(group_response);
     } catch (error) {

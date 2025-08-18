@@ -2,7 +2,7 @@ import { userService } from "@/dal/services/user-service";
 import { MobileGroupDTO, MobileGroupMemberDTO } from "../../mobile-group.dto";
 
 export interface MobileGroupMemberResponseDTO extends MobileGroupMemberDTO {
-  name?: string;
+  name: string;
   photo_id?: string;
 }
 
@@ -12,18 +12,10 @@ export interface MobileGroupResponseDTO extends MobileGroupDTO {
     members: MobileGroupMemberResponseDTO[];
 }
 
-export interface MobileGroupMemberFromContactListEntryResponseDTO {
-  phone_number: string;
+export interface MobileGroupMemberResponseDTO {
   name: string;
   user_id: string;
   photo_id?: string;
-  is_on_app: boolean;
-}
-
-export interface NewGroupResponseDTO extends MobileGroupDTO {    
-  creator_name?: string;
-  creator_photo_id?: string
-  members: MobileGroupMemberFromContactListEntryResponseDTO[];
 }
 
 export async function getGroupResponse(group: MobileGroupDTO): Promise<MobileGroupResponseDTO> {

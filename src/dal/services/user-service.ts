@@ -4,8 +4,8 @@ import { User, UserDocument, UserDocumentToUserDTO, UserDTOToUserDocument } from
 import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { UserDTO, OrganizationRole, OrganizationMembership, UserStatus } from '../dto/user.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
-import { MobileGroupMemberFromContactListEntryDTO } from '../dto/mobile-group.dto';
 import { ProfileVisibility } from '../dto/user.dto';
+import { ContactRequest } from '../dto/mobile-api/requests/contact.request';
 
 export class UserService extends BaseService<UserDTO, UserDocument, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
 
@@ -83,23 +83,12 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
         }
     }
 
-    async createUserFromContactListEntry(contact: MobileGroupMemberFromContactListEntryDTO): Promise<UserDTO> {
-        
-        let first_name = '';
-        let last_name = '';
-
-        if (contact.name.includes(' ')) {
-            first_name = contact.name.split(' ')[0];
-            last_name = contact.name.split(' ').slice(1).join(' ');
-        } else {
-            first_name = contact.name;
-            last_name = '';
-        }
-        
+    async createUserFromContactListEntry(contact: ContactRequest): Promise<UserDTO> {
+    
         const user = {
             phone_number: contact.phone_number,
-            first_name: first_name,
-            last_name: last_name,
+            first_name: contact.first_name,
+            last_name: contact.last_name,
             date_created: new Date(),
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,

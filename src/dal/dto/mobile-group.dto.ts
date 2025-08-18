@@ -2,13 +2,6 @@ import { BaseDTO } from "./base.dto";
 import { MobileGroupMemberRole, MobileGroupType } from "./mobile-common.dto";
 import { PhysicalLocation } from "./physical-location.dto";
 
-export interface MobileGroupMemberFromContactListEntryDTO {
-  phone_number: string;
-  name: string;
-}
-
-
-
 export interface MobileGroupMemberDTO {
   user_id: string;
   role: MobileGroupMemberRole;
