@@ -5,9 +5,13 @@ meta {
 }
 
 post {
-  url: http://localhost:3000/api/mobile/plans
-  body: json
+  url: {{BASE_URL}}api/mobile/plans/:id/particpants
+  body: none
   auth: inherit
+}
+
+params:path {
+  id: 
 }
 
 body:json {

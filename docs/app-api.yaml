@@ -69,6 +69,61 @@ components:
       bearerFormat: JWT
 
   schemas:
+    NearbyProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        photo_id:
+          type: string
+          format: uuid
+        profile_visibility:
+          type: string
+        status:
+          type: string
+        has_logged_in:
+          type: boolean
+        date_created:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - profile_visibility
+        - status
+        - has_logged_in
+
+    UserPublicProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        instagram:
+          type: string
+        profile_photo_id:
+          type: string
+          format: uuid
+        profile_visibility:
+          type: string
+        status:
+          type: string
+        has_logged_in:
+          type: boolean
+        date_created:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - profile_visibility
+        - status
+        - has_logged_in
     User:
       type: object
       description: |
@@ -993,9 +1048,9 @@ paths:
         Access is controlled based on plan visibility and user permissions.
       security: []
       parameters:
-        - name: id
-          in: path
-          required: true
+        - in: path
+          name: id
+          required: !!bool true
           schema:
             type: string
             format: uuid
@@ -1028,9 +1083,9 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
+        - in: path
+          name: id
+          required: !!bool true
           schema:
             type: string
             format: uuid
@@ -1061,9 +1116,9 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
+        - in: path
+          name: id
+          required: !!bool true
           schema:
             type: string
             format: uuid
@@ -1201,9 +1256,9 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
+        - in: path
+          name: id
+          required: !!bool true
           schema:
             type: string
             format: uuid
@@ -1262,6 +1317,249 @@ paths:
           description: Location updated
         '401':
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  
+  # Chat endpoints
+  /chat/token:
+    get:
+      tags:
+        - Chat
+      summary: Get chat user token
+      description: |
+        Returns a Stream Chat user token for the authenticated user.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Chat token generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Stream Chat user token
+                required:
+                  - token
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Public nearby profiles
+  /nearby/profiles:
+    get:
+      tags:
+        - Users
+      summary: Get nearby public profiles
+      description: |
+        Returns a list of public user profiles who have logged in recently. No authentication required.
+      security: []
+      responses:
+        '200':
+          description: Profiles retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NearbyProfile'
+                required:
+                  - profiles
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # User profile by id
+  /profile/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get user profile by id
+      description: Retrieves a user's public profile by id. Requires authentication.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPublicProfile'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Contacts endpoints
+  /contacts:
+    post:
+      tags:
+        - Contacts
+      summary: Upload user contacts
+      description: |
+        Uploads a list of contacts from the user's address book.
+        This is used to help users find friends who are already on the platform
+        and to suggest new connections. Contacts are processed securely and 
+        phone numbers are normalized for matching.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  first_name:
+                    type: string
+                    description: Contact's first name
+                  last_name:
+                    type: string
+                    description: Contact's last name
+                  phone_number:
+                    type: string
+                    description: Phone number in international format (e.g., "+1234567890")
+                required:
+                  - phone_number
+      responses:
+        '200':
+          description: Contacts uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uploaded_count:
+                    type: integer
+                    description: Number of contacts successfully processed
+                  matches_found:
+                    type: integer
+                    description: Number of contacts that match existing users
+                required:
+                  - uploaded_count
+                  - matches_found
+        '400':
+          description: Invalid contact data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Reports endpoints
+  /reports:
+    post:
+      tags:
+        - Reports
+      summary: Submit a report
+      description: |
+        Allows users to report inappropriate content, behavior, or other issues.
+        Reports are reviewed by moderation team and appropriate action is taken.
+        All reports are confidential and the reported user is not notified of who submitted the report.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reported_user_id:
+                  type: string
+                  format: uuid
+                  description: ID of the user being reported
+                report_type:
+                  type: string
+                  enum: [harassment, inappropriate_content, spam, fake_profile, other]
+                  description: Category of the report
+                description:
+                  type: string
+                  description: Detailed description of the issue being reported
+                  maxLength: 1000
+              required:
+                - reported_user_id
+                - report_type
+                - description
+      responses:
+        '201':
+          description: Report submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  report_id:
+                    type: string
+                    format: uuid
+                    description: Unique identifier for the submitted report
+                  message:
+                    type: string
+                    description: Confirmation message
+                required:
+                  - report_id
+                  - message
+        '400':
+          description: Invalid report data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Reported user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
           content:
             application/json:
               schema:

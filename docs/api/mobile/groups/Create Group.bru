@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: http://localhost:3000/api/mobile/groups
+  url: {{BASE_URL}}api/mobile/groups
   body: json
   auth: inherit
 }
@@ -17,8 +17,8 @@ body:json {
     "allow_members_to_invite_others": true,
     "allow_members_to_create_plans": true,
     "members": [
-      { "phone_number": "16505561234", "name": "Alice" },
-      { "phone_number": "16505562345", "name": "Bob" }
+      "USER_ID_1",
+      "USER_ID_2"
     ]
   }
 }
