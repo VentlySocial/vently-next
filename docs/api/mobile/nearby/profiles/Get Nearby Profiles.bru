@@ -2,6 +2,7 @@ meta {
   name: Get Nearby Profiles
   type: http
   seq: 1
+  returns: { profiles: { id: string, name: string, photo_id?: string, profile_visibility: string, status: string, has_logged_in: boolean, date_created: string }[] }
 }
 
 get {

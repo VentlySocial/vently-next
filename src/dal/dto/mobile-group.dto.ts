@@ -1,6 +1,5 @@
 import { BaseDTO } from "./base.dto";
 import { MobileGroupMemberRole, MobileGroupType } from "./mobile-common.dto";
-import { PhysicalLocation } from "./physical-location.dto";
 
 export interface MobileGroupMemberDTO {
   user_id: string;
@@ -16,6 +15,5 @@ export interface MobileGroupDTO extends BaseDTO {
   allow_members_to_invite_others: boolean;
   allow_members_to_create_plans: boolean;
   creator_id: string;
-  location?: PhysicalLocation;
   _members?: MobileGroupMemberDTO[];
 }

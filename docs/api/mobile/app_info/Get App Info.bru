@@ -2,6 +2,7 @@ meta {
   name: Get App Info
   type: http
   seq: 1
+  returns: { app_name: string, version: string, build_number: string, min_client_version: string, features: any[], server_time: string, maintenance_mode: boolean, contact_info: { support_email: string, website: string } }
 }
 
 get {

@@ -101,18 +101,15 @@ export async function POST(request: NextRequest) {
         }
 
         // Validate required fields
-        if (!newPlanRequest.activity_description || !newPlanRequest.type || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || !newPlanRequest.groups || newPlanRequest.groups.length === 0) {
-            return MobileErrors.badRequest('Missing required fields: activity_description, type, start_date, approval_type, location, groups');
+        if (!newPlanRequest.activity_description || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || !newPlanRequest.groups || newPlanRequest.groups.length === 0) {
+            return MobileErrors.badRequest('Missing required fields: activity_description, start_date, approval_type, location, groups');
         }
 
         // Create the plan
         const planData = {
             creator_id: session.userId,
             activity_description: newPlanRequest.activity_description,
-            when: { 
-                type: newPlanRequest.type,
-                start_date: newPlanRequest.start_date
-            },
+            start_date: newPlanRequest.start_date,
             location: newPlanRequest.location,
             _groups: newPlanRequest.groups,
             approval_type: newPlanRequest.approval_type,

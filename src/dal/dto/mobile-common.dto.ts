@@ -4,11 +4,6 @@ export enum MobileProfileVisibility {
   PRIVATE = "private",
 }
 
-export enum MobilePlanDateTimeType {
-  NOW = "now",
-  OTHER = "other",
-}
-
 export enum MobileGroupType {
   PRIVATE = 'private',
   INTREST_BASED = 'interest_based',

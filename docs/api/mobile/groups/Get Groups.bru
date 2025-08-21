@@ -2,6 +2,7 @@ meta {
   name: Get Groups
   type: http
   seq: 1
+  returns: { id: string, name: string, group_type: string, allow_members_to_invite_others: boolean, allow_members_to_create_plans: boolean, creator_id: string, members: ContactResponse[] }[]
 }
 
 get {

@@ -4,21 +4,15 @@ import { toMongooseId } from '../../utils/mongooseId';
 import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
 import {
   MobileApprovalType,
-  MobilePlanDateTimeType,
   MobilePlanStatus,
 } from '@/dal/dto/mobile-common.dto';
 import { PhysicalLocationDocument, PhysicalLocationSchema } from '../physical-location';
-
-export interface MobilePlanDateTime {
-    type: MobilePlanDateTimeType;
-    start_date: Date;
-}
 
 export interface MobilePlanDocument extends Document {
   _id: Types.ObjectId;
   creator_id: Types.ObjectId;
   activity_description: string;
-  when: MobilePlanDateTime;
+  start_date: Date;
   location: PhysicalLocationDocument;
   groups: Types.ObjectId[];
   approval_type: MobileApprovalType;
@@ -29,16 +23,11 @@ export interface MobilePlanDocument extends Document {
 
 type MobilePlanModelType = Model<MobilePlanDocument>;
 
-const planDateTimeSchema = new Schema<MobilePlanDateTime>({
-  type: { type: String, required: true, enum: Object.values(MobilePlanDateTimeType) },
-  start_date: { type: Date, required: true },
-});
-
 const mobilePlanSchema = new Schema<MobilePlanDocument, MobilePlanModelType>({
   _id: { type: Schema.Types.ObjectId, required: true, default: () => new Types.ObjectId() },
   creator_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
   activity_description: { type: String, required: true, trim: true },
-  when: { type: planDateTimeSchema, required: true },
+  start_date: { type: Date, required: true },
   location: { type: PhysicalLocationSchema, required: true },
   groups: [{ type: Schema.Types.ObjectId, required: true, ref: 'MobileGroup' }],
   approval_type: { type: String, required: true, enum: Object.values(MobileApprovalType) },
@@ -51,10 +40,7 @@ export const MobilePlanDocumentToDTO = (doc: MobilePlanDocument): MobilePlanDTO 
   id: doc._id.toString(),
   creator_id: doc.creator_id.toString(),
   activity_description: doc.activity_description,
-  when: {
-    type: doc.when.type,
-    start_date: doc.when.start_date,
-  },
+  start_date: doc.start_date,
   location: {
     name: doc.location.name ?? undefined,
     address: doc.location.address ?? undefined,
@@ -74,10 +60,7 @@ export const MobilePlanDTOToDocument = (dto: MobilePlanDTO): HydratedDocument<Mo
     _id: dto.id ? toMongooseId(dto.id) : undefined,
     creator_id: toMongooseId(dto.creator_id),
     activity_description: dto.activity_description,
-    when: {
-      type: dto.when.type,
-      start_date: dto.when.start_date,
-    },
+    start_date: dto.start_date,
     location: {
       name: dto.location.name ?? undefined,
       address: dto.location.address ?? undefined,
