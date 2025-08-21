@@ -207,10 +207,9 @@ components:
           description: Location where the activity takes place
         groups:
           type: array
+          description: Groups this plan is shared with
           items:
-            type: string
-            format: uuid
-          description: IDs of groups this plan is shared with
+            $ref: '#/components/schemas/Group'
         approval_type:
           type: string
           enum: [auto_approve, manual_approve]
@@ -879,6 +878,15 @@ paths:
       responses:
         '200':
           description: Push token registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
         '400':
           description: Invalid push token
           content:
@@ -1001,6 +1009,7 @@ paths:
                   $ref: '#/components/schemas/Location'
                 groups:
                   type: array
+                  description: Array of group IDs the plan is shared with
                   items:
                     type: string
                     format: uuid
@@ -1198,7 +1207,7 @@ paths:
       tags:
         - Groups
       summary: Create a group
-      description: Creates a new group and optionally invites members from the contact list.
+      description: Creates a new group. Members should be user IDs to add.
       security:
         - BearerAuth: []
       requestBody:
@@ -1220,7 +1229,8 @@ paths:
                 members:
                   type: array
                   items:
-                    $ref: '#/components/schemas/GroupMemberFromContactListEntry'
+                    type: string
+                    format: uuid
               required:
                 - name
                 - group_type
@@ -1315,6 +1325,15 @@ paths:
       responses:
         '200':
           description: Location updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
         '401':
           description: Unauthorized
           content:
@@ -1440,34 +1459,46 @@ paths:
               items:
                 type: object
                 properties:
+                  phone_number:
+                    type: string
+                    description: Phone number for the contact
                   first_name:
                     type: string
                     description: Contact's first name
                   last_name:
                     type: string
                     description: Contact's last name
-                  phone_number:
-                    type: string
-                    description: Phone number in international format (e.g., "+1234567890")
                 required:
                   - phone_number
+                  - first_name
       responses:
         '200':
-          description: Contacts uploaded successfully
+          description: Contacts processed successfully
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  uploaded_count:
-                    type: integer
-                    description: Number of contacts successfully processed
-                  matches_found:
-                    type: integer
-                    description: Number of contacts that match existing users
-                required:
-                  - uploaded_count
-                  - matches_found
+                type: array
+                items:
+                  type: object
+                  properties:
+                    user_id:
+                      type: string
+                      format: uuid
+                      description: Resolved user id for the contact
+                    name:
+                      type: string
+                      description: Resolved display name of the contact
+                    photo_id:
+                      type: string
+                      format: uuid
+                      description: Profile photo id if available
+                    is_on_app:
+                      type: boolean
+                      description: Whether this contact already has an account
+                  required:
+                    - user_id
+                    - name
+                    - is_on_app
         '400':
           description: Invalid contact data
           content:
@@ -1506,22 +1537,21 @@ paths:
             schema:
               type: object
               properties:
-                reported_user_id:
-                  type: string
-                  format: uuid
-                  description: ID of the user being reported
                 report_type:
                   type: string
-                  enum: [harassment, inappropriate_content, spam, fake_profile, other]
-                  description: Category of the report
-                description:
+                  enum: [user, group, plan, message, other]
+                  description: What type of entity is being reported
+                entity_id:
                   type: string
-                  description: Detailed description of the issue being reported
+                  format: uuid
+                  description: ID of the entity being reported
+                comment:
+                  type: string
+                  description: Optional additional context
                   maxLength: 1000
               required:
-                - reported_user_id
                 - report_type
-                - description
+                - entity_id
       responses:
         '201':
           description: Report submitted successfully
@@ -1530,16 +1560,30 @@ paths:
               schema:
                 type: object
                 properties:
-                  report_id:
+                  id:
                     type: string
                     format: uuid
-                    description: Unique identifier for the submitted report
-                  message:
+                  user_id:
                     type: string
-                    description: Confirmation message
+                    format: uuid
+                    description: ID of the reporting user
+                  report_type:
+                    type: string
+                    enum: [user, group, plan, message, other]
+                  entity_id:
+                    type: string
+                    format: uuid
+                  comment:
+                    type: string
+                  status:
+                    type: string
+                    enum: [pending, reviewing, resolved, dismissed]
                 required:
-                  - report_id
-                  - message
+                  - id
+                  - user_id
+                  - report_type
+                  - entity_id
+                  - status
         '400':
           description: Invalid report data
           content:

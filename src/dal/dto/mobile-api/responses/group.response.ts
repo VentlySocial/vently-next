@@ -12,12 +12,6 @@ export interface MobileGroupResponseDTO extends MobileGroupDTO {
     members: MobileGroupMemberResponseDTO[];
 }
 
-export interface MobileGroupMemberResponseDTO {
-  name: string;
-  user_id: string;
-  photo_id?: string;
-}
-
 export async function getGroupResponse(group: MobileGroupDTO): Promise<MobileGroupResponseDTO> {
   const creator = await userService.getNameAndPhotoForUser(group.creator_id);
 
