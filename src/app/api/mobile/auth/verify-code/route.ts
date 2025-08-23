@@ -41,11 +41,11 @@ export async function POST(request: NextRequest) {
             return MobileErrors.badRequest('Invalid verification code');
         }
 
-        const userExists = await doesUserExist(body.phone_number);
+        const userExists = await doesUserExist(normalizedPhoneNumber);
 
         if (userExists) {
             // Existing user - get their session payload and generate token
-            const payload = await getSessionPayloadForPhoneNumber(body.phone_number, undefined, true);
+            const payload = await getSessionPayloadForPhoneNumber(normalizedPhoneNumber, undefined, true);
             if (!payload) {
                 return MobileErrors.internalServerError();
             }
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
             });
         } else {
             // New user - create temporary session and return token
-            const tempSessionToken = await getTemporarySession(body.phone_number);
+            const tempSessionToken = await getTemporarySession(normalizedPhoneNumber);
             if (!tempSessionToken) {
                 return MobileErrors.internalServerError();
             }

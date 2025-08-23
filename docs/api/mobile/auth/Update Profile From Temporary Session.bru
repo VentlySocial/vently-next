@@ -1,0 +1,24 @@
+meta {
+  name: Update Profile From Temporary Session
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}api/mobile/profile
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Jane Doe",
+    "profile_visibility": "public",
+    "profile_photo_id": "abc123",
+    "instagram": "jane.doe"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
