@@ -6,6 +6,7 @@ import { userService } from "@/dal/services/user-service";
 import { UserStatus } from "@/dal/dto/user.dto";
 import { createMobileSessionJwt } from "@/lib/session/mobile-session";
 import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
+import { normalizePhoneNumber } from "@/lib/phoneNumber";
 
 export async function POST(request: NextRequest) {
     try {
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
         }
 
         const createdUser = await userService.createUser({
-            phone_number: phone_number.phoneNumber,
+            phone_number: normalizePhoneNumber(phone_number.phoneNumber),
             first_name: firstName,
             last_name: lastName,
             profile_photo_id: body.profile_photo_id,
