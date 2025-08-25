@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { userService } from '@/dal/services/user-service';
+import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
 
 export async function GET() {
     try {
@@ -8,15 +9,7 @@ export async function GET() {
         const publicUsers = await userService.getPublicActivePeople();
 
         const profiles = publicUsers.map((user) => {
-            return {
-                id: user.id,
-                name: user.first_name + ' ' + user.last_name,
-                photo_id: user.profile_photo_id,
-                profile_visibility: user.profile_visibility,
-                status: user.status,
-                has_logged_in: user.has_logged_in,
-                date_created: user.date_created
-            }
+            return getUserResponse(user);
         })
 
 

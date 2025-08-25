@@ -4,6 +4,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { userService } from '@/dal/services/user-service';
 import { UserStatus } from '@/dal/dto/user.dto';
 import { UpdateProfileRequest } from '@/dal/dto/mobile-api/requests/update-profile.request';
+import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
 
 export async function GET(request: NextRequest) {
     try {
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
             return MobileErrors.internalServerError();
         }
 
-        return NextResponse.json(user);
+        return NextResponse.json(getUserResponse(user));
     } catch (error) {
         console.error('Error getting user profile:', error);
         return MobileErrors.internalServerError();
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
             return MobileErrors.internalServerError();
         }
 
-        return NextResponse.json(updatedUser);
+        return NextResponse.json(getUserResponse(updatedUser));
     } catch (error) {
         console.error('Error updating user profile:', error);
         return MobileErrors.internalServerError();

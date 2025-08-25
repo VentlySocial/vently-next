@@ -7,6 +7,7 @@ import { UserStatus } from "@/dal/dto/user.dto";
 import { createMobileSessionJwt } from "@/lib/session/mobile-session";
 import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
+import { getUserResponse } from "@/dal/dto/mobile-api/responses/user.response";
 
 export async function POST(request: NextRequest) {
     try {
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
         const token = await createMobileSessionJwt(payload);
 
         return NextResponse.json({
-            user: createdUser,
+            user: getUserResponse(createdUser),
             token: token
         });
     } catch (error) {
