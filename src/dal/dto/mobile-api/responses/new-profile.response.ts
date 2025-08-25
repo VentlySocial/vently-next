@@ -1,6 +1,6 @@
-import { UserDTO } from "../../user.dto";
+import { UserResponse } from "./user.response";
 
 export interface NewProfileResponse {
-    user: UserDTO,
+    user: UserResponse,
     token: string
 }
