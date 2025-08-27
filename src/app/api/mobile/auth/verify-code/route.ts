@@ -7,6 +7,7 @@ import { getTemporarySession } from '@/lib/session/common-session';
 import { userService } from '@/dal/services/user-service';
 import { config } from '@/configs/config';
 import { createMobileSessionJwt } from '@/lib/session/mobile-session';
+import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
 
 interface VerifyCodeRequest {
     phone_number: string;
@@ -58,14 +59,7 @@ export async function POST(request: NextRequest) {
             const token = await createMobileSessionJwt(payload);
 
             return NextResponse.json({
-                user: {
-                    id: user.id,
-                    first_name: user.first_name,
-                    last_name: user.last_name,
-                    phone_number: user.phone_number,
-                    photo_id: user.profile_photo_id,
-                    instagram: user.instagram
-                },
+                user: getUserResponse(user),
                 token,
                 is_new_user: false
             });
