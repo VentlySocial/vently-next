@@ -20,17 +20,17 @@ export async function getGroupResponse(group: MobileGroupDTO): Promise<MobileGro
       creator_name: creator?.name,
       creator_photo_id: creator?.photo,
       members: (await Promise.all(group._members?.map(async member => {
-          const user = await userService.getNameAndPhotoForUser(member.user_id);
-          const member_response: MobileGroupMemberResponseDTO = {
-              user_id: member.user_id,
-              name: user?.name,
-              photo_id: user?.photo,
-              role: member.role,
-              joined_at: member.joined_at,
-              last_active: member.last_active
-          }
-          return member_response;
+          return getGroupMemberResponse(member);
       }) || []) as MobileGroupMemberResponseDTO[])
   }
 
+}
+
+export async function getGroupMemberResponse(member: MobileGroupMemberDTO): Promise<MobileGroupMemberResponseDTO> {
+  const user = await userService.getNameAndPhotoForUser(member.user_id);
+  return {
+    ...member,
+    name: user?.name,
+    photo_id: user?.photo,
+  }
 }

@@ -3,7 +3,6 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { groupService } from '@/dal/services/mobile/group-service';
 import { NewGroupRequestDTO } from '@/dal/dto/mobile-api/requests/new-group.request';
-import { userService } from '@/dal/services/user-service';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { MobileGroupMemberRole } from '@/dal/dto/mobile-common.dto';
 import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
@@ -19,25 +18,8 @@ export async function GET(request: NextRequest) {
         const groups = await groupService.getGroupsForUser(session.userId);
 
         const groupsToReturn = await Promise.all(groups.map(async (group) => {
-            return {
-                id: group.id,
-                name: group.name,
-                group_type: group.group_type,
-                allow_members_to_invite_others: group.allow_members_to_invite_others,
-                allow_members_to_create_plans: group.allow_members_to_create_plans,
-                creator_id: group.creator_id,
-                members: group._members ? await Promise.all(group._members.map(async member => {
-                    const user = await userService.getUserById(member.user_id);
-                    return {
-                        user_id: member.user_id,
-                        name: (user?.first_name + ' ' + user?.last_name).trim(),
-                        photo_id: user?.profile_photo_id || '',
-                        is_on_app: user?.has_logged_in || false,
-                    }
-                })) : [],
-            }
+            return getGroupResponse(group);
         }));
-
 
         return NextResponse.json(groupsToReturn);
     } catch (error) {
