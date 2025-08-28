@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
             }
 
             return {
+                phone_number: contact.phone_number,
                 user_id: user.id,
                 name: (user.first_name + ' ' + user.last_name).trim(),
                 photo_id: user.profile_photo_id,

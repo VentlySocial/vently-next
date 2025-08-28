@@ -20,6 +20,7 @@ export interface MobileGroupDocument extends Document {
   members: MobileGroupMemberDocument[];
   allow_members_to_invite_others: boolean;
   allow_members_to_create_plans: boolean;
+  invite_code: string;
 }
 
 type MobileGroupModelType = Model<MobileGroupDocument>;
@@ -40,6 +41,7 @@ const mobileGroupSchema = new Schema<MobileGroupDocument, MobileGroupModelType>(
   allow_members_to_create_plans: { type: Boolean, required: true, default: false },
   creator_id: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
   members: { type: [memberSchema], required: false, default: [] },
+  invite_code: { type: String, required: true, default: () => Math.random().toString(36).substring(2, 7) },
 }, { timestamps: true });
 
 export const MobileGroupDocumentToDTO = (doc: MobileGroupDocument): MobileGroupDTO => ({
@@ -55,6 +57,7 @@ export const MobileGroupDocumentToDTO = (doc: MobileGroupDocument): MobileGroupD
     joined_at: m.joined_at,
     last_active: m.last_active,
   })),
+  invite_code: doc.invite_code,
 });
 
 export const MobileGroupDTOToDocument = (dto: MobileGroupDTO): HydratedDocument<MobileGroupDocument> => {
@@ -72,6 +75,7 @@ export const MobileGroupDTOToDocument = (dto: MobileGroupDTO): HydratedDocument<
       joined_at: m.joined_at,
       last_active: m.last_active,
     })),
+    invite_code: dto.invite_code,
   });
 };
 

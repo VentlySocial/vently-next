@@ -16,4 +16,5 @@ export interface MobileGroupDTO extends BaseDTO {
   allow_members_to_create_plans: boolean;
   creator_id: string;
   _members?: MobileGroupMemberDTO[];
+  invite_code: string;
 }

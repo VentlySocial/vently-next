@@ -11,6 +11,16 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
         super(MobileGroupModel, MobileGroupDocumentToDTO, MobileGroupDTOToDocument);
     }
 
+    async getInviteCode() : Promise<string> {
+        let existing = true
+        let code = ''
+        while (existing) {
+            code = Math.random().toString(36).substring(2, 7);
+            existing = (await this.find({ invite_code: code })).length > 0;
+        }
+        return code;
+    }
+
     /**
      * Create a new group
      * @param groupData - The group data to create

@@ -1,0 +1,19 @@
+meta {
+  name: Join group by invite code
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/groups/members?invite_code=GHSNS
+  body: none
+  auth: inherit
+}
+
+params:query {
+  invite_code: GHSNS
+}
+
+settings {
+  encodeUrl: true
+}
