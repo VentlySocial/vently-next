@@ -1,0 +1,20 @@
+meta {
+  name: Add member
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/groups/:id/members/:memberid
+  body: none
+  auth: inherit
+}
+
+params:path {
+  id: 
+  memberid: 
+}
+
+settings {
+  encodeUrl: true
+}

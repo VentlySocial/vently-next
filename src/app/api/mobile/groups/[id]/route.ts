@@ -3,6 +3,8 @@ import { getSessionFromMobileApiRequest } from "@/lib/session/mobile-session";
 import { MobileErrors } from "@/lib/mobile-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { groupService } from "@/dal/services/mobile/group-service";
+import { UpdateGroupRequestDTO } from "@/dal/dto/mobile-api/requests/update-group.request";
+import { MobileGroupDTO } from "@/dal/dto/mobile-group.dto";
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
     try {
@@ -29,4 +31,39 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
   }
   
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
+  try {
+    const { id } = await params;
+    if (!id) {
+      return MobileErrors.badRequest('Group ID is required');
+    }
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) {
+      return MobileErrors.unauthorized();
+    }
 
+    const body: UpdateGroupRequestDTO = await request.json();
+
+    const existing = await groupService.getGroupById(id);
+    if (!existing) {
+      return MobileErrors.notFound('Group');
+    }
+
+    if (existing.creator_id !== session.userId) {
+      return MobileErrors.forbidden();
+    }
+
+    const updatePayload: Partial<MobileGroupDTO> = { id };
+    if (typeof body.name === 'string') updatePayload.name = body.name;
+    if (typeof body.group_type === 'string') updatePayload.group_type = body.group_type as MobileGroupDTO['group_type'];
+    if (typeof body.allow_members_to_invite_others === 'boolean') updatePayload.allow_members_to_invite_others = body.allow_members_to_invite_others;
+    if (typeof body.allow_members_to_create_plans === 'boolean') updatePayload.allow_members_to_create_plans = body.allow_members_to_create_plans;
+
+    const updated = await groupService.updateGroup(updatePayload);
+
+    return NextResponse.json(await getGroupResponse(updated));
+  } catch (error) {
+    console.error('Error updating group:', error);
+    return MobileErrors.internalServerError();
+  }
+}

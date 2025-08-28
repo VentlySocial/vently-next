@@ -1,0 +1,65 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
+import { MobileErrors } from '@/lib/mobile-errors';
+import { groupService } from '@/dal/services/mobile/group-service';
+import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
+
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string, memberid?: string }> }){
+  try {
+    const { id, memberid } = await params;
+
+    if (!id) return MobileErrors.badRequest('Group ID is required');
+    if (!memberid) return MobileErrors.badRequest('Member ID is required');
+
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) return MobileErrors.unauthorized();
+
+    const userIdToAdd = memberid
+
+    const group = await groupService.getGroupById(id);
+    if (!group) return MobileErrors.notFound('Group');
+
+    // Permission: only creator can add others; members can add self if allowed
+    const isCreator = group.creator_id === session.userId;
+    const isSelfAdd = userIdToAdd === session.userId;
+
+    if (!isCreator && !isSelfAdd) return MobileErrors.forbidden();
+    if (isSelfAdd && !isCreator && !group.allow_members_to_invite_others) return MobileErrors.forbidden();
+
+    const updated = await groupService.addMember(id, userIdToAdd);
+    return NextResponse.json(await getGroupResponse(updated));
+  } catch (error) {
+    console.error('Error adding member to group:', error);
+    return MobileErrors.internalServerError();
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id?: string, memberid?: string }> }){
+  try {
+    const { id, memberid } = await params;
+    if (!id) return MobileErrors.badRequest('Group ID is required');
+    if (!memberid) return MobileErrors.badRequest('Member ID is required');
+
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) return MobileErrors.unauthorized();
+
+    const userIdToRemove = memberid;
+
+    const group = await groupService.getGroupById(id);
+    if (!group) return MobileErrors.notFound('Group');
+
+    const isCreator = group.creator_id === session.userId;
+    const isSelfRemove = userIdToRemove === session.userId;
+
+    // Permission: creator can remove anyone; members can remove self
+    if (!isCreator && !isSelfRemove) return MobileErrors.forbidden();
+
+    const updated = await groupService.removeMember(id, userIdToRemove);
+    return NextResponse.json(await getGroupResponse(updated));
+  } catch (error) {
+    console.error('Error removing member from group:', error);
+    return MobileErrors.internalServerError();
+  }
+}
+
+

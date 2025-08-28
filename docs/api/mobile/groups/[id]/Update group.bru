@@ -1,0 +1,28 @@
+meta {
+  name: Update group
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}api/mobile/groups/:id
+  body: json
+  auth: inherit
+}
+
+params:path {
+  id: 
+}
+
+body:json {
+  {
+    "name": "Weekend Warriors",
+    "group_type": "private",
+    "allow_members_to_invite_others": true,
+    "allow_members_to_create_plans": true
+  }
+}
+
+settings {
+  encodeUrl: true
+}
