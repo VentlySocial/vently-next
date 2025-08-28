@@ -30,6 +30,34 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return MobileErrors.internalServerError();
     }
   }
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
+  try {
+    const { id } = await params;
+    if (!id) {
+      return MobileErrors.badRequest('Group ID is required');
+    }
+
+    const session = await getSessionFromMobileApiRequest(request);
+    if (!session) {
+      return MobileErrors.unauthorized();
+    }
+
+    const group = await groupService.getGroupById(id);
+    if (!group) {
+      return MobileErrors.notFound('Group');
+    }
+
+    if (group.creator_id !== session.userId && (group._members && !group._members.some(member => member.user_id === session.userId))) {
+      return MobileErrors.forbidden();
+    }
+
+    return NextResponse.json(await getGroupResponse(group));
+  } catch (error) {
+    console.error('Error getting group:', error);
+    return MobileErrors.internalServerError();
+  }
+}
   
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
   try {
