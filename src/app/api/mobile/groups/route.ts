@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
                 joined_at: new Date(),
                 last_active: new Date(),
             })),
+            invite_code: await groupService.getInviteCode(),
         }
 
         group._members!.push({
