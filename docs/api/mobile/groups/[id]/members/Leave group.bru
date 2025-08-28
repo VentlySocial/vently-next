@@ -1,0 +1,19 @@
+meta {
+  name: Leave group
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{BASE_URL}}/groups/:id/members
+  body: none
+  auth: inherit
+}
+
+params:path {
+  id: 
+}
+
+settings {
+  encodeUrl: true
+}

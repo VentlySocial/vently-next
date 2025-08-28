@@ -14,7 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const session = await getSessionFromMobileApiRequest(request);
     if (!session) return MobileErrors.unauthorized();
 
-    const userIdToAdd = memberid
+    const userIdToAdd = memberid;
 
     const group = await groupService.getGroupById(id);
     if (!group) return MobileErrors.notFound('Group');

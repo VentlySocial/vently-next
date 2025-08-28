@@ -11,20 +11,26 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       const { id } = await params;
   
       if (!id) {
-          return MobileErrors.badRequest('Plan ID is required');
+          return MobileErrors.badRequest('Group ID is required');
       }
       
       const session = await getSessionFromMobileApiRequest(request);
       if (!session) {
           return MobileErrors.unauthorized();
       }
-  
-      const group = await groupService.removeMember(id, session.userId);
+
+      const group = await groupService.getGroupById(id);
       if (!group) {
-          return MobileErrors.notFound('Group not found');
+        return MobileErrors.notFound('Group');
+      }
+
+      if (group.creator_id !== session.userId) {
+        return MobileErrors.forbidden();
       }
       
-      return NextResponse.json(await getGroupResponse(group));
+      await groupService.deleteGroup(id);
+      
+      return NextResponse.json({ success: true });
     } catch (error) {
       console.error('Error removing member from group:', error);
       return MobileErrors.internalServerError();
