@@ -4,6 +4,7 @@ import { MobileGroupDocument, MobileGroupDocumentToDTO, MobileGroupDTOToDocument
 import { BaseService, ServiceError, NotFoundError } from '@/dal/services/base-service';
 import { MobileGroupDTO } from '../../dto/mobile-group.dto';
 import { MobileGroupMemberRole, MobileGroupType } from '@/dal/dto/mobile-common.dto';
+import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocument, typeof MobileGroupDocumentToDTO, typeof MobileGroupDTOToDocument> {
 
@@ -148,13 +149,22 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
                 throw new ServiceError('User is already a member of this group');
             }
 
-            if (!group._members) {
-                group._members = [];
-            }
+            const updatedGroup = await this.model.findByIdAndUpdate(
+                toMongooseId(groupId),
+                { 
+                    $push: { 
+                        _members: {
+                            user_id: toMongooseId(userId),
+                            role: MobileGroupMemberRole.MEMBER,
+                            joined_at: new Date(),
+                            last_active: new Date()
+                        }
+                    } 
+                },
+                { new: true }
+            );
 
-            group._members.push({ user_id: userId, joined_at: new Date(), role: MobileGroupMemberRole.MEMBER, last_active: new Date() });
-
-            return await this.updateGroup(group);
+            return MobileGroupDocumentToDTO(updatedGroup!);
         } catch (error) {
             if (error instanceof ServiceError) {
                 throw error;
