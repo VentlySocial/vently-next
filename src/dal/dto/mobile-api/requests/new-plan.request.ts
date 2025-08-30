@@ -8,4 +8,5 @@ export interface NewPlanRequestDTO {
     approval_type: MobileApprovalType;
     location: PhysicalLocation;
     groups: string[];
+    is_public: boolean;
 }
