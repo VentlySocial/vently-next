@@ -8,6 +8,7 @@ import { userService } from '@/dal/services/user-service';
 import { config } from '@/configs/config';
 import { createMobileSessionJwt } from '@/lib/session/mobile-session';
 import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
+import { createUserToken } from '@/infrastructure/streamchat/chatService';
 
 interface VerifyCodeRequest {
     phone_number: string;
@@ -58,10 +59,13 @@ export async function POST(request: NextRequest) {
 
             const token = await createMobileSessionJwt(payload);
 
+            const chatToken = await createUserToken(user.id!);
+
             return NextResponse.json({
                 user: getUserResponse(user),
                 token,
-                is_new_user: false
+                is_new_user: false,
+                chat_token: chatToken
             });
         } else {
             // New user - create temporary session and return token

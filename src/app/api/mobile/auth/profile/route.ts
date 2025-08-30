@@ -8,6 +8,7 @@ import { createMobileSessionJwt } from "@/lib/session/mobile-session";
 import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
 import { getUserResponse } from "@/dal/dto/mobile-api/responses/user.response";
+import { createUserToken } from "@/infrastructure/streamchat/chatService";
 
 export async function POST(request: NextRequest) {
     try {
@@ -54,9 +55,12 @@ export async function POST(request: NextRequest) {
         }
         const token = await createMobileSessionJwt(payload);
 
+        const chatToken = await createUserToken(createdUser.id!);
+
         return NextResponse.json({
             user: getUserResponse(createdUser),
-            token: token
+            token: token,
+            chat_token: chatToken
         });
     } catch (error) {
         console.error('Error creating user profile:', error);
