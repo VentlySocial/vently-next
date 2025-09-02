@@ -12,7 +12,7 @@ export async function createUserToken(userId: string) {
 
 export async function createChannel(planId: string, creatorId: string) {
     const channel = serverClient.channel('messaging', planId, {
-        
+        created_by_id: creatorId
     });
     await channel.create();
 
