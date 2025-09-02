@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Validate required fields
-        if (!newPlanRequest.activity_description || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || !newPlanRequest.groups || newPlanRequest.groups.length === 0) {
+        if (!newPlanRequest.activity_description || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || (!newPlanRequest.groups || newPlanRequest.groups.length === 0) && !newPlanRequest.is_public) {
             return MobileErrors.badRequest('Missing required fields: activity_description, start_date, approval_type, location, groups');
         }
 
@@ -114,6 +114,7 @@ export async function POST(request: NextRequest) {
             _groups: newPlanRequest.groups,
             approval_type: newPlanRequest.approval_type,
             status: MobilePlanStatus.ACTIVE,
+            is_public: newPlanRequest.is_public,
             _participants: [session.userId]
         };
 
