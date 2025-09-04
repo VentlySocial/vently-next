@@ -1,6 +1,5 @@
 import { MobilePlanDTO } from "../../mobile-plan.dto";
 import { MobileEventResponseDTO } from "./event.response";
-import { MobileGroupResponseDTO } from "./group.response";
 
 export interface MobilePlanParticipantResponseDTO 
 {
@@ -13,6 +12,6 @@ export interface MobilePlanResponseDTO extends MobilePlanDTO {
     creator_name?: string;
     creator_photo_id?: string;
     participants: MobilePlanParticipantResponseDTO[];
-    groups: MobileGroupResponseDTO[];
+    groups: string[];
     event?: MobileEventResponseDTO;
 }

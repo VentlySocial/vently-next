@@ -8,7 +8,6 @@ import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { MobilePlanParticipantResponseDTO, MobilePlanResponseDTO } from '@/dal/dto/mobile-api/responses/plan.response';
 import { userService } from '@/dal/services/user-service';
 import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';  
-import { getGroupResponse, MobileGroupResponseDTO } from '@/dal/dto/mobile-api/responses/group.response';
 
 export async function getPlanResponse(plan: MobilePlanDTO): Promise<MobilePlanResponseDTO> {
     const creator = await userService.getNameAndPhotoForUser(plan.creator_id);
@@ -17,13 +16,7 @@ export async function getPlanResponse(plan: MobilePlanDTO): Promise<MobilePlanRe
         ...plan,
         creator_name: creator?.name,
         creator_photo_id: creator?.photo,
-        groups: (await Promise.all(plan._groups.map(async group => {
-            const groupDto = await groupService.getGroupById(group);
-            if (!groupDto) {
-                return null;
-            }
-            return await getGroupResponse(groupDto);
-        }))).filter(group => group !== null) as MobileGroupResponseDTO[],
+        groups: plan._groups,
         participants: (await Promise.all(plan._participants?.map(async participant => {
             const user = await userService.getNameAndPhotoForUser(participant);
             const particpant_response: MobilePlanParticipantResponseDTO = {
