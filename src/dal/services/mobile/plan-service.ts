@@ -67,7 +67,6 @@ export class PlanService extends BaseService<MobilePlanDTO, MobilePlanDocument, 
                 status: MobilePlanStatus.ACTIVE,
                 'when.start_date': { $gte: new Date() }
             });
-
             // Filter by distance (simplified approach, consider using MongoDB geospatial queries for production)
             return plans.filter(plan => {
                 if (!plan.location?.coordinates) return false;
@@ -80,12 +79,32 @@ export class PlanService extends BaseService<MobilePlanDTO, MobilePlanDocument, 
                 );
                 
                 return distance <= feetToMeters(radius);
-            });
+            }); 
         } catch (error) {
             console.error('Failed to get active plans near location', error);
             throw new ServiceError('Failed to get active plans near location');
         }
     }
+
+/**
+     * Get active plans within a location radius
+     * @param latitude - The latitude of the center point
+     * @param longitude - The longitude of the center point
+     * @param radius - The radius in meters
+     * @returns Array of active plans within the radius
+     */
+async getActivePlans(): Promise<MobilePlanDTO[]> {
+    try {
+        return await this.find({ 
+            status: MobilePlanStatus.ACTIVE,
+            'when.start_date': { $gte: new Date() }
+        });
+    } catch (error) {
+        console.error('Failed to get active plans near location', error);
+        throw new ServiceError('Failed to get active plans near location');
+    }
+}
+
 
     /**
      * Update an existing plan

@@ -9,6 +9,7 @@ import { NewPlanRequestDTO } from '@/dal/dto/mobile-api/requests/new-plan.reques
 import { MobileGroupType, MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
 import { getPlanResponse } from './[id]/routes';
 import { createChannel } from '@/infrastructure/streamchat/chatService';
+import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
 
 export async function GET(request: NextRequest) {
     try {
@@ -16,9 +17,7 @@ export async function GET(request: NextRequest) {
         let groups: MobileGroupDTO[] = [];
 
         const session = await getSessionFromMobileApiRequest(request);
-        if (!session) {
-            groups = await groupService.getLocationBasedGroups();
-        } else {
+        if (session) {
             groups = await groupService.getGroupsForUser(session.userId);
         }
 
@@ -53,8 +52,8 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const plans = (await planService.getActivePlansNearLocation(latitude, longitude, radius)).filter(plan => {
-            return plan._groups.some(group => groups.some(g => g.id === group));
+        const plans = (await planService.getActivePlans()).filter(plan => {
+            return plan.is_public || plan._groups.some(group => groups.some(g => g.id === group));
         })
 
         const plansToReturn = await Promise.all(plans.slice(offset, offset + limit).map(async (plan): Promise<MobilePlanResponseDTO> => {
@@ -106,7 +105,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Create the plan
-        const planData = {
+        const planData: MobilePlanDTO = {
             creator_id: session.userId,
             activity_description: newPlanRequest.activity_description,
             start_date: newPlanRequest.start_date,

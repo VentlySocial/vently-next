@@ -26,8 +26,17 @@ export async function GET(
     const buffer = passes.getAsBuffer();
     const filename = "passes.pkpasses"
 
+    function readableBufferStream(ab: Buffer) {
+      return new ReadableStream({
+        start(controller) {
+          controller.enqueue(ab)
+          controller.close()
+        }
+      })
+    }
+
     // Return the pass as a downloadable file
-    return new NextResponse(buffer, {
+    return new NextResponse(readableBufferStream(buffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.apple.pkpasses',
