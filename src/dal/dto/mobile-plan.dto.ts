@@ -13,5 +13,6 @@ export interface MobilePlanDTO extends BaseDTO {
   status?: MobilePlanStatus;
   _participants?: string[];
   event_id?: string;
+  is_public: boolean;
 }
 

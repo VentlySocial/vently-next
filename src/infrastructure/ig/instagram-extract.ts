@@ -74,9 +74,19 @@ export async function uploadImage(imageBuffer: Buffer, fileExtension: string) {
         fileSize: imageBuffer.length,
     })
 
+
+    function readableBufferStream(ab: Buffer) {
+      return new ReadableStream({
+        start(controller) {
+          controller.enqueue(ab)
+          controller.close()
+        }
+      })
+    }
+
     const response = await fetch(imageUrl.url, {
         method: 'PUT',
-        body: imageBuffer,
+        body: readableBufferStream(imageBuffer),
         headers: {
             'Content-Type': `image/${fileExtension}`,
         },

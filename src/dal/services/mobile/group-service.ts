@@ -3,7 +3,7 @@ import 'server-only'
 import { MobileGroupDocument, MobileGroupDocumentToDTO, MobileGroupDTOToDocument, MobileGroupModel } from '@/infrastructure/mongodb/models/mobile/group';
 import { BaseService, ServiceError, NotFoundError } from '@/dal/services/base-service';
 import { MobileGroupDTO } from '../../dto/mobile-group.dto';
-import { MobileGroupMemberRole, MobileGroupType } from '@/dal/dto/mobile-common.dto';
+import { MobileGroupMemberRole } from '@/dal/dto/mobile-common.dto';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocument, typeof MobileGroupDocumentToDTO, typeof MobileGroupDTOToDocument> {
@@ -80,15 +80,6 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
         } catch (error) {
             console.error('Failed to get groups by member ID', error);
             throw new ServiceError('Failed to get groups by member ID');
-        }
-    }
-
-    async getLocationBasedGroups() {
-        try {
-            return await this.find({group_type: MobileGroupType.LOCATION_BASED})
-        } catch (error) {
-            console.error('Failed to get location based groups', error);
-            throw new ServiceError('Failed to get location based groups');
         }
     }
 

@@ -19,6 +19,7 @@ export interface MobilePlanDocument extends Document {
   event_id?: Types.ObjectId;
   status: MobilePlanStatus;
   participants: Types.ObjectId[];
+  is_public: boolean
 }
 
 type MobilePlanModelType = Model<MobilePlanDocument>;
@@ -34,6 +35,7 @@ const mobilePlanSchema = new Schema<MobilePlanDocument, MobilePlanModelType>({
   event_id: { type: Schema.Types.ObjectId, required: false, ref: 'Event' },
   status: { type: String, required: true, enum: Object.values(MobilePlanStatus), default: MobilePlanStatus.ACTIVE },
   participants: { type: [Schema.Types.ObjectId], required: false, default: [], ref: 'User' },
+  is_public: { type: Boolean, required: true, default: false },
 }, { timestamps: true });
 
 export const MobilePlanDocumentToDTO = (doc: MobilePlanDocument): MobilePlanDTO => ({
@@ -53,6 +55,7 @@ export const MobilePlanDocumentToDTO = (doc: MobilePlanDocument): MobilePlanDTO 
   approval_type: doc.approval_type,
   status: doc.status,
   _participants: doc.participants?.map((p) => p.toString()),
+  is_public: doc.is_public,
 });
 
 export const MobilePlanDTOToDocument = (dto: MobilePlanDTO): HydratedDocument<MobilePlanDocument> => {
@@ -73,6 +76,7 @@ export const MobilePlanDTOToDocument = (dto: MobilePlanDTO): HydratedDocument<Mo
     approval_type: dto.approval_type,
     status: dto.status ?? MobilePlanStatus.ACTIVE,
     participants: (dto._participants ?? []).map((p) => toMongooseId(p)),
+    is_public: dto.is_public,
   });
 };
 
