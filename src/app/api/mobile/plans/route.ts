@@ -7,7 +7,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { NewPlanRequestDTO } from '@/dal/dto/mobile-api/requests/new-plan.request';
 import { MobileGroupType, MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
-import { getPlanResponse } from './[id]/routes';
+import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { createChannel } from '@/infrastructure/streamchat/chatService';
 import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
 
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
 
         const createdPlan = await planService.create(planData);
 
-        await createChannel(createdPlan.id!, session.userId);
+        await createChannel(createdPlan.id!, session.userId, planData.activity_description, planData.start_date);
 
         return NextResponse.json(await getPlanResponse(createdPlan), { status: 201 });
 

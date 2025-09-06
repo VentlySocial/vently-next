@@ -95,12 +95,12 @@ export class PlanService extends BaseService<MobilePlanDTO, MobilePlanDocument, 
      */
 async getActivePlans(): Promise<MobilePlanDTO[]> {
     try {
-        const startOfDay = new Date();
-        startOfDay.setHours(0, 0, 0, 0);
+        const fourHoursAgo = new Date();
+        fourHoursAgo.setHours(fourHoursAgo.getHours() - 8);
         
         return await this.find({ 
             status: MobilePlanStatus.ACTIVE,
-            start_date: { $gte: startOfDay }
+            start_date: { $gte: fourHoursAgo }
         });
     } catch (error) {
         console.error('Failed to get active plans', error);

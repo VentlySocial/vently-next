@@ -6,6 +6,7 @@ import { UserDTO, OrganizationRole, OrganizationMembership, UserStatus } from '.
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { ProfileVisibility } from '../dto/user.dto';
 import { ContactRequest } from '../dto/mobile-api/requests/contact.request';
+import { normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export class UserService extends BaseService<UserDTO, UserDocument, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
 
@@ -86,7 +87,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
     async createUserFromContactListEntry(contact: ContactRequest): Promise<UserDTO> {
     
         const user = {
-            phone_number: contact.phone_number,
+            phone_number: normalizePhoneNumber(contact.phone_number),
             first_name: contact.first_name,
             last_name: contact.last_name,
             date_created: new Date(),

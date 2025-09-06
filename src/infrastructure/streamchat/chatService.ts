@@ -10,11 +10,12 @@ export async function createUserToken(userId: string) {
     return token;
 }
 
-export async function createChannel(planId: string, creatorId: string) {
+export async function createChannel(planId: string, creatorId: string, activityDescription: string, startDate: Date) {
     const channel = serverClient.channel('messaging', planId, {
         created_by_id: creatorId,
         // @ts-expect-error This property is not defined in the type
-        name: "plan"
+        name: activityDescription,
+        start_date: startDate
     });
     await channel.create();
 
