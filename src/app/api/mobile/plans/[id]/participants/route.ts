@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { planService } from '@/dal/services/mobile/plan-service';
-import { getPlanResponse } from '../routes';
+import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){

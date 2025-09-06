@@ -129,6 +129,7 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
      */
     async addMember(groupId: string, userId: string): Promise<MobileGroupDTO> {
         try {
+            console.log('Adding member to group', groupId, userId);
             const group = await this.getGroupById(groupId);
             if (!group) {
                 throw new NotFoundError('Group', groupId);
@@ -140,11 +141,13 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
                 throw new ServiceError('User is already a member of this group');
             }
 
+
+            console.log('Group members', group._members);
             const updatedGroup = await this.model.findByIdAndUpdate(
                 toMongooseId(groupId),
                 { 
                     $push: { 
-                        _members: {
+                        members: {
                             user_id: toMongooseId(userId),
                             role: MobileGroupMemberRole.MEMBER,
                             joined_at: new Date(),
@@ -154,7 +157,7 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
                 },
                 { new: true }
             );
-
+            console.log('Updated group', updatedGroup);
             return MobileGroupDocumentToDTO(updatedGroup!);
         } catch (error) {
             if (error instanceof ServiceError) {
@@ -173,16 +176,32 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
      */
     async removeMember(groupId: string, userId: string): Promise<MobileGroupDTO> {
         try {
+            console.log('Removing member from group', groupId, userId);
             const group = await this.getGroupById(groupId);
             if (!group) {
                 throw new NotFoundError('Group', groupId);
             }
 
-            if (group._members) {
-                group._members = group._members.filter(m => m.user_id !== userId);
+            // Check if user is a member
+            const isMember = group._members?.some(m => m.user_id === userId);
+            if (!isMember) {
+                throw new ServiceError('User is not a member of this group');
             }
 
-            return await this.updateGroup(group);
+            console.log('Group members', group._members);
+            const updatedGroup = await this.model.findByIdAndUpdate(
+                toMongooseId(groupId),
+                { 
+                    $pull: { 
+                        members: {
+                            user_id: toMongooseId(userId)
+                        }
+                    } 
+                },
+                { new: true }
+            );
+            console.log('Updated group', updatedGroup);
+            return MobileGroupDocumentToDTO(updatedGroup!);
         } catch (error) {
             if (error instanceof ServiceError) {
                 throw error;

@@ -3,32 +3,8 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { planService } from '@/dal/services/mobile/plan-service';
 import { groupService } from '@/dal/services/mobile/group-service';
-import { MobileGroupType } from '@/dal/dto/mobile-common.dto';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
-import { MobilePlanParticipantResponseDTO, MobilePlanResponseDTO } from '@/dal/dto/mobile-api/responses/plan.response';
-import { userService } from '@/dal/services/user-service';
-import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';  
-
-export async function getPlanResponse(plan: MobilePlanDTO): Promise<MobilePlanResponseDTO> {
-    const creator = await userService.getNameAndPhotoForUser(plan.creator_id);
-
-    return {
-        ...plan,
-        creator_name: creator?.name,
-        creator_photo_id: creator?.photo,
-        groups: plan._groups,
-        participants: (await Promise.all(plan._participants?.map(async participant => {
-            const user = await userService.getNameAndPhotoForUser(participant);
-            const particpant_response: MobilePlanParticipantResponseDTO = {
-                user_id: participant,
-                name: user?.name,
-                photo_id: user?.photo
-            }
-            return particpant_response;
-        }) || []) as MobilePlanParticipantResponseDTO[])
-    }
-
-}
+import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -50,12 +26,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             user_groups = await groupService.getGroupsForUser(session.userId);
         }
 
-        if (!plan._groups.some(async group => {
-            const groupDto = await groupService.getGroupById(group);
-
-            if (groupDto?.group_type === MobileGroupType.LOCATION_BASED)
-                return true;
-
+        if (!plan.is_public &&!plan._groups.some(group => {
             if (user_groups.some(g => g.id === group))
                 return true;
 

@@ -2,19 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { ContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
 import { userService } from '@/dal/services/user-service';
+import { normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json() as ContactRequest[];
 
-        const contactResponse = await Promise.all(body.map(async (contact) => {
+        const contactResponse = await Promise.all(body.filter(contact => contact.phone_number && contact.phone_number !== '').map(async (contact) => {
 
             let is_on_app = true
-            let user = await userService.getUserByPhoneNumber(contact.phone_number);
+            let user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
 
             if (!user) {
                 is_on_app = false
                 user = await userService.createUserFromContactListEntry(contact);
+            } else {
+                is_on_app = user.has_logged_in
             }
 
             return {
