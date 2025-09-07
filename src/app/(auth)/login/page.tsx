@@ -21,6 +21,7 @@ const {forHost, redirect, forVently, newOrg} = await searchParams;
   let isNewOrg = newOrg === 'true' ? true : false;
 
   const session = await getSession()
+  console.log('session', session);
 
   if (isNewOrg && !session) {
     isNewOrg = false;

@@ -10,6 +10,8 @@ import { MobileGroupType, MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
 import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { createChannel } from '@/infrastructure/streamchat/chatService';
 import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
+import { userService } from '@/dal/services/user-service';
+import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
 
 export async function GET(request: NextRequest) {
     try {
@@ -120,6 +122,61 @@ export async function POST(request: NextRequest) {
         const createdPlan = await planService.create(planData);
 
         await createChannel(createdPlan.id!, session.userId, planData.activity_description, planData.start_date);
+
+
+        const userIds = new Set<string>();
+
+        for (const groupId of newPlanRequest.groups) {
+            const groupDto = groups.find(g => g.id === groupId);
+            if (groupDto && groupDto._members) {
+                for (const member of groupDto._members) {
+                    if (member) {
+                        if (member.user_id != session.userId) {
+                        userIds.add(member.user_id);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (planData.is_public) {
+            userService.getPublicPeopleNearby(planData.location).then(users => {
+                users.forEach(user => {
+                    if (user.id! != session.userId) {
+                        userIds.add(user.id!);
+                    }
+                });
+            });
+        }
+
+        if (userIds.size > 0) {
+
+            const currentUser = await userService.getUserById(session.userId);
+
+
+            const getDateText = (date: Date) => {
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const planDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+                const diffDays = Math.floor((planDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 0) return 'today';
+                if (diffDays === 1) return 'tomorrow';
+                
+                const currentHour = now.getHours();
+                if (diffDays === 0 && currentHour >= 18) return 'tonight';
+                
+                return `on ${date.toLocaleDateString()}`;
+            }
+
+            await sendToUsers({
+                userIds: Array.from(userIds),
+                notification: {
+                    title: `${currentUser?.first_name} has created a new plan`,
+                    body: `Would you like to: ${planData.activity_description} ${getDateText(planData.start_date)}?`,
+                },
+            });
+        }
 
         return NextResponse.json(await getPlanResponse(createdPlan), { status: 201 });
 

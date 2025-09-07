@@ -2,7 +2,6 @@ meta {
   name: Create Plan
   type: http
   seq: 2
-  returns: MobilePlanResponseDTO
 }
 
 post {
@@ -29,8 +28,9 @@ body:json {
       }
     },
     "groups": [
-      "000000000000000000000000"
-    ]
+      
+    ],
+    "is_public": true
   }
 }
 

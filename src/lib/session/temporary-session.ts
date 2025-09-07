@@ -1,18 +1,5 @@
-import { OrganizationMembership } from "@/dal/dto/user.dto"
 import { encrypt, decrypt } from "../crypto"
-
-export type SessionPayload = {
-    phoneNumber: string
-    userId: string
-    isVentlyAdmin: boolean
-    hostOrganizations: OrganizationMembership[]
-    currentHostOrganizationId?: string
-}
-
-export type TemporarySessionPayload = {
-    phoneNumber: string
-}
-
+import { TemporarySessionPayload } from "./common"
 
 export async function getTemporarySession(phoneNumber: string): Promise<string> {
     const temporarySessionPayload = { phoneNumber: phoneNumber }

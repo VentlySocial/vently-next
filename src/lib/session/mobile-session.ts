@@ -2,7 +2,7 @@ import 'server-only'
 
 import { NextRequest } from "next/server";
 import { decrypt, encrypt } from "../crypto";
-import { SessionPayload, TemporarySessionPayload } from './common-session';
+import { SessionPayload, TemporarySessionPayload } from './common';
 
 export const getSessionFromMobileApiRequest = async (request: NextRequest) => {
     const authHeader = request.headers.get("Authorization");

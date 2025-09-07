@@ -3,7 +3,7 @@
 import { OrganizationDTO } from "@/dal/dto/organization.dto"
 import { organizationService } from "@/dal/services/organization-service"
 import { deleteSession, getSession, switchOrganization } from "@/lib/session/web-session"
-import { SessionPayload } from "@/lib/session/common-session"
+import { SessionPayload } from "@/lib/session/common"
 
 export async function logout() {
     await deleteSession()

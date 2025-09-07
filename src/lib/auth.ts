@@ -4,7 +4,7 @@ import { userService } from "@/dal/services/user-service"
 import { organizationService } from "@/dal/services/organization-service"
 import { normalizePhoneNumber } from './phoneNumber'
 import { OrganizationRole, ProfileVisibility, UserStatus } from '@/dal/dto/user.dto'
-import { SessionPayload } from '@/lib/session/common-session'
+import { SessionPayload } from '@/lib/session/common'
 
 
 export async function doesUserExist(phoneNumber: string): Promise<boolean> {

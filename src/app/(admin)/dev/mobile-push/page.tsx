@@ -1,6 +1,9 @@
 import { Metadata } from "next";
 import { mobilePushService } from "@/dal/services/mobile-push-service";
 import { MobilePlatform } from "@/dal/dto/mobile-push.dto";
+import { UserSelect } from './_components/user-select'
+import { getUsersWithActiveTokens, sendTestToAllActiveTokens, sendTestToUser } from './_actions/push-actions'
+import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +33,30 @@ export default async function MobilePushTestPage() {
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-bold">Mobile Push Service Test</h1>
         
+        <div className="bg-neutral-900 rounded-lg p-4">
+          <h2 className="text-xl font-semibold mb-4">Send Test Notification</h2>
+          <form
+            action={async (formData: FormData) => {
+              "use server"
+              const userId = String(formData.get('userId') || '')
+              await sendTestToUser(userId)
+            }}
+            className="flex items-center gap-3 mb-3"
+          >
+            {/* Names are IDs for now; could be expanded to fetch display names server-side */}
+            <UserSelect usersLoader={getUsersWithActiveTokens} />
+            <Button type="submit" variant="default">Send to Selected User</Button>
+          </form>
+          <form
+            action={async () => {
+              "use server"
+              await sendTestToAllActiveTokens()
+            }}
+          >
+            <Button type="submit" variant="secondary">Send to All Active Tokens</Button>
+          </form>
+        </div>
+
         <div className="grid gap-6">
           <div className="bg-neutral-900 rounded-lg p-4">
             <h2 className="text-xl font-semibold mb-4">Token Statistics</h2>

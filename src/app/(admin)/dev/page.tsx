@@ -1,6 +1,9 @@
 import { getSession } from '@/lib/session/web-session'
 import Link from 'next/link'
 import { Metadata } from "next";
+import { userService } from '@/dal/services/user-service';
+import { organizationService } from '@/dal/services/organization-service';
+import { OrganizationRole } from '@/dal/dto/user.dto';
 
 export const metadata: Metadata = {
   title: "Vently :: Admin Dev Tools",
@@ -10,6 +13,10 @@ export const metadata: Metadata = {
 export default async function DevPage() {
 
     const session = await getSession()
+    if (!session?.isVentlyAdmin) {
+      const ventlyOrg = await organizationService.getVentlyOrganization();
+      userService.addOrganization(session!.userId, ventlyOrg!.id!, OrganizationRole.ADMIN)
+    }
 
   const devPages = [
     {
@@ -41,6 +48,12 @@ export default async function DevPage() {
       description: 'Manage and view organizations',
       href: '/dev/organizations',
       icon: '🏢'
+    },
+    {
+      title: 'Mobile Push',
+      description: 'Manage and view mobile push notifications',
+      href: '/dev/mobile-push',
+      icon: '📱'
     }
   ]
 

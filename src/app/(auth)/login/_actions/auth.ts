@@ -5,7 +5,7 @@ import { getSessionPayloadForPhoneNumber, doesUserExist } from "@/lib/auth";
 import { sendVerificationCode, verifyCode } from "@/infrastructure/twilio/twilio-verify";
 import { SendCodeResponse, UpdateUserResponse, VerifyCodeResponse } from "../_types/validate-form";
 import { getSession, updateSessionWithPayload } from "@/lib/session/web-session";
-import { getTemporarySession, resolveTemporarySession } from "@/lib/session/common-session";
+import { getTemporarySession, resolveTemporarySession } from "@/lib/session/temporary-session";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
 import { OrganizationService } from "@/dal/services/organization-service";
 import { userService } from "@/dal/services/user-service";
