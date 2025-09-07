@@ -1,7 +1,7 @@
 import "server-only"
 
 import { SignJWT, jwtVerify } from 'jose'
-import { SessionPayload, TemporarySessionPayload } from "./session/common-session"
+import { SessionPayload, TemporarySessionPayload } from "./session/common"
 import { config } from "@/configs/config"
 
 const encodedKey = new TextEncoder().encode(config.jwt.secret)

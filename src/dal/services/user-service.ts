@@ -7,6 +7,8 @@ import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { ProfileVisibility } from '../dto/user.dto';
 import { ContactRequest } from '../dto/mobile-api/requests/contact.request';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
+import { calculateDistance } from '@/lib/distances';
+import { PhysicalLocation } from '../dto/physical-location.dto';
 
 export class UserService extends BaseService<UserDTO, UserDocument, typeof UserDocumentToUserDTO, typeof UserDTOToUserDocument> {
 
@@ -18,6 +20,31 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
         const users = await this.find({ has_logged_in: true, status: UserStatus.ACTIVE, profile_visibility: ProfileVisibility.PUBLIC });
         return users;
     }
+
+    async getPublicPeopleNearby(location: PhysicalLocation): Promise<UserDTO[]> {
+    // Get all users first, then filter by distance
+    const allUsers = await this.find({ 
+        has_logged_in: true, 
+        status: UserStatus.ACTIVE, 
+        profile_visibility: ProfileVisibility.PUBLIC,
+        last_location: { $exists: true, $ne: null }
+    });
+    
+    // Filter users within 7 miles (11265.4 meters)
+    const users = allUsers.filter(user => {
+        if (!user.last_location?.coordinates) return false;
+        
+        const distance = calculateDistance(
+            location.coordinates.latitude,
+            location.coordinates.longitude,
+            user.last_location.coordinates.latitude,
+            user.last_location.coordinates.longitude
+        );
+        
+        return distance <= 11265.4; // 7 miles in meters
+    });
+    return users;
+}
 
     /**
      * Find user by phone number

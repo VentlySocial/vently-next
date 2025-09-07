@@ -63,6 +63,20 @@ interface StreamChatConfig {
   secretKey: string;
 }
 
+interface FirebaseConfig {
+  type: string;
+  project_id: string;
+  private_key_id: string;
+  private_key: string;
+  client_email: string;
+  client_id: string;
+  auth_uri: string;
+  token_uri: string;
+  auth_provider_x509_cert_url: string;
+  client_x509_cert_url: string;
+  universe_domain: string;
+}
+
 export interface Config {
   twilio: TwilioConfig;
   mongodb: MongoDbConfig;
@@ -97,6 +111,7 @@ export interface Config {
   stripe: StripeConfig;
   email: EmailConfig;
   streamChat: StreamChatConfig;
+  firebase: FirebaseConfig;
 }
 
 const emailConfig: EmailConfig = {
@@ -172,6 +187,21 @@ if (streamChatSecretValue) {
   streamChatConfig.secretKey = secretValue.SecretKey
 }
 
+const firebaseConfig: FirebaseConfig = {
+  type: process.env.FIREBASE_TYPE || 'service_account',
+  project_id: process.env.FIREBASE_PROJECT_ID || 'vently-2ae51',
+  private_key_id: process.env.FIREBASE_PRIVATE_KEY_ID || '13dcac48ab16326c7813dd225e394f05dbe4f8c3',
+  private_key: `***REMOVED***
+`,
+  client_email: process.env.FIREBASE_CLIENT_EMAIL || 'firebase-adminsdk-fbsvc@vently-2ae51.iam.gserviceaccount.com',
+  client_id: process.env.FIREBASE_CLIENT_ID || '112128325009550862661',
+  auth_uri: process.env.FIREBASE_AUTH_URI || 'https://accounts.google.com/o/oauth2/auth',
+  token_uri: process.env.FIREBASE_TOKEN_URI || 'https://oauth2.googleapis.com/token',
+  auth_provider_x509_cert_url: process.env.FIREBASE_AUTH_PROVIDER_X509_CERT_URL || 'https://www.googleapis.com/oauth2/v1/certs',
+  client_x509_cert_url: process.env.FIREBASE_CLIENT_X509_CERT_URL || 'https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40vently-2ae51.iam.gserviceaccount.com',
+  universe_domain: process.env.FIREBASE_UNIVERSE_DOMAIN || 'googleapis.com',
+}
+
 
 // Load environment variables
 const config: Config = {
@@ -208,6 +238,7 @@ const config: Config = {
   stripe: stripeConfig,
   email: emailConfig,
   streamChat: streamChatConfig,
+  firebase: firebaseConfig,
 };
 
 export { config };

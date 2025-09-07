@@ -3,8 +3,7 @@ import CopyPlugin from 'copy-webpack-plugin';
 
 const nextconfig: NextConfig = {
   experimental: {
-    serverComponentsHmrCache: false,
-    nodeMiddleware: true,
+    serverComponentsHmrCache: false
   },
   output: "standalone",
   outputFileTracingIncludes: {

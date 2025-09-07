@@ -7,7 +7,7 @@ import React, {
   useCallback,
   ReactNode,
 } from 'react';
-import { SessionPayload } from '@/lib/session/common-session';
+import { SessionPayload } from '@/lib/session/common';
 import { UserDTO } from '@/dal/dto/user.dto';
 import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { OrganizationRole } from '@/dal/dto/user.dto';

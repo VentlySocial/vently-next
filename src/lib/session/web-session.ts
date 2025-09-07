@@ -4,7 +4,7 @@ import { config } from '@/configs/config'
 import { cookies } from 'next/headers'
 import { getSessionPayloadForPhoneNumber } from '../auth'
 import { encrypt, decrypt } from '../crypto'
-import { SessionPayload } from './common-session'
+import { SessionPayload } from './common'
 
 export async function getSession() {
   const session = (await cookies()).get(config.auth.cookieName)?.value

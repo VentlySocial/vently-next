@@ -3,7 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { verifyCode } from '@/infrastructure/twilio/twilio-verify';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { doesUserExist, getSessionPayloadForPhoneNumber } from '@/lib/auth';
-import { getTemporarySession } from '@/lib/session/common-session';
+import { getTemporarySession } from '@/lib/session/temporary-session';
 import { userService } from '@/dal/services/user-service';
 import { config } from '@/configs/config';
 import { createMobileSessionJwt } from '@/lib/session/mobile-session';
