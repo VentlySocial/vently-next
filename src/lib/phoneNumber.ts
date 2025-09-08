@@ -11,3 +11,8 @@ export const normalizePhoneNumber = (phoneNumber: string): string => {
     
     return sanitized;
 }
+
+export const isPhoneNumberValid = (phoneNumber: string): boolean => {
+    const sanitized = sanitizePhoneNumber(phoneNumber);
+    return sanitized.length === 12
+}

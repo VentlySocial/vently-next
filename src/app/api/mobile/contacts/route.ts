@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { ContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
 import { userService } from '@/dal/services/user-service';
-import { normalizePhoneNumber } from '@/lib/phoneNumber';
+import { isPhoneNumberValid, normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export async function POST(request: NextRequest) {
     try {
@@ -10,23 +10,35 @@ export async function POST(request: NextRequest) {
 
         const contactResponse = await Promise.all(body.filter(contact => contact.phone_number && contact.phone_number !== '').map(async (contact) => {
 
-            let is_on_app = true
-            let user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
+            try {
+                if (isPhoneNumberValid(contact.phone_number)) {
 
-            if (!user) {
-                is_on_app = false
-                user = await userService.createUserFromContactListEntry(contact);
-            } else {
-                is_on_app = user.has_logged_in
+
+                    
+                    let is_on_app = true
+                    let user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
+
+                    if (!user) {
+                        is_on_app = false
+                        user = await userService.createUserFromContactListEntry(contact);
+                    } else {
+                        is_on_app = user.has_logged_in
+                    }
+
+                    return {
+                        phone_number: contact.phone_number,
+                        user_id: user.id,
+                        name: (user.first_name + ' ' + user.last_name).trim(),
+                        photo_id: user.profile_photo_id,
+                        is_on_app: is_on_app,
+                    };
+                }
             }
-
-            return {
-                phone_number: contact.phone_number,
-                user_id: user.id,
-                name: (user.first_name + ' ' + user.last_name).trim(),
-                photo_id: user.profile_photo_id,
-                is_on_app: is_on_app,
-            };
+            catch (error) {
+                console.error('Error processing contact:', error);
+                return null;
+            }
+            return null
         }));
 
         return NextResponse.json(contactResponse);
