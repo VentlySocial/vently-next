@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
             return null
         }));
 
-        return NextResponse.json(contactResponse);
+        return NextResponse.json(contactResponse.filter(contact => contact !== null));
     } catch (error) {
         console.error('Error processing contacts:', error);
         return MobileErrors.internalServerError();
