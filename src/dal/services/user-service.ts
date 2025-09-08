@@ -113,10 +113,20 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
 
     async createUserFromContactListEntry(contact: ContactRequest): Promise<UserDTO> {
     
+        let firstName = contact.first_name.trim().length > 0 ? contact.first_name : 'Unnamed';
+        if (firstName.length > 20) {
+            firstName = firstName.substring(0, 20);
+        }
+
+        let lastName = contact.last_name ?? "";
+        if (lastName.length > 20) {
+            lastName = lastName.substring(0, 20);
+        }
+
         const user = {
             phone_number: normalizePhoneNumber(contact.phone_number),
-            first_name: contact.first_name.trim().length > 0 ? contact.first_name : 'Unnamed',
-            last_name: contact.last_name ?? "",
+            first_name: firstName,
+            last_name: lastName,
             date_created: new Date(),
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,
