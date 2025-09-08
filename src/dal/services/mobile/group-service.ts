@@ -12,6 +12,16 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
         super(MobileGroupModel, MobileGroupDocumentToDTO, MobileGroupDTOToDocument);
     }
 
+
+    async getGroupByInviteCode(inviteCode: string): Promise<MobileGroupDTO | null> {
+        try {
+            return await this.findOne({ invite_code: inviteCode });
+        } catch (error) {
+            console.error('Failed to get group by invite code', error);
+            throw new ServiceError('Failed to get group by invite code');
+        }
+    }
+
     async getInviteCode() : Promise<string> {
         let existing = true
         let code = ''
