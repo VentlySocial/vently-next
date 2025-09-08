@@ -115,8 +115,8 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
     
         const user = {
             phone_number: normalizePhoneNumber(contact.phone_number),
-            first_name: contact.first_name,
-            last_name: contact.last_name,
+            first_name: contact.first_name.trim().length > 0 ? contact.first_name : 'Unnamed',
+            last_name: contact.last_name ?? "",
             date_created: new Date(),
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,
