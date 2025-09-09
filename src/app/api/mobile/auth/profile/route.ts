@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
             status: UserStatus.ACTIVE,
             instagram: body.instagram,
             has_logged_in: true,
-            date_created: new Date()
+            date_created: new Date(),
+            notify_of_nearby_plans: body.notify_of_nearby_plans ?? true
         });
 
         if (!createdUser) {

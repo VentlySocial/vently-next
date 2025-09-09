@@ -8,7 +8,8 @@ export interface UserResponse {
     profile_visibility: ProfileVisibility,
     status: UserStatus,
     has_logged_in: boolean,
-    date_created: Date
+    date_created: Date,
+    notify_of_nearby_plans: boolean
 }
 
 export function getUserResponse(user: UserDTO): UserResponse {
@@ -20,6 +21,7 @@ export function getUserResponse(user: UserDTO): UserResponse {
         profile_visibility: user.profile_visibility,
         status: user.status,
         has_logged_in: user.has_logged_in,
-        date_created: user.date_created
+        date_created: user.date_created,
+        notify_of_nearby_plans: user.notify_of_nearby_plans
     }
 }
