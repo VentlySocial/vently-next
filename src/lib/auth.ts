@@ -22,6 +22,7 @@ export async function createUser(phoneNumber: string): Promise<boolean> {
         status: UserStatus.ACTIVE,
         profile_visibility: ProfileVisibility.PRIVATE,
         has_logged_in: true,
+        notify_of_nearby_plans: true
     })
     return user !== null
 }

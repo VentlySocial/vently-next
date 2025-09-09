@@ -26,7 +26,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
     const allUsers = await this.find({ 
         has_logged_in: true, 
         status: UserStatus.ACTIVE, 
-        profile_visibility: ProfileVisibility.PUBLIC,
+        notify_of_nearby_plans: true,
         last_location: { $exists: true, $ne: null }
     });
     
@@ -130,7 +130,8 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
             date_created: new Date(),
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,
-            has_logged_in: false
+            has_logged_in: false,
+            notify_of_nearby_plans: true
         };
 
         return await this.createUser(user);

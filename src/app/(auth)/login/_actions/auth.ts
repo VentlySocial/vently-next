@@ -85,6 +85,7 @@ export async function UpdateUser(firstName: string, lastName: string, instagram:
             date_created: new Date(),
             profile_visibility: ProfileVisibility.PRIVATE,
             has_logged_in: true,
+            notify_of_nearby_plans: true
         })
         if (user) {
             const payload = await getSessionPayloadForPhoneNumber(phoneNumber, undefined, true);

@@ -46,6 +46,7 @@ export async function createUser(firstName: string, lastName: string, phoneNumbe
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,
             has_logged_in: true,
+            notify_of_nearby_plans: true
         });
     }
     revalidatePath('/dev/users');
