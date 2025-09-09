@@ -35,3 +35,20 @@ export async function POST(request: NextRequest) {
         return MobileErrors.internalServerError();
     }
 }
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const session = await getSessionFromMobileApiRequest(request);
+        if (!session) {
+            return MobileErrors.unauthorized();
+        }
+
+        const result = await mobilePushService.deactivateAllUserTokens(session.userId);
+
+        return NextResponse.json({ success: result });
+    }
+    catch (error) {
+        console.error('Error deleting push token:', error);
+        return MobileErrors.internalServerError();
+    }
+}
