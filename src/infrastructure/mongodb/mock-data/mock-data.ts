@@ -129,6 +129,7 @@ export async function createMockData() {
             }],
             profile_visibility: ProfileVisibility.PRIVATE,
             has_logged_in: true,
+            notify_of_nearby_plans: true
         });
         
         if (!user?.id) {
@@ -145,6 +146,7 @@ export async function createMockData() {
             organizations: [],
             profile_visibility: ProfileVisibility.PRIVATE,
             has_logged_in: true,
+            notify_of_nearby_plans: true
         });
 
         if (!user2?.id) {
