@@ -26,6 +26,7 @@ export interface UserDocument extends Document {
   organizations: OrganizationMembershipDocument[];
   status: UserStatus;
   profile_visibility: ProfileVisibility;
+  notify_of_nearby_plans: boolean;
   has_logged_in: boolean;
   last_location?: PhysicalLocation;
 }
@@ -105,7 +106,12 @@ const userSchema = new Schema<UserDocument, UserModelType>({
     type: PhysicalLocationSchema,
     required: false,
     default: null,
-  }
+  },
+  notify_of_nearby_plans: {
+    type: Boolean,
+    required: false,
+    default: true,
+  },
 }, {
   timestamps: true,
 });
@@ -135,6 +141,7 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
       profile_visibility: user.profile_visibility,
       has_logged_in: user.has_logged_in,
       last_location: user.last_location,
+      notify_of_nearby_plans: user.notify_of_nearby_plans,
   }
 }
 
@@ -157,6 +164,7 @@ export const UserDTOToUserDocument = (userDTO: UserDTO): HydratedDocument<UserDo
     profile_visibility: userDTO.profile_visibility,
     has_logged_in: userDTO.has_logged_in,
     last_location: userDTO.last_location,
+    notify_of_nearby_plans: userDTO.notify_of_nearby_plans,
   });
 
   return doc;

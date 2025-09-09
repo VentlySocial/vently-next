@@ -54,4 +54,5 @@ export interface UserDTO extends BaseDTO {
     profile_visibility: ProfileVisibility;
     has_logged_in: boolean;
     last_location?: PhysicalLocation;
+    notify_of_nearby_plans: boolean;
 }
