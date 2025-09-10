@@ -32,7 +32,7 @@ export default function GroupInviteLogin({onLoggedIn}: {onLoggedIn: () => void})
 
   return (
     <>
-        <div className='flex-1 overflow-y-auto px-1 pt-1'>
+        <div className='flex-1 overflow-y-auto'>
           <div className='flex flex-col gap-8'>
             <div className='w-full items-center gap-2 bg-white/5 rounded-xl p-4'>
               {!session && phoneVerificationStep === 0 && (

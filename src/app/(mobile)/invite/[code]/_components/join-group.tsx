@@ -21,6 +21,9 @@ export default function JoinGroup({ group }: JoinGroupProps) {
     joinGroupByInviteCode(group.invite_code);
     setIsLoggedIn(true);
     setShowLogin(false);
+    setTimeout(() => {
+      window.location.href = 'https://testflight.apple.com/join/TfXtmmqf';
+    }, 5000);
   }
 
   if (isLoggedIn) {
