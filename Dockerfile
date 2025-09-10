@@ -36,6 +36,7 @@ FROM base AS run
 
 ENV NODE_ENV=production
 ENV PORT=$PORT
+ARG ASSET_PREFIX
 ENV ASSET_PREFIX=$ASSET_PREFIX
 
 RUN addgroup --system --gid 1001 nodejs
