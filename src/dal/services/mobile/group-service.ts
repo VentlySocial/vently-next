@@ -131,6 +131,26 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
         }
     }
 
+    async joinGroupByInviteCode(inviteCode: string, userId: string): Promise<MobileGroupDTO> {
+        try {
+            const group = await this.getGroupByInviteCode(inviteCode);
+            if (!group) {
+                throw new NotFoundError('Group', inviteCode);
+            }
+
+            if (group._members?.some(m => m.user_id === userId)) {
+                return group
+            }
+
+            const newGroup =await this.addMember(group.id!, userId);
+            return newGroup;
+        } catch (error) {
+            if (error instanceof ServiceError) {
+                throw error;
+            }
+            throw new ServiceError('Failed to join group by invite code');
+        }
+    }
     /**
      * Add a member to a group
      * @param groupId - The ID of the group

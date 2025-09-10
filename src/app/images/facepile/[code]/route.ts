@@ -12,7 +12,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ cod
     return new NextResponse('Missing invite code', { status: 400 })
   }
 
-  const group = await groupService.getGroupByInviteCode(code)
+  const cleanCode = code.replace(/\.jpg$/, '')
+
+  const group = await groupService.getGroupByInviteCode(cleanCode)
   if (!group) {
     return new NextResponse('Group not found', { status: 404 })
   }
@@ -49,7 +51,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ cod
     const row = Math.floor(idx / cols)
     const x = gridStartX + col * (avatarSize + gap)
     const y = gridStartY + row * (avatarSize + gap)
-    const href = getImageUrl(imgId)
+    const href = imgId && imgId.length > 0 ? getImageUrl(imgId) : "/profile.jpg"
     const clipId = `clip-${idx}`
     return `
       <defs>
