@@ -34,11 +34,13 @@ export async function ConsumerEventPageContainer({
     }
 
     const items: TicketCheckoutItem[] = [];
+    let first = true
     for (const ticket of ev.ticket_tiers ?? []) {
       items.push({
         ticket_tier: ticket,
-        quantity: 0,
+        quantity: first ? 1 : 0,
       });
+      first = false
     }
 
     ticketCheckoutItems = items;
