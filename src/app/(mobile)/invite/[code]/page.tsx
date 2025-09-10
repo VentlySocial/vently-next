@@ -101,7 +101,7 @@ export default async function InvitePage({
           <div className='space-y-4'>
 
             {/* App Store Buttons */}
-            <div className='flex flex-col space-y-3'>
+            <div className='flex flex-col space-y-3 overflow-x-hidden'>
               <JoinGroup group={groupResponse} />
             </div>
           </div>
