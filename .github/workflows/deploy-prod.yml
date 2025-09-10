@@ -39,6 +39,7 @@ jobs:
                 ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
                 IMAGE_TAG: dev-${{ github.sha }}
                 AWS_DEFAULT_REGION: us-west-1
+                ASSET_PREFIX: ${{ env.ASSET_PREFIX }}
             run: |
                 # Build Docker image
                 docker build \
