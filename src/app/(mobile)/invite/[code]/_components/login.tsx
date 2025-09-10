@@ -21,7 +21,7 @@ export default function GroupInviteLogin({onLoggedIn}: {onLoggedIn: () => void})
 
   useEffect(() => {
     if (temporarySession) {
-      setPhoneVerificationStep(4);
+      setPhoneVerificationStep(2);
     }
   }, [temporarySession]);
 
@@ -64,19 +64,15 @@ export default function GroupInviteLogin({onLoggedIn}: {onLoggedIn: () => void})
                   <LoginStepCode
                     phoneNumber={phone}
                     goToNextStep={() => {
-                      setPhoneVerificationStep(3);
+                      onLoggedIn()
                     }}
                     setTemporarySession={(val) => {
                       hasTemporarySession = true;
                       setTemporarySession(val);
-                      setPhoneVerificationStep(4);
+                      setPhoneVerificationStep(2)
                     }}
                     redirectToDestination={() => {
-                      if (!hasTemporarySession) {
-                        setPhoneVerificationStep(3);
-                      } else {
-                        setPhoneVerificationStep(4);
-                      }
+                      onLoggedIn()
                     }}
                   />
                 </div>
