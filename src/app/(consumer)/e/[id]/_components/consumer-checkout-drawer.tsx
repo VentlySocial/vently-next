@@ -23,6 +23,8 @@ import { LoginStepUserInfo } from '@/app/(auth)/login/_components/login-step-use
 import { GatherAttendeeDetails } from './gather-atttendee-details';
 import { StripePaymentForm } from './stripe-payment-form';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
+import { useCallback } from 'react';
+
 
 export interface TicketCheckoutState {
   items: TicketCheckoutItem[];
@@ -65,7 +67,7 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
   }
 }
 
-  const onCheckout = async () => {
+  const onCheckout = useCallback(async () => {
     setIsPending(true);
     const result = await checkout(ev.id!, state.items);
     if (result.success) {
@@ -79,7 +81,7 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
       setIsPending(false);
       setError(result.message);
     }
-  };
+  }, [ev.id, state.items, router]);
 
   useEffect(() => {
     if (temporarySession) {
