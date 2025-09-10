@@ -91,6 +91,13 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
     if (phoneVerificationStep === 3) setAllowCheckout(true);
   }, [phoneVerificationStep]);
 
+
+  useEffect(()=> {
+    if (session && phoneVerificationStep === 0 && !isPaid) {
+      onCheckout()
+    }
+  }, [session, phoneVerificationStep, isPaid])
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
