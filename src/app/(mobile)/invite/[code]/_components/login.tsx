@@ -17,8 +17,6 @@ export default function GroupInviteLogin({onLoggedIn}: {onLoggedIn: () => void})
   const [phoneVerificationStep, setPhoneVerificationStep] = useState(0);
   const { session } = useSession();
 
-  let hasTemporarySession = false;
-
   useEffect(() => {
     if (temporarySession) {
       setPhoneVerificationStep(2);
