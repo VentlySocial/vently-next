@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description:
           'Members: ' + group.members.map((member) => member.name).join(', '),
         openGraph: {
-          images: '/invited.jpg',
+          images: process.env.NEXT_PUBLIC_API_URL + '/invited.jpg',
         },
       };
     }
