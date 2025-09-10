@@ -96,7 +96,7 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
     if (session && phoneVerificationStep === 0 && !isPaid) {
       onCheckout()
     }
-  }, [session, phoneVerificationStep, isPaid])
+  }, [session, phoneVerificationStep, isPaid, onCheckout])
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
