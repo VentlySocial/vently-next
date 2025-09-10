@@ -181,8 +181,12 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
                   <LoginStepCode
                     phoneNumber={phone}
                     goToNextStep={() => {
-                      setPhoneVerificationStep(3);
-                      setAllowCheckout(true);
+                      if (!temporarySession && !isPaid) {
+                        onCheckout();
+                      } else {
+                        setPhoneVerificationStep(3);
+                        setAllowCheckout(true);
+                      }
                     }}
                     setTemporarySession={(val) => {
                       hasTemporarySession = true;
@@ -191,8 +195,12 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
                     }}
                     redirectToDestination={() => {
                       if (!hasTemporarySession) {
+                        if (!temporarySession && !isPaid) {
+                          onCheckout();
+                        } else {
                         setPhoneVerificationStep(3);
                         setAllowCheckout(true);
+                        }
                       } else {
                         setPhoneVerificationStep(4);
                       }
