@@ -3,7 +3,6 @@ import { groupService } from '@/dal/services/mobile/group-service';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import JoinGroup from './_components/join-group';
-import Image from 'next/image';
 import { VentlyLogo } from '@/components/vently-logo';
 
 type Props = {
