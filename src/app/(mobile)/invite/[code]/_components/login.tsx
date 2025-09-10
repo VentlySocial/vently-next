@@ -65,7 +65,6 @@ export default function GroupInviteLogin({onLoggedIn}: {onLoggedIn: () => void})
                       onLoggedIn()
                     }}
                     setTemporarySession={(val) => {
-                      hasTemporarySession = true;
                       setTemporarySession(val);
                       setPhoneVerificationStep(2)
                     }}
