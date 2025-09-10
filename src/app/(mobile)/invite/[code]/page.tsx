@@ -1,22 +1,48 @@
 import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
 import { groupService } from '@/dal/services/mobile/group-service';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getImageUrl } from '@/lib/images';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 
-interface InvitePageProps {
-    code: string;
+type Props = {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const code = (await params).code;
+
+  const grp = await groupService.getGroupByInviteCode(code);
+
+  if (grp) {
+    const group = await getGroupResponse(grp);
+    if (group) {
+      return {
+        title: "You're invited to join " + group.name + ' on Vently',
+        description:
+          'Members: ' + group.members.map((member) => member.name).join(', '),
+        openGraph: {
+          images: 'https://dev.vently.com/images/facepile/' + code + '.jpg',
+        },
+      };
+    }
+  }
+
+  return {
+    title: "You're invited to join a group on Vently",
+    description: "You've been invited to join a group on Vently",
+  };
 }
 
-export default async function InvitePage({ params }: { params: Promise<InvitePageProps> }) {
-  const { code } = await params;
+interface InvitePageProps {
+  code: string;
+}
 
-  const getInitials = (name: string) => {
-    if (name.length > 1) {
-      return name.charAt(0) + name.charAt(1);
-    }
-    return 'U';
-  };
+export default async function InvitePage({
+  params,
+}: {
+  params: Promise<InvitePageProps>;
+}) {
+  const { code } = await params;
 
   try {
     const group = await groupService.getGroupByInviteCode(code);
@@ -56,25 +82,6 @@ export default async function InvitePage({ params }: { params: Promise<InvitePag
                   <div
                     key={member.user_id}
                     className='flex items-center space-x-3 p-2 bg-neutral-700 rounded-md'>
-                    <div className='w-8 h-8 bg-neutral-600 rounded-full flex items-center justify-center'>
-                      <Avatar className='cursor-pointer w-[128px] h-[128px]'>
-                        <AvatarImage
-                          className='rounded-full w-[128px] h-[128px]'
-                          src={
-                            member.photo_id
-                              ? getImageUrl(member.photo_id)
-                              : undefined
-                          }
-                          width={128}
-                          height={128}
-                        />
-                        <AvatarFallback>
-                          <div className='w-[128px] h-[128px] rounded-full bg-purple-500 text-5xl flex items-center justify-center'>
-                            {getInitials(member.name).toUpperCase()}
-                          </div>
-                        </AvatarFallback>
-                      </Avatar>
-                    </div>
                     <span className='text-sm'>{member.name}</span>
                   </div>
                 ))}
