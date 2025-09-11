@@ -95,10 +95,10 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
 
 
   useEffect(()=> {
-    if (session && phoneVerificationStep === 0 && !isPaid) {
+    if (session && phoneVerificationStep === 0 && !isPaid && open) {
       onCheckout()
     }
-  }, [session, phoneVerificationStep, isPaid, onCheckout])
+  }, [session, phoneVerificationStep, isPaid, onCheckout, open])
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
