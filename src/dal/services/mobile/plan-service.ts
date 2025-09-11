@@ -5,6 +5,7 @@ import { BaseService, ServiceError, NotFoundError } from '@/dal/services/base-se
 import { MobilePlanDTO } from '../../dto/mobile-plan.dto';
 import { MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
 import { calculateDistance, feetToMeters } from '@/lib/distances';
+import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 
 export class PlanService extends BaseService<MobilePlanDTO, MobilePlanDocument, typeof MobilePlanDocumentToDTO, typeof MobilePlanDTOToDocument> {
 
@@ -174,13 +175,18 @@ async getActivePlans(): Promise<MobilePlanDTO[]> {
                 throw new ServiceError('User is already a participant in this plan');
             }
 
-            if (!plan._participants) {
-                plan._participants = [];
-            }
+            const updatedPlan = await this.model.findByIdAndUpdate(
+                toMongooseId(planId),
+                { 
+                    $push: { 
+                        participants: toMongooseId(user_id)
+                            
+                    } 
+                },
+                { new: true }
+            );
 
-            plan._participants.push(user_id);
-
-            return await this.updatePlan(plan);
+            return  MobilePlanDocumentToDTO(updatedPlan!);
         } catch (error) {
             if (error instanceof ServiceError) {
                 throw error;
@@ -203,11 +209,23 @@ async getActivePlans(): Promise<MobilePlanDTO[]> {
                 throw new NotFoundError('Plan', planId);
             }
 
-            if (plan._participants) {
-                plan._participants = plan._participants.filter(p => p !== user_id);
+            // Check if participant is in the plan
+            const isParticipant = plan._participants?.some(p => p === user_id);
+            if (!isParticipant) {
+                throw new ServiceError('User is not a participant in this plan');
             }
 
-            return await this.updatePlan(plan);
+            const updatedPlan = await this.model.findByIdAndUpdate(
+                toMongooseId(planId),
+                { 
+                    $pull: { 
+                        participants: toMongooseId(user_id)
+                    } 
+                },
+                { new: true }
+            );
+
+            return MobilePlanDocumentToDTO(updatedPlan!);
         } catch (error) {
             if (error instanceof ServiceError) {
                 throw error;
