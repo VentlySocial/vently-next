@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
                 for (const member of groupDto._members) {
                     if (member) {
                         if (member.user_id != session.userId) {
-                        userIds.add(member.user_id);
+                            userIds.add(member.user_id);
                         }
                     }
                 }

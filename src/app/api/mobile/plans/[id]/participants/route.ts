@@ -4,6 +4,8 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { planService } from '@/dal/services/mobile/plan-service';
 import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
+import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
+import { userService } from '@/dal/services/user-service';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
   try {
@@ -18,12 +20,22 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return MobileErrors.unauthorized();
     }
 
+    const currentUser = await userService.getUserById(session.userId);
+
     const plan = await planService.addParticipant(id, session.userId);
     if (!plan) {
         return MobileErrors.notFound('Plan not found');
     }
 
     await addMemberToChannel(id, session.userId);
+
+    await sendToUsers({
+      userIds: plan._participants?.filter((p)=>{ return p !== session.userId}) || [],
+      notification: {
+          title: `Vently: ${plan.activity_description}`,
+          body:`${currentUser?.first_name} has joined the plan!`
+      },
+  });
     
     return NextResponse.json(await getPlanResponse(plan));
   } catch (error) {
