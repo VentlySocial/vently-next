@@ -125,6 +125,10 @@ export async function POST(request: NextRequest) {
             _participants: [session.userId]
         };
 
+        if (planData.location.name && planData.location.name.length > 50) {
+            planData.location.name = planData.location.name.substring(0, 50);
+        }
+
         const createdPlan = await planService.create(planData);
 
         await createChannel(createdPlan.id!, session.userId, planData.activity_description, planData.start_date);
