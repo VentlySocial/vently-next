@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { groupService } from '@/dal/services/mobile/group-service';
-import { MobileGroupMemberRole } from '@/dal/dto/mobile-common.dto';
 import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
 
 export async function POST(request: NextRequest) {
@@ -36,19 +35,7 @@ export async function POST(request: NextRequest) {
             return MobileErrors.badRequest('User is already a member of this group');
         }
 
-        // Add user as a member
-        const newMember = {
-            user_id: session.userId,
-            role: MobileGroupMemberRole.MEMBER,
-            joined_at: new Date(),
-            last_active: new Date(),
-        };
-
-        group._members = group._members || [];
-        group._members.push(newMember);
-
-        // Update the group
-        const updatedGroup = await groupService.update(group.id!, group);
+        const updatedGroup = await groupService.addMember(group.id!, session.userId);
 
         if (!updatedGroup) {
             return MobileErrors.internalServerError('Failed to join group');

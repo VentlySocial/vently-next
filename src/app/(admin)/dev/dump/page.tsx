@@ -8,6 +8,8 @@ import { TransactionDTO } from "@/dal/dto/transactions.dto";
 import { EventDocument } from "@/infrastructure/mongodb/models/event";
 import { OrganizationDocument } from "@/infrastructure/mongodb/models/organization";
 import { AttendeeDocument } from "@/infrastructure/mongodb/models/attendee";
+import { MobileGroupDocument } from "@/infrastructure/mongodb/models/mobile/group";
+import { MobilePlanDocument } from "@/infrastructure/mongodb/models/mobile/plan";
 
 interface TabSection {
   key: string;
@@ -16,7 +18,8 @@ interface TabSection {
 }
 
 interface Data {
-
+  groups: MobileGroupDocument[];
+  plans: MobilePlanDocument[];
   events: EventDocument[];
   users: UserDocument[];
   organizations: OrganizationDocument[];
@@ -38,6 +41,8 @@ interface Data {
     { key: "organizations", label: `Organizations (${data?.organizations.length})`, data: JSON.stringify(data?.organizations) },
     { key: "attendees", label: `Attendees (${data?.attendees.length})`, data: JSON.stringify(data?.attendees) }, 
     { key: "transactions", label: `Transactions (${data?.transactions.length})`, data: JSON.stringify(data?.transactions) },
+    { key: "groups", label: `Groups (${data?.groups.length})`, data: JSON.stringify(data?.groups) },
+    { key: "plans", label: `Plans (${data?.plans.length})`, data: JSON.stringify(data?.plans) },
   ];
 
   return (
