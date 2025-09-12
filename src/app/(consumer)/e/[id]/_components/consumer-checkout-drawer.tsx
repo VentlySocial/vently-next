@@ -24,6 +24,8 @@ import { GatherAttendeeDetails } from './gather-atttendee-details';
 import { StripePaymentForm } from './stripe-payment-form';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import { useCallback } from 'react';
+// no-op
+import { CheckoutCompleteDialog } from './checkout-complete-dialog';
 
 
 export interface TicketCheckoutState {
@@ -51,6 +53,7 @@ export default function CheckoutSheet({
   const { session } = useSession();
   const [allowCheckout, setAllowCheckout] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
+  const [checkoutCompleteOpen, setCheckoutCompleteOpen] = useState(false);
 
   useEffect(() => {
     setIsPaid(state.items.some(item => item.ticket_tier.price && item.ticket_tier.price > 0 && item.quantity && item.quantity > 0));
@@ -63,7 +66,14 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
   if (isNewAttendee) {
     setPhoneVerificationStep(5);
   } else {
-    router.push(`/tickets?eventId=${ev.id}`);
+    setCheckoutCompleteOpen(true);
+  }
+}
+
+const onCheckoutCompleteDialogOpenChange = (open: boolean) => {
+  setCheckoutCompleteOpen(open);
+  if (!open) {
+    onOpenChange(false);
   }
 }
 
@@ -75,13 +85,14 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
         setIsPending(false);
         setPhoneVerificationStep(5);
       } else {
-        router.push(`/tickets?eventId=${ev.id}`);
+        setIsPending(false);
+        setCheckoutCompleteOpen(true);
       }
     } else {
       setIsPending(false);
       setError(result.message);
     }
-  }, [ev.id, state.items, router]);
+  }, [ev.id, state.items]);
 
   useEffect(() => {
     if (temporarySession) {
@@ -93,15 +104,16 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
     if (phoneVerificationStep === 3) setAllowCheckout(true);
   }, [phoneVerificationStep]);
 
-
   useEffect(()=> {
     if (session && phoneVerificationStep === 0 && !isPaid && open) {
       onCheckout()
     }
   }, [session, phoneVerificationStep, isPaid, onCheckout, open])
 
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <>
+    <Sheet open={open && !checkoutCompleteOpen} onOpenChange={onOpenChange}>
       <SheetContent
         className='flex flex-col p-4'
         style={{
@@ -284,5 +296,12 @@ const onPaidCheckoutSuccess = (isNewAttendee: boolean) => {
         )}
       </SheetContent>
     </Sheet>
+    <CheckoutCompleteDialog
+      event={ev}
+      items={state.items}
+      open={checkoutCompleteOpen}
+      onOpenChange={onCheckoutCompleteDialogOpenChange}
+    />
+    </>
   );
 }
