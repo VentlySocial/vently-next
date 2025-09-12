@@ -84,7 +84,7 @@ export class GroupService extends BaseService<MobileGroupDTO, MobileGroupDocumen
             return await this.find({ 
                 $or: [
                     { creator_id: userId },
-                    { '_members.user_id': { $in: [userId] } }
+                    { 'members.user_id': { $in: [userId] } }
                 ]
             });
         } catch (error) {
