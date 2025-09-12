@@ -68,9 +68,13 @@ export async function DELETE(request: NextRequest) {
         }
 
         // Update plan status to inactive instead of actually deleting
-        await planService.update(planId, { status: MobilePlanStatus.CANCELLED });
+        const updatedPlan = await planService.update(planId, { status: MobilePlanStatus.CANCELLED });
 
-        return NextResponse.json({ success: true });
+        if (!updatedPlan) {
+            return MobileErrors.notFound('Plan not found');
+        }
+
+        return NextResponse.json(await getPlanResponse(updatedPlan));
 
     } catch (error) {
         console.error('Unexpected error in DELETE /api/mobile/plans:', error);
