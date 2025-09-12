@@ -14,5 +14,6 @@ export interface MobilePlanDTO extends BaseDTO {
   _participants?: string[];
   event_id?: string;
   is_public: boolean;
+  emoji: string;
 }
 

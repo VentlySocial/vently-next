@@ -38,5 +38,5 @@ export async function selectEmoji(activityDescription: string) : Promise<string>
 export function getEmojiUrl(emoji: string) : string {
         let emoji_code = [...emoji].map(e => e.codePointAt(0)?.toString(16).padStart(4, '0')).join(`-`).toUpperCase()
         if (emoji_code.length === 10) emoji_code = emoji_code.replace("-FE0F", "");
-        return `https://openmoji.org/data/color/svg/${emoji_code}.svg`
+        return `https://raw.githubusercontent.com/hfg-gmuend/openmoji/master/color/72x72/${emoji_code}.png`
 }
