@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
         const requestData = await request.json();
         const newPlanRequest = {
             ...requestData,
-            start_date: new Date(requestData.start_date)
+            start_date: new Date(new Date(requestData.start_date).toISOString())
         } as NewPlanRequestDTO;
         
         if (newPlanRequest.groups.some(group => !groups.some(g => g.id === group))) {
@@ -154,13 +154,12 @@ export async function POST(request: NextRequest) {
         }
 
         if (planData.is_public) {
-            userService.getPublicActivePeople().then(users => {
-                users.forEach(user => {
-                    if (user.id! !== session.userId) {
-                        userIds.add(user.id!);
+            const people = await userService.getPublicActivePeople();
+            for (const person of people) {
+                    if (person.id! !== session.userId) {
+                        userIds.add(person.id!);
                     }
-                });
-            });
+            };
         }
 
         console.log('userIds', userIds);
@@ -168,22 +167,6 @@ export async function POST(request: NextRequest) {
         if (userIds.size > 0) {
 
             const currentUser = await userService.getUserById(session.userId);
-
-
-            const getDateText = (date: Date) => {
-                const now = new Date();
-                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-                const planDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-                const diffDays = Math.floor((planDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                
-                if (diffDays === 0) return 'today';
-                if (diffDays === 1) return 'tomorrow';
-                
-                const currentHour = now.getHours();
-                if (diffDays === 0 && currentHour >= 18) return 'tonight';
-                
-                return `on ${date.toLocaleDateString()}`;
-            }
 
             await sendToUsers({
                 userIds: Array.from(userIds),
@@ -199,7 +182,7 @@ export async function POST(request: NextRequest) {
                   },
                 notification: {
                     title: `${currentUser?.first_name} has created a new plan`,
-                    body: `Would you like to: ${planData.activity_description} ${getDateText(planData.start_date)}?`
+                    body: `Would you like to ${planData.activity_description}?`
                 },
             });
         }
