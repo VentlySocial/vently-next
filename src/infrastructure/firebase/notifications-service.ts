@@ -168,6 +168,12 @@ export async function sendToTokens(options: SendToTokensOptions): Promise<SendTo
     }
   }
 
+  console.log('aggregateSuccess', aggregateSuccess);
+  console.log('aggregateFailure', aggregateFailure);
+  console.log('deactivated', deactivated);
+  console.log('aggregateResults', aggregateResults);
+  console.log('invalidTokens', invalidTokens);
+
   return {
     successCount: aggregateSuccess,
     failureCount: aggregateFailure,

@@ -95,7 +95,7 @@ export function ConsumerEventTickets({
             )}
             {!third_party_ticketing_details && (
               <Button
-                className='text-white px-8'
+                className='text-white px-8 w-full py-8 text-lg'
                 style={{ backgroundColor: primary_color }}
                 disabled={totalTickets === 0}
                 onClick={() => setIsCheckoutOpen(true)}>
