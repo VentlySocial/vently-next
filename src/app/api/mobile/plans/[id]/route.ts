@@ -5,6 +5,7 @@ import { planService } from '@/dal/services/mobile/plan-service';
 import { groupService } from '@/dal/services/mobile/group-service';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
+import { MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -38,6 +39,41 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json(await getPlanResponse(plan));
     } catch (error) {
         console.error('Error getting plan:', error);
+        return MobileErrors.internalServerError();
+    }
+}
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const session = await getSessionFromMobileApiRequest(request);
+        if (!session) {
+            return MobileErrors.unauthorized();
+        }
+
+        const { searchParams } = new URL(request.url);
+        const planId = searchParams.get('id');
+
+        if (!planId) {
+            return MobileErrors.badRequest('Plan ID is required');
+        }
+
+        const plan = await planService.findById(planId);
+        if (!plan) {
+            return MobileErrors.notFound('Plan not found');
+        }
+
+        // Check if user is the creator of the plan
+        if (plan.creator_id !== session.userId) {
+            return MobileErrors.forbidden();
+        }
+
+        // Update plan status to inactive instead of actually deleting
+        await planService.update(planId, { status: MobilePlanStatus.CANCELLED });
+
+        return NextResponse.json({ success: true });
+
+    } catch (error) {
+        console.error('Unexpected error in DELETE /api/mobile/plans:', error);
         return MobileErrors.internalServerError();
     }
 }
