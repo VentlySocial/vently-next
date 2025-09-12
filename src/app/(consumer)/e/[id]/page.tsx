@@ -1,10 +1,12 @@
 export const dynamic = 'force-dynamic'
 
 import NotFound from '@/app/_not-found/page';
-import { eventService, organizationService } from '@/dal/services';
+import { attendeeService, eventService, organizationService, userService } from '@/dal/services';
 import { ConsumerEventPageContainer } from './_components/consumer-event-page-container';
 import { Metadata } from "next";
 import { config } from '@/configs/config';
+import { FacepilePerson } from '@/components/face-pile';
+import { ticketsService } from '@/dal/services';
 
 interface EventPageProps {
   params: Promise<{
@@ -38,5 +40,29 @@ export default async function EventPage({ params }: EventPageProps) {
 
   const organization = await organizationService.getOrganizationById(event.organization_id);
 
-  return <ConsumerEventPageContainer event={event} organization={organization ?? undefined} publishableKey={config.stripe.publishableKey} />;
+
+
+  const tickets = await ticketsService.getTicketsByEvent(id);
+
+  const attendeeTickets: FacepilePerson[] = [];
+
+  for (const ticket of tickets) {
+    let attendeeTicket = attendeeTickets.find(
+      (at) => at.id === ticket.attendee_id
+    );
+    if (!attendeeTicket) {
+      const attendee = await attendeeService.getAttendeeById(
+        ticket.attendee_id
+      );
+      if (attendee) {
+        const user = await userService.getUserById(attendee.user_id!);
+        if (user) {
+          attendeeTicket = { id: attendee.id!, name: user.first_name + ' ' + user.last_name, photo: user.profile_photo_id };
+          attendeeTickets.push(attendeeTicket);
+        }
+      }
+    }
+  }
+
+  return <ConsumerEventPageContainer event={event} attendeesFaces={attendeeTickets} organization={organization ?? undefined} publishableKey={config.stripe.publishableKey} />;
 }

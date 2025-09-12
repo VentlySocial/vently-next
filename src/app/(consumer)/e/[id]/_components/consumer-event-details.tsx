@@ -9,6 +9,7 @@ import { OrganizationDTO } from '@/dal/dto/organization.dto';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import Facepile, { FacepilePerson } from '@/components/face-pile';
 import Link from 'next/link';
 
 export function DateTimeDetails({ evt }: { evt: EventDTO }) {
@@ -55,9 +56,11 @@ function LocationDetails({ location }: { location: PhysicalLocation }) {
 export function ConsumerEventDetails({
   event,
   organization,
+  attendees 
 }: {
   event: EventDTO;
   organization?: OrganizationDTO;
+  attendees: FacepilePerson[];
 }) {
   return (
     <Card
@@ -106,7 +109,9 @@ export function ConsumerEventDetails({
                 <LocationDetails location={event.location} />
                 <div></div>
               </div>
-
+                  <div className='flex flex-col lg:flex-row gap-8 w-full items-start'>
+                   <Facepile people={attendees}  /> 
+                  </div>
               <div className='flex flex-col lg:flex-row gap-8 w-full'>
                 {event.music_genres &&
                   event.music_genres.map((genre) => (

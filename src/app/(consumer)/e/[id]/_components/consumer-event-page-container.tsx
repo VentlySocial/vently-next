@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import { eventService } from '@/dal/services';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
+import { FacepilePerson } from '@/components/face-pile';
 
 
 
@@ -15,10 +16,12 @@ export async function ConsumerEventPageContainer({
   event,
   organization,
   publishableKey,
+  attendeesFaces
 }: {
   event: EventDTO;
   organization?: OrganizationDTO;
   publishableKey: string;
+  attendeesFaces: FacepilePerson[];
 }) {
   let ev = event;
   let ticketCheckoutItems: TicketCheckoutItem[] = [];
@@ -55,7 +58,7 @@ export async function ConsumerEventPageContainer({
             <span className='text-md'>Go back</span>
           </div>
         </Link>
-        <ConsumerEventDetails event={ev} organization={organization} />
+        <ConsumerEventDetails event={ev} organization={organization} attendees={attendeesFaces} />
         <ConsumerEventTickets
           event={ev} 
           publishableKey={publishableKey}
