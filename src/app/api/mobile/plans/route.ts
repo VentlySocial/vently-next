@@ -86,7 +86,11 @@ export async function POST(request: NextRequest) {
 
         const groups = await groupService.getGroupsForUser(session.userId);
         
-        const newPlanRequest = await request.json() as NewPlanRequestDTO;
+        const requestData = await request.json();
+        const newPlanRequest = {
+            ...requestData,
+            start_date: new Date(requestData.start_date)
+        } as NewPlanRequestDTO;
         
         if (newPlanRequest.groups.some(group => !groups.some(g => g.id === group))) {
             return MobileErrors.badRequest('User is not a member of all the groups');
