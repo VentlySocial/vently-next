@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
             if (groupDto && groupDto._members) {
                 for (const member of groupDto._members) {
                     if (member) {
-                        if (member.user_id != session.userId) {
+                        if (member.user_id !== session.userId) {
                             userIds.add(member.user_id);
                         }
                     }
@@ -146,14 +146,16 @@ export async function POST(request: NextRequest) {
         }
 
         if (planData.is_public) {
-            userService.getPublicPeopleNearby(planData.location).then(users => {
+            userService.getPublicActivePeople().then(users => {
                 users.forEach(user => {
-                    if (user.id! != session.userId) {
+                    if (user.id! !== session.userId) {
                         userIds.add(user.id!);
                     }
                 });
             });
         }
+
+        console.log('userIds', userIds);
 
         if (userIds.size > 0) {
 
@@ -177,9 +179,19 @@ export async function POST(request: NextRequest) {
 
             await sendToUsers({
                 userIds: Array.from(userIds),
+                apns: {
+                    payload: {
+                      aps: {
+                        'category': 'INVITE_CATEGORY'
+                      }
+                    }
+                  },
+                  data: {
+                    planId: createdPlan.id
+                  },
                 notification: {
                     title: `${currentUser?.first_name} has created a new plan`,
-                    body: `Would you like to: ${planData.activity_description} ${getDateText(planData.start_date)}?`,
+                    body: `Would you like to: ${planData.activity_description} ${getDateText(planData.start_date)}?`
                 },
             });
         }

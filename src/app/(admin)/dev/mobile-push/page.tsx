@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 import { mobilePushService } from "@/dal/services/mobile-push-service";
 import { MobilePlatform } from "@/dal/dto/mobile-push.dto";
-import { UserSelect } from './_components/user-select'
-import { getUsersWithActiveTokens, sendTestToAllActiveTokens, sendTestToUser } from './_actions/push-actions'
-import { Button } from '@/components/ui/button'
+import { getUsersWithActiveTokens } from './_actions/push-actions'
+import { SendTestButton } from './_components/send-test-button'
+import { UserFilter } from './_components/user-filter'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,13 +12,15 @@ export const metadata: Metadata = {
   description: "Test and view mobile push notification tokens for Vently.",
 };
 
-export default async function MobilePushTestPage() {
+export default async function MobilePushTestPage({searchParams }: { searchParams: Promise<{ userId?: string }> }) {
   try {
+    const { userId } = await searchParams;
+
     // Get all tokens
-    const allTokens = await mobilePushService.findAll();
+    const allTokens = (await mobilePushService.findAll());
     
     // Get active tokens
-    const activeTokens = await mobilePushService.getAllActiveTokens();
+    const activeTokens = await mobilePushService.getActiveTokensByUser(userId || '');
     
     // Get Android tokens
     const androidTokens = await mobilePushService.getTokensByPlatform(MobilePlatform.ANDROID);
@@ -29,35 +31,31 @@ export default async function MobilePushTestPage() {
     // Get token statistics
     const tokenStats = await mobilePushService.getTokenStats();
 
+    // Apply filter if user selected
+    interface TokenLike { user_id?: string }
+    const filterByUser = (tokens: Array<TokenLike>) => userId ? tokens.filter(t => t.user_id === userId) : tokens
+    const filtered = {
+      allTokens: filterByUser(allTokens),
+      activeTokens: filterByUser(activeTokens),
+      androidTokens: filterByUser(androidTokens),
+      iosTokens: filterByUser(iosTokens),
+    }
+
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-bold">Mobile Push Service Test</h1>
         
         <div className="bg-neutral-900 rounded-lg p-4">
           <h2 className="text-xl font-semibold mb-4">Send Test Notification</h2>
-          <form
-            action={async (formData: FormData) => {
-              "use server"
-              const userId = String(formData.get('userId') || '')
-              await sendTestToUser(userId)
-            }}
-            className="flex items-center gap-3 mb-3"
-          >
-            {/* Names are IDs for now; could be expanded to fetch display names server-side */}
-            <UserSelect usersLoader={getUsersWithActiveTokens} />
-            <Button type="submit" variant="default">Send to Selected User</Button>
-          </form>
-          <form
-            action={async () => {
-              "use server"
-              await sendTestToAllActiveTokens()
-            }}
-          >
-            <Button type="submit" variant="secondary">Send to All Active Tokens</Button>
-          </form>
+          <SendTestButton userId={userId} />
         </div>
 
         <div className="grid gap-6">
+          <div className="bg-neutral-900 rounded-lg p-4">
+            <h2 className="text-xl font-semibold mb-4">Filter</h2>
+            <UserFilter usersLoader={getUsersWithActiveTokens} />
+          </div>
+
           <div className="bg-neutral-900 rounded-lg p-4">
             <h2 className="text-xl font-semibold mb-4">Token Statistics</h2>
             <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
@@ -66,30 +64,30 @@ export default async function MobilePushTestPage() {
           </div>
 
           <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">All Tokens ({allTokens.length})</h2>
+            <h2 className="text-xl font-semibold mb-4">All Tokens ({filtered.allTokens.length})</h2>
             <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(allTokens, null, 2)}
+              {JSON.stringify(filtered.allTokens, null, 2)}
             </pre>
           </div>
 
           <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Active Tokens ({activeTokens.length})</h2>
+            <h2 className="text-xl font-semibold mb-4">Active Tokens ({filtered.activeTokens.length})</h2>
             <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(activeTokens, null, 2)}
+              {JSON.stringify(filtered.activeTokens, null, 2)}
             </pre>
           </div>
 
           <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">Android Tokens ({androidTokens.length})</h2>
+            <h2 className="text-xl font-semibold mb-4">Android Tokens ({filtered.androidTokens.length})</h2>
             <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(androidTokens, null, 2)}
+              {JSON.stringify(filtered.androidTokens, null, 2)}
             </pre>
           </div>
 
           <div className="bg-neutral-900 rounded-lg p-4">
-            <h2 className="text-xl font-semibold mb-4">iOS Tokens ({iosTokens.length})</h2>
+            <h2 className="text-xl font-semibold mb-4">iOS Tokens ({filtered.iosTokens.length})</h2>
             <pre className="text-sm overflow-auto max-h-96 bg-neutral-800 p-4 rounded">
-              {JSON.stringify(iosTokens, null, 2)}
+              {JSON.stringify(filtered.iosTokens, null, 2)}
             </pre>
           </div>
         </div>

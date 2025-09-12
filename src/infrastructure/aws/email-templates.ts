@@ -6,7 +6,7 @@ enum EmailTemplate {
 }
 
 function getEmailTemplate(templateName: EmailTemplate): string {
-    const templatePath = path.join(process.cwd(), 'aseets', `${templateName}.html`);
+    const templatePath = path.join(process.cwd(), 'assets', `${templateName}.html`);
     const template = fs.readFileSync(templatePath, 'utf8');
     return template;
 }
