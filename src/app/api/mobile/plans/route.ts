@@ -12,6 +12,7 @@ import { createChannel } from '@/infrastructure/streamchat/chatService';
 import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
 import { userService } from '@/dal/services/user-service';
 import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
+import { selectEmoji } from '@/infrastructure/openai/emoji-gen';
 
 export async function GET(request: NextRequest) {
     try {
@@ -112,6 +113,8 @@ export async function POST(request: NextRequest) {
             return MobileErrors.badRequest('Missing required fields: activity_description, start_date, approval_type, location, groups');
         }
 
+        const emoji = await selectEmoji(newPlanRequest.activity_description);
+
         // Create the plan
         const planData: MobilePlanDTO = {
             creator_id: session.userId,
@@ -122,7 +125,8 @@ export async function POST(request: NextRequest) {
             approval_type: newPlanRequest.approval_type,
             status: MobilePlanStatus.ACTIVE,
             is_public: newPlanRequest.is_public,
-            _participants: [session.userId]
+            _participants: [session.userId],
+            emoji: emoji
         };
 
         if (planData.location.name && planData.location.name.length > 50) {
@@ -131,7 +135,7 @@ export async function POST(request: NextRequest) {
 
         const createdPlan = await planService.create(planData);
 
-        await createChannel(createdPlan.id!, session.userId, planData.activity_description, planData.start_date);
+        await createChannel(createdPlan.id!, session.userId, planData.activity_description, planData.start_date, emoji);
 
 
         const userIds = new Set<string>();
