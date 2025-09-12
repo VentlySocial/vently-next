@@ -5,14 +5,18 @@ import { organizationService } from "@/dal/services/organization-service";
 import { attendeeService } from "@/dal/services/attendee-service";
 import { transactionService } from "@/dal/services/transaction-service";
 import { getSession } from "@/lib/session/web-session";
+import { groupService } from "@/dal/services/mobile/group-service";
+import { planService } from "@/dal/services/mobile/plan-service";
 
 export async function GET() {
-  const [events, users, organizations, attendees, transactions] = await Promise.all([
+  const [events, users, organizations, attendees, transactions, groups, plans] = await Promise.all([
     eventService.findAllRaw(),
     userService.findAllRaw(),
     organizationService.findAllRaw(),
     attendeeService.findAllRaw(),
     transactionService.findAllRaw(),
+    groupService.findAllRaw(),
+    planService.findAllRaw(),
   ]);
 
   const session = await getSession();
@@ -26,5 +30,7 @@ export async function GET() {
     organizations,
     attendees,
     transactions,
+    groups,
+    plans,
   });
 }
