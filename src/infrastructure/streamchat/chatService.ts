@@ -2,6 +2,8 @@ import "server-only"
 
 import { StreamChat } from "stream-chat";
 import { config } from "@/configs/config";
+import { getEmojiUrl } from "../openai/emoji-gen";
+import { selectEmoji } from "../openai/emoji-gen";
 
 const serverClient = StreamChat.getInstance(config.streamChat.apiKey, config.streamChat.secretKey);
 
@@ -15,7 +17,8 @@ export async function createChannel(planId: string, creatorId: string, activityD
         created_by_id: creatorId,
         // @ts-expect-error This property is not defined in the type
         name: activityDescription,
-        start_date: startDate
+        start_date: startDate,
+        image: getEmojiUrl(await selectEmoji(activityDescription))
     });
     await channel.create();
 
