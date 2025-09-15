@@ -17,7 +17,8 @@ export async function createChannel(planId: string, creatorId: string, activityD
         // @ts-expect-error This property is not defined in the type
         name: activityDescription,
         start_date: startDate,
-        image: getEmojiUrl(emoji)
+        image: getEmojiUrl(emoji),
+        emoji: emoji
     });
     await channel.create();
 
