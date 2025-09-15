@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { sendVerificationCode } from '@/infrastructure/twilio/twilio-verify';
 import { config } from '@/configs/config';
+import { normalizePhoneNumber } from '@/lib/phoneNumber';
 
 interface SendVerificationCodeRequest {
     phone_number: string;
@@ -23,6 +24,14 @@ export async function POST(request: NextRequest) {
         }
 
         if (config.debug.bypassAuth) {
+            return NextResponse.json({
+                message: 'Verification code sent successfully'
+            });
+        }
+
+        const normalizedPhoneNumber = normalizePhoneNumber(body.phone_number);
+
+        if (normalizedPhoneNumber == "+16501234567") {
             return NextResponse.json({
                 message: 'Verification code sent successfully'
             });
