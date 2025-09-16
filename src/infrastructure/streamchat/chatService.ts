@@ -58,9 +58,9 @@ export async function sendSystemMessage(planId: string, text: string) {
 }
 
 export async function processNewMessageWebhook(event: StreamChatEvent) {
-    if (event.channel_id?.startsWith("messaging")) {
+    if (event.channel_type === "messaging") {
 
-        const planId = event.channel_id?.split(":")[1]
+        const planId = event.channel_id
         if (!planId) {
             return
         }
