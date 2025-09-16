@@ -28,6 +28,9 @@ export async function POST(req: NextRequest) {
         }
 
         const event = JSON.parse(rawBody) as StreamChatEvent
+
+        console.log('webhook event', event);
+
         // Minimal handling; extend as needed
         switch (event.type) {
             case "message.new":
