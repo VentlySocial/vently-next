@@ -1,8 +1,10 @@
 import "server-only"
 
-import { StreamChat } from "stream-chat";
+import { Message, StreamChat, Event as StreamChatEvent } from "stream-chat";
 import { config } from "@/configs/config";
 import { getEmojiUrl } from "../openai/emoji-gen";
+import { planService } from "@/dal/services/mobile/plan-service";
+import { sendToUsers } from "../firebase/notifications-service";
 
 const serverClient = StreamChat.getInstance(config.streamChat.apiKey, config.streamChat.secretKey);
 
@@ -27,9 +29,10 @@ export async function createChannel(planId: string, creatorId: string, activityD
     return channel;
 }
 
-export async function addMemberToChannel(planId: string, memberId: string) {
+export async function addMemberToChannel(planId: string, memberId: string, name: string) {
     const channel = serverClient.channel('messaging', planId);
     await channel.addMembers([memberId]);
+    sendSystemMessage(planId, name + " has joined the plan!")
 }
 
 export async function removeMemberFromChannel(planId: string, memberId: string) {
@@ -40,4 +43,53 @@ export async function removeMemberFromChannel(planId: string, memberId: string) 
 export async function getChannel(planId: string) {
     const channel = serverClient.channel('messaging', planId);
     return channel;
+}
+
+export async function sendSystemMessage(planId: string, text: string) {
+    const channel = serverClient.channel('messaging', planId)
+    const systemUser = await serverClient.queryUsers({ "id": "vently" })
+    const message: Message = {
+        text,
+        user: systemUser.users[0],
+        silent: false,
+        type: "system"
+    };
+    await channel.sendMessage(message);
+}
+
+export async function processNewMessageWebhook(event: StreamChatEvent) {
+    if (event.channel_id?.startsWith("messaging")) {
+
+        const planId = event.channel_id?.split(":")[1]
+        if (!planId) {
+            return
+        }
+
+        const plan = await planService.getPlanById(planId)
+        if (!plan) {
+            return
+        }
+
+        const user_ids = plan._participants
+
+        await sendToUsers({
+            userIds: user_ids || [],
+            notification: {
+                title: `New message in ${plan.activity_description}`,
+                body: event.message?.text || "",
+            },
+            data: {
+                channelId: event.channel_id,
+            },
+            apns: {
+                payload: {
+                    aps: {
+                        badge: event.unread_count
+                    }
+                }
+            }
+        })
+    } else if (event.channel_id?.startsWith("private")) {
+       //TODO: Handle private channel events
+    }
 }
