@@ -70,7 +70,7 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
             return
         }
 
-        const user_ids = plan._participants
+        const user_ids = plan._participants?.filter((p) => p !== event.user_id)
 
         await sendToUsers({
             userIds: user_ids || [],
@@ -79,7 +79,7 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
                 body: event.message?.text || "",
             },
             data: {
-                channelId: event.channel_id,
+                channelId: "messaging:" +event.channel_id,
             },
             apns: {
                 payload: {
