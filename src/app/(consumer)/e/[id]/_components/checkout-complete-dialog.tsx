@@ -190,13 +190,13 @@ export function CheckoutCompleteDialog({ event, items, open, onOpenChange }: Che
             >
               View tickets
             </PrimaryColorButton>
-            <Button
-              variant='outline'
-              className='h-10 border-zinc-700 text-white'
-              onClick={() => onOpenChange(false)}
+            <PrimaryColorButton
+              className='h-10'
+              primaryColor={event.primary_color ?? '#000000'}
+              onClick={shareTickets}
             >
-              Close
-            </Button>
+              Share
+            </PrimaryColorButton>
           </div>
         </div>
       </DialogContent>

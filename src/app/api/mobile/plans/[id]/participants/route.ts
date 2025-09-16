@@ -27,7 +27,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return MobileErrors.notFound('Plan not found');
     }
 
-    await addMemberToChannel(id, session.userId);
+    await addMemberToChannel(id, session.userId, currentUser?.first_name || "Unknown");
 
     await sendToUsers({
       userIds: plan._participants?.filter((p)=>{ return p !== session.userId}) || [],
