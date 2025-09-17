@@ -5,7 +5,7 @@ import { BaseService, ServiceError } from '@/dal/services/base-service';
 import { UserDTO, OrganizationRole, OrganizationMembership, UserStatus } from '../dto/user.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { ProfileVisibility } from '../dto/user.dto';
-import { ContactRequest } from '../dto/mobile-api/requests/contact.request';
+import { AddContactRequest } from '../dto/mobile-api/requests/contact.request';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
 import { PhysicalLocation } from '../dto/physical-location.dto';
 
@@ -98,22 +98,21 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
         }
     }
 
-    async createUserFromContactListEntry(contact: ContactRequest): Promise<UserDTO> {
+    async createUserFromContactListEntry(contact: AddContactRequest): Promise<UserDTO> {
     
-        let firstName = contact.first_name.trim().length > 0 ? contact.first_name : 'Unnamed';
-        if (firstName.length > 20) {
-            firstName = firstName.substring(0, 20);
-        }
+        // Parse first and last name from the name field
+        const nameParts = contact.name.trim().split(' ');
+        const firstName = nameParts[0] || 'Unnamed';
+        const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
 
-        let lastName = contact.last_name ?? "";
-        if (lastName.length > 20) {
-            lastName = lastName.substring(0, 20);
-        }
+        // Truncate names if they're too long
+        const truncatedFirstName = firstName.length > 20 ? firstName.substring(0, 20) : firstName;
+        const truncatedLastName = lastName.length > 20 ? lastName.substring(0, 20) : lastName;
 
         const user = {
             phone_number: normalizePhoneNumber(contact.phone_number),
-            first_name: firstName,
-            last_name: lastName,
+            first_name: truncatedFirstName,
+            last_name: truncatedLastName,
             date_created: new Date(),
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,

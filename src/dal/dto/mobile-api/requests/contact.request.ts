@@ -3,3 +3,8 @@ export interface ContactRequest {
     first_name: string;
     last_name?: string;
 }
+
+export interface AddContactRequest {
+    phone_number: string;
+    name: string;
+}

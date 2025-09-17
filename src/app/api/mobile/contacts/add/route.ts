@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
-import { ContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
+import { AddContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
 import { userService } from '@/dal/services/user-service';
 import { isPhoneNumberValid, normalizePhoneNumber } from '@/lib/phoneNumber';
 
 export async function POST(request: NextRequest) {
     try {
-        const body = await request.json() as ContactRequest[];
+        const body = await request.json() as AddContactRequest[];
 
         const contactResponse = await Promise.all(body.filter(contact => contact.phone_number && contact.phone_number !== '').map(async (contact) => {
 
