@@ -26,6 +26,12 @@ export default async function DevPage() {
       icon: '🎨'
     },
     {
+      title: 'Attendee Phones',
+      description: 'Select an event and copy attendee phone numbers',
+      href: '/dev/attendee-phones',
+      icon: '📇'
+    },
+    {
       title: 'Data Dump',
       description: 'Data dump for debugging',
       href: '/dev/dump',
