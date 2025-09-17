@@ -16,22 +16,28 @@ export async function POST(request: NextRequest) {
 
                     
                     let is_on_app = true
-                    let user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
+                    const user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
 
                     if (!user) {
-                        is_on_app = false
-                        user = await userService.createUserFromContactListEntry(contact);
+                        return {
+                            phone_number: contact.phone_number,
+                            user_id: -1,
+                            name: (contact.first_name + ' ' + (contact.last_name ?? "")).trim(),
+                            photo_id: "",
+                            is_on_app: false,
+                        };
                     } else {
                         is_on_app = user.has_logged_in
+                        return {
+                            phone_number: contact.phone_number,
+                            user_id: user.id,
+                            name: (user.first_name + ' ' + user.last_name).trim(),
+                            photo_id: user.profile_photo_id,
+                            is_on_app: is_on_app,
+                        };
                     }
 
-                    return {
-                        phone_number: contact.phone_number,
-                        user_id: user.id,
-                        name: (user.first_name + ' ' + user.last_name).trim(),
-                        photo_id: user.profile_photo_id,
-                        is_on_app: is_on_app,
-                    };
+
                 }
             }
             catch (error) {
