@@ -3,6 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { AddContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
 import { userService } from '@/dal/services/user-service';
 import { isPhoneNumberValid, normalizePhoneNumber } from '@/lib/phoneNumber';
+import { MobileGroupMemberRole } from '@/dal/dto/mobile-common.dto';
 
 export async function POST(request: NextRequest) {
     try {
@@ -15,26 +16,29 @@ export async function POST(request: NextRequest) {
 
 
                     
-                    let is_on_app = true
                     let user = await userService.getUserByPhoneNumber(normalizePhoneNumber(contact.phone_number));
 
                     if (!user) {
                         user = await userService.createUserFromContactListEntry(contact);
+
+                        
+
                         return {
-                            phone_number: contact.phone_number,
                             user_id: user.id,
-                            name: (contact.first_name + ' ' + (contact.last_name ?? "")).trim(),
-                            photo_id: "",
-                            is_on_app: false,
-                        };
-                    } else {
-                        is_on_app = user.has_logged_in
-                        return {
-                            phone_number: contact.phone_number,
-                            user_id: user.id,
+                            role: MobileGroupMemberRole.MEMBER,
+                            joined_at: new Date(),
+                            last_active: new Date(),
                             name: (user.first_name + ' ' + user.last_name).trim(),
                             photo_id: user.profile_photo_id,
-                            is_on_app: is_on_app,
+                        };
+                    } else {
+                        return {
+                            user_id: user.id,
+                            role: MobileGroupMemberRole.MEMBER,
+                            joined_at: new Date(),
+                            last_active: new Date(),
+                            name: (user.first_name + ' ' + user.last_name).trim(),
+                            photo_id: user.profile_photo_id,
                         };
                     }
 
