@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
                     if (!user) {
                         return {
                             phone_number: contact.phone_number,
-                            user_id: -1,
+                            user_id: "",
                             name: (contact.first_name + ' ' + (contact.last_name ?? "")).trim(),
                             photo_id: "",
                             is_on_app: false,
