@@ -114,6 +114,7 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
             first_name: truncatedFirstName,
             last_name: truncatedLastName,
             date_created: new Date(),
+            profile_photo_id: contact.photo_id,
             status: UserStatus.ACTIVE,
             profile_visibility: ProfileVisibility.PRIVATE,
             has_logged_in: false,

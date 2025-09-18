@@ -7,4 +7,5 @@ export interface ContactRequest {
 export interface AddContactRequest {
     phone_number: string;
     name: string;
+    photo_id?: string;
 }
