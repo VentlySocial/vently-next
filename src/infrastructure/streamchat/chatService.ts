@@ -29,6 +29,24 @@ export async function createChannel(planId: string, creatorId: string, activityD
     return channel;
 }
 
+export async function createPrivateChannel(userId: string, targetUserId: string) {
+    const channelId = [userId, targetUserId].sort().join('-');
+    
+    const channel = serverClient.channel('private', channelId, {
+        members: [userId, targetUserId],
+        created_by_id: userId,
+    });
+
+    await channel.create();
+
+    return {
+        channelId: channel.id,
+        channelType: 'private',
+        channel
+    };
+}
+
+
 export async function addMemberToChannel(planId: string, memberId: string, name: string) {
     const channel = serverClient.channel('messaging', planId);
     await channel.addMembers([memberId]);
