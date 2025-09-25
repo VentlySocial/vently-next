@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
                             joined_at: new Date(),
                             last_active: new Date(),
                             name: (user.first_name + ' ' + user.last_name).trim(),
-                            photo_id: user.profile_photo_id ?? "",
+                            photo_id: user.profile_photo_id ?? ""
                         };
                     } else {
                         return {
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
                             joined_at: new Date(),
                             last_active: new Date(),
                             name: (user.first_name + ' ' + user.last_name).trim(),
-                            photo_id: user.profile_photo_id ?? "",
+                            photo_id: user.profile_photo_id ?? ""
                         };
                     }
 

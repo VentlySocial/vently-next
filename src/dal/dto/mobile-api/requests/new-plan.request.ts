@@ -9,4 +9,5 @@ export interface NewPlanRequestDTO {
     location: PhysicalLocation;
     groups: string[];
     is_public: boolean;
+    description: string;
 }

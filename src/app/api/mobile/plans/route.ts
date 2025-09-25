@@ -126,7 +126,8 @@ export async function POST(request: NextRequest) {
             status: MobilePlanStatus.ACTIVE,
             is_public: newPlanRequest.is_public,
             _participants: [session.userId],
-            emoji: emoji
+            emoji: emoji,
+            description: newPlanRequest.description ?? ''
         };
 
         if (planData.location.name && planData.location.name.length > 50) {

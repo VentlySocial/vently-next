@@ -6,6 +6,8 @@ export interface MobileEventResponseDTO {
     name: string;
     start_date: Date;
     location: PhysicalLocation;
+    description: string;
+    url: string;
 }
 
 export function eventToMobileEventResponseDTO(event: EventResponseDTO): MobileEventResponseDTO {
@@ -14,5 +16,7 @@ export function eventToMobileEventResponseDTO(event: EventResponseDTO): MobileEv
         name: event.name,
         start_date: event.event_times.start_date,
         location: event.location,
+        description: event.description,
+        url: event.id ?? "",
     }
 }
