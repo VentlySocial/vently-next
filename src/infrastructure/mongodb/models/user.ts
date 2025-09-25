@@ -29,6 +29,7 @@ export interface UserDocument extends Document {
   notify_of_nearby_plans: boolean;
   has_logged_in: boolean;
   last_location?: PhysicalLocation;
+  blocked_user_ids?: string[];
 }
 
 type UserModelType = Model<UserDocument>
@@ -112,6 +113,11 @@ const userSchema = new Schema<UserDocument, UserModelType>({
     required: false,
     default: true,
   },
+  blocked_user_ids: {
+    type: [String],
+    required: false,
+    default: [],
+  },
 }, {
   timestamps: true,
 });
@@ -142,6 +148,7 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
       has_logged_in: user.has_logged_in,
       last_location: user.last_location,
       notify_of_nearby_plans: user.notify_of_nearby_plans,
+      blocked_user_ids: user.blocked_user_ids,
   }
 }
 
@@ -165,6 +172,7 @@ export const UserDTOToUserDocument = (userDTO: UserDTO): HydratedDocument<UserDo
     has_logged_in: userDTO.has_logged_in,
     last_location: userDTO.last_location,
     notify_of_nearby_plans: userDTO.notify_of_nearby_plans,
+    blocked_user_ids: userDTO.blocked_user_ids ?? [],
   });
 
   return doc;

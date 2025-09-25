@@ -310,6 +310,34 @@ export class UserService extends BaseService<UserDTO, UserDocument, typeof UserD
             throw new ServiceError('Failed to change phone number');
         }
     }
+
+    async blockUser(userId: string, targetUserId: string): Promise<UserDTO | null> {
+        try {
+            const user = await this.model.findByIdAndUpdate(
+                toMongooseId(userId),
+                { $addToSet: { blocked_user_ids: targetUserId } },
+                { new: true }
+            );
+            return user ? this.toDTO(user) : null;
+        } catch (error) {
+            console.error('Failed to block user', error);
+            throw new ServiceError('Failed to block user');
+        }
+    }
+
+    async unblockUser(userId: string, targetUserId: string): Promise<UserDTO | null> {
+        try {
+            const user = await this.model.findByIdAndUpdate(
+                toMongooseId(userId),
+                { $pull: { blocked_user_ids: targetUserId } },
+                { new: true }
+            );
+            return user ? this.toDTO(user) : null;
+        } catch (error) {
+            console.error('Failed to unblock user', error);
+            throw new ServiceError('Failed to unblock user');
+        }
+    }
 }
 
 // Export a singleton instance

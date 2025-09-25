@@ -98,7 +98,7 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
             return
         }
 
-        const user_ids = plan._participants?.filter((p) => p !== event.user_id)
+        const user_ids = plan._participants?.filter((p) => p !== event.message?.user?.id)
 
         await sendToUsers({
             userIds: user_ids || [],
@@ -118,6 +118,15 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
             }
         })
     } else if (event.channel_id?.startsWith("private")) {
-       //TODO: Handle private channel events
+       
+    }
+}
+
+export async function blockUserOnChat(blockingUserId: string, blockedUserId: string) {
+    try {
+        // Server-side user-level block so DMs are hidden and notifications suppressed
+        await serverClient.blockUser(blockedUserId, blockingUserId);
+    } catch (error) {
+        console.error('Stream Chat blockUser failed:', error);
     }
 }

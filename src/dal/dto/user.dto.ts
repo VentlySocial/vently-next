@@ -55,4 +55,5 @@ export interface UserDTO extends BaseDTO {
     has_logged_in: boolean;
     last_location?: PhysicalLocation;
     notify_of_nearby_plans: boolean;
+    blocked_user_ids?: string[];
 }

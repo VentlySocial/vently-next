@@ -21,7 +21,7 @@ export interface MobilePlanDocument extends Document {
   participants: Types.ObjectId[];
   is_public: boolean
   emoji: string;
-  description: string;
+  description?: string;
 }
 
 type MobilePlanModelType = Model<MobilePlanDocument>;
@@ -61,7 +61,7 @@ export const MobilePlanDocumentToDTO = (doc: MobilePlanDocument): MobilePlanDTO 
   _participants: doc.participants?.map((p) => p.toString()),
   is_public: doc.is_public,
   emoji: doc.emoji,
-  description: doc.description,
+  description: doc.description ?? "",
 });
 
 export const MobilePlanDTOToDocument = (dto: MobilePlanDTO): HydratedDocument<MobilePlanDocument> => {
@@ -84,7 +84,7 @@ export const MobilePlanDTOToDocument = (dto: MobilePlanDTO): HydratedDocument<Mo
     participants: (dto._participants ?? []).map((p) => toMongooseId(p)),
     is_public: dto.is_public,
     emoji: dto.emoji,
-    description: dto.description,
+    description: dto.description ?? "",
   });
 };
 
