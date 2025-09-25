@@ -5,6 +5,7 @@ import { config } from "@/configs/config";
 import { getEmojiUrl } from "../openai/emoji-gen";
 import { planService } from "@/dal/services/mobile/plan-service";
 import { sendToUsers } from "../firebase/notifications-service";
+import { userService } from "@/dal/services/user-service";
 
 const serverClient = StreamChat.getInstance(config.streamChat.apiKey, config.streamChat.secretKey);
 
@@ -31,10 +32,19 @@ export async function createChannel(planId: string, creatorId: string, activityD
 
 export async function createPrivateChannel(userId: string, targetUserId: string) {
     const channelId = [userId, targetUserId].sort().join('-');
-    
+
+    const user = await userService.getUserById(userId);
+    const targetUser = await userService.getUserById(targetUserId);
+
+    if (!user || !targetUser) {
+        throw new Error('User not found');
+    }
+
     const channel = serverClient.channel('private', channelId, {
         members: [userId, targetUserId],
         created_by_id: userId,
+        // @ts-expect-error This property is not defined in the type
+        name: user.first_name + " & " + targetUser.first_name,
     });
 
     await channel.create();
