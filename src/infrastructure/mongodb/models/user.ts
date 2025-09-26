@@ -148,7 +148,7 @@ export const UserDocumentToUserDTO = (user: UserDocument): UserDTO => {
       has_logged_in: user.has_logged_in,
       last_location: user.last_location,
       notify_of_nearby_plans: user.notify_of_nearby_plans,
-      blocked_user_ids: user.blocked_user_ids,
+      blocked_user_ids: user.blocked_user_ids ?? [],
   }
 }
 
