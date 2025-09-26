@@ -39,7 +39,7 @@ const mobilePlanSchema = new Schema<MobilePlanDocument, MobilePlanModelType>({
   participants: { type: [Schema.Types.ObjectId], required: false, default: [], ref: 'User' },
   is_public: { type: Boolean, required: true, default: false },
   emoji: { type: String, required: true, default: '🎯' },
-  description: { type: String, required: true, default: '' },
+  description: { type: String, required: false, default: '' },
 }, { timestamps: true });
 
 export const MobilePlanDocumentToDTO = (doc: MobilePlanDocument): MobilePlanDTO => ({
