@@ -60,7 +60,8 @@ export async function POST(request: NextRequest) {
             profile_visibility: body.profile_visibility,
             status: UserStatus.ACTIVE,
             instagram: body.instagram,
-            has_logged_in: true
+            has_logged_in: true,
+            notify_of_nearby_plans: body.notify_of_nearby_plans ?? true
         });
 
         if (!updatedUser) {
