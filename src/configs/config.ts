@@ -177,7 +177,7 @@ if (stripeSecretValue) {
 
 const streamChatConfig: StreamChatConfig = {
   apiKey: process.env.STREAM_CHAT_API_KEY || '',
-  secretKey: process.env.STREAM_CHAT_SECRET_KEY || '',
+  secretKey: process.env.STREAM_CHAT_SECRET_KEY || ''
 }
 
 const streamChatSecretValue = process.env.STREAM_CHAT_SECRET_VALUE

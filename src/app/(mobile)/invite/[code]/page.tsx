@@ -119,7 +119,7 @@ export default async function InvitePage({
           {/* App Store Buttons */}
           <div className='flex flex-col space-y-3'>
             <a
-              href='https://testflight.apple.com/join/TfXtmmqf'
+              href='https://apps.apple.com/us/app/vently-plans-with-friends/id6751986841'
               target='_blank'
               rel='noopener noreferrer'
               className='bg-neutral-800 text-white px-6 py-3 rounded-lg font-medium text-center hover:bg-neutral-700 transition-colors flex items-center justify-center space-x-2'>

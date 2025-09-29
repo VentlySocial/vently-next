@@ -22,9 +22,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Permission: only creator can add others; members can add self if allowed
     const isCreator = group.creator_id === session.userId;
     const isSelfAdd = userIdToAdd === session.userId;
+    const isMemberAdd = group.allow_members_to_invite_others && group._members?.some(a=>a.user_id === session.userId);
 
-    if (!isCreator && !isSelfAdd) return MobileErrors.forbidden();
-    if (isSelfAdd && !isCreator && !group.allow_members_to_invite_others) return MobileErrors.forbidden();
+    if (!isMemberAdd && !isCreator && !isSelfAdd) return MobileErrors.forbidden();
 
     const updated = await groupService.addMember(id, userIdToAdd);
     return NextResponse.json(await getGroupResponse(updated));
@@ -50,9 +50,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     const isCreator = group.creator_id === session.userId;
     const isSelfRemove = userIdToRemove === session.userId;
+    const isMemberAdd = group.allow_members_to_invite_others && group._members?.some(a=>a.user_id === session.userId);
 
     // Permission: creator can remove anyone; members can remove self
-    if (!isCreator && !isSelfRemove) return MobileErrors.forbidden();
+    if (!isMemberAdd && !isCreator && !isSelfRemove) return MobileErrors.forbidden();
 
     const updated = await groupService.removeMember(id, userIdToRemove);
     return NextResponse.json(await getGroupResponse(updated));
