@@ -118,7 +118,21 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
             }
         })
     } else if (event.channel_id?.startsWith("private")) {
-       
+       const user_ids = event.channel_id.split('-');
+       const otherUserId = user_ids.find(id => id !== event.message?.user?.id);
+       if (otherUserId) {
+
+        const otherUser = await userService.getUserById(otherUserId);
+        if (otherUser) {
+            await sendToUsers({
+                userIds: [otherUserId],
+                notification: {
+                    title: `New message from ${otherUser.first_name}`,
+                    body: event.message?.text || "",
+                },
+            })
+        }
+       }
     }
 }
 
