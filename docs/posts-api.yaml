@@ -1,0 +1,700 @@
+openapi: 3.0.3
+info:
+  title: Vently Posts API
+  description: |
+    # Vently Posts API
+    
+    This API provides functionality for creating, managing, and interacting with posts in the Vently mobile application. Posts support text content, location tagging, image attachments, and threaded comments with upvoting and reporting features.
+    
+    ## Key Features
+    - **Post Creation**: Create posts with text, location, and image attachments
+    - **Comments**: Add threaded comments to posts
+    - **Interactions**: Upvote/downvote posts and comments
+    - **Moderation**: Report inappropriate content
+    - **Discovery**: Browse posts by location, popularity, or creator
+    
+    ## Authentication
+    Most endpoints require JWT Bearer token authentication. Obtain tokens through the phone verification process.
+    
+    ## Error Handling
+    All endpoints return standardized error responses with appropriate HTTP status codes and descriptive messages.
+  version: 1.0.0
+  contact:
+    name: Brian Hamachek
+    email: brian@vently.com
+
+servers:
+  - url: https://api.vently.com/v1
+    description: Production server
+  - url: https://staging-api.vently.com/v1
+    description: Staging server
+  - url: http://localhost:8000/v1
+    description: Development server
+
+tags:
+  - name: Posts
+    description: |
+      Post creation, management, and discovery endpoints.
+      
+      Enables users to create posts with text content, location tagging, and image attachments.
+      Supports threaded comments, upvoting, and content moderation features.
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        details:
+          type: string
+          description: Additional error details
+        code:
+          type: integer
+          description: HTTP status code
+      required:
+        - error
+        - code
+
+    Location:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Location name
+        address:
+          type: string
+          description: Street address
+        city:
+          type: string
+          description: City name
+        state:
+          type: string
+          description: State or province
+        zip_code:
+          type: string
+          description: Postal code
+        coordinates:
+          type: object
+          properties:
+            latitude:
+              type: number
+              format: float
+              description: Latitude coordinate
+            longitude:
+              type: number
+              format: float
+              description: Longitude coordinate
+          required:
+            - latitude
+            - longitude
+      required:
+        - coordinates
+
+    NewPostRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Post text content
+          minLength: 1
+          maxLength: 1000
+        city_id:
+          type: string
+          description: City identifier for location-based posts
+        image_id:
+          type: string
+          description: Image attachment identifier
+        location:
+          $ref: '#/components/schemas/Location'
+      required:
+        - text
+
+    PostResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique post identifier
+        creator_id:
+          type: string
+          description: ID of the post creator
+        creator_name:
+          type: string
+          description: Name of the post creator
+        creator_photo_id:
+          type: string
+          description: Profile photo ID of the creator
+        text:
+          type: string
+          description: Post text content
+        city_id:
+          type: string
+          description: City identifier
+        image_id:
+          type: string
+          description: Image attachment identifier
+        location:
+          $ref: '#/components/schemas/Location'
+        upvotes:
+          type: integer
+          description: Number of upvotes
+          minimum: 0
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostResponse'
+          description: Threaded comments
+      required:
+        - id
+        - creator_id
+        - creator_name
+        - text
+        - upvotes
+        - comments
+
+    PostsListResponse:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostResponse'
+        pagination:
+          type: object
+          properties:
+            total:
+              type: integer
+              description: Total number of posts
+            page:
+              type: integer
+              description: Current page number
+            limit:
+              type: integer
+              description: Number of posts per page
+            pages:
+              type: integer
+              description: Total number of pages
+          required:
+            - total
+            - page
+            - limit
+            - pages
+      required:
+        - posts
+        - pagination
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Operation success status
+      required:
+        - success
+
+paths:
+  # Posts endpoints
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Get posts with pagination and filtering
+      description: |
+        Retrieves a paginated list of posts with optional filtering by city, creator, or sorting by popularity.
+        Supports pagination with configurable page size and sorting options.
+      parameters:
+        - name: page
+          in: query
+          description: Page number (1-based)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Number of posts per page
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: sort
+          in: query
+          description: Sort order for posts
+          required: false
+          schema:
+            type: string
+            enum: [recent, popular]
+            default: recent
+        - name: city_id
+          in: query
+          description: Filter posts by city ID
+          required: false
+          schema:
+            type: string
+        - name: creator_id
+          in: query
+          description: Filter posts by creator ID
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Posts retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostsListResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Posts
+      summary: Create a new post
+      description: |
+        Creates a new post with text content, optional location tagging, and image attachments.
+        Requires authentication and validates text content length.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPostRequest'
+      responses:
+        '201':
+          description: Post created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{id}:
+    get:
+      tags:
+        - Posts
+      summary: Get a specific post
+      description: |
+        Retrieves a single post by its ID, including all comments and creator information.
+        Returns 404 if the post is deleted or doesn't exist.
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Posts
+      summary: Update a post
+      description: |
+        Updates an existing post. Only the post creator can update their posts.
+        Validates text content length and user ownership.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPostRequest'
+      responses:
+        '200':
+          description: Post updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - not the post creator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Posts
+      summary: Delete a post
+      description: |
+        Soft deletes a post (marks as deleted). Only the post creator can delete their posts.
+        The post will no longer appear in public feeds but remains in the database.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - not the post creator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{id}/upvote:
+    post:
+      tags:
+        - Posts
+      summary: Upvote a post
+      description: |
+        Adds an upvote to a post, incrementing the upvote count.
+        Requires authentication but allows multiple upvotes from the same user.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post upvoted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Posts
+      summary: Remove upvote from a post
+      description: |
+        Removes an upvote from a post, decrementing the upvote count.
+        Requires authentication and the user must have previously upvoted the post.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Upvote removed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{id}/comments:
+    post:
+      tags:
+        - Posts
+      summary: Add a comment to a post
+      description: |
+        Adds a threaded comment to a post. Comments support text content only
+        and are limited to 500 characters. Requires authentication.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: Comment text content
+                  minLength: 1
+                  maxLength: 500
+              required:
+                - text
+      responses:
+        '201':
+          description: Comment added successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{id}/comments/{commentId}:
+    delete:
+      tags:
+        - Posts
+      summary: Delete a comment
+      description: |
+        Deletes a specific comment from a post. Only the comment creator can delete their comments.
+        Requires authentication and ownership verification.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+        - name: commentId
+          in: path
+          description: Comment ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Comment deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - not the comment creator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post or comment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{id}/report:
+    post:
+      tags:
+        - Posts
+      summary: Report a post
+      description: |
+        Reports a post for inappropriate content or policy violations.
+        Increments the report count and may trigger moderation workflows.
+        Requires authentication.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: Post ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post reported successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: Unauthorized - missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
