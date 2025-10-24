@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
         const latitude = parseFloat(searchParams.get('latitude') || '0');
         const longitude = parseFloat(searchParams.get('longitude') || '0');
-        const limit = parseInt(searchParams.get('limit') || '20');
+        const limit = 1000;
         const offset = parseInt(searchParams.get('offset') || '0');
         const radius = parseInt(searchParams.get('radius') || '5000');
 
