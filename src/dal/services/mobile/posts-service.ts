@@ -87,7 +87,7 @@ export class PostsService extends BaseService<MobilePostDTO, PostDocument, typeo
                 { deleted: false },
                 page,
                 limit,
-                { created_at: -1 }
+                { created_at: 1 }
             );
         } catch (error) {
             console.error('Failed to get recent posts', error);
@@ -120,6 +120,62 @@ export class PostsService extends BaseService<MobilePostDTO, PostDocument, typeo
         } catch (error) {
             console.error('Failed to get popular posts', error);
             throw new ServiceError('Failed to get popular posts');
+        }
+    }
+
+    /**
+     * Get top posts (sorted by upvotes, then by creation date)
+     * @param page - The page number (1-based)
+     * @param limit - The number of posts per page
+     * @returns Object containing posts and pagination metadata
+     */
+    async getTopPosts(page: number = 1, limit: number = 20): Promise<{
+        data: MobilePostDTO[];
+        pagination: {
+            total: number;
+            page: number;
+            limit: number;
+            pages: number;
+        }
+    }> {
+        try {
+            return await this.findPaginated(
+                { deleted: false },
+                page,
+                limit,
+                { upvotes: -1, created_at: -1 }
+            );
+        } catch (error) {
+            console.error('Failed to get top posts', error);
+            throw new ServiceError('Failed to get top posts');
+        }
+    }
+
+    /**
+     * Get newest posts (sorted by creation date)
+     * @param page - The page number (1-based)
+     * @param limit - The number of posts per page
+     * @returns Object containing posts and pagination metadata
+     */
+    async getNewestPosts(page: number = 1, limit: number = 20): Promise<{
+        data: MobilePostDTO[];
+        pagination: {
+            total: number;
+            page: number;
+            limit: number;
+            pages: number;
+        }
+    }> {
+        try {
+            return await this.findPaginated(
+                { deleted: false },
+                page,
+                limit,
+                { created_at: -1 }
+            );
+        } catch (error) {
+            console.error('Failed to get newest posts', error);
+            throw new ServiceError('Failed to get newest posts');
         }
     }
 

@@ -15,6 +15,7 @@ export interface PostDocument extends Document {
     comments: PostDocument[];
     deleted: boolean;
     reports: number;
+    created_at: Date;
 }
 
 type PostModelType = Model<PostDocument>;
@@ -29,7 +30,8 @@ const mobilePostSchema = new Schema<PostDocument, PostModelType>({
     upvotes: { type: Number, required: true, default: 0 },
     deleted: { type: Boolean, required: true, default: false },
     reports: { type: Number, required: true, default: 0 },
-}, { timestamps: true });
+    created_at: { type: Date, required: true, default: Date.now },
+}, { timestamps: false });
 
 // Recursive comments use the same schema shape
 mobilePostSchema.add({
@@ -54,6 +56,7 @@ export const MobilePostDocumentToDTO = (doc: PostDocument): MobilePostDTO => ({
   _comments: doc.comments?.map((comment) => MobilePostDocumentToDTO(comment)),
   deleted: doc.deleted,
   reports: doc.reports,
+  created_at: doc.created_at,
 });
 
 export const MobilePostDTOToDocument = (dto: MobilePostDTO): HydratedDocument<PostDocument> => {
@@ -75,6 +78,7 @@ export const MobilePostDTOToDocument = (dto: MobilePostDTO): HydratedDocument<Po
     comments: (dto._comments ?? []).map((comment) => MobilePostDTOToDocument(comment)),
     deleted: dto.deleted,
     reports: dto.reports,
+    created_at: dto.created_at,
   });
 };
 
