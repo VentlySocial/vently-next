@@ -86,9 +86,9 @@ export async function generatePass(eventName: string, eventDate: Date, eventSeat
 
 function getCertificates() {
   return {
-    wwdr: fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/AppleWWDRCAG4.pem'),
-    signerCert: fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/signerCert.pem'),
-    signerKey: fs.readFileSync(process.cwd() +'/src/infrastructure/apple/passkit/assets/signerKey.pem'),
+    wwdr: fs.readFileSync(process.cwd() +'/assets/AppleWWDRCAG4.pem'),
+    signerCert: fs.readFileSync(process.cwd() +'/assets/signerCert.pem'),
+    signerKey: fs.readFileSync(process.cwd() +'/assets/signerKey.pem'),
     signerKeyPassphrase: 'password'
   }
 }

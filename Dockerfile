@@ -47,6 +47,8 @@ RUN chown nextjs:nodejs .next
 COPY --from=build /app/public ./public
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=build --chown=nextjs:nodejs /app/src/infrastructure/apple/passkit/assets ./assets
+COPY --from=build --chown=nextjs:nodejs /app/src/infrastructure/aws/email_templates ./assets
 
 USER nextjs
 
