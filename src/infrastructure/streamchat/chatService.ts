@@ -107,7 +107,7 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
                 body: event.message?.text || "",
             },
             data: {
-                channelId: "messaging:" +event.channel_id,
+                channelId: "messaging:" + event.channel_id,
             },
             apns: {
                 payload: {
@@ -121,21 +121,18 @@ export async function processNewMessageWebhook(event: StreamChatEvent) {
         if (!event.channel_id) {
             return
         }
-       const user_ids = event.channel_id.split('-');
-       const otherUserId = user_ids.find(id => id !== event.message?.user?.id);
-       if (otherUserId) {
+        const user_ids = event.channel_id.split('-');
+        const otherUserId = user_ids.find(id => id !== event.message?.user?.id);
+        if (otherUserId) {
 
-        const otherUser = await userService.getUserById(otherUserId);
-        if (otherUser) {
             await sendToUsers({
                 userIds: [otherUserId],
                 notification: {
-                    title: otherUser.first_name,
+                    title: event.message?.user?.name || "New Message",
                     body: event.message?.text || "",
                 },
             })
         }
-       }
     }
 }
 
