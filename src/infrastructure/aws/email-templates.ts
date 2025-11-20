@@ -1,4 +1,3 @@
-import path from 'path';
 import fs from 'fs';
 
 enum EmailTemplate {
@@ -6,7 +5,7 @@ enum EmailTemplate {
 }
 
 function getEmailTemplate(templateName: EmailTemplate): string {
-    const templatePath = path.join(process.cwd(), 'assets', `${templateName}.html`);
+    const templatePath = process.cwd() + '/assets/' + templateName + ".html";
     const template = fs.readFileSync(templatePath, 'utf8');
     return template;
 }
