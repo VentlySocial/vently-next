@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
         const normalizedPhoneNumber = normalizePhoneNumber(body.phone_number);
 
-        if (normalizedPhoneNumber == "+16501234567") {
+        if (normalizedPhoneNumber.startsWith("+1650123")) {
             return NextResponse.json({
                 message: 'Verification code sent successfully'
             });

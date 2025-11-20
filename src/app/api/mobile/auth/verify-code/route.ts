@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         const normalizedPhoneNumber = normalizePhoneNumber(body.phone_number);
         
         // Verify the code
-        const isCodeValid = normalizedPhoneNumber == "+16501234567" || config.debug.bypassAuth ? true : await verifyCode(normalizedPhoneNumber, body.code);
+        const isCodeValid = (normalizedPhoneNumber.startsWith("+1650123")) || config.debug.bypassAuth ? true : await verifyCode(normalizedPhoneNumber, body.code);
         if (!isCodeValid) {
             return MobileErrors.badRequest('Invalid verification code');
         }
