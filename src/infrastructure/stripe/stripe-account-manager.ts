@@ -105,12 +105,29 @@ export async function getPendingPayoutAmount(organizationId: string) {
             throw new Error("No stripe account found for organization");
         }
 
-        const payouts = await stripe.payouts.list({
-            limit: 100,
-            status: "pending",
-        });
+        let totalPending = 0;
+        let hasMore = true;
+        let startingAfter: string | undefined = undefined;
 
-        return payouts.data.reduce((acc, payout) => acc + payout.amount, 0) / 100;
+        // Paginate through all pending payouts
+        while (hasMore) {
+            const payouts = await stripe.payouts.list({
+                limit: 100,
+                status: "pending",
+                starting_after: startingAfter,
+            }, {
+                stripeAccount: account,
+            });
+
+            totalPending += payouts.data.reduce((acc, payout) => acc + payout.amount, 0);
+
+            hasMore = payouts.has_more;
+            if (payouts.data.length > 0) {
+                startingAfter = payouts.data[payouts.data.length - 1].id;
+            }
+        }
+
+        return totalPending / 100;
     } catch (error) {
         console.error('Error getting pending payout amount:', error);
         return 0;
@@ -125,11 +142,34 @@ export async function getTotalRevenue(organizationId: string) {
             throw new Error("No stripe account found for organization");
         }
 
-        const transactions = await stripe.balanceTransactions.list({
-            limit: 100,
-        });
+        let totalRevenue = 0;
+        let hasMore = true;
+        let startingAfter: string | undefined = undefined;
 
-        return transactions.data.reduce((acc, transaction) => acc + transaction.amount, 0) / 100;
+        // Paginate through all balance transactions to get complete revenue
+        while (hasMore) {
+            const transactions = await stripe.balanceTransactions.list({
+                limit: 100,
+                starting_after: startingAfter,
+            }, {
+                stripeAccount: account,
+            });
+
+            // Sum charge transactions (gross revenue) - exclude refunds, payouts, transfers, etc.
+            const chargeTransactions = transactions.data.filter(
+                (tx) => tx.type === 'charge' && tx.status === 'available'
+            );
+            
+            // Use 'amount' for gross revenue (what customers paid)
+            totalRevenue += chargeTransactions.reduce((acc, transaction) => acc + transaction.amount, 0);
+
+            hasMore = transactions.has_more;
+            if (transactions.data.length > 0) {
+                startingAfter = transactions.data[transactions.data.length - 1].id;
+            }
+        }
+
+        return totalRevenue / 100;
     } catch (error) {
         console.error('Error getting total revenue:', error);
         return 0;
