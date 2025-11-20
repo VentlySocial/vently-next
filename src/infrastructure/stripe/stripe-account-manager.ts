@@ -111,7 +111,7 @@ export async function getPendingPayoutAmount(organizationId: string) {
 
         // Paginate through all pending payouts
         while (hasMore) {
-            const payouts = await stripe.payouts.list({
+            const payouts: Stripe.Response<Stripe.ApiList<Stripe.Payout>> = await stripe.payouts.list({
                 limit: 100,
                 status: "pending",
                 starting_after: startingAfter,
@@ -148,7 +148,7 @@ export async function getTotalRevenue(organizationId: string) {
 
         // Paginate through all balance transactions to get complete revenue
         while (hasMore) {
-            const transactions = await stripe.balanceTransactions.list({
+            const transactions: Stripe.Response<Stripe.ApiList<Stripe.BalanceTransaction>> = await stripe.balanceTransactions.list({
                 limit: 100,
                 starting_after: startingAfter,
             }, {
@@ -157,11 +157,11 @@ export async function getTotalRevenue(organizationId: string) {
 
             // Sum charge transactions (gross revenue) - exclude refunds, payouts, transfers, etc.
             const chargeTransactions = transactions.data.filter(
-                (tx) => tx.type === 'charge' && tx.status === 'available'
+                (tx: Stripe.BalanceTransaction) => tx.type === 'charge' && tx.status === 'available'
             );
             
             // Use 'amount' for gross revenue (what customers paid)
-            totalRevenue += chargeTransactions.reduce((acc, transaction) => acc + transaction.amount, 0);
+            totalRevenue += chargeTransactions.reduce((acc: number, transaction: Stripe.BalanceTransaction) => acc + transaction.amount, 0);
 
             hasMore = transactions.has_more;
             if (transactions.data.length > 0) {

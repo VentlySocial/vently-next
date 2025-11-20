@@ -3,6 +3,7 @@ import admin from "firebase-admin";
 import type { messaging } from "firebase-admin";
 import { config } from '@/configs/config';
 import { mobilePushService } from '@/dal/services/mobile-push-service';
+import { after } from 'next/server'
 
 let initialized = false;
 
@@ -233,11 +234,11 @@ export interface SendToUserOptions extends Omit<SendToTokensOptions, 'tokens'> {
 }
 
 /** Fetch user's active tokens and send. */
-export async function sendToUser(options: SendToUserOptions): Promise<SendToTokensResult> {
+export async function sendToUser(options: SendToUserOptions) {
   const { userId, ...rest } = options;
   const active = await mobilePushService.getActiveTokensByUser(userId);
   const tokens = active.map(t => t.token);
-  return await sendToTokens({ ...rest, tokens });
+  after(() => sendToTokens({ ...rest, tokens }));
 }
 
 export interface SendToUsersOptions extends Omit<SendToTokensOptions, 'tokens'> {
@@ -245,12 +246,12 @@ export interface SendToUsersOptions extends Omit<SendToTokensOptions, 'tokens'> 
 }
 
 /** Fetch active tokens for multiple users (deduped) and send. */
-export async function sendToUsers(options: SendToUsersOptions): Promise<SendToTokensResult> {
+export async function sendToUsers(options: SendToUsersOptions) {
   const { userIds, ...rest } = options;
   const tokenSet = new Set<string>();
   for (const userId of userIds) {
     const active = await mobilePushService.getActiveTokensByUser(userId);
     active.forEach(t => tokenSet.add(t.token));
   }
-  return await sendToTokens({ ...rest, tokens: Array.from(tokenSet) });
+  after(() => sendToTokens({ ...rest, tokens: Array.from(tokenSet) }));
 }
