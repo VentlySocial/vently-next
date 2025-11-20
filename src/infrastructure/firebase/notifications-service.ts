@@ -237,7 +237,7 @@ export async function sendToUser(options: SendToUserOptions): Promise<SendToToke
   const { userId, ...rest } = options;
   const active = await mobilePushService.getActiveTokensByUser(userId);
   const tokens = active.map(t => t.token);
-  return sendToTokens({ ...rest, tokens });
+  return await sendToTokens({ ...rest, tokens });
 }
 
 export interface SendToUsersOptions extends Omit<SendToTokensOptions, 'tokens'> {
@@ -252,5 +252,5 @@ export async function sendToUsers(options: SendToUsersOptions): Promise<SendToTo
     const active = await mobilePushService.getActiveTokensByUser(userId);
     active.forEach(t => tokenSet.add(t.token));
   }
-  return sendToTokens({ ...rest, tokens: Array.from(tokenSet) });
+  return await sendToTokens({ ...rest, tokens: Array.from(tokenSet) });
 }
