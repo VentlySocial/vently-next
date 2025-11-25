@@ -1,7 +1,6 @@
 import { MobilePostDTO } from "@/dal/dto/mobile-post.dto";
 import { userService } from "@/dal/services/user-service";
 import { PhysicalLocation } from "@/dal/dto/physical-location.dto";
-import { calculateDecayedUpvotes } from "@/lib/utils";
 
 export interface PostResponse {
     id: string;
@@ -24,9 +23,7 @@ export async function getPostResponse(post: MobilePostDTO): Promise<PostResponse
     }) || []);
     
     // Calculate decayed upvotes based on post creation time
-    const decayedUpvotes = post.created_at 
-        ? calculateDecayedUpvotes(post.upvotes, post.created_at)
-        : post.upvotes;
+    const decayedUpvotes = post.upvotes;
     
     return {
         id: post.id!,

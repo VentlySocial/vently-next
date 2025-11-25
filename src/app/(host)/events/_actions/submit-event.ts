@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { generateImage } from "@/infrastructure/openai/image-gen"
 import { generateSignedUploadRequest } from "@/infrastructure/aws/image-upload"
 import { v4 as uuidv4 } from "uuid";
+import { selectEmoji } from "@/infrastructure/openai/emoji-gen";
 
 export async function submitEvent(formData: FormData): Promise<{ success: boolean, data: FormData, errors: Partial<FormData> }> {
 
@@ -99,6 +100,8 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
     } else {
        
 
+        const emoji = (await selectEmoji(validatedFields.data.eventName)) || '🎯';
+
         const event: EventDTO = {
 
             organization_id: session.currentHostOrganizationId,
@@ -127,6 +130,7 @@ export async function submitEvent(formData: FormData): Promise<{ success: boolea
             primary_color: validatedFields.data.primaryColor,
             event_series_type: validatedFields.data.recurrence_type === 'weekly' ? EventSeriesType.WEEKLY : validatedFields.data.recurrence_type === 'monthly' ? EventSeriesType.MONTHLY : EventSeriesType.NOT_SERIES,
             event_series_selections: validatedFields.data.recurrence_type === 'weekly' ? validatedFields.data.recurrence_weekdays : validatedFields.data.recurrence_type === 'monthly' ? validatedFields.data.recurrence_month_days : [],
+            emoji: emoji,
         }
 
         if (validatedFields.data.ticket_provider === 'third_party') {

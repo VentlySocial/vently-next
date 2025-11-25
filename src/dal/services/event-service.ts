@@ -7,6 +7,7 @@ import { EventDocumentToDTO, EventDTOToEventDocument } from '@/infrastructure/mo
 import { sanitizeSearchText } from '@/lib/text-sanitization';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
 import { ticketsService } from './tickets-service';
+import { createChannel } from '@/infrastructure/streamchat/chatService';
 
 export class EventService extends BaseService<EventDTO, EventDocument, typeof EventDocumentToDTO, typeof EventDTOToEventDocument> {
 
@@ -156,6 +157,7 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
     async createEvent(eventData: EventDTO): Promise<EventDTO> {
         try {
             const event = await this.create(eventData);
+            await createChannel(event.id!, eventData.created_by_id, eventData.name, eventData.event_times.start_date, eventData.emoji ?? '🎯');
             return event;
         } catch (error) {
             console.error('Error creating event:', error);
