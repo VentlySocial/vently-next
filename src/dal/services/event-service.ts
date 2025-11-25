@@ -213,7 +213,8 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
                 is_event_series: 'boolean',
                 ticket_tiers: 'object',
                 is_scrapped: 'boolean',
-                third_party_ticketing_details: 'object'
+                third_party_ticketing_details: 'object',
+                emoji: 'string'
             } as const;
 
             // Only include fields that are in the allowed list and have the correct type

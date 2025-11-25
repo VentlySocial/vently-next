@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { getEvents, deleteEvent } from '../_actions/dev-events-actions';
 import { EventDTO } from '@/dal/dto/event.dto';
 import { addEmojis } from '../_actions/dev-events-actions';
+import { Button } from '@/components/ui/button';
 
 export default function DevCreateEventContainer() {
   const [events, setEvents] = useState<EventDTO[]>([]);
@@ -50,15 +51,12 @@ export default function DevCreateEventContainer() {
       )}
 
       <div className='flex justify-between items-center mb-6'>
-        <h2 className='text-2xl font-bold'>Emojis</h2>
         <div className='flex gap-2'>
-          <p className='text-gray-500 text-lg'>Add Emojis (do not click)</p>
-          <button
-            type='submit'
+          <Button
             onClick={performAddEmojis}
-            className='inline-flex items-center px-4 py-2 rounded bg-primary text-white hover:bg-primary/90 text-sm font-medium transition'>
+            className='inline-flex items-center px-4 py-2 rounded bg-primary text-black hover:bg-primary/90 text-sm font-medium transition'>
             Add Emojis (do not click)
-          </button>
+          </Button>
         </div>
       </div>
     </div>
