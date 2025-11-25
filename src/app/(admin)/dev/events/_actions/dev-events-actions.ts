@@ -11,6 +11,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { setTimeout } from "timers/promises";
 import { generateEventPop } from "@/infrastructure/openai/event-pop"
 import { sanitizeForDatabase } from "@/lib/text-sanitization"
+import { selectEmoji } from "@/infrastructure/openai/emoji-gen";
+import { createChannel } from "@/infrastructure/streamchat/chatService"
 
 export interface DevCreateEventFormData {
     name: string
@@ -50,6 +52,7 @@ export async function createEvent(formData: DevCreateEventFormData) {
         const genres_strings = formData.genres
         const genres = genres_strings.split(',').map(genre => sanitizeForDatabase(genre.trim()) as MusicGenres)
 
+        const emoji = (await selectEmoji(sanitizeForDatabase(formData.name, 50))) || '🎯';
 
         const eventData: EventDTO = {
             name: sanitizeForDatabase(formData.name, 50),
@@ -84,6 +87,7 @@ export async function createEvent(formData: DevCreateEventFormData) {
                 event_page_url: sanitizeForDatabase(formData.ticket_url),
             },
             primary_color: sanitizeForDatabase(formData.primary_color),
+            emoji: emoji,
         };
 
         await eventService.createEvent(eventData)
@@ -159,6 +163,28 @@ export async function uploadImage(imageBuffer: Buffer) {
         return imageUrl.imageId
     }
     return null
+}
+
+export async function addEmojis() {
+    const session = await getSession()
+    if (!session) {
+        throw new Error('User not authenticated');
+    }
+    if (!session.isVentlyAdmin) {
+        throw new Error('User does not have access to this action');
+    }
+
+    const events = await eventService.getAllUpcomingActiveEvents()
+    for (const event of events) {
+        const emoji = (await selectEmoji(event.name)) || '🎯';
+        await eventService.updateEvent(event.id!, {
+            emoji: emoji,
+        });
+        await createChannel(event.id!, event.created_by_id, event.name, event.event_times.start_date, emoji);
+    }
+    revalidatePath('/dev/events')
+    revalidatePath('/')
+    return { success: true }
 }
 
 export async function processImageUrl(imageUrl: string) {

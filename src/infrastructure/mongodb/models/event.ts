@@ -99,6 +99,7 @@ export interface EventDocument extends Document {
   is_event_series_parent?: boolean;
   event_series_type?: EventSeriesType;
   event_series_selections?: number[];
+  emoji?: string;
 }
 
 type EventModelType = Model<EventDocument>;
@@ -201,6 +202,7 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   is_event_series_parent: { type: Boolean, required: false, default: false },
   event_series_type: { type: String, enum: Object.values(EventSeriesType), required: false, default: EventSeriesType.NOT_SERIES },
   event_series_selections: { type: [Number], required: false, default: [] },
+  emoji: { type: String, required: false, default: '🎯', trim: true },
 }, { timestamps: true });
 
 // Indexes for better query performance
@@ -283,6 +285,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     is_event_series_parent: event.is_event_series_parent ?? false,
     event_series_type: event.event_series_type ?? EventSeriesType.NOT_SERIES,
     event_series_selections: event.event_series_selections ?? [],
+    emoji: event.emoji ?? '🎯',
   };
 };
 
@@ -371,6 +374,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     is_event_series_parent: eventDTO.is_event_series_parent ?? false,
     event_series_type: eventDTO.event_series_type ?? EventSeriesType.NOT_SERIES,
     event_series_selections: eventDTO.event_series_selections ?? [],
+    emoji: eventDTO.emoji ?? '🎯',
   });
   return doc;
 };
