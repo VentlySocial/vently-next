@@ -3,12 +3,13 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { PrimaryColorButton } from '@/components/primary-color-button';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import { ConsumerEventTicketRow } from './consumer-event-ticket-row';
 import CheckoutSheet from './consumer-checkout-drawer';
 import { EventDTO } from '@/dal/dto/event.dto';
+import { useSession } from '@/components/session-provider';
+import { addRsvpForThirdPartyTicketing } from '../_actions/checkout';
 
 export interface ThirdPartyTicketingDetails {
   provider: string;
@@ -28,6 +29,7 @@ export function ConsumerEventTickets({
   primary_color: string;
   publishableKey: string;
 }) {
+  const { session } = useSession();
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const isFreeEvent = checkout_items.every(
     (item) => item.ticket_tier.price === 0
@@ -60,6 +62,23 @@ export function ConsumerEventTickets({
     setTotalTickets(total_tickets);
   };
 
+  const handleThirdPartyTicketingClick = async () => {
+    if (!third_party_ticketing_details?.url) return;
+
+    // If user is logged in, add RSVP before navigating
+    if (session?.userId && event.id) {
+      try {
+        await addRsvpForThirdPartyTicketing(event.id);
+      } catch (error) {
+        console.error('Error adding RSVP:', error);
+        // Continue to navigate even if RSVP fails
+      }
+    }
+
+    // Navigate to third-party ticketing URL
+    window.open(third_party_ticketing_details.url, '_blank');
+  };
+
   return (
     <>
       <Card className='bg-neutral-900 border-neutral-800 rounded-3xl p-0 pt-2'>
@@ -83,11 +102,12 @@ export function ConsumerEventTickets({
           <div className='flex justify-end mt-6'>
             {third_party_ticketing_details && (
               <div className='flex flex-col gap-2 items-end'>
-                <Link href={third_party_ticketing_details.url}>
-                  <PrimaryColorButton primaryColor={primary_color}>
-                    Get Tickets
-                  </PrimaryColorButton>
-                </Link>
+                <PrimaryColorButton 
+                  primaryColor={primary_color}
+                  onClick={handleThirdPartyTicketingClick}
+                >
+                  Get Tickets
+                </PrimaryColorButton>
                 <div className='text-md text-neutral-400'>
                   Tickets are available via a third party ticket platform.
                 </div>

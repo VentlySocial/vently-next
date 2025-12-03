@@ -33,27 +33,55 @@ export async function eventToMobileEventResponseDTO(event: EventResponseDTO, use
     let isAttending = false;
     
     if (event.id) {
-        const eventAttendees = await attendeeService.getAttendeesByEvent(event.id);
-        
-        for (const attendee of eventAttendees) {
-            let userInfo;
-            if (attendee.user_id) {
-                userInfo = await userService.getNameAndPhotoForUser(attendee.user_id);
-                
-                // Check if this attendee is the current user
-                if (userId && attendee.user_id === userId) {
-                    isAttending = true;
+        // For third-party ticketing events, use rsvps field instead of attendees
+        if (event.ticketing_type === TicketingType.THIRD_PARTY) {
+            if (event.rsvps && event.rsvps.length > 0) {
+                for (const rsvpUserId of event.rsvps) {
+                    if (!rsvpUserId) continue;
+                    
+                    const userInfo = await userService.getNameAndPhotoForUser(rsvpUserId);
+                    
+                    // Check if this RSVP is the current user
+                    if (userId && rsvpUserId === userId) {
+                        isAttending = true;
+                    }
+                    
+                    const attendeeResponse: MobileAttendeeResponseDTO = {
+                        attendee_id: '', // No attendee_id for RSVPs
+                        user_id: rsvpUserId,
+                        name: userInfo?.name,
+                        photo_id: userInfo?.photo || undefined,
+                    };
+                    
+                    attendees.push(attendeeResponse);
                 }
             }
+            // For third-party events, isAttending is determined by rsvps array
+            // If rsvps is empty or undefined, isAttending remains false
+        } else {
+            // For first-party or no-ticketing events, use attendees as before
+            const eventAttendees = await attendeeService.getAttendeesByEvent(event.id);
             
-            const attendeeResponse: MobileAttendeeResponseDTO = {
-                attendee_id: attendee.id ?? '',
-                user_id: attendee.user_id,
-                name: userInfo?.name,
-                photo_id: userInfo?.photo || undefined,
-            };
-            
-            attendees.push(attendeeResponse);
+            for (const attendee of eventAttendees) {
+                let userInfo;
+                if (attendee.user_id) {
+                    userInfo = await userService.getNameAndPhotoForUser(attendee.user_id);
+                    
+                    // Check if this attendee is the current user
+                    if (userId && attendee.user_id === userId) {
+                        isAttending = true;
+                    }
+                }
+                
+                const attendeeResponse: MobileAttendeeResponseDTO = {
+                    attendee_id: attendee.id ?? '',
+                    user_id: attendee.user_id,
+                    name: userInfo?.name,
+                    photo_id: userInfo?.photo || undefined,
+                };
+                
+                attendees.push(attendeeResponse);
+            }
         }
     }
 

@@ -96,10 +96,11 @@ export interface EventDocument extends Document {
   created_by_id: Types.ObjectId;
   featured?: boolean;
   primary_color?: string;
-  is_event_series_parent?: boolean;
-  event_series_type?: EventSeriesType;
-  event_series_selections?: number[];
-  emoji?: string;
+    is_event_series_parent?: boolean;
+    event_series_type?: EventSeriesType;
+    event_series_selections?: number[];
+    emoji?: string;
+    rsvps?: Types.ObjectId[];
 }
 
 type EventModelType = Model<EventDocument>;
@@ -200,9 +201,10 @@ const eventSchema = new Schema<EventDocument, EventModelType>({
   featured: { type: Boolean, required: false, default: false },
   primary_color: { type: String, required: false, default: '#000000' },
   is_event_series_parent: { type: Boolean, required: false, default: false },
-  event_series_type: { type: String, enum: Object.values(EventSeriesType), required: false, default: EventSeriesType.NOT_SERIES },
-  event_series_selections: { type: [Number], required: false, default: [] },
-  emoji: { type: String, required: false, default: '🎯', trim: true },
+    event_series_type: { type: String, enum: Object.values(EventSeriesType), required: false, default: EventSeriesType.NOT_SERIES },
+    event_series_selections: { type: [Number], required: false, default: [] },
+    emoji: { type: String, required: false, default: '🎯', trim: true },
+    rsvps: { type: [Schema.Types.ObjectId], required: false, default: [], ref: 'User' },
 }, { timestamps: true });
 
 // Indexes for better query performance
@@ -286,6 +288,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     event_series_type: event.event_series_type ?? EventSeriesType.NOT_SERIES,
     event_series_selections: event.event_series_selections ?? [],
     emoji: event.emoji ?? '🎯',
+    rsvps: event.rsvps?.map(r => r.toString()) ?? [],
   };
 };
 
@@ -375,6 +378,7 @@ export const EventDTOToEventDocument = (eventDTO: EventDTO): HydratedDocument<Ev
     event_series_type: eventDTO.event_series_type ?? EventSeriesType.NOT_SERIES,
     event_series_selections: eventDTO.event_series_selections ?? [],
     emoji: eventDTO.emoji ?? '🎯',
+    rsvps: eventDTO.rsvps?.map(r => toMongooseId(r)) ?? [],
   });
   return doc;
 };
