@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { organizationService, ticketsService, transactionService } from "@/dal/services";
+import { organizationService, ticketsService, transactionService, attendeeService } from "@/dal/services";
 import { StripeIntegrationStatus } from "@/dal/dto/organization.dto";
 import { TransactionStatus } from "@/dal/dto/transactions.dto";
 import { eventService } from "@/dal/services";
@@ -61,7 +61,14 @@ export async function POST(req: NextRequest) {
 
                                 emailService.sendConfirmationEmail(tickets);
                             }
-                        }   
+                        }
+                        
+                        // Add RSVP if user exists
+                        const attendee = await attendeeService.getAttendeeById(transaction.attendee_id);
+                        if (attendee?.user_id) {
+                            await eventService.addRsvp(eventId, attendee.user_id);
+                        }
+                        
                         await transactionService.updateTransactionStatus(transactionId, TransactionStatus.COMPLETED);
                     }
                 }

@@ -42,8 +42,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             });
         }
 
+        // Add RSVP to the event
+        await eventService.addRsvp(id, session.userId);
+
         // Return the updated event with attendees
-        const eventResponse = await eventToMobileEventResponseDTO(event, session.userId);
+        const updatedEvent = await eventService.getEventById(id);
+        const eventResponse = await eventToMobileEventResponseDTO(updatedEvent!, session.userId);
         return NextResponse.json(eventResponse, { status: 201 });
 
     } catch (error) {
@@ -84,8 +88,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             });
         }
 
+        // Remove RSVP from the event
+        await eventService.removeRsvp(id, session.userId);
+
         // Return the updated event with attendees
-        const eventResponse = await eventToMobileEventResponseDTO(event, session.userId);
+        const updatedEvent = await eventService.getEventById(id);
+        const eventResponse = await eventToMobileEventResponseDTO(updatedEvent!, session.userId);
         return NextResponse.json(eventResponse);
 
     } catch (error) {

@@ -444,6 +444,54 @@ export class EventService extends BaseService<EventDTO, EventDocument, typeof Ev
         }
     }
 
+    /**
+     * Add an RSVP (user) to an event
+     * @param eventId - The ID of the event
+     * @param userId - The ID of the user to add as an RSVP
+     * @returns The updated event with the new RSVP
+     * @throws {ServiceError} If the event is not found or the operation fails
+     */
+    async addRsvp(eventId: string, userId: string): Promise<EventDTO> {
+        try {
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $addToSet: { rsvps: toMongooseId(userId) } },
+                { new: true }
+            );
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            return this.toDTO(event);
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to add RSVP');
+        }
+    }
+
+    /**
+     * Remove an RSVP (user) from an event
+     * @param eventId - The ID of the event
+     * @param userId - The ID of the user to remove from RSVPs
+     * @returns The updated event without the RSVP
+     * @throws {ServiceError} If the event is not found or the operation fails
+     */
+    async removeRsvp(eventId: string, userId: string): Promise<EventDTO> {
+        try {
+            const event = await this.model.findByIdAndUpdate(
+                toMongooseId(eventId),
+                { $pull: { rsvps: toMongooseId(userId) } },
+                { new: true }
+            );
+            if (!event) {
+                throw new ServiceError('Event not found');
+            }
+            return this.toDTO(event);
+        } catch (error) {
+            if (error instanceof ServiceError) throw error;
+            throw new ServiceError('Failed to remove RSVP');
+        }
+    }
+
     async calculateEventRevenue(eventId: string, period: RevenuePeriod = RevenuePeriod.LIFETIME): Promise<number> {
         try {
             const event = await this.findById(eventId);

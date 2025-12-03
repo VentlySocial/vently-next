@@ -170,6 +170,7 @@ export interface EventDTO extends BaseDTO {
     event_series_type?: EventSeriesType;
     event_series_selections?: number[];
     emoji?: string;
+    rsvps?: string[];
 }
 
 export type EventResponseDTO = Omit<EventDTO, 'is_scrapped' | 'ticket_transactions' | 'promo_codes'>;

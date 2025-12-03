@@ -16,6 +16,7 @@ import {
   PaymentProvider,
   TicketTier,
   TicketTransactionStatus,
+  TicketingType,
 } from '@/dal/dto/event.dto';
 import { StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 
@@ -244,6 +245,9 @@ export async function checkout(eventId: string, items: TicketCheckoutItem[]) {
     total_refunded: 0,
   });
 
+  // Add RSVP if not already added
+  await eventService.addRsvp(event.id!, session.userId);
+
   emailService.sendConfirmationEmail(tickets);
 
   return {
@@ -292,4 +296,45 @@ export async function saveAttendeeDetails(eventId: string, allowSms: boolean) {
     success: true,
     message: 'Attendee details saved successfully',
   };
+}
+
+export async function addRsvpForThirdPartyTicketing(eventId: string): Promise<{ success: boolean; message?: string }> {
+  const session = await getSession();
+
+  if (!session) {
+    return {
+      success: false,
+      message: 'User not logged in',
+    };
+  }
+
+  try {
+    const event = await eventService.getEventById(eventId);
+    if (!event) {
+      return {
+        success: false,
+        message: 'Event not found',
+      };
+    }
+
+    // Only add RSVP for third-party ticketing events
+    if (event.ticketing_type !== TicketingType.THIRD_PARTY) {
+      return {
+        success: false,
+        message: 'Event is not a third-party ticketing event',
+      };
+    }
+
+    await eventService.addRsvp(eventId, session.userId);
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error('Error adding RSVP:', error);
+    return {
+      success: false,
+      message: 'Failed to add RSVP',
+    };
+  }
 }
