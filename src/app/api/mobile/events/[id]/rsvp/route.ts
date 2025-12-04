@@ -5,6 +5,9 @@ import { eventService } from '@/dal/services/event-service';
 import { attendeeService } from '@/dal/services/attendee-service';
 import { AttendeeStatus } from '@/dal/dto/attendee.dto';
 import { eventToMobileEventResponseDTO } from '@/dal/dto/mobile-api/responses/event.response';
+import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
+import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
+import { userService } from '@/dal/services/user-service';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -45,6 +48,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         // Add RSVP to the event
         await eventService.addRsvp(id, session.userId);
 
+        const user = await userService.getUserById(attendee.user_id!);
+
+        await addMemberToChannel(id, session.userId, user?.first_name ?? "Unknown");
+
+        await sendToUsers({
+          userIds: [session.userId],
+          notification: {
+              title: `Vently: ${event.name}`,
+              body:`${user?.first_name ?? "Unknown"} has RSVPed to the event!`
+          },
+      });
         // Return the updated event with attendees
         const updatedEvent = await eventService.getEventById(id);
         const eventResponse = await eventToMobileEventResponseDTO(updatedEvent!, session.userId);
@@ -74,22 +88,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             return MobileErrors.notFound('Event not found');
         }
 
-        // Get attendee for the organization
-        const { attendee } = await attendeeService.getAttendeeForOrganization(
-            session.userId,
-            event.organization_id
-        );
-
-        if (attendee) {
-            // Update attendee status to INACTIVE instead of deleting
-            await attendeeService.updateAttendee(attendee.id!, {
-                ...attendee,
-                status: AttendeeStatus.INACTIVE,
-            });
-        }
-
         // Remove RSVP from the event
         await eventService.removeRsvp(id, session.userId);
+
+        await removeMemberFromChannel(id, session.userId);
 
         // Return the updated event with attendees
         const updatedEvent = await eventService.getEventById(id);
