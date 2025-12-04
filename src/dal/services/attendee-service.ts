@@ -86,7 +86,7 @@ export class AttendeeService extends BaseService<
         try {
             return await this.findById(id);
         } catch {
-            throw new ServiceError('Failed to get attendee by ID');
+            return null;
         }
     }
 
