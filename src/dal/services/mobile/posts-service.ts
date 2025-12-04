@@ -83,11 +83,12 @@ export class PostsService extends BaseService<MobilePostDTO, PostDocument, typeo
         }
     }> {
         try {
+            // Sort by most recent first (descending order)
             return await this.findPaginated(
                 { deleted: false },
                 page,
                 limit,
-                { created_at: 1 }
+                { created_at: -1 }
             );
         } catch (error) {
             console.error('Failed to get recent posts', error);
