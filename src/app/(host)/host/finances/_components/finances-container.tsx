@@ -10,11 +10,9 @@ import { Suspense } from 'react';
 import { OnboardingTab } from './tabs/onboarding-tab';
 import { PayoutTab } from './tabs/payout-tab';
 import { PaymentsTab } from './tabs/payments-tab';
-import { FinancesSummary, FinancesSummaryStats } from './finances-summary';
+import { FinancesSummaryStats } from './finances-summary';
 import { AlertCircle, CreditCard, DollarSign, Settings } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { getNotificationBannerSession } from '../_actions/finances-actions';
-import { StripeConnectContainer } from '../../../../../components/stripe-connect-container';
 import { DisputesTab } from './tabs/disputes-tab';
 
 interface FinancesContainerProps {
@@ -27,8 +25,7 @@ interface FinancesContainerProps {
 export function FinancesContainer({
   isOnboarded,
   publishableKey,
-  actManagement,
-  stats,
+  actManagement
 }: FinancesContainerProps) {
   return (
     <div className='w-full  space-y-6'>
@@ -49,11 +46,11 @@ export function FinancesContainer({
         </Alert>
       )}
 
-      <StripeConnectContainer
+      {/*<StripeConnectContainer
         publishableKey={publishableKey}
         sessionLoader={getNotificationBannerSession}>
         <FinancesSummary stats={stats} />
-      </StripeConnectContainer>
+      </StripeConnectContainer>*/}
 
       <div className='w-full'>
         <div className='lg:col-span-1'>
