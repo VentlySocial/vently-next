@@ -4,9 +4,9 @@ import { EventsMenubar } from './events-menubar';
 import { EventsGrid } from './events-grid';
 import { useState } from 'react';
 import { EventDTO } from '@/dal/dto/event.dto';
-import { StatCardProps } from './stats-cards';
+// import { StatCardProps } from './stats-cards';
 
-export default function DashboardContainer({ upcomingEvents, pastEvents, drafts }: { upcomingEvents: EventDTO[], pastEvents: EventDTO[], drafts: EventDTO[], stats?: StatCardProps[] }) {
+export default function DashboardContainer({ upcomingEvents, pastEvents, drafts }: { upcomingEvents: EventDTO[], pastEvents: EventDTO[], drafts: EventDTO[] }) {
   const [activeTab, setActiveTab] = useState('Upcoming');
 
   return (
