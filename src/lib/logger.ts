@@ -15,8 +15,7 @@ const LOG_LEVEL_ORDER: Record<LogLevel, number> = {
   error: 3,
 }
 
-const minLevel: LogLevel =
-  process.env.NODE_ENV === 'development' ? 'debug' : 'info'
+const minLevel: LogLevel = 'debug'
 
 function shouldLog(level: LogLevel): boolean {
   return LOG_LEVEL_ORDER[level] >= LOG_LEVEL_ORDER[minLevel]
