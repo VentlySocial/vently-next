@@ -46,18 +46,27 @@ export default async function middleware(req: NextRequest) {
 
   // 3. Decrypt the session from the cookie
   const session = await getSession()
-  
+
+  function logAuthRedirect(reason: string) {
+    if (process.env.NODE_ENV === 'development') {
+      console.info(`[middleware] auth redirect path=${path} reason=${reason} hasSession=${Boolean(session)} userId=${session?.userId ?? 'none'}`)
+    }
+  }
+
   // 4. Redirect to /login if the user is not authenticated
   if (isHostRoute && (!session?.userId || !session?.currentHostOrganizationId)) {
+    logAuthRedirect('host_route_missing_session_or_org')
     return NextResponse.redirect(new URL(`/login?forHost=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
   }
 
   if (isUserRoute && !session?.userId) {
+    logAuthRedirect('user_route_no_session')
     return NextResponse.redirect(new URL(`/login?redirect=${encodeURIComponent(path)}`, req.nextUrl))
   }
 
   if (isVentlyRoute) {
     if (!session?.isVentlyAdmin) {
+      logAuthRedirect('vently_route_not_admin')
       return NextResponse.redirect(new URL(`/login?forVently=true&redirect=${encodeURIComponent(path)}`, req.nextUrl))
     }
   }

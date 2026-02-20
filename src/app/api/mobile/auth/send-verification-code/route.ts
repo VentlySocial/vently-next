@@ -3,6 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { sendVerificationCode } from '@/infrastructure/twilio/twilio-verify';
 import { config } from '@/configs/config';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
+import { logger, redactPhone } from '@/lib/logger';
 
 interface SendVerificationCodeRequest {
     phone_number: string;
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
         const body: SendVerificationCodeRequest = await request.json();
         
         if (!body.phone_number) {
+            logger.auth.warn('Mobile send-verification-code: missing phone', { action: 'send-verification-code' });
             return MobileErrors.badRequest('Phone number is required');
         }
 
@@ -24,6 +26,7 @@ export async function POST(request: NextRequest) {
         }
 
         if (config.debug.bypassAuth) {
+            logger.auth.debug('Mobile send-verification-code: bypassed', { action: 'send-verification-code' }, { phoneRedacted: redactPhone(body.phone_number) });
             return NextResponse.json({
                 message: 'Verification code sent successfully'
             });
@@ -39,14 +42,21 @@ export async function POST(request: NextRequest) {
 
         const response = await sendVerificationCode(body.phone_number as string, body.method === 'call');
         if (response) {
+            logger.auth.info('Mobile verification code sent', { action: 'send-verification-code' }, {
+                phoneRedacted: redactPhone(body.phone_number),
+                method: body.method,
+            });
             return NextResponse.json({
                 message: 'Verification code sent successfully'
             });
         } else {
+            logger.auth.warn('Mobile send-verification-code: Twilio returned failure', { action: 'send-verification-code' }, { phoneRedacted: redactPhone(body.phone_number) });
             return MobileErrors.badRequest('Failed to send verification code');
         }
     } catch (error) {
-        console.error('Error sending verification code:', error);
+        logger.auth.error('Mobile send-verification-code: unexpected error', { action: 'send-verification-code' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

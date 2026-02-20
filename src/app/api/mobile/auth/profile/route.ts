@@ -9,11 +9,13 @@ import { getSessionPayloadForPhoneNumber } from "@/lib/auth";
 import { normalizePhoneNumber } from "@/lib/phoneNumber";
 import { getUserResponse } from "@/dal/dto/mobile-api/responses/user.response";
 import { createUserToken } from "@/infrastructure/streamchat/chatService";
+import { logger, redactPhone } from "@/lib/logger";
 
 export async function POST(request: NextRequest) {
     try {
         const phone_number = await getTemporarySessionFromMobileApiRequest(request);
         if (!phone_number) {
+            logger.auth.warn('Mobile profile: unauthorized (no valid temp session)', { action: 'profile' });
             return MobileErrors.unauthorized();
         }
 
@@ -47,16 +49,20 @@ export async function POST(request: NextRequest) {
         });
 
         if (!createdUser) {
+            logger.auth.error('Mobile profile: createUser returned null', { action: 'profile' }, { phoneRedacted: redactPhone(phone_number.phoneNumber) });
             return MobileErrors.internalServerError();
         }
 
         const payload = await getSessionPayloadForPhoneNumber(phone_number.phoneNumber, undefined, true)
         if (!payload) {
+            logger.auth.error('Mobile profile: no session payload after create', { action: 'profile' }, { userId: createdUser.id });
             return MobileErrors.internalServerError();
         }
         const token = await createMobileSessionJwt(payload);
 
         const chatToken = await createUserToken(createdUser.id!);
+
+        logger.auth.info('Mobile profile created', { action: 'profile' }, { userId: createdUser.id, phoneRedacted: redactPhone(phone_number.phoneNumber) });
 
         return NextResponse.json({
             user: getUserResponse(createdUser),
@@ -64,7 +70,9 @@ export async function POST(request: NextRequest) {
             chat_token: chatToken
         });
     } catch (error) {
-        console.error('Error creating user profile:', error);
+        logger.auth.error('Mobile profile: unexpected error', { action: 'profile' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
