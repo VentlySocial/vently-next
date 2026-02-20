@@ -2,8 +2,9 @@ import { Metadata } from "next";
 import { LoginForm } from "./_components/login-form";
 import { getSession } from "@/lib/session/web-session";
 import { Suspense } from 'react';
+import { logger } from '@/lib/logger';
 
-export const dynamic = 'force-dynamic'; 
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "Vently :: Login",
@@ -20,8 +21,14 @@ const {forHost, redirect, forVently, newOrg} = await searchParams;
   const isForVently = forVently === 'true' ? true : false;
   let isNewOrg = newOrg === 'true' ? true : false;
 
-  const session = await getSession()
-  console.log('session', session);
+  const session = await getSession();
+  logger.auth.debug('Login page load', { action: 'LoginPage' }, {
+    hasSession: Boolean(session),
+    userId: session?.userId,
+    isForHost,
+    isForVently,
+    hasRedirect: Boolean(redirectPath),
+  });
 
   if (isNewOrg && !session) {
     isNewOrg = false;

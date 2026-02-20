@@ -4,8 +4,11 @@ import { OrganizationDTO } from "@/dal/dto/organization.dto"
 import { organizationService } from "@/dal/services/organization-service"
 import { deleteSession, getSession, switchOrganization } from "@/lib/session/web-session"
 import { SessionPayload } from "@/lib/session/common"
+import { logger } from "@/lib/logger"
 
 export async function logout() {
+    const session = await getSession()
+    logger.auth.info('User logout', { action: 'logout' }, { userId: session?.userId })
     await deleteSession()
   }
 
