@@ -6,6 +6,7 @@ import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
 import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
 import { userService } from '@/dal/services/user-service';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }){
   try {
@@ -39,7 +40,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     
     return NextResponse.json(await getPlanResponse(plan));
   } catch (error) {
-    console.error('Error adding participant to plan:', error);
+    logger.api.error('Error adding participant to plan', { action: 'mobile-plans-add-participant' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return MobileErrors.internalServerError();
   }
 }
@@ -66,7 +69,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       
     return NextResponse.json(await getPlanResponse(plan));
   } catch (error) {
-    console.error('Error removing participant from plan:', error);
+    logger.api.error('Error removing participant from plan', { action: 'mobile-plans-remove-participant' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return MobileErrors.internalServerError();
   }
 }

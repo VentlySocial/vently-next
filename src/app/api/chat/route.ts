@@ -3,6 +3,7 @@ import twilio from 'twilio';
 import { chatService } from '@/dal/services/chat-service';
 import { eventService } from '@/dal/services/event-service';
 import { normalizePhoneNumber } from '@/lib/phoneNumber';
+import { logger } from '@/lib/logger';
 
 export async function POST(req: NextRequest) {
   try {
@@ -47,8 +48,10 @@ export async function POST(req: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error processing Twilio webhook:', error);
-    
+    logger.api.error('Error processing Twilio webhook', { action: 'chat-twilio-webhook' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
+
     // Return a fallback response
     const twiml = new twilio.twiml.MessagingResponse();
     twiml.message("Sorry, I'm having trouble connecting right now. Please try again in a moment.");

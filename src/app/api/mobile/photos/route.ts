@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { GenerateSignedUploadRequestParams } from '@/lib/images';
 import { generateSignedUploadRequest } from '@/infrastructure/aws/image-upload';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
     try {
@@ -15,7 +16,9 @@ export async function POST(request: NextRequest) {
         
         return NextResponse.json(signedUploadRequest);
     } catch (error) {
-        console.error('Error generating signed URL:', error);
+        logger.api.error('Error generating signed URL', { action: 'mobile-photos-upload-url' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

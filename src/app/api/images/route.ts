@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateSignedUploadRequest, isValidImageType, isValidFileSize } from '@/infrastructure/aws/image-upload'
+import { logger } from '@/lib/logger'
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,7 +31,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(uploadData)
   } catch (error) {
-    console.error('Error generating upload URL:', error)
+    logger.api.error('Error generating upload URL', { action: 'images-upload-url' }, {
+      error: error instanceof Error ? error.message : String(error),
+    })
     return NextResponse.json(
       { error: 'Failed to generate upload URL' },
       { status: 500 }

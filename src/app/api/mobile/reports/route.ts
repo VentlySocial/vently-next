@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { reportService } from '@/dal/services/mobile/report-service';
 import { MobileReportDTO } from '@/dal/dto/mobile-report.dto';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,7 +37,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(createdReport, { status: 201 });
   } catch (error) {
-    console.error('Failed to create report:', error);
+    logger.api.error('Failed to create report', { action: 'mobile-reports-create' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

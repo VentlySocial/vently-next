@@ -3,6 +3,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { postsService } from '@/dal/services/mobile/posts-service';
 import { getPostResponse } from '@/dal/dto/mobile-api/responses/post.response';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json(postResponse);
 
     } catch (error) {
-        console.error('Error reporting post:', error);
+        logger.api.error('Error reporting post', { action: 'mobile-posts-report' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }

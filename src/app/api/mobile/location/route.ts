@@ -3,6 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { userService } from '@/dal/services';
 import { PhysicalLocation } from '@/dal/dto/physical-location.dto';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
     try {
@@ -24,7 +25,9 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        console.error('Error updating location:', error);
+        logger.api.error('Error updating location', { action: 'mobile-location-update' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

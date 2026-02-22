@@ -1,5 +1,6 @@
 import { getSession } from '@/lib/session/web-session'
 import { NextResponse } from 'next/server'
+import { logger } from '@/lib/logger'
 
 export async function GET() {
   try {
@@ -17,7 +18,9 @@ export async function GET() {
 
     return NextResponse.json(envVars)
   } catch (error) {
-    console.error('Error fetching environment variables:', error)
+    logger.api.error('Error fetching environment variables', { action: 'dev-env-vars' }, {
+      error: error instanceof Error ? error.message : String(error),
+    })
     return NextResponse.json(
       { error: 'Failed to fetch environment variables' },
       { status: 500 }

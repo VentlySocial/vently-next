@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session/web-session';
 import { getAccountSessionForOrganization, getPendingPayoutAmount, getTotalRevenue, StripeAccountSessionUI } from '@/infrastructure/stripe/stripe-account-manager';
 import { organizationHasSellerAccount } from '@/infrastructure/stripe/stripe-account-manager';
 import { config } from '@/configs/config';
+import { logger } from '@/lib/logger';
 
 export interface StripeSession {
   clientSecret?: string;
@@ -26,7 +27,10 @@ export async function getOnboardingSession(organizationId: string) : Promise<Str
     const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.ONBOARDING);
     return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
   } catch (error) {
-    console.error('Error getting onboarding session:', error);
+    logger.api.error('Error getting onboarding session', { action: 'finances-onboarding-session' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { success: false, error: 'Failed to create onboarding session' };
   }
 }
@@ -45,7 +49,10 @@ export async function getPayoutsSession(organizationId: string) : Promise<Stripe
     const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.PAYOUTS);
     return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
   } catch (error) {
-    console.error('Error getting payouts session:', error);
+    logger.api.error('Error getting payouts session', { action: 'finances-payouts-session' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { success: false, error: 'Failed to create payouts session' };
   }
 }
@@ -64,7 +71,10 @@ export async function getDisputesSession(organizationId: string) : Promise<Strip
     const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.DISPUTES);
     return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
   } catch (error) {
-    console.error('Error getting payouts session:', error);
+    logger.api.error('Error getting disputes session', { action: 'finances-disputes-session' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { success: false, error: 'Failed to create payouts session' };
   }
 }
@@ -89,7 +99,10 @@ export async function getPaymentsSession(organizationId: string) : Promise<Strip
     const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.PAYMENTS);
     return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
   } catch (error) {
-    console.error('Error getting payments session:', error);
+    logger.api.error('Error getting payments session', { action: 'finances-payments-session' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { success: false, error: 'Failed to create payments session' };
   }
 }
@@ -108,7 +121,10 @@ export async function getNotificationBannerSession(organizationId: string) : Pro
     const clientSecret = await getAccountSessionForOrganization(organizationId, StripeAccountSessionUI.NOTIFICATION_BANNER);
     return { clientSecret, publishableKey: config.stripe.publishableKey, success: true };
   } catch (error) {
-    console.error('Error getting notification banner session:', error);
+    logger.api.error('Error getting notification banner session', { action: 'finances-notification-banner-session' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return { success: false, error: 'Failed to create notification banner session' };
   }
 }
@@ -127,7 +143,10 @@ export async function checkOrganizationStripeStatus(organizationId: string) : Pr
     const hasStripeAccount = await organizationHasSellerAccount(organizationId);
     return hasStripeAccount;
   } catch (error) {
-    console.error('Error checking organization stripe status:', error);
+    logger.api.error('Error checking organization stripe status', { action: 'finances-check-stripe-status' }, {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     throw new Error('Failed to check stripe status');
   }
 } 

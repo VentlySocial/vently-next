@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createUserToken } from '@/infrastructure/streamchat/chatService';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,7 +16,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ token });
   } catch (error) {
-    console.error('Error generating chat token:', error);
+    logger.api.error('Error generating chat token', { action: 'mobile-chat-token' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

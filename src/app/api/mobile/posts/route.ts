@@ -5,8 +5,10 @@ import { postsService } from '@/dal/services/mobile/posts-service';
 import { MobilePostDTO } from '@/dal/dto/mobile-post.dto';
 import { getPostResponse } from '@/dal/dto/mobile-api/responses/post.response';
 import { NewPostRequest } from '@/dal/dto/mobile-api/requests/new-post.request';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
+    const action = 'mobile-posts-list';
     try {
         const searchParams = request.nextUrl.searchParams;
         const page = parseInt(searchParams.get('page') || '1');
@@ -17,6 +19,7 @@ export async function GET(request: NextRequest) {
 
         // Validate pagination parameters
         if (page < 1 || limit < 1 || limit > 100) {
+            logger.api.warn('Posts list: invalid pagination', { action });
             return MobileErrors.badRequest('Invalid pagination parameters');
         }
 
@@ -74,21 +77,25 @@ export async function GET(request: NextRequest) {
             };
         }
 
+        logger.api.info('Posts listed', { action }, { count: result.data.length, page, sort: sort || undefined });
         return NextResponse.json({
             posts: result.data,
             pagination: result.pagination
         });
-
     } catch (error) {
-        console.error('Error getting posts:', error);
+        logger.api.error('Error getting posts', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
 
 export async function POST(request: NextRequest) {
+    const action = 'mobile-posts-create';
     try {
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Create post: unauthorized', { action });
             return MobileErrors.unauthorized();
         }
 
@@ -118,10 +125,12 @@ export async function POST(request: NextRequest) {
         const createdPost = await postsService.createPost(postData);
         const postResponse = await getPostResponse(createdPost);
 
+        logger.api.info('Post created', { action }, { userId: session.userId, postId: createdPost.id });
         return NextResponse.json(postResponse, { status: 201 });
-
     } catch (error) {
-        console.error('Error creating post:', error);
+        logger.api.error('Error creating post', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

@@ -76,7 +76,9 @@ export function redactPhone(phone: string | undefined | null): string {
 
 export const logger = {
   auth: createLogger('auth'),
+  api: createLogger('api'),
   session: createLogger('session'),
   crypto: createLogger('crypto'),
   middleware: createLogger('middleware'),
+  infra: createLogger('infra'),
 }

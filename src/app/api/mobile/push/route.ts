@@ -3,6 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { mobilePushService } from '@/dal/services';
 import { MobilePlatform } from '@/dal/dto/mobile-push.dto';
+import { logger } from '@/lib/logger';
 
 interface RegisterPushTokenRequest {
     token: string;
@@ -31,7 +32,9 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: result });
     } catch (error) {
-        console.error('Error registering push token:', error);
+        logger.api.error('Error registering push token', { action: 'mobile-push-register' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
@@ -46,9 +49,10 @@ export async function DELETE(request: NextRequest) {
         const result = await mobilePushService.deactivateAllUserTokens(session.userId);
 
         return NextResponse.json({ success: result });
-    }
-    catch (error) {
-        console.error('Error deleting push token:', error);
+    } catch (error) {
+        logger.api.error('Error deleting push token', { action: 'mobile-push-delete' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

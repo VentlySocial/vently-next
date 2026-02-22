@@ -22,6 +22,7 @@ import { StripeIntegrationStatus } from '@/dal/dto/organization.dto';
 
 import { createStripeCheckoutSession } from '@/infrastructure/stripe/stripe-account-manager';
 import { emailService } from '@/infrastructure/aws/emails';
+import { logger } from '@/lib/logger';
 
 export async function getCheckoutSession(
   eventId: string,
@@ -331,7 +332,10 @@ export async function addRsvpForThirdPartyTicketing(eventId: string): Promise<{ 
       success: true,
     };
   } catch (error) {
-    console.error('Error adding RSVP:', error);
+    logger.api.error('Error adding RSVP', { action: 'checkout-add-rsvp' }, {
+      eventId,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return {
       success: false,
       message: 'Failed to add RSVP',

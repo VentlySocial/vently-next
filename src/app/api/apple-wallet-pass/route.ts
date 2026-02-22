@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { appleWalletService } from '@/infrastructure/apple/passkit/apple-wallet-service';
+import { logger } from '@/lib/logger';
 
 /**
  * GET /api/apple-wallet-pass/[ticketId]
@@ -49,7 +50,9 @@ export async function GET(
     });
 
   } catch (error) {
-    console.error('Error generating Apple Wallet pass:', error);
+    logger.api.error('Error generating Apple Wallet pass', { action: 'apple-wallet-pass' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

@@ -1,5 +1,6 @@
 import { MobileErrors } from '@/lib/mobile-errors';
 import { NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
 
 export async function GET() {
     try {
@@ -20,7 +21,9 @@ export async function GET() {
 
         return NextResponse.json(appInfo);
     } catch (error) {
-        console.error('Error getting app info:', error);
+        logger.api.error('Error getting app info', { action: 'mobile-app-info' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

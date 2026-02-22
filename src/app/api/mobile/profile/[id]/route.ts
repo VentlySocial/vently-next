@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { userService } from '@/dal/services/user-service';
 import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -19,7 +20,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         return NextResponse.json(getUserResponse(user));
     } catch (error) {
-        console.error('Error getting user profile:', error);
+        logger.api.error('Error getting user profile', { action: 'mobile-profile-get-by-id' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

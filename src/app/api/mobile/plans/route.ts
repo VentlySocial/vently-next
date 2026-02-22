@@ -13,10 +13,11 @@ import { MobilePlanDTO } from '@/dal/dto/mobile-plan.dto';
 import { userService } from '@/dal/services/user-service';
 import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
 import { selectEmoji } from '@/infrastructure/openai/emoji-gen';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
+    const action = 'mobile-plans-list';
     try {
-
         let groups: MobileGroupDTO[] = [];
 
         const session = await getSessionFromMobileApiRequest(request);
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
 
         // Validate required parameters
         if (!latitude || !longitude) {
+            logger.api.warn('Plans list: missing lat/lng', { action });
             return NextResponse.json(
                 { error: 'Latitude and longitude are required' },
                 { status: 400 }
@@ -42,6 +44,7 @@ export async function GET(request: NextRequest) {
 
         // Validate parameter ranges
         if (isNaN(latitude) || isNaN(longitude)) {
+            logger.api.warn('Plans list: invalid lat/lng format', { action });
             return NextResponse.json(
                 { error: 'Invalid latitude or longitude format' },
                 { status: 400 }
@@ -49,6 +52,7 @@ export async function GET(request: NextRequest) {
         }
 
         if (radius > 50000) {
+            logger.api.warn('Plans list: radius too large', { action });
             return NextResponse.json(
                 { error: 'Radius cannot exceed 50000 meters' },
                 { status: 400 }
@@ -57,7 +61,7 @@ export async function GET(request: NextRequest) {
 
         const plans = (await planService.getActivePlans()).filter(plan => {
             return plan.is_public || plan._groups.some(group => groups.some(g => g.id === group));
-        })
+        });
 
         const plansToReturn = await Promise.all(plans.slice(offset, offset + limit).map(async (plan): Promise<MobilePlanResponseDTO> => {
             return await getPlanResponse(plan);
@@ -66,14 +70,16 @@ export async function GET(request: NextRequest) {
         const totalCount = plans.length;
         const hasMore = totalCount > offset + limit;
 
+        logger.api.info('Plans listed', { action }, { userId: session?.userId, count: plansToReturn.length, total: totalCount });
         return NextResponse.json({
             plans: plansToReturn,
             total: totalCount || 0,
             has_more: hasMore
         });
-
     } catch (error) {
-        console.error('Unexpected error in GET /api/mobile/plans:', error);
+        logger.api.error('Error listing plans', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
@@ -81,35 +87,40 @@ export async function GET(request: NextRequest) {
 
 
 export async function POST(request: NextRequest) {
+    const action = 'mobile-plans-create';
     try {
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Create plan: unauthorized', { action });
             return MobileErrors.unauthorized();
         }
 
         const groups = await groupService.getGroupsForUser(session.userId);
-        
+
         const requestData = await request.json();
         const newPlanRequest = {
             ...requestData,
             start_date: new Date(new Date(requestData.start_date).toISOString())
         } as NewPlanRequestDTO;
-        
+
         if (newPlanRequest.groups.some(group => !groups.some(g => g.id === group))) {
+            logger.api.warn('Create plan: user not member of all groups', { action }, { userId: session.userId });
             return MobileErrors.badRequest('User is not a member of all the groups');
         }
 
-        if (!newPlanRequest.groups.every(group => { 
-            const groupDto = groups.find(g => g.id === group)
+        if (!newPlanRequest.groups.every(group => {
+            const groupDto = groups.find(g => g.id === group);
             if (groupDto?.allow_members_to_create_plans || groupDto?.creator_id == session.userId || groupDto?.group_type == MobileGroupType.LOCATION_BASED)
                 return true;
             return false;
         })) {
+            logger.api.warn('Create plan: not allowed to create in all groups', { action }, { userId: session.userId });
             return MobileErrors.badRequest('User is not allowed to create plans in all the groups');
         }
 
         // Validate required fields
         if (!newPlanRequest.activity_description || !newPlanRequest.start_date || !newPlanRequest.approval_type || !newPlanRequest.location || (!newPlanRequest.groups || newPlanRequest.groups.length === 0) && !newPlanRequest.is_public) {
+            logger.api.warn('Create plan: missing required fields', { action }, { userId: session.userId });
             return MobileErrors.badRequest('Missing required fields: activity_description, start_date, approval_type, location, groups');
         }
 
@@ -163,8 +174,6 @@ export async function POST(request: NextRequest) {
             };
         }
 
-        console.log('userIds', userIds);
-
         if (userIds.size > 0) {
 
             const currentUser = await userService.getUserById(session.userId);
@@ -188,10 +197,12 @@ export async function POST(request: NextRequest) {
             });
         }
 
+        logger.api.info('Plan created', { action }, { userId: session.userId, planId: createdPlan.id, notifyCount: userIds.size });
         return NextResponse.json(await getPlanResponse(createdPlan), { status: 201 });
-
     } catch (error) {
-        console.error('Unexpected error in POST /api/mobile/plans:', error);
+        logger.api.error('Error creating plan', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

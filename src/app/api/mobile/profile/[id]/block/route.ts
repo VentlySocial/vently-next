@@ -3,6 +3,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { userService } from '@/dal/services/user-service';
 import { blockUserOnChat } from '@/infrastructure/streamchat/chatService';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -22,7 +23,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        console.error('Error blocking user:', error);
+        logger.api.error('Error blocking user', { action: 'mobile-profile-block' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
