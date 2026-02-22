@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckoutProvider } from '@stripe/react-stripe-js';
+import { CheckoutProvider } from '@stripe/react-stripe-js/checkout';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadStripe, StripeCheckoutOptions } from '@stripe/stripe-js';
 
@@ -30,7 +30,7 @@ export function StripeCheckoutContainer({
 
   function buildOptions(): StripeCheckoutOptions {
     return {
-      fetchClientSecret: fetchClientSecret,
+      clientSecret: fetchClientSecret(),
       elementsOptions: {
         appearance: {
           theme: 'night',

@@ -24,7 +24,7 @@ export function ServerForm<T extends FieldValues>({
   });
 
   const onSubmit = methods.handleSubmit(async (data) => {
-    const result = await serverAction(data);
+    const result = await serverAction(data as unknown as T);
     if (result.success) {
     } else {
       for (const [key, value] of Object.entries(result.errors)) {

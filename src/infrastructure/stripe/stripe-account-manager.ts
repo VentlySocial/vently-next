@@ -28,7 +28,7 @@ export async function getStripeAccountForOrganization(organizationId: string) {
 
 export async function createStripeAccountForOrganization(organizationId: string) {
     try {
-        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-08-27.basil', typescript: true });
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2026-01-28.clover', typescript: true });
 
         const organization = await organizationService.getOrganizationById(organizationId);
 
@@ -99,7 +99,7 @@ export enum StripeAccountSessionUI {
 
 export async function getPendingPayoutAmount(organizationId: string) {
     try {
-        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-08-27.basil', typescript: true });
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2026-01-28.clover', typescript: true });
         const account = await getStripeAccountForOrganization(organizationId);
         if (!account) {
             throw new Error("No stripe account found for organization");
@@ -136,7 +136,7 @@ export async function getPendingPayoutAmount(organizationId: string) {
 
 export async function getTotalRevenue(organizationId: string) {
     try {
-        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-08-27.basil', typescript: true });
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2026-01-28.clover', typescript: true });
         const account = await getStripeAccountForOrganization(organizationId);
         if (!account) {
             throw new Error("No stripe account found for organization");
@@ -179,7 +179,7 @@ export async function getTotalRevenue(organizationId: string) {
 export async function getAccountSessionForOrganization(organizationId: string, ui: StripeAccountSessionUI) {
 
     try {
-        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-08-27.basil', typescript: true });
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2026-01-28.clover', typescript: true });
         const account = await createStripeAccountForOrganization(organizationId);
 
         if (!account) {
@@ -280,7 +280,7 @@ export async function getAccountSessionForOrganization(organizationId: string, u
 
 export async function createStripeCheckoutSession(userId: string, eventId: string, transactionId: string, items: TicketCheckoutItem[]) {
     try {
-        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2025-08-27.basil', typescript: true });
+        const stripe = new Stripe(config.stripe.apiKey, { apiVersion: '2026-01-28.clover', typescript: true });
         const event = await eventService.getEventById(eventId);
         if (!event) {
             throw new Error("Event not found");

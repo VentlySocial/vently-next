@@ -6,7 +6,7 @@ const hostRoutes = ['/events*', '/dev*', '/host*']
 const userRoutes = ['/tickets*', '/profile*']
 const ventlyRoutes = ['/dev*']
 
-export default async function middleware(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
   // 2. Check if the current route is protected or public
   const path = req.nextUrl.pathname
 
@@ -74,8 +74,7 @@ export default async function middleware(req: NextRequest) {
   return NextResponse.next()
 }
 
-// Routes Middleware should not run on
+// Routes the proxy should not run on
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
-  runtime: 'nodejs',
 }

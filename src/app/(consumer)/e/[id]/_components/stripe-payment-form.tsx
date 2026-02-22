@@ -2,7 +2,7 @@
 
 import { StripeCheckoutContainer } from '@/components/stripe-checkout-container';
 import { checkout, getCheckoutSession, saveEmail } from '../_actions/checkout';
-import { PaymentElement, useCheckout } from '@stripe/react-stripe-js';
+import { PaymentElement, useCheckout } from '@stripe/react-stripe-js/checkout';
 import { TicketCheckoutItem } from '@/dal/dto/ticket-checkout-item.dto';
 import { SheetFooter } from '@/components/ui/sheet';
 import { VentlyButton } from '@/components/vently-button';
@@ -21,7 +21,7 @@ export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
   const { user } = useSession();
   const [showEmail, setShowEmail] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
-  const checkout = useCheckout();
+  const useCheckoutResult = useCheckout();
   const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
@@ -35,20 +35,20 @@ export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
   }, [user]);
 
   const handleSubmit = async () => {
+    if (useCheckoutResult.type !== 'success') return;
+
     setIsPending(true);
     try {
       if (showEmail && email && email.length > 0) {
         await saveEmail(email);
       }
-      console.log(email);
-      await checkout.updateEmail(email ?? '');
-      const result = await checkout.confirm({
+      await useCheckoutResult.checkout.updateEmail(email ?? '');
+      const result = await useCheckoutResult.checkout.confirm({
         email: email ?? undefined,
       });
       if (result && result.type === 'error') {
         throw new Error(result.error.message);
       }
-      console.log(result);
       if (result && result.type === 'success') {
         onSuccess();
       }
@@ -93,7 +93,10 @@ export function InnerPaymentForm({ onSuccess }: { onSuccess: () => void }) {
         </div>
       </form>
       <SheetFooter className='p-0'>
-        <VentlyButton className='w-full h-11' onClick={handleSubmit} disabled={isPending}>
+        <VentlyButton
+          className='w-full h-11'
+          onClick={handleSubmit}
+          disabled={isPending || useCheckoutResult.type !== 'success'}>
           {isPending ? 'Processing...' : 'Checkout'}
         </VentlyButton>
       </SheetFooter>
