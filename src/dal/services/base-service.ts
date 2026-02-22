@@ -1,9 +1,15 @@
 import 'server-only'
 
-import mongoose, { Document, HydratedDocument, Model } from 'mongoose';
+import mongoose, { Document, HydratedDocument, Model, UpdateQuery } from 'mongoose';
 import { connectToDatabase } from '../../infrastructure/mongodb/mongo-db-connection';
 import { BaseDTO } from '../dto/base.dto';
 import { toMongooseId } from '../../infrastructure/mongodb/utils/mongooseId';
+
+// Mongoose 9+: FilterQuery/QueryOptions are not exported. Use permissive filter type
+// (Parameters<> from Model overloads can resolve to Query type from wrong overload)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FilterQuery<T> = Record<string, any>;
+type QueryOptions = NonNullable<Parameters<Model<unknown>['find']>[2]>;
 
 export type SearchSortSpecification = {
     [key: string]: 1 | -1 | { $meta: string };
@@ -134,8 +140,8 @@ export abstract class BaseService<
      * @returns The documents found
      */
     async find(
-        query: mongoose.FilterQuery<T> = {}, 
-        options: mongoose.QueryOptions = {}, 
+        query: FilterQuery<T> = {}, 
+        options: QueryOptions = {}, 
         sort: SearchSortSpecification = {}
     ): Promise<B[]> {
         await this.ensureConnection();
@@ -148,7 +154,7 @@ export abstract class BaseService<
      * @param query - The query to find the document with
      * @returns The document found
      */
-    async findOne(query: mongoose.FilterQuery<T> = {}): Promise<B | null> {
+    async findOne(query: FilterQuery<T> = {}): Promise<B | null> {
         await this.ensureConnection();
         const doc = await this.model.findOne(query);
         return doc ? this.toDTO(doc) : null;
@@ -160,7 +166,7 @@ export abstract class BaseService<
      * @param update - The update to apply
      * @returns The updated document
      */
-    async findOneAndUpdate(query: mongoose.FilterQuery<T>, update: mongoose.UpdateQuery<T>): Promise<B | null> {
+    async findOneAndUpdate(query: FilterQuery<T>, update: UpdateQuery<T>): Promise<B | null> {
         await this.ensureConnection();
         const doc = await this.model.findOneAndUpdate(query, update, {
             new: true
@@ -176,7 +182,7 @@ export abstract class BaseService<
      * @param sort - The sort criteria
      * @returns Object containing documents and pagination metadata
      */
-    async findPaginated(query: mongoose.FilterQuery<T> = {}, page: number = 1, limit: number = 10, sort: SearchSortSpecification = {}): Promise<{
+    async findPaginated(query: FilterQuery<T> = {}, page: number = 1, limit: number = 10, sort: SearchSortSpecification = {}): Promise<{
         data: B[];
         pagination: {
             total: number;
@@ -209,7 +215,7 @@ export abstract class BaseService<
      * @param name - The name of the document to find
      * @returns The document found
      */
-    async findByName(query: mongoose.FilterQuery<T>, name: string): Promise<B[]> {
+    async findByName(query: FilterQuery<T>, name: string): Promise<B[]> {
         await this.ensureConnection();
         return this.find(
             { ...query, $text: { $search: name } },
@@ -234,7 +240,7 @@ export abstract class BaseService<
      * @param query - The query to match documents to delete
      * @returns The number of documents deleted
      */
-    async deleteMany(query: mongoose.FilterQuery<T> = {}): Promise<number> {
+    async deleteMany(query: FilterQuery<T> = {}): Promise<number> {
         await this.ensureConnection();
         const result = await this.model.deleteMany(query);
         return result.deletedCount || 0;
@@ -245,7 +251,7 @@ export abstract class BaseService<
      * @param query - The query to count the documents with
      * @returns The number of documents matching the query
      */
-    async count(query: mongoose.FilterQuery<T> = {}): Promise<number> {
+    async count(query: FilterQuery<T> = {}): Promise<number> {
         await this.ensureConnection();
         return this.model.countDocuments(query);
     }

@@ -13,12 +13,12 @@ export async function initializeDatabase() {
     return db;
 }
 
-export function createModel<T>(modelName: string, schema: Schema<T>): Model<T> {
+export function createModel<T>(modelName: string, schema: Schema<T, any, any, any, any, any, any, any, any, any, any>): Model<T> {
     if (mongoose.models[modelName]) {
         return mongoose.models[modelName] as Model<T>;
     }
 
-    return model<T>(modelName, schema)
+    return model<T>(modelName, schema as Schema<T>)
 }
 
 initializeDatabase();

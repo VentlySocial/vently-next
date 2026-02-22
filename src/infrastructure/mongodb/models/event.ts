@@ -279,7 +279,7 @@ export const EventDocumentToDTO = (event: EventDocument): EventDTO => {
     })),
     web_links: event.web_links,
     is_event_series: event.is_event_series,
-    event_series_parent_id: (event.is_event_series_parent ? event.id.toString() : event.event_series_parent_id?.toString()) ?? undefined,
+    event_series_parent_id: (event.is_event_series_parent ? event._id.toString() : event.event_series_parent_id?.toString()) ?? undefined,
     is_scrapped: event.is_scrapped,
     created_by_id: event.created_by_id.toString(),
     featured: event.featured ?? false,
