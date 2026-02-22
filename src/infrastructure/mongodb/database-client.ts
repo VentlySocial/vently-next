@@ -2,6 +2,7 @@ import 'server-only'
 
 import mongoose from 'mongoose';
 import { mongodbConfig } from './mongo-db-config';
+import { logger } from '@/lib/logger';
 
 class DatabaseClient {
     private static instance: DatabaseClient;
@@ -19,7 +20,9 @@ class DatabaseClient {
         });
 
         mongoose.connection.on('error', (error) => {
-            console.error('MongoDB connection error:', error);
+            logger.infra.error('MongoDB connection error', { action: 'mongodb-connection' }, {
+                error: error instanceof Error ? error.message : String(error),
+            });
             this.isConnected = false;
         });
 
@@ -80,7 +83,9 @@ class DatabaseClient {
         } catch (error) {
             this.connectionPromise = null;
             this.isConnected = false;
-            console.error('Failed to connect to MongoDB:', error);
+            logger.infra.error('Failed to connect to MongoDB', { action: 'mongodb-connect' }, {
+                error: error instanceof Error ? error.message : String(error),
+            });
             throw error;
         }
     }
@@ -95,7 +100,9 @@ class DatabaseClient {
             this.isConnected = false;
             this.connectionPromise = null;
         } catch (error) {
-            console.error('Failed to disconnect from MongoDB:', error);
+            logger.infra.error('Failed to disconnect from MongoDB', { action: 'mongodb-disconnect' }, {
+                error: error instanceof Error ? error.message : String(error),
+            });
             throw error;
         }
     }
@@ -112,7 +119,9 @@ class DatabaseClient {
             await this.disconnect();
             process.exit(0);
         } catch (error) {
-            console.error('Error during graceful shutdown:', error);
+            logger.infra.error('Error during graceful shutdown', { action: 'mongodb-graceful-shutdown' }, {
+                error: error instanceof Error ? error.message : String(error),
+            });
             process.exit(1);
         }
     }

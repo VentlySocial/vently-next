@@ -5,6 +5,7 @@ import { postsService } from '@/dal/services/mobile/posts-service';
 import { MobilePostDTO } from '@/dal/dto/mobile-post.dto';
 import { getPostResponse } from '@/dal/dto/mobile-api/responses/post.response';
 import { NewPostRequest } from '@/dal/dto/mobile-api/requests/new-post.request';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -47,7 +48,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json(postResponse, { status: 201 });
 
     } catch (error) {
-        console.error('Error adding comment:', error);
+        logger.api.error('Error adding comment', { action: 'mobile-posts-add-comment' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

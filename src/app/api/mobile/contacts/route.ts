@@ -3,6 +3,7 @@ import { MobileErrors } from '@/lib/mobile-errors';
 import { ContactRequest } from '@/dal/dto/mobile-api/requests/contact.request';
 import { userService } from '@/dal/services/user-service';
 import { isPhoneNumberValid, normalizePhoneNumber } from '@/lib/phoneNumber';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
     try {
@@ -41,7 +42,9 @@ export async function POST(request: NextRequest) {
                 }
             }
             catch (error) {
-                console.error('Error processing contact:', error);
+                logger.api.error('Error processing contact', { action: 'mobile-contacts-sync' }, {
+                    error: error instanceof Error ? error.message : String(error),
+                });
                 return null;
             }
             return null
@@ -49,7 +52,9 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(contactResponse.filter(contact => contact !== null));
     } catch (error) {
-        console.error('Error processing contacts:', error);
+        logger.api.error('Error processing contacts', { action: 'mobile-contacts-sync' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

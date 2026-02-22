@@ -5,13 +5,17 @@ import Stripe from "stripe";
 import { eventService, organizationService } from "@/dal/services";
 import { StripeIntegrationStatus } from "@/dal/dto/organization.dto";
 import { TicketCheckoutItem } from "@/dal/dto/ticket-checkout-item.dto";
+import { logger } from "@/lib/logger";
 
 export async function organizationHasSellerAccount(organizationId: string) {
     try {
         const organization = await organizationService.getOrganizationById(organizationId);
         return organization?.stripe_integration_settings !== undefined
     } catch (error) {
-        console.error('Error checking seller account:', error);
+        logger.api.error('Error checking seller account', { action: 'stripe-has-seller-account' }, {
+            organizationId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         return false;
     }
 }
@@ -21,7 +25,10 @@ export async function getStripeAccountForOrganization(organizationId: string) {
         const organization = await organizationService.getOrganizationById(organizationId);
         return organization?.stripe_integration_settings?.stripe_account_id;
     } catch (error) {
-        console.error('Error getting stripe account for organization:', error);
+        logger.api.error('Error getting stripe account for organization', { action: 'stripe-get-account' }, {
+            organizationId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         return undefined;
     }
 }
@@ -84,7 +91,10 @@ export async function createStripeAccountForOrganization(organizationId: string)
 
         return account.id;
     } catch (error) {
-        console.error('Error getting stripe account for organization:', error);
+        logger.api.error('Error creating stripe account for organization', { action: 'stripe-create-account' }, {
+            organizationId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         return undefined;
     }
 }
@@ -129,7 +139,10 @@ export async function getPendingPayoutAmount(organizationId: string) {
 
         return totalPending / 100;
     } catch (error) {
-        console.error('Error getting pending payout amount:', error);
+        logger.api.error('Error getting pending payout amount', { action: 'stripe-pending-payout' }, {
+            organizationId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         return 0;
     }
 }
@@ -171,7 +184,10 @@ export async function getTotalRevenue(organizationId: string) {
 
         return totalRevenue / 100;
     } catch (error) {
-        console.error('Error getting total revenue:', error);
+        logger.api.error('Error getting total revenue', { action: 'stripe-total-revenue' }, {
+            organizationId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         return 0;
     }
 }
@@ -270,10 +286,11 @@ export async function getAccountSessionForOrganization(organizationId: string, u
 
         return accountSession.client_secret;
     } catch (error) {
-        console.error(
-            "An error occurred when calling the Stripe API to create an account session",
-            error
-        );
+        logger.api.error('Stripe API error creating account session', { action: 'stripe-account-session' }, {
+            organizationId,
+            ui,
+            error: error instanceof Error ? error.message : String(error),
+        });
         throw error;
     }
 }
@@ -333,7 +350,11 @@ export async function createStripeCheckoutSession(userId: string, eventId: strin
 
         return session.client_secret ?? "";
     } catch (error) {
-        console.error('Error creating stripe checkout session:', error);
+        logger.api.error('Error creating stripe checkout session', { action: 'stripe-checkout-session' }, {
+            eventId,
+            userId,
+            error: error instanceof Error ? error.message : String(error),
+        });
         throw error;
     }
 }

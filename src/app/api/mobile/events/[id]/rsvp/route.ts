@@ -8,22 +8,27 @@ import { eventToMobileEventResponseDTO } from '@/dal/dto/mobile-api/responses/ev
 import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
 import { addMemberToChannel, removeMemberFromChannel } from '@/infrastructure/streamchat/chatService';
 import { userService } from '@/dal/services/user-service';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
+    const action = 'mobile-events-rsvp';
     try {
         const { id } = await params;
 
         if (!id) {
+            logger.api.warn('Event RSVP: missing event id', { action });
             return MobileErrors.badRequest('Event ID is required');
         }
 
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Event RSVP: unauthorized', { action }, { eventId: id });
             return MobileErrors.unauthorized();
         }
 
         const event = await eventService.getEventById(id);
         if (!event) {
+            logger.api.warn('Event RSVP: event not found', { action }, { eventId: id });
             return MobileErrors.notFound('Event not found');
         }
 
@@ -34,6 +39,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
 
         if (!attendee) {
+            logger.api.error('Event RSVP: getAttendeeForOrganization failed', { action }, { userId: session.userId, eventId: id });
             return MobileErrors.internalServerError();
         }
 
@@ -62,29 +68,35 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         // Return the updated event with attendees
         const updatedEvent = await eventService.getEventById(id);
         const eventResponse = await eventToMobileEventResponseDTO(updatedEvent!, session.userId);
+        logger.api.info('Event RSVP added', { action }, { userId: session.userId, eventId: id, isNewAttendee });
         return NextResponse.json(eventResponse, { status: 201 });
-
     } catch (error) {
-        console.error('Error RSVPing to event:', error);
+        logger.api.error('Error RSVPing to event', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
+    const action = 'mobile-events-rsvp-remove';
     try {
         const { id } = await params;
 
         if (!id) {
+            logger.api.warn('Remove RSVP: missing event id', { action });
             return MobileErrors.badRequest('Event ID is required');
         }
 
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Remove RSVP: unauthorized', { action }, { eventId: id });
             return MobileErrors.unauthorized();
         }
 
         const event = await eventService.getEventById(id);
         if (!event) {
+            logger.api.warn('Remove RSVP: event not found', { action }, { eventId: id });
             return MobileErrors.notFound('Event not found');
         }
 
@@ -96,10 +108,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         // Return the updated event with attendees
         const updatedEvent = await eventService.getEventById(id);
         const eventResponse = await eventToMobileEventResponseDTO(updatedEvent!, session.userId);
+        logger.api.info('Event RSVP removed', { action }, { userId: session.userId, eventId: id });
         return NextResponse.json(eventResponse);
-
     } catch (error) {
-        console.error('Error removing RSVP from event:', error);
+        logger.api.error('Error removing RSVP from event', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

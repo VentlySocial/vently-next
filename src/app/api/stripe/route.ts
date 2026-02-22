@@ -6,8 +6,10 @@ import { TransactionStatus } from "@/dal/dto/transactions.dto";
 import { eventService } from "@/dal/services";
 import { config } from "@/configs/config";
 import { emailService } from "@/infrastructure/aws/emails";
+import { logger } from "@/lib/logger";
 
 export async function POST(req: NextRequest) {
+    const action = 'stripe-webhook';
     try {
         let evt = req.body as unknown as Stripe.Event;
         
@@ -25,7 +27,9 @@ export async function POST(req: NextRequest) {
                 config.stripe.actWebhookSecret
               );
             } catch (err) {
-              console.log(`⚠️  Webhook signature verification failed.`, err);
+              logger.api.warn('Stripe webhook signature verification failed', { action }, {
+                error: err instanceof Error ? err.message : String(err),
+              });
               return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 });
             }
           }
@@ -96,13 +100,15 @@ export async function POST(req: NextRequest) {
                 }
                 break;
             default:
-                console.log(`Unhandled event type ${evt.type}.`);
+                logger.api.debug('Stripe webhook unhandled event type', { action }, { eventType: evt.type });
         }
 
+        logger.api.info('Stripe webhook processed', { action }, { eventType: evt.type });
         return NextResponse.json({ message: 'Event processed successfully' }, { status: 200 });
-    }
-    catch (err) {
-        console.log(err);
+    } catch (err) {
+        logger.api.error('Stripe webhook error', { action }, {
+            error: err instanceof Error ? err.message : String(err),
+        });
         return NextResponse.json({ error: err }, { status: 500 });
     }
 }

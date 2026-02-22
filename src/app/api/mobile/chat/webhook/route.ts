@@ -4,8 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { StreamChat, Event as StreamChatEvent } from "stream-chat";
 import { config } from "@/configs/config";
 import { processNewMessageWebhook } from "@/infrastructure/streamchat/chatService";
+import { logger } from "@/lib/logger";
 
 export async function POST(req: NextRequest) {
+    const action = 'mobile-chat-webhook';
     try {
         const rawBody = await req.text();
 
@@ -27,9 +29,9 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
         }
 
-        const event = JSON.parse(rawBody) as StreamChatEvent
+        const event = JSON.parse(rawBody) as StreamChatEvent;
 
-        console.log('webhook event', event);
+        logger.api.debug('Stream Chat webhook event', { action }, { eventType: event.type });
 
         // Minimal handling; extend as needed
         switch (event.type) {
@@ -41,7 +43,9 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ received: true });
     } catch (err) {
-        console.error("Stream Chat webhook error:", err);
+        logger.api.error('Stream Chat webhook error', { action }, {
+            error: err instanceof Error ? err.message : String(err),
+        });
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

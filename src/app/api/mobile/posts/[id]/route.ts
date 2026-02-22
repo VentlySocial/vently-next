@@ -3,6 +3,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { postsService } from '@/dal/services/mobile/posts-service';
 import { getPostResponse } from '@/dal/dto/mobile-api/responses/post.response';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json(postResponse);
 
     } catch (error) {
-        console.error('Error getting post:', error);
+        logger.api.error('Error getting post', { action: 'mobile-posts-get' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }
@@ -68,7 +69,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json(postResponse);
 
     } catch (error) {
-        console.error('Error updating post:', error);
+        logger.api.error('Error updating post', { action: 'mobile-posts-update' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }
@@ -90,7 +91,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         return NextResponse.json({ success: true });
 
     } catch (error) {
-        console.error('Error deleting post:', error);
+        logger.api.error('Error deleting post', { action: 'mobile-posts-delete' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }

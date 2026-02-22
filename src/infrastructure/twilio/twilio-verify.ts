@@ -2,6 +2,7 @@
 
 import twilio from 'twilio';
 import { config } from '../../configs/config';
+import { logger } from '@/lib/logger';
 
 const client = twilio(config.twilio.accountSid, config.twilio.authToken);
 const verifyService = client.verify.v2.services(config.twilio.verifyServiceSid);
@@ -26,7 +27,9 @@ export const sendVerificationCode = async (phoneNumber: string, byCalling: boole
         });
         return true;
     } catch (error) {
-        console.error('Error sending verification code:', error);
+        logger.infra.error('Error sending verification code', { action: 'twilio-send-code' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return false;
     }
 };
@@ -39,7 +42,9 @@ export const verifyCode = async (phoneNumber: string, code: string): Promise<boo
         });
         return verification.status === 'approved';
     } catch (error) {
-        console.error('Error verifying code:', error);
+        logger.infra.error('Error verifying code', { action: 'twilio-verify-code' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return false;
     }
 };

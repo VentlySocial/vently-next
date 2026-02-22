@@ -6,6 +6,7 @@ import { ticketsService } from '@/dal/services';
  * Download Apple Wallet pass for a specific ticket
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
 
 export async function GET(
   _req: NextRequest,
@@ -56,7 +57,9 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Error generating Apple Wallet pass:', error);
+    logger.api.error('Error generating Apple Wallet pass', { action: 'apple-wallet-pass-by-event-user' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

@@ -3,6 +3,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { groupService } from '@/dal/services/mobile/group-service';
 import { getGroupResponse } from '@/dal/dto/mobile-api/responses/group.response';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string, memberid?: string }> }){
   try {
@@ -29,7 +30,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const updated = await groupService.addMember(id, userIdToAdd);
     return NextResponse.json(await getGroupResponse(updated));
   } catch (error) {
-    console.error('Error adding member to group:', error);
+    logger.api.error('Error adding member to group', { action: 'mobile-groups-add-member-by-id' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return MobileErrors.internalServerError();
   }
 }
@@ -58,7 +61,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const updated = await groupService.removeMember(id, userIdToRemove);
     return NextResponse.json(await getGroupResponse(updated));
   } catch (error) {
-    console.error('Error removing member from group:', error);
+    logger.api.error('Error removing member from group', { action: 'mobile-groups-remove-member-by-id' }, {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return MobileErrors.internalServerError();
   }
 }

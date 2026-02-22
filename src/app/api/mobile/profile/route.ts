@@ -5,36 +5,46 @@ import { userService } from '@/dal/services/user-service';
 import { UserStatus } from '@/dal/dto/user.dto';
 import { UpdateProfileRequest } from '@/dal/dto/mobile-api/requests/update-profile.request';
 import { getUserResponse } from '@/dal/dto/mobile-api/responses/user.response';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
+    const action = 'mobile-profile-get';
     try {
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Get profile: unauthorized', { action });
             return MobileErrors.unauthorized();
         }
 
         const user = await userService.getUserById(session.userId);
         if (!user) {
+            logger.api.error('Get profile: user not found', { action }, { userId: session.userId });
             return MobileErrors.internalServerError();
         }
 
+        logger.api.info('Profile retrieved', { action }, { userId: session.userId });
         return NextResponse.json(getUserResponse(user));
     } catch (error) {
-        console.error('Error getting user profile:', error);
+        logger.api.error('Error getting user profile', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
 
 export async function POST(request: NextRequest) {
+    const action = 'mobile-profile-update';
     try {
         const session = await getSessionFromMobileApiRequest(request);
         if (!session) {
+            logger.api.warn('Update profile: unauthorized', { action });
             return MobileErrors.unauthorized();
         }
 
         const body: UpdateProfileRequest = await request.json();
         
         if (!body.name || !body.profile_visibility) {
+            logger.api.warn('Update profile: missing required fields', { action }, { userId: session.userId });
             return MobileErrors.badRequest('Name and profile visibility are required');
         }
 
@@ -68,9 +78,12 @@ export async function POST(request: NextRequest) {
             return MobileErrors.internalServerError();
         }
 
+        logger.api.info('Profile updated', { action }, { userId: session.userId });
         return NextResponse.json(getUserResponse(updatedUser));
     } catch (error) {
-        console.error('Error updating user profile:', error);
+        logger.api.error('Error updating user profile', { action }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }

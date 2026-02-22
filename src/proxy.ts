@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/session/web-session'
+import { logger } from '@/lib/logger'
 
 // 1. Specify protected and public routes
 const hostRoutes = ['/events*', '/dev*', '/host*']
@@ -49,7 +50,12 @@ export default async function proxy(req: NextRequest) {
 
   function logAuthRedirect(reason: string) {
     if (process.env.NODE_ENV === 'development') {
-      console.info(`[middleware] auth redirect path=${path} reason=${reason} hasSession=${Boolean(session)} userId=${session?.userId ?? 'none'}`)
+      logger.middleware.info('Auth redirect', { action: 'proxy-auth-redirect' }, {
+        path,
+        reason,
+        hasSession: Boolean(session),
+        userId: session?.userId ?? undefined,
+      })
     }
   }
 

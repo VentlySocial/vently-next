@@ -3,6 +3,7 @@ import { getSessionFromMobileApiRequest } from '@/lib/session/mobile-session';
 import { MobileErrors } from '@/lib/mobile-errors';
 import { postsService } from '@/dal/services/mobile/posts-service';
 import { getPostResponse } from '@/dal/dto/mobile-api/responses/post.response';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json(postResponse);
 
     } catch (error) {
-        console.error('Error upvoting post:', error);
+        logger.api.error('Error upvoting post', { action: 'mobile-posts-upvote' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }
@@ -45,7 +46,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         return NextResponse.json(postResponse);
 
     } catch (error) {
-        console.error('Error removing upvote:', error);
+        logger.api.error('Error removing upvote', { action: 'mobile-posts-remove-upvote' }, { error: error instanceof Error ? error.message : String(error) });
         return MobileErrors.internalServerError();
     }
 }

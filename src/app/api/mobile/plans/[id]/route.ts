@@ -6,6 +6,7 @@ import { groupService } from '@/dal/services/mobile/group-service';
 import { MobileGroupDTO } from '@/dal/dto/mobile-group.dto';
 import { getPlanResponse } from '@/dal/dto/mobile-api/responses/plan.response';
 import { MobilePlanStatus } from '@/dal/dto/mobile-common.dto';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id?: string }> }) {
     try {
@@ -38,7 +39,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         return NextResponse.json(await getPlanResponse(plan));
     } catch (error) {
-        console.error('Error getting plan:', error);
+        logger.api.error('Error getting plan', { action: 'mobile-plans-get' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
@@ -75,9 +78,10 @@ export async function DELETE(request: NextRequest) {
         }
 
         return NextResponse.json(await getPlanResponse(updatedPlan));
-
     } catch (error) {
-        console.error('Unexpected error in DELETE /api/mobile/plans:', error);
+        logger.api.error('Error deleting plan', { action: 'mobile-plans-delete' }, {
+            error: error instanceof Error ? error.message : String(error),
+        });
         return MobileErrors.internalServerError();
     }
 }
