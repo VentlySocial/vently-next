@@ -88,6 +88,7 @@ export interface Config {
     enabled: boolean;
     bypassAuth: boolean;
     userId: string;
+    env: string;
   },
   googleMaps: {
     apiKey: string;
@@ -112,6 +113,10 @@ export interface Config {
   email: EmailConfig;
   streamChat: StreamChatConfig;
   firebase: FirebaseConfig;
+  agent: {
+    /** Optional API key for agent/AI endpoints. If set, requests must include X-API-Key header. */
+    apiKey: string;
+  };
 }
 
 const emailConfig: EmailConfig = {
@@ -217,6 +222,7 @@ const config: Config = {
     enabled: process.env.DEBUG_ENABLED === 'true',
     bypassAuth: process.env.BYPASS_AUTH === 'true',
     userId: process.env.USER_ID || '',
+    env: process.env.NODE_ENV === 'development' ? 'dev' : 'prod',
   },
   googleMaps: {
     apiKey: process.env.GOOGLE_MAPS_API_KEY || 'AIzaSyAYdILGtNGTn64H_0FdkPEjnnqMlBwwRxE',
@@ -241,6 +247,9 @@ const config: Config = {
   email: emailConfig,
   streamChat: streamChatConfig,
   firebase: firebaseConfig,
+  agent: {
+    apiKey: process.env.AGENT_API_KEY || '',
+  },
 };
 
 export { config };

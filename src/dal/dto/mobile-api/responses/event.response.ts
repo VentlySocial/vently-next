@@ -95,10 +95,10 @@ export async function eventToMobileEventResponseDTO(event: EventResponseDTO, use
     if (event.ticketing_type === TicketingType.THIRD_PARTY) {
         ticketingUrl = event.third_party_ticketing_details?.event_page_url;
     } else if (event.ticketing_type === TicketingType.FIRST_PARTY && event.id) {
-        const baseUrl = config.debug.enabled ? 'https://dev.vently.com' : 'https://www.vently.com';
+        const baseUrl = config.debug.env === "dev" ? 'https://dev.vently.com' : 'https://www.vently.com';
         ticketingUrl = `${baseUrl}/e/${event.id}`;
     } else if (event.id && (!event.ticketing_type || event.ticketing_type === TicketingType.NONE)) {
-        const baseUrl = config.debug.enabled ? 'https://dev.vently.com' : 'https://www.vently.com';
+        const baseUrl = config.debug.env === "dev" ? 'https://dev.vently.com' : 'https://www.vently.com';
         ticketingUrl = `${baseUrl}/e/${event.id}`;
     }
 
