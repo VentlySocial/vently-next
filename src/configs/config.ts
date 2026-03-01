@@ -53,16 +53,6 @@ interface EmailConfig {
   roleArn: string;
 }
 
-interface StreamChatSecretValue {
-  ApiKey: string;
-  SecretKey: string;
-}
-
-interface StreamChatConfig {
-  apiKey: string;
-  secretKey: string;
-}
-
 interface FirebaseConfig {
   type: string;
   project_id: string;
@@ -111,7 +101,6 @@ export interface Config {
   },
   stripe: StripeConfig;
   email: EmailConfig;
-  streamChat: StreamChatConfig;
   firebase: FirebaseConfig;
   agent: {
     /** Optional API key for agent/AI endpoints. If set, requests must include X-API-Key header. */
@@ -180,18 +169,6 @@ if (stripeSecretValue) {
   stripeConfig.actWebhookSecret = secretValue.ActWebhookSecret
 }
 
-const streamChatConfig: StreamChatConfig = {
-  apiKey: process.env.STREAM_CHAT_API_KEY || '',
-  secretKey: process.env.STREAM_CHAT_SECRET_KEY || ''
-}
-
-const streamChatSecretValue = process.env.STREAM_CHAT_SECRET_VALUE
-if (streamChatSecretValue) {
-  const secretValue = JSON.parse(streamChatSecretValue) as StreamChatSecretValue
-  streamChatConfig.apiKey = secretValue.ApiKey
-  streamChatConfig.secretKey = secretValue.SecretKey
-}
-
 const firebaseConfig: FirebaseConfig = {
   type: process.env.FIREBASE_TYPE || 'service_account',
   project_id: process.env.FIREBASE_PROJECT_ID || 'vently-2ae51',
@@ -243,7 +220,6 @@ const config: Config = {
   },
   stripe: stripeConfig,
   email: emailConfig,
-  streamChat: streamChatConfig,
   firebase: firebaseConfig,
   agent: {
     apiKey: process.env.AGENT_API_KEY || '',

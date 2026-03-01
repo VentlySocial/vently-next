@@ -23,6 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({
       channelId: result.channelId,
       channelType: result.channelType,
+      conversationId: result.conversationId,
       success: true,
     });
   } catch (error) {
