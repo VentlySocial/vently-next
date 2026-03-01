@@ -37,7 +37,8 @@ export async function GET(
     const cursorParam = searchParams.get('cursor');
     const limitParam = searchParams.get('limit');
     const cursor = cursorParam ? new Date(cursorParam) : undefined;
-    const limit = limitParam ? Math.min(parseInt(limitParam, 10), 100) : 50;
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : 50;
+    const limit = Number.isNaN(parsedLimit) ? 50 : Math.min(parsedLimit, 100);
 
     const result = await messagingService.getMessages(conversationId, cursor, limit);
 

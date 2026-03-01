@@ -16,7 +16,6 @@ import {
 import { getEmojiUrl } from '@/infrastructure/openai/emoji-gen';
 import { userService } from '@/dal/services/user-service';
 import { sendToUsers } from '@/infrastructure/firebase/notifications-service';
-import { planService } from '@/dal/services/mobile/plan-service';
 import { toMongooseId } from '@/infrastructure/mongodb/utils/mongooseId';
 import { after } from 'next/server';
 import { Types } from 'mongoose';
@@ -44,7 +43,6 @@ export class MessagingService extends BaseService<
     channelId: string,
     creatorId: string,
     name: string,
-    startDate: Date,
     emoji: string,
   ): Promise<MessagingConversationDTO> {
     await this.ensureConnection();
@@ -190,9 +188,15 @@ export class MessagingService extends BaseService<
     });
     await messageDoc.save();
 
-    // Update last_message on conversation
-    const conversation = await MessagingConversationModel.findByIdAndUpdate(
-      toMongooseId(conversationId),
+    // Update last_message on conversation (only if this message is newer)
+    const conversation = await MessagingConversationModel.findOneAndUpdate(
+      {
+        _id: toMongooseId(conversationId),
+        $or: [
+          { last_message: { $exists: false } },
+          { 'last_message.sent_at': { $lt: now } },
+        ],
+      },
       {
         $set: {
           last_message: {
@@ -238,34 +242,64 @@ export class MessagingService extends BaseService<
       members: toMongooseId(userId),
     }).sort({ 'last_message.sent_at': -1 });
 
-    const results: (MessagingConversationDTO & { unread_count: number })[] = [];
-
-    for (const doc of conversations) {
-      const dto = MessagingConversationDocumentToDTO(doc);
-
-      // Filter out private conversations with blocked users
-      if (dto.type === 'private' && blockedUserIds.length > 0) {
-        const otherMember = dto.members.find((m) => m !== userId);
+    // Filter out private conversations with blocked users
+    const filteredConversations = conversations.filter((doc) => {
+      if (doc.type === 'private' && blockedUserIds.length > 0) {
+        const members = doc.members.map((m) => m.toString());
+        const otherMember = members.find((m) => m !== userId);
         if (otherMember && blockedUserIds.includes(otherMember)) {
-          continue;
+          return false;
         }
       }
+      return true;
+    });
 
-      // Compute unread count
+    if (filteredConversations.length === 0) {
+      return [];
+    }
+
+    // Build $or conditions for unread counts - one per conversation
+    const orConditions: Record<string, unknown>[] = [];
+    const conversationReadState = new Map<string, Date | null>();
+
+    for (const doc of filteredConversations) {
+      const dto = MessagingConversationDocumentToDTO(doc);
       const lastRead = dto.read_state[userId];
-      let unreadCount = 0;
+      const conversationId = toMongooseId(dto.id!);
+      conversationReadState.set(dto.id!, lastRead ?? null);
+
       if (lastRead) {
-        unreadCount = await MessagingMessageModel.countDocuments({
-          conversation_id: toMongooseId(dto.id!),
+        orConditions.push({
+          conversation_id: conversationId,
           created_at: { $gt: lastRead },
         });
       } else if (dto.last_message) {
-        // Never read — count all messages
-        unreadCount = await MessagingMessageModel.countDocuments({
-          conversation_id: toMongooseId(dto.id!),
+        orConditions.push({
+          conversation_id: conversationId,
         });
       }
+    }
 
+    // Compute all unread counts with a single aggregation query
+    const unreadCountMap = new Map<string, number>();
+
+    if (orConditions.length > 0) {
+      const unreadAggregation = await MessagingMessageModel.aggregate([
+        { $match: { $or: orConditions } },
+        { $group: { _id: '$conversation_id', count: { $sum: 1 } } },
+      ]);
+
+      for (const agg of unreadAggregation) {
+        unreadCountMap.set(agg._id.toString(), agg.count);
+      }
+    }
+
+    // Build results
+    const results: (MessagingConversationDTO & { unread_count: number })[] = [];
+
+    for (const doc of filteredConversations) {
+      const dto = MessagingConversationDocumentToDTO(doc);
+      const unreadCount = unreadCountMap.get(dto.id!) ?? 0;
       results.push({ ...dto, unread_count: unreadCount });
     }
 

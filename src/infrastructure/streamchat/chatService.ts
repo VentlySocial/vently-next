@@ -1,8 +1,6 @@
 import "server-only"
 
 import { messagingService } from "@/dal/services/mobile/messaging-service";
-import { userService } from "@/dal/services/user-service";
-import { getEmojiUrl } from "../openai/emoji-gen";
 
 export async function createUserToken(userId: string) {
     // No longer needed — kept for backward compatibility.
@@ -11,7 +9,7 @@ export async function createUserToken(userId: string) {
 }
 
 export async function createChannel(planId: string, creatorId: string, activityDescription: string, startDate: Date, emoji: string) {
-    return messagingService.createGroupConversation(planId, creatorId, activityDescription, startDate, emoji);
+    return messagingService.createGroupConversation(planId, creatorId, activityDescription, emoji);
 }
 
 export async function createPrivateChannel(userId: string, targetUserId: string) {
