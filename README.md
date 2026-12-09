@@ -69,6 +69,19 @@ Run the development server with Turbopack:
 npm run dev
 ```
 
+To run the local mongo-express admin interface, load these values from the
+approved developer secret store into your environment:
+
+```bash
+MONGO_EXPRESS_MONGODB_URL=mongodb://<username>:<password>@ssh-proxy:27017/?ssl=true&retryWrites=false
+MONGO_EXPRESS_BASICAUTH_USERNAME=<admin-interface-username>
+MONGO_EXPRESS_BASICAUTH_PASSWORD=<admin-interface-password>
+```
+
+Then run `npm run mongo-express` and open `http://127.0.0.1:8081`. The database
+tunnel is available only to the Compose services; use `connect-local.sh` when a
+local database client needs a loopback-only tunnel.
+
 ### Production Build
 
 ```bash
