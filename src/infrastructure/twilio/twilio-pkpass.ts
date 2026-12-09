@@ -1,7 +1,5 @@
-import twilio from 'twilio';
 import { config } from '../../configs/config';
-
-const client = twilio(config.twilio.accountSid, config.twilio.authToken);
+import { twilioClient } from './twilio-client';
 
 interface SendPkpassMmsParams {
   to: string;
@@ -17,7 +15,7 @@ interface SendPkpassMmsParams {
  */
 export async function sendPkpassMms(params: SendPkpassMmsParams): Promise<boolean> {
   try {
-    await client.messages.create({
+    await twilioClient.messages.create({
       to: params.to,
       from: "MGd7b3872a777a96d2c932019bd175d815",
       body: `Here is your Apple Wallet passes for ${params.eventName}!`,
