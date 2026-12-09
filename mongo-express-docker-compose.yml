@@ -6,8 +6,8 @@ services:
     build:
       context: ./scripts/ssh-proxy
       dockerfile: Dockerfile
-    ports:
-      - "27017:27017"
+    environment:
+      SSH_PROXY_BIND_ADDRESS: 0.0.0.0
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 27017"]
@@ -26,15 +26,16 @@ services:
     image: mongo-express:latest
     restart: unless-stopped
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     environment:
-      - ME_CONFIG_MONGODB_ADMINUSERNAME=master
-      - ME_CONFIG_MONGODB_ADMINPASSWORD=***REMOVED***
-      - ME_CONFIG_MONGODB_URL=mongodb://master:***REMOVED***@ssh-proxy:27017/?ssl=true&retryWrites=false
-      - ME_CONFIG_MONGODB_SSL=true
-      - ME_CONFIG_MONGODB_SSL_ALLOWINVALIDCERTIFICATES=true
-      - ME_CONFIG_MONGODB_SSLVALIDATE=false
-      - ME_CONFIG_MONGODB_AWS_DOCUMENTDB=true
+      ME_CONFIG_MONGODB_URL: "${MONGO_EXPRESS_MONGODB_URL:?Set MONGO_EXPRESS_MONGODB_URL from the developer secret store}"
+      ME_CONFIG_MONGODB_SSL: "true"
+      ME_CONFIG_MONGODB_SSL_ALLOWINVALIDCERTIFICATES: "true"
+      ME_CONFIG_MONGODB_SSLVALIDATE: "false"
+      ME_CONFIG_MONGODB_AWS_DOCUMENTDB: "true"
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: "${MONGO_EXPRESS_BASICAUTH_USERNAME:?Set MONGO_EXPRESS_BASICAUTH_USERNAME from the developer secret store}"
+      ME_CONFIG_BASICAUTH_PASSWORD: "${MONGO_EXPRESS_BASICAUTH_PASSWORD:?Set MONGO_EXPRESS_BASICAUTH_PASSWORD from the developer secret store}"
     depends_on:
       ssh-proxy:
         condition: service_healthy
@@ -45,4 +46,4 @@ services:
           memory: 512M
 
 volumes:
-  mongodb_data: {} 
+  mongodb_data: {}
