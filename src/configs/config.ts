@@ -67,6 +67,8 @@ interface FirebaseConfig {
   universe_domain: string;
 }
 
+type FirebaseSecretValue = Pick<FirebaseConfig, 'project_id' | 'private_key' | 'client_email'>;
+
 export interface Config {
   twilio: TwilioConfig;
   mongodb: MongoDbConfig;
@@ -169,14 +171,14 @@ if (stripeSecretValue) {
   stripeConfig.actWebhookSecret = secretValue.ActWebhookSecret
 }
 
+const normalizeFirebasePrivateKey = (privateKey: string | undefined): string =>
+  privateKey?.replace(/\\n/g, '\n') || ''
+
 const firebaseConfig: FirebaseConfig = {
   type: process.env.FIREBASE_TYPE || 'service_account',
   project_id: process.env.FIREBASE_PROJECT_ID || 'vently-2ae51',
   private_key_id: process.env.FIREBASE_PRIVATE_KEY_ID || '13dcac48ab16326c7813dd225e394f05dbe4f8c3',
-  private_key: `-----BEGIN PRIVATE KEY-----
-MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCfEFVRTbypHjjhYAd1pcYQ+Jhs306RnnHXwpGyWm6dbyH0z/0jHMMs1RttfLw6KdVHONrnDc6uhFjOYjzHRGpEFLrlFdYkiIRteFtOxkf14s63W6Y+vMNgFB/yP6UNrfqmk5SNSwcgFaLkFrhQpsxLEkZs76lBg9eXzWcwM/l3j4c1fROGvoYmooYxsYKJo97csb0d2fzqKsRik5PS+ielaMgqVax1Ht7lK+YIOvvrsZcFxMXEz0mQb5+7GqUGpTzZCGCuhuk11jFj/oXW6Y0BRy7qPI3Z1vFFRmL3Jis5qJk/w7yYZnYdUucn4QKLEd7lrpkumdpQ2hFRGKfg7MbdAgMBAAECggEAKNs3puoKPwBByPXzBI9/iAVqlXBoTHP/ttVFuiOLTQnqFWlFEntFUKMuZ9mFuYTcQO6EH5wGzgG1k9Fc3iwfBXyzorsQpZKhPUMQZPP+MNTAlw1F7tBqeKfCquUZHqHlA1td6UrvuhiEngSN9D1btR6tEzcd6POV8WpzikiXV9OQyCr63x5ttiH1k1vToyiB+hR8ce7zdAmei1gIkmLYSrJRiWwUetVBNZgowChGITgUt4tLaKccR+y5JHYTYCdKSq/LWT6oxbxfXFJfBXqPwuzmXInzFCfPwHNa319DacIecgX4QfDblb3FGOfpItnIoqsW06PJaG/IYJJ4Oiu4uwKBgQDPzXeQm+bWPlMYzOB8q+fV3S7U7dkkeNHoofDZtt8JTWNQ7iQ6/y3yPKVMggbsKNPubarF4rRA/+T5xOVC8Y1E+9K2Vi2ht2TSzCed/fqFDYfbvCNkU0CNL+f68/R9DrnVd1pbXrH2tJhzag+wRn8mOySxeBd+sDS5O4v19WyM0wKBgQDD9PC6uIP0qyB2ai+y7kk08nyI1/eT/DNW75x8SKiKXS7GLM0UvYFcDrlXwN/jybyPUSJjKQyvmT97nOe6Jajzy98YOm9Ycc+DAVMcIk1mM9aK9o4GR7Ztco2B6Gk+xTziTX0P3X2yM5g22sAVLJ1QU43vbWlNaZdBxNwHhbdPjwKBgHdobus22seDmsZmfBzHv3mCFrYeUqeFkcEmxTqlvbYftRE9Nq58Ec/fj3DOSuILd/TLKdV6NvAe21m3DbKREQdx2RwTmzcRJiuHSsCbwAgSxV27125/9FjtDVWEN5phCuIiKlbUrFjCX9P6Pzeg2tGCLMyZ4I5Y/ILwN7XHKHAnAoGBAKFoOnmyzo5T/rNLF+sMt6QzMD0Pl1B/5lHvoDgHKTx/MK3v7STuS4VmY2hS6JgabYSnUenXwClL06ygO4dqydW20haE235AkKraBnkgEBzlCg0AtU+a9jsEpmag5z/a+yF0rlTJHmYQdYqJeLp4O0QU7s6OkrQ/C2YTHyHbFHklAoGBAMkOfo4FU5QJ85hvWxGfIqT34j2baL2T3xEAZvCGYQdwOnCoL2QVj4g9P+7Y/kNAo43ACbGdKq0FeqSXNd9h6gzegib/AK3ZT7CvssOhup11SzGpVTkm8ZPv5a1JAcpZjdCfTLD4IXu3Y54U3mXkhT9COllhvU1LJHGrvDL24JXX
------END PRIVATE KEY-----
-`,
+  private_key: normalizeFirebasePrivateKey(process.env.FIREBASE_PRIVATE_KEY),
   client_email: process.env.FIREBASE_CLIENT_EMAIL || 'firebase-adminsdk-fbsvc@vently-2ae51.iam.gserviceaccount.com',
   client_id: process.env.FIREBASE_CLIENT_ID || '112128325009550862661',
   auth_uri: process.env.FIREBASE_AUTH_URI || 'https://accounts.google.com/o/oauth2/auth',
@@ -184,6 +186,14 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCfEFVRTbypHjjhYAd1pcYQ+Jhs306R
   auth_provider_x509_cert_url: process.env.FIREBASE_AUTH_PROVIDER_X509_CERT_URL || 'https://www.googleapis.com/oauth2/v1/certs',
   client_x509_cert_url: process.env.FIREBASE_CLIENT_X509_CERT_URL || 'https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40vently-2ae51.iam.gserviceaccount.com',
   universe_domain: process.env.FIREBASE_UNIVERSE_DOMAIN || 'googleapis.com',
+}
+
+const firebaseSecretValue = process.env.FIREBASE_SECRET_VALUE
+if (firebaseSecretValue) {
+  const secretValue = JSON.parse(firebaseSecretValue) as FirebaseSecretValue
+  firebaseConfig.project_id = secretValue.project_id
+  firebaseConfig.private_key = normalizeFirebasePrivateKey(secretValue.private_key)
+  firebaseConfig.client_email = secretValue.client_email
 }
 
 
