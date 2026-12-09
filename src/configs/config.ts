@@ -67,6 +67,8 @@ interface FirebaseConfig {
   universe_domain: string;
 }
 
+type FirebaseSecretValue = Pick<FirebaseConfig, 'project_id' | 'private_key' | 'client_email'>;
+
 export interface Config {
   twilio: TwilioConfig;
   mongodb: MongoDbConfig;
@@ -169,12 +171,14 @@ if (stripeSecretValue) {
   stripeConfig.actWebhookSecret = secretValue.ActWebhookSecret
 }
 
+const normalizeFirebasePrivateKey = (privateKey: string | undefined): string =>
+  privateKey?.replace(/\\n/g, '\n') || ''
+
 const firebaseConfig: FirebaseConfig = {
   type: process.env.FIREBASE_TYPE || 'service_account',
   project_id: process.env.FIREBASE_PROJECT_ID || 'vently-2ae51',
   private_key_id: process.env.FIREBASE_PRIVATE_KEY_ID || '13dcac48ab16326c7813dd225e394f05dbe4f8c3',
-  private_key: `***REMOVED***
-`,
+  private_key: normalizeFirebasePrivateKey(process.env.FIREBASE_PRIVATE_KEY),
   client_email: process.env.FIREBASE_CLIENT_EMAIL || 'firebase-adminsdk-fbsvc@vently-2ae51.iam.gserviceaccount.com',
   client_id: process.env.FIREBASE_CLIENT_ID || '112128325009550862661',
   auth_uri: process.env.FIREBASE_AUTH_URI || 'https://accounts.google.com/o/oauth2/auth',
@@ -182,6 +186,14 @@ const firebaseConfig: FirebaseConfig = {
   auth_provider_x509_cert_url: process.env.FIREBASE_AUTH_PROVIDER_X509_CERT_URL || 'https://www.googleapis.com/oauth2/v1/certs',
   client_x509_cert_url: process.env.FIREBASE_CLIENT_X509_CERT_URL || 'https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40vently-2ae51.iam.gserviceaccount.com',
   universe_domain: process.env.FIREBASE_UNIVERSE_DOMAIN || 'googleapis.com',
+}
+
+const firebaseSecretValue = process.env.FIREBASE_SECRET_VALUE
+if (firebaseSecretValue) {
+  const secretValue = JSON.parse(firebaseSecretValue) as FirebaseSecretValue
+  firebaseConfig.project_id = secretValue.project_id
+  firebaseConfig.private_key = normalizeFirebasePrivateKey(secretValue.private_key)
+  firebaseConfig.client_email = secretValue.client_email
 }
 
 
