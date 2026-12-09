@@ -1,11 +1,10 @@
 'use server'
 
-import twilio from 'twilio';
 import { config } from '../../configs/config';
 import { logger } from '@/lib/logger';
+import { twilioClient } from './twilio-client';
 
-const client = twilio(config.twilio.accountSid, config.twilio.authToken);
-const verifyService = client.verify.v2.services(config.twilio.verifyServiceSid);
+const verifyService = twilioClient.verify.v2.services(config.twilio.verifyServiceSid);
 
 const normalizePhoneNumber = (phoneNumber: string): string => {
     let normalizedNumber = phoneNumber.replace(/\D/g, ''); // Remove non-digit characters
